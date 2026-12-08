@@ -1,23 +1,24 @@
 <template>
   <img
-    v-if="src"
+    v-if="src && !imageFailed"
     ref="img"
-    class="`experimental-styles-within avatar"
+    class="experimental-styles-within avatar"
     :style="`--_size: ${cssSize}`"
     :class="{
       circle: circle,
       'no-shadow': noShadow,
       raised: raised,
-      pixelated: raised,
+      pixelated: pixelated,
     }"
     :src="src"
     :alt="alt"
     :loading="loading"
     @load="updatePixelated"
+    @error="imageFailed = true"
   />
   <svg
     v-else
-    class="`experimental-styles-within avatar"
+    class="experimental-styles-within avatar"
     :style="`--_size: ${cssSize}${tint ? `;--_tint:oklch(50% 75% ${tint})` : ''}`"
     :class="{
       tint: tint,
@@ -43,9 +44,10 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 const pixelated = ref(false)
+const imageFailed = ref(false)
 const img = ref(null)
 
 const props = defineProps({
@@ -82,6 +84,13 @@ const props = defineProps({
     default: null,
   },
 })
+
+watch(
+  () => props.src,
+  () => {
+    imageFailed.value = false
+  },
+)
 
 const LEGACY_PRESETS = {
   xxs: '1.25rem',

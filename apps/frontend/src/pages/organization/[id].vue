@@ -140,10 +140,11 @@
         </ContentPageHeader>
       </div>
       <div class="normal-page__sidebar">
-        <AdPlaceholder
+        <!-- <AdPlaceholder
           v-if="!auth.user || !isPermission(auth.user.badges, 1 << 0) || flags.showAdsWithPlus"
         />
 
+        -->
         <div class="card flex-card">
           <h2>Members</h2>
           <div class="details-list">

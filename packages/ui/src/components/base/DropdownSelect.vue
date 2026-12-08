@@ -22,7 +22,7 @@
       }"
       @click="toggleDropdown"
     >
-      <div>
+      <div class="flex items-center gap-1.5 whitespace-nowrap min-w-0">
         <slot :selected="selectedOption">
           <span>
             {{ selectedOption }}
@@ -196,7 +196,8 @@ const isChildOfDropdown = (element) => {
 
 <style lang="scss" scoped>
 .animated-dropdown {
-  width: 20rem;
+  width: fit-content;
+  min-width: max-content;
   height: 40px;
   position: relative;
   display: inline-block;
@@ -212,9 +213,9 @@ const isChildOfDropdown = (element) => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--gap-sm) var(--gap-lg);
+    padding: var(--gap-sm) var(--gap-md);
     background-color: var(--color-button-bg);
-    gap: var(--gap-md);
+    gap: var(--gap-sm);
     cursor: pointer;
     user-select: none;
     border-radius: var(--radius-md);
@@ -272,6 +273,7 @@ const isChildOfDropdown = (element) => {
       padding: var(--gap-md);
       cursor: pointer;
       user-select: none;
+      white-space: nowrap;
 
       > label {
         cursor: pointer;
@@ -327,7 +329,9 @@ const isChildOfDropdown = (element) => {
 
 .options-wrapper {
   position: absolute;
-  width: 100%;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(20rem, 90vw);
   overflow: auto;
   z-index: 9;
 

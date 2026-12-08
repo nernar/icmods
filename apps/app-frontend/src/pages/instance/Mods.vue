@@ -6,7 +6,7 @@
         <input
           v-model="searchFilter"
           type="text"
-          :placeholder="`Search ${filteredProjects.length} project${filteredProjects.length === 1 ? '' : 's'}...`"
+          :placeholder="`Search ${filteredProjects.length} mod${filteredProjects.length === 1 ? '' : 's'}...`"
           class="text-input search-input"
           autocomplete="off"
         />
@@ -16,20 +16,24 @@
       </div>
       <AddContentButton :instance="instance" />
     </div>
-    <div class="flex items-center justify-between">
-      <div v-if="filterOptions.length > 1" class="flex flex-wrap gap-1 items-center pb-4">
+    <div
+      v-if="filterOptions.length > 0 || Math.ceil(search.length / 20) > 1"
+      class="flex items-center justify-between gap-2 pb-4"
+    >
+      <div v-if="filterOptions.length > 0" class="flex flex-wrap gap-1 items-center">
         <FilterIcon class="text-secondary h-5 w-5 mr-1" />
         <button
           v-for="filter in filterOptions"
-          :key="filter"
+          :key="filter.id"
           :class="`px-2 py-1 rounded-full font-semibold leading-none border-none cursor-pointer active:scale-[0.97] duration-100 transition-all ${selectedFilters.includes(filter.id) ? 'bg-brand-highlight text-brand' : 'bg-bg-raised text-secondary'}`"
-          @click="toggleArray(selectedFilters, filter.id)"
+          @click="toggleFilter(filter.id)"
         >
           {{ filter.formattedName }}
         </button>
       </div>
       <Pagination
         v-if="search.length > 0"
+        class="ml-auto"
         :page="currentPage"
         :count="Math.ceil(search.length / 20)"
         :link-function="(page) => `?page=${page}`"
@@ -183,8 +187,12 @@
           :checked="!item.data.disabled"
           @update:model-value="toggleDisableMod(item.data)"
         />
-        <ButtonStyled v-if="item.data.has_config !== false" type="transparent" circular>
-          <button v-tooltip="'Configure'" @click="openProjectConfig(item)">
+        <ButtonStyled type="transparent" circular>
+          <button
+            v-tooltip="item.data.has_config ? 'Configure' : 'No settings available'"
+            :disabled="!item.data.has_config"
+            @click="openProjectConfig(item)"
+          >
             <SettingsIcon />
           </button>
         </ButtonStyled>
@@ -226,23 +234,12 @@
       />
     </div>
   </template>
-  <div v-else-if="refreshingProjects" class="w-full flex flex-col items-center justify-center mt-6 p-8">
-    <LoadingIndicator />
+  <div v-else-if="refreshingProjects || loadingProjects" class="w-full flex flex-col items-center justify-center mt-6 py-12">
+    <AnimatedLogo />
   </div>
-  <div v-else class="w-full flex flex-col items-center justify-center mt-6 max-w-[48rem] mx-auto">
-    <div class="top-box w-full">
-      <div class="flex items-center gap-6 w-[32rem] mx-auto">
-        <img src="@/assets/sad-expression.webp" class="h-24" />
-        <span class="text-contrast font-bold text-xl"
-          >You haven't added any content to this modpack yet.</span
-        >
-      </div>
-    </div>
-    <div class="top-box-divider"></div>
-    <div class="flex items-center gap-6 py-4">
-      <AddContentButton :instance="instance" />
-    </div>
-  </div>
+  <MascotMessage v-else mood="clueless" message="You haven't added any content to this modpack yet.">
+    <AddContentButton :instance="instance" />
+  </MascotMessage>
   <ShareModalWrapper
     ref="shareModal"
     share-title="Sharing modpack content"
@@ -250,6 +247,14 @@
     :open-in-new-tab="false"
   />
   <ExportModal v-if="projects.length > 0" ref="exportModal" :instance="instance" />
+  <ConfirmModalWrapper
+    ref="removeConfirmModal"
+    :title="removeConfirmTitle"
+    :description="removeConfirmDescription"
+    :has-to-type="false"
+    proceed-label="Remove"
+    @proceed="confirmRemove"
+  />
   <ModpackVersionModal
     v-if="instance.linked_data"
     ref="modpackVersionModal"
@@ -258,6 +263,7 @@
   />
 </template>
 <script setup lang="ts">
+defineOptions({ inheritAttrs: false })
 import {
   CheckCircleIcon,
   ClipboardCopyIcon,
@@ -278,15 +284,15 @@ import {
   XIcon,
 } from '@icmods/assets'
 import {
+  AnimatedLogo,
   Button,
   ButtonStyled,
   ContentListPanel,
-  LoadingIndicator,
   OverflowMenu,
   Pagination,
   Toggle,
 } from '@icmods/ui'
-import { formatProjectType } from '@icmods/utils'
+
 import type { ComputedRef } from 'vue'
 import { computed, onUnmounted, ref, watch, onMounted } from 'vue'
 import { defineMessages, useVIntl } from '@vintl/vintl'
@@ -299,7 +305,7 @@ import {
   update_all,
   update_project,
 } from '@/helpers/profile.js'
-import { handleError } from '@/store/notifications.js'
+import { handleError, useNotifications } from '@/store/notifications.js'
 import { trackEvent } from '@/helpers/analytics'
 import { highlightModInProfile } from '@/helpers/intents'
 import { TextInputIcon } from '@/assets/icons'
@@ -308,6 +314,9 @@ import ModpackVersionModal from '@/components/ui/ModpackVersionModal.vue'
 import AddContentButton from '@/components/ui/AddContentButton.vue'
 import { profile_listener, drag_and_drop_listener } from '@/helpers/events'
 import ShareModalWrapper from '@/components/ui/modal/ShareModalWrapper.vue'
+import ConfirmModalWrapper from '@/components/ui/modal/ConfirmModalWrapper.vue'
+import MascotMessage from '@/components/ui/MascotMessage.vue'
+import { getInstanceSlug } from '@/helpers/utils.js'
 import dayjs from 'dayjs'
 
 const props = defineProps({
@@ -332,12 +341,28 @@ const props = defineProps({
   playing: Boolean,
   installed: Boolean,
   projects: { type: Array, required: true },
+  loadingProjects: { type: Boolean, default: false },
   versions: { type: Array, required: true },
   setProjects: { type: Function, required: true },
-  refreshProjects: { type: Function, required: true }
+  refreshProjects: { type: Function, required: true },
 })
 
 const router = useRouter()
+const notifications = useNotifications()
+const removeConfirmModal = ref(null)
+const pendingRemoval = ref<{ mode: 'single'; mod: any } | { mode: 'bulk'; items: any[] } | null>(
+  null,
+)
+const removeConfirmTitle = computed(() =>
+  pendingRemoval.value?.mode === 'bulk'
+    ? `Remove ${pendingRemoval.value.items.length} selected projects?`
+    : `Remove ${pendingRemoval.value?.mod?.name ?? 'this project'}?`,
+)
+const removeConfirmDescription = computed(() =>
+  pendingRemoval.value?.mode === 'bulk'
+    ? 'Selected projects and their mod files will be removed from this modpack.'
+    : 'This project will be removed from this modpack. Its configuration files will remain unless manually deleted.',
+)
 
 const isPackLocked = computed(() => {
   return props.instance.linked_data && props.instance.linked_data.locked
@@ -355,22 +380,26 @@ const selectedProjects = computed(() =>
 
 const selectionMap = ref(new Map())
 
-watch(() => props.projects, (newProjects) => {
-  const newSelectionMap = new Map()
-  for (const project of newProjects) {
-    newSelectionMap.set(
-      project.path,
-      selectionMap.value.get(project.path) ??
-        selectionMap.value.get(project.path.slice(0, -9)) ??
-        selectionMap.value.get(project.path + '.disabled') ??
-        false,
-    )
-  }
-  selectionMap.value = newSelectionMap
-}, { immediate: true })
+watch(
+  () => props.projects,
+  (newProjects) => {
+    const newSelectionMap = new Map()
+    for (const project of newProjects) {
+      newSelectionMap.set(
+        project.path,
+        selectionMap.value.get(project.path) ??
+          selectionMap.value.get(project.path.slice(0, -9)) ??
+          selectionMap.value.get(project.path + '.disabled') ??
+          false,
+      )
+    }
+    selectionMap.value = newSelectionMap
+  },
+  { immediate: true },
+)
 
 onMounted(async () => {
-  if (props.projects.length === 0) {
+  if (props.projects.length === 0 && !props.loadingProjects) {
     refreshingProjects.value = true
     await props.refreshProjects()
     refreshingProjects.value = false
@@ -393,26 +422,30 @@ const messages = defineMessages({
     id: 'instance.filter.updates-available',
     defaultMessage: 'Updates available',
   },
+  enabledFilter: {
+    id: 'instance.filter.enabled',
+    defaultMessage: 'Enabled',
+  },
   disabledFilter: {
     id: 'instance.filter.disabled',
-    defaultMessage: 'Disabled projects',
+    defaultMessage: 'Disabled',
   },
 })
 
 const filterOptions: ComputedRef<FilterOption[]> = computed(() => {
   const options: FilterOption[] = []
 
-  const frequency = props.projects.reduce((map, item) => {
-    map[item.project_type] = (map[item.project_type] || 0) + 1
-    return map
-  }, {})
+  const hasEnabled = props.projects.some((m) => !m.disabled)
+  const hasDisabled = props.projects.some((m) => m.disabled)
 
-  const types = Object.keys(frequency).sort((a, b) => frequency[b] - frequency[a])
 
-  types.forEach((type) => {
+
+
+
+  ;(hasDisabled && hasEnabled ? ['enabled'] : []).forEach((id) => {
     options.push({
-      id: type,
-      formattedName: formatProjectType(type) + 's',
+      id,
+      formattedName: formatMessage(messages.enabledFilter),
     })
   })
 
@@ -436,17 +469,18 @@ const filterOptions: ComputedRef<FilterOption[]> = computed(() => {
 const selectedFilters = ref([])
 const filteredProjects = computed(() => {
   const updatesFilter = selectedFilters.value.includes('updates')
+  const enabledFilter = selectedFilters.value.includes('enabled')
   const disabledFilter = selectedFilters.value.includes('disabled')
 
-  const typeFilters = selectedFilters.value.filter(
-    (filter) => filter !== 'updates' && filter !== 'disabled',
+  const filterMatches = (project) => (
+    (!enabledFilter && !disabledFilter) || (enabledFilter && !project.disabled) || (disabledFilter && project.disabled)
   )
 
   return props.projects.filter((project) => {
     return (
-      (typeFilters.length === 0 || typeFilters.includes(project.project_type)) &&
+
       (!updatesFilter || project.outdated) &&
-      (!disabledFilter || project.disabled)
+      filterMatches(project)
     )
   })
 })
@@ -459,6 +493,15 @@ watch(filterOptions, () => {
     }
   }
 })
+
+function toggleFilter(id: string) {
+  if (id === 'enabled' && !selectedFilters.value.includes('enabled')) {
+    selectedFilters.value = selectedFilters.value.filter((x) => x !== 'disabled')
+  } else if (id === 'disabled' && !selectedFilters.value.includes('disabled')) {
+    selectedFilters.value = selectedFilters.value.filter((x) => x !== 'enabled')
+  }
+  toggleArray(selectedFilters.value, id)
+}
 
 function toggleArray(array, value) {
   if (array.includes(value)) {
@@ -491,25 +534,29 @@ const functionValues = computed(() =>
 
 const search = computed(() => {
   const filtered = filteredProjects.value.filter((mod) => {
-    return mod.name.toLowerCase().includes(searchFilter.value.toLowerCase())
+    return (
+      mod.name.toLowerCase().includes(searchFilter.value.toLowerCase()) ||
+      mod.file_name.toLowerCase().includes(searchFilter.value.toLowerCase())
+    )
   })
 
-  switch (sortColumn.value) {
-    case 'Updated':
-      return filtered.slice().sort((a, b) => {
-        const updated = a.updated.isAfter(b.updated) ? 1 : -1
-        return ascending.value ? -updated : updated
-      })
-    default:
-      return filtered
-        .slice()
-        .sort((a, b) =>
-          ascending.value ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name),
-        )
-  }
+  return updateSort(filtered, sortColumn.value, ascending.value)
 })
 
-watch([sortColumn, ascending, selectedFilters.value, searchFilter], () => (currentPage.value = 1))
+function updateSort(projects, sort, asc) {
+  const sorted = [...projects]
+  if (sort === 'Name') {
+    sorted.sort((a, b) => a.name.localeCompare(b.name))
+  } else if (sort === 'Author') {
+    sorted.sort((a, b) => (a.author || '').localeCompare(b.author || ''))
+  } else if (sort === 'Updated') {
+    sorted.sort((a, b) => dayjs(b.updated).diff(dayjs(a.updated)))
+  }
+  if (!asc) {
+    sorted.reverse()
+  }
+  return sorted
+}
 
 const sortProjects = (filter) => {
   if (sortColumn.value === filter) {
@@ -530,10 +577,12 @@ const updateAll = async () => {
   }
 
   const paths = await update_all(props.instance.path).catch(handleError)
+  const safePaths = paths && typeof paths === 'object' ? paths : {}
 
   const newProjects = [...props.projects]
-  for (const [oldVal, newVal] of Object.entries(paths)) {
+  for (const [oldVal, newVal] of Object.entries(safePaths)) {
     const index = newProjects.findIndex((x) => x.path === oldVal)
+    if (index === -1) continue
     newProjects[index].path = newVal
     newProjects[index].outdated = false
 
@@ -547,6 +596,15 @@ const updateAll = async () => {
   }
   props.setProjects(newProjects)
 
+  const updatedCount = Object.keys(safePaths).length
+  if (updatedCount > 0) {
+    notifications.addNotification({
+      title: 'Projects updated',
+      text: `Updated ${updatedCount} project${updatedCount === 1 ? '' : 's'} in ${props.instance.name}.`,
+      type: 'success',
+    })
+  }
+
   trackEvent('InstanceUpdateAll', {
     loader: props.instance.loader,
     game_version: props.instance.game_version,
@@ -558,12 +616,22 @@ const updateAll = async () => {
 const updateProject = async (mod) => {
   mod.updating = true
   await new Promise((resolve) => setTimeout(resolve, 0))
-  mod.path = await update_project(props.instance.path, mod.path).catch(handleError)
+  const newPath = await update_project(props.instance.path, mod.path).catch(handleError)
   mod.updating = false
+  if (!newPath) return
 
+  mod.path = newPath
   mod.outdated = false
-  mod.version = mod.updateVersion.version_number
-  mod.updateVersion = null
+  if (mod.updateVersion) {
+    mod.version = mod.updateVersion.version_number
+    mod.updateVersion = null
+  }
+
+  notifications.addNotification({
+    title: 'Project updated',
+    text: `${mod.name} has been updated.`,
+    type: 'success',
+  })
 
   trackEvent('InstanceProjectUpdate', {
     loader: props.instance.loader,
@@ -577,7 +645,6 @@ const updateProject = async (mod) => {
 const locks = {}
 
 const toggleDisableMod = async (mod) => {
-  // Use mod's id as the key for the lock. If mod doesn't have a unique id, replace `mod.id` with some unique property.
   const lock = locks[mod.file_name]
 
   while (lock) {
@@ -607,17 +674,60 @@ const toggleDisableMod = async (mod) => {
   locks[mod.file_name] = null
 }
 
-const removeMod = async (mod) => {
-  await remove_project(props.instance.path, mod.path).catch(handleError)
-  props.setProjects(props.projects.filter((x) => mod.path !== x.path))
+const removeMod = (mod) => {
+  pendingRemoval.value = { mode: 'single', mod }
+  removeConfirmModal.value?.show()
+}
 
-  trackEvent('InstanceProjectRemove', {
-    loader: props.instance.loader,
-    game_version: props.instance.game_version,
-    id: mod.id,
-    name: mod.name,
-    project_type: mod.project_type,
-  })
+const confirmRemove = async () => {
+  const pending = pendingRemoval.value
+  pendingRemoval.value = null
+  if (!pending) return
+
+  if (pending.mode === 'single') {
+    const mod = pending.mod
+    try {
+      await remove_project(props.instance.path, mod.path)
+      props.setProjects(props.projects.filter((x) => mod.path !== x.path))
+      notifications.addNotification({
+        title: 'Project removed',
+        text: `${mod.name} has been removed from ${props.instance.name}.`,
+        type: 'success',
+      })
+      trackEvent('InstanceProjectRemove', {
+        loader: props.instance.loader,
+        game_version: props.instance.game_version,
+        id: mod.id,
+        name: mod.name,
+        project_type: mod.project_type,
+      })
+    } catch (err) {
+      handleError(err)
+    }
+    return
+  }
+
+  const deletedPaths = new Set()
+  for (const project of pending.items) {
+    try {
+      await remove_project(props.instance.path, project.path)
+      deletedPaths.add(project.path)
+    } catch (err) {
+      handleError(err)
+    }
+  }
+  if (deletedPaths.size > 0) {
+    props.setProjects(props.projects.filter((x) => !deletedPaths.has(x.path)))
+    selectedFiles.value = []
+    for (const path of deletedPaths) {
+      selectionMap.value.set(path, false)
+    }
+    notifications.addNotification({
+      title: 'Projects removed',
+      text: `Removed ${deletedPaths.size} project${deletedPaths.size === 1 ? '' : 's'} from ${props.instance.name}.`,
+      type: 'success',
+    })
+  }
 }
 
 const copyModLink = async (mod) => {
@@ -630,18 +740,16 @@ const openProjectConfig = (item) => {
   router.push({
     name: 'ProjectConfig',
     params: {
-      id: props.instance.path,
+      id: getInstanceSlug(props.instance.path),
       projectPath: item.path,
     },
   })
 }
 
-const deleteSelected = async () => {
-  for (const project of functionValues.value) {
-    await remove_project(props.instance.path, project.path).catch(handleError)
-  }
-
-  props.setProjects(props.projects.filter((x) => !x.selected))
+const deleteSelected = () => {
+  if (functionValues.value.length === 0) return
+  pendingRemoval.value = { mode: 'bulk', items: [...functionValues.value] }
+  removeConfirmModal.value?.show()
 }
 
 const shareNames = async () => {
@@ -724,16 +832,17 @@ const unlisten = drag_and_drop_listener(async (event) => {
     if (file.endsWith('.mrpack')) continue
     await add_project_from_path(props.instance.path, file).catch(handleError)
   }
-  await initProjects()
+  await props.refreshProjects()
 })
 
 const unlistenProfiles = profile_listener(async (event) => {
   if (
-    event.profile_path_id === props.instance.path &&
+    (event.profile_path_id === props.instance.path ||
+      getInstanceSlug(event.profile_path_id) === getInstanceSlug(props.instance.path)) &&
     event.event === 'synced' &&
     props.instance.install_stage !== 'pack_installing'
   ) {
-    await initProjects()
+    await props.refreshProjects()
   }
 })
 
@@ -1030,7 +1139,7 @@ onUnmounted(() => {
 }
 
 .search-input {
-  min-height: 2.25rem;
+  min-height: 2.5rem;
   background-color: var(--color-raised-bg);
 }
 

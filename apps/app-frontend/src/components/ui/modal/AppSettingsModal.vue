@@ -8,7 +8,7 @@ import {
   PaintBrushIcon,
 } from '@icmods/assets'
 import { TabbedModal } from '@icmods/ui'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useVIntl, defineMessage } from '@vintl/vintl'
 import AppearanceSettings from '@/components/ui/settings/AppearanceSettings.vue'
 import ResourceManagementSettings from '@/components/ui/settings/ResourceManagementSettings.vue'
@@ -79,24 +79,17 @@ defineExpose({ show, isOpen })
 const version = await getVersion()
 const osPlatform = await getOs()
 const osVersion = await getOsVersion()
-const settings = ref(await get())
 
-watch(
-  settings,
-  async () => {
-    await set(settings.value)
-  },
-  { deep: true },
-)
-
-function devModeCount() {
+async function devModeCount() {
   devModeCounter.value++
   if (devModeCounter.value > 5) {
     themeStore.devMode = !themeStore.devMode
-    settings.value.developer_mode = !!themeStore.devMode
+    const current = await get()
+    current.developer_mode = !!themeStore.devMode
+    await set(current)
     devModeCounter.value = 0
 
-    if (!themeStore.devMode && tabs[modal.value.selectedTab].developerOnly) {
+    if (!themeStore.devMode && tabs[modal.value.selectedTab]?.developerOnly) {
       modal.value.setTab(0)
     }
   }
@@ -125,7 +118,7 @@ function devModeCount() {
               <IcmodsIcon class="w-6 h-6" />
             </button>
             <div>
-              <p class="m-0">Inner Core Mod Browser {{ version }}</p>
+              <p class="m-0">icmods {{ version }}</p>
               <p class="m-0">
                 <span v-if="osPlatform === 'macos'">MacOS</span>
                 <span v-else class="capitalize">{{ osPlatform }}</span>

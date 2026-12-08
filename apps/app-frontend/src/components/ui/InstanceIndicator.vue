@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { pathToUrl } from '@/helpers/utils'
+import { getInstanceSlug, pathToUrl } from '@/helpers/utils'
 import { PackageIcon, LeftArrowIcon } from '@icmods/assets'
 import { Avatar, ButtonStyled } from '@icmods/ui'
 
@@ -21,7 +21,7 @@ defineProps<{
 <template>
   <div class="flex justify-between items-center border-0 border-b border-solid border-divider pb-4">
     <router-link
-      :to="`/instance/${encodeURIComponent(instance.path)}`"
+      :to="`/instance/${encodeURIComponent(getInstanceSlug(instance.path))}`"
       tabindex="-1"
       class="flex flex-col gap-4 text-primary"
     >
@@ -43,7 +43,7 @@ defineProps<{
       </span>
     </router-link>
     <ButtonStyled>
-      <router-link :to="`/instance/${encodeURIComponent(instance.path)}`">
+      <router-link :to="`/instance/${encodeURIComponent(getInstanceSlug(instance.path))}`">
         <LeftArrowIcon /> Back to modpack
       </router-link>
     </ButtonStyled>

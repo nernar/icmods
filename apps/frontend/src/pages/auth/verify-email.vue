@@ -18,7 +18,7 @@
       <section class="auth-form">
         <p>{{ formatMessage(postVerificationMessages.description) }}</p>
 
-        <NuxtLink v-if="auth.user" class="btn" link="/settings/account">
+        <NuxtLink v-if="auth.user" class="btn" to="/settings/account">
           <SettingsIcon /> {{ formatMessage(messages.accountSettings) }}
         </NuxtLink>
         <NuxtLink v-else to="/auth/sign-in" class="btn btn-primary continue-btn centered-btn">

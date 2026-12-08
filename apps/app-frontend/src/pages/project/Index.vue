@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Teleport to="#sidebar-teleport-target">
+    <Teleport v-if="data" to="#sidebar-teleport-target">
       <ProjectSidebarCompatibility
         :project="data"
         :tags="{ loaders: allLoaders, gameVersions: allGameVersions }"
@@ -118,7 +118,14 @@
           :installed-version="installedVersion"
         />
       </template>
-      <template v-else> Project data couldn't not be loaded. </template>
+      <MascotMessage v-else mood="exhausted" message="Failed to load project data.">
+        <ButtonStyled>
+          <button class="!h-10 !px-4" @click="fetchProjectData()">
+            <UpdatedIcon />
+            Retry
+          </button>
+        </ButtonStyled>
+      </MascotMessage>
     </div>
     <ContextMenu ref="options" @option-clicked="handleOptionsClick">
       <template #install> <DownloadIcon /> Install </template>
@@ -139,6 +146,7 @@ import {
   CheckIcon,
   GlobeIcon,
   ClipboardCopyIcon,
+  UpdatedIcon,
 } from '@icmods/assets'
 import {
   ProjectHeader,
@@ -165,6 +173,7 @@ import { get_project, get_team, get_version_many } from '@/helpers/cache.js'
 import NavTabs from '@/components/ui/NavTabs.vue'
 import { useTheming } from '@/store/state.js'
 import InstanceIndicator from '@/components/ui/InstanceIndicator.vue'
+import MascotMessage from '@/components/ui/MascotMessage.vue'
 import { openUrl } from '@/helpers/intents'
 
 dayjs.extend(relativeTime)
@@ -191,6 +200,10 @@ const [allLoaders, allGameVersions] = await Promise.all([
 
 async function fetchProjectData() {
   const project = await get_project(route.params.id, 'must_revalidate').catch(handleError)
+  if (!project) {
+    data.value = null
+    return
+  }
 
   data.value = project
   ;[versions.value, members.value, categories.value, instance.value, instanceProjects.value] =

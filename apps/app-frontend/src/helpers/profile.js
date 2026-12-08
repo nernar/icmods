@@ -6,6 +6,7 @@
 import { invoke } from '@/composables/bridge'
 import { install_to_existing_profile } from '@/helpers/pack.js'
 import { handleError } from '@/store/notifications.js'
+import { transliterate } from '@icmods/utils'
 
 /// Add instance
 /*
@@ -17,11 +18,19 @@ import { handleError } from '@/store/notifications.js'
 // eslint-disable-next-line no-unused-vars
 export async function create(title, iconPath, skipInstall) {
   // Trim string title to avoid "Unable to find directory"
-  title = title.trim()
-  return await invoke('plugin:modpack|create', {
-    title,
+  const displayTitle = String(title ?? '').trim()
+  const fsTitle =
+    transliterate(displayTitle, true)
+      .replace(/[^a-zA-Z0-9 _-]/g, '')
+      .trim() || 'modpack'
+  const createdPath = await invoke('plugin:modpack|create', {
+    title: fsTitle,
     iconPath,
   })
+  if (createdPath && displayTitle && fsTitle !== displayTitle) {
+    await edit(createdPath, { name: displayTitle })
+  }
+  return createdPath
 }
 
 // Duplicate a modpack

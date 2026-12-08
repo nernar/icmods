@@ -746,7 +746,7 @@ export default defineNuxtComponent({
             ...inferredData,
           };
         } catch (err) {
-          console.error("Error parsing version file data", err);
+          if (!err?.isUserError) console.error("Error parsing version file data", err);
           replaceFile = null;
           if (data.$notify) {
             data.$notify({
@@ -917,7 +917,7 @@ export default defineNuxtComponent({
         };
         this.replaceFile = file;
       } catch (err) {
-        console.error("Error parsing version file data", err);
+        if (!err?.isUserError) console.error("Error parsing version file data", err);
         this.$notify({
           group: "main",
           title: "Invalid file structure",

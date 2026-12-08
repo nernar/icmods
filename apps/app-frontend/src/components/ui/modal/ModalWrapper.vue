@@ -34,7 +34,6 @@ defineExpose({
     modal.value.show()
   },
   hide: () => {
-    onModalHide()
     modal.value.hide()
   },
 })
@@ -48,7 +47,13 @@ function onModalHide() {
 </script>
 
 <template>
-  <Modal ref="modal" :header="header" :noblur="!themeStore.advancedRendering" @hide="onModalHide">
+  <Modal
+    ref="modal"
+    :header="header"
+    :closable="closable"
+    :noblur="!themeStore.advancedRendering"
+    :on-hide="onModalHide"
+  >
     <template #title>
       <slot name="title" />
     </template>

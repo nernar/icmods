@@ -39,6 +39,8 @@ const top = ref('0px')
 const shown = ref(false)
 
 defineExpose({
+  isShown: () => shown.value,
+  hideMenu: () => hideContextMenu(),
   showMenu: (event, passedItem, passedOptions) => {
     item.value = passedItem
     options.value = passedOptions
@@ -91,23 +93,24 @@ const onEscKeyRelease = (event) => {
 }
 
 const handleClickOutside = (event) => {
+  if (!shown.value) return
   const elements = document.elementsFromPoint(event.clientX, event.clientY)
   if (
     contextMenu.value &&
-    contextMenu.value.$el !== event.target &&
-    !elements.includes(contextMenu.value.$el)
+    !contextMenu.value.contains(event.target) &&
+    !elements.includes(contextMenu.value)
   ) {
     hideContextMenu()
   }
 }
 
 onMounted(() => {
-  window.addEventListener('click', handleClickOutside)
+  window.addEventListener('pointerdown', handleClickOutside, true)
   document.body.addEventListener('keyup', onEscKeyRelease)
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('click', handleClickOutside)
+  window.removeEventListener('pointerdown', handleClickOutside, true)
   document.removeEventListener('keyup', onEscKeyRelease)
 })
 </script>

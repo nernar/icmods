@@ -312,9 +312,9 @@
             </div>
           </div>
         </div>
-        <AdPlaceholder
+        <!-- <AdPlaceholder
           v-if="!auth.user || !isPermission(auth.user.badges, 1 << 0) || flags.showAdsWithPlus"
-        />
+        /> -->
       </div>
     </div>
   </div>

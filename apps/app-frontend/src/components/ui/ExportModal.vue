@@ -2,10 +2,10 @@
 import { XIcon, PlusIcon } from '@icmods/assets'
 import { Button, Checkbox } from '@icmods/ui'
 import { PackageIcon, VersionIcon } from '@/assets/icons'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { export_profile_mrpack, get_pack_export_candidates } from '@/helpers/profile.js'
 import { selectFolder } from '@/helpers/intents'
-import { handleError } from '@/store/notifications.js'
+import { handleError, useNotifications } from '@/store/notifications.js'
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
 
 const props = defineProps({
@@ -18,14 +18,38 @@ const props = defineProps({
 defineExpose({
   show: () => {
     exportModal.value.show()
+    nextTick(resizeDescription)
     initFiles()
   },
 })
 
 const exportModal = ref(null)
+const descriptionInput = ref(null)
 const nameInput = ref(props.instance.name)
 const exportDescription = ref('')
 const versionInput = ref('1.0.0')
+
+const sanitizeDescription = (value) => String(value ?? '').replace(/[\r\n]+/g, ' ')
+
+const resizeDescription = () => {
+  const el = descriptionInput.value
+  if (!el) return
+  el.style.height = 'auto'
+  const computed = window.getComputedStyle(el)
+  const lineHeight = parseFloat(computed.lineHeight) || 24
+  const paddingY = (parseFloat(computed.paddingTop) || 0) + (parseFloat(computed.paddingBottom) || 0)
+  const maxHeight = lineHeight * 3 + paddingY
+  el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`
+  el.style.overflowY = el.scrollHeight > maxHeight ? 'auto' : 'hidden'
+}
+
+const handleDescriptionInput = () => {
+  const sanitized = sanitizeDescription(exportDescription.value)
+  if (sanitized !== exportDescription.value) {
+    exportDescription.value = sanitized
+  }
+  nextTick(resizeDescription)
+}
 const files = ref([])
 const folders = ref([])
 const showingFiles = ref(false)
@@ -34,8 +58,9 @@ const initFiles = async () => {
   const newFolders = new Map()
   const sep = '/'
   files.value = []
-  await get_pack_export_candidates(props.instance.path).then((filePaths) =>
-    filePaths
+  try {
+    const filePaths = await get_pack_export_candidates(props.instance.path)
+    ;(Array.isArray(filePaths) ? filePaths : [])
       .map((folder) => ({
         path: folder,
         name: folder.split(sep).pop(),
@@ -62,18 +87,19 @@ const initFiles = async () => {
         } else {
           files.value.push(pathData)
         }
-      }),
-  )
-  folders.value = [...newFolders.entries()].map(([name, value]) => [
-    {
-      name,
-      showingMore: false,
-    },
-    value,
-  ])
+      })
+    folders.value = [...newFolders.entries()].map(([name, value]) => [
+      {
+        name,
+        showingMore: false,
+      },
+      value,
+    ])
+  } catch (err) {
+    folders.value = []
+    handleError(err)
+  }
 }
-
-await initFiles()
 
 const exportPack = async () => {
   const filesToExport = files.value.filter((file) => file.selected).map((file) => file.path)
@@ -87,15 +113,23 @@ const exportPack = async () => {
 
   const outputPath = await selectFolder()
   if (outputPath) {
-    export_profile_mrpack(
+    exportModal.value.hide()
+    await export_profile_mrpack(
       props.instance.path,
       outputPath + `/${nameInput.value} ${versionInput.value}.mrpack`,
       filesToExport,
       versionInput.value,
-      exportDescription.value,
+      sanitizeDescription(exportDescription.value).trim(),
       nameInput.value,
-    ).catch((err) => handleError(err))
-    exportModal.value.hide()
+    )
+      .then(() => {
+        useNotifications().addNotification({
+          title: 'Modpack exported',
+          text: `${nameInput.value} has been exported successfully.`,
+          type: 'success',
+        })
+      })
+      .catch((err) => handleError(err))
   }
 }
 </script>
@@ -127,8 +161,15 @@ const exportPack = async () => {
         <div class="labeled_input">
           <p>Description</p>
 
-          <div class="textarea-wrapper">
-            <textarea v-model="exportDescription" placeholder="Enter modpack description..." />
+          <div class="textarea-wrapper description-textarea-wrapper">
+            <textarea
+              ref="descriptionInput"
+              v-model="exportDescription"
+              rows="1"
+              placeholder="Enter modpack description..."
+              @keydown.enter.prevent
+              @input="handleDescriptionInput"
+            />
           </div>
         </div>
       </div>
@@ -285,16 +326,16 @@ const exportPack = async () => {
   gap: 1rem;
 }
 
-.textarea-wrapper {
-  // margin-top: 1rem;
-  height: 12rem;
+.description-textarea-wrapper {
+  height: auto;
 
   textarea {
-    max-height: 12rem;
-  }
-
-  .preview {
-    overflow-y: auto;
+    flex: none;
+    min-height: 2.5rem;
+    max-height: 5.5rem;
+    line-height: 1.5rem;
+    border-radius: var(--radius-md);
+    overflow-y: hidden;
   }
 }
 </style>

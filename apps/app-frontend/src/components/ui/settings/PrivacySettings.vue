@@ -9,7 +9,7 @@ watch(settings, async () => await set(settings.value), { deep: true })
 </script>
 
 <template>
-  <div class="flex items-center justify-between gap-4">
+  <!-- <div class="flex items-center justify-between gap-4">
     <div>
       <h2 class="m-0 text-lg font-extrabold text-contrast">Personalized ads</h2>
       <p class="m-0 text-sm">
@@ -27,9 +27,9 @@ watch(settings, async () => await set(settings.value), { deep: true })
         }
       "
     />
-  </div>
+  </div> -->
 
-  <div class="mt-4 flex items-center justify-between gap-4">
+  <div class="flex items-center justify-between gap-4">
     <div>
       <h2 class="m-0 text-lg font-extrabold text-contrast">Telemetry</h2>
       <p class="m-0 text-sm">

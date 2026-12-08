@@ -12,31 +12,44 @@ export default new createRouter({
   routes: [
     {
       path: '/',
-      name: 'Home',
-      component: Pages.Index,
-      meta: {
-        breadcrumb: [{ name: 'Home' }],
+      redirect: '/library',
+    },
+    // {
+    //   path: '/',
+    //   name: 'Home',
+    //   component: Pages.Index,
+    //   meta: {
+    //     breadcrumb: [{ name: 'Home' }],
+    //   },
+    // },
+    {
+      path: '/browse/modpack',
+      beforeEnter: (to) => {
+        if (!to.query.i) {
+          return { path: '/library/discovery', query: to.query }
+        }
       },
+      component: Pages.Browse,
     },
     {
       path: '/browse/:projectType',
-      name: 'Discover content',
+      name: 'Discover mods',
       component: Pages.Browse,
       meta: {
-        breadcrumb: [{ name: 'Discover content' }],
+        breadcrumb: [{ name: 'Discover mods' }],
       },
     },
     {
       path: '/library',
-      name: 'Library',
+      name: 'Modpacks',
       component: Library.Index,
       meta: {
-        breadcrumb: [{ name: 'Library' }],
+        breadcrumb: [{ name: 'Modpacks' }],
       },
       children: [
         {
           path: '',
-          name: 'Overview',
+          name: 'Installed',
           component: Library.Overview,
         },
         {
@@ -50,10 +63,15 @@ export default new createRouter({
           component: Library.Custom,
         },
         {
-          path: 'archived',
-          name: 'Archived',
-          component: Library.Archived,
+          path: 'discovery',
+          name: 'Discovery',
+          component: Library.Discovery,
         },
+        // {
+        //   path: 'archived',
+        //   name: 'Archived',
+        //   component: Library.Archived,
+        // },
       ],
     },
     {

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onErrorCaptured, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import {
   IcmodsIcon,
@@ -17,7 +17,7 @@ import {
 import { Avatar, ButtonStyled, Notifications, OverflowMenu } from '@icmods/ui'
 import { useLoading, useTheming } from '@/store/state'
 import InstanceCreationModal from '@/components/ui/InstanceCreationModal.vue'
-import { get } from '@/helpers/settings'
+import { get, set } from '@/helpers/settings'
 import Breadcrumbs from '@/components/ui/Breadcrumbs.vue'
 import RunningAppBar from '@/components/ui/RunningAppBar.vue'
 import ErrorModal from '@/components/ui/ErrorModal.vue'
@@ -43,8 +43,8 @@ import { get as getCreds, login, logout } from '@/helpers/auth.js'
 import { get_user } from '@/helpers/cache.js'
 import AppSettingsModal from '@/components/ui/modal/AppSettingsModal.vue'
 import dayjs from 'dayjs'
-import PromotionWrapper from '@/components/ui/PromotionWrapper.vue'
-import { init_ads_window, hide_ads_window } from '@/helpers/ads.js'
+// import PromotionWrapper from '@/components/ui/PromotionWrapper.vue'
+import { hide_ads_window } from '@/helpers/ads.js'
 // import FriendsList from '@/components/ui/friends/FriendsList.vue'
 import { openUrl } from '@/helpers/intents'
 import QuickInstanceSwitcher from '@/components/ui/QuickInstanceSwitcher.vue'
@@ -64,11 +64,13 @@ const criticalErrorMessage = ref()
 onMounted(async () => {
   document.querySelector('body').addEventListener('click', handleClick)
   document.querySelector('body').addEventListener('auxclick', handleAuxClick)
+  window.addEventListener('resize', updateScreenSize)
 })
 
 onUnmounted(() => {
   document.querySelector('body').removeEventListener('click', handleClick)
   document.querySelector('body').removeEventListener('auxclick', handleAuxClick)
+  window.removeEventListener('resize', updateScreenSize)
 })
 
 async function setupApp() {
@@ -83,9 +85,13 @@ async function setupApp() {
     toggle_sidebar,
     developer_mode,
     feature_flags,
+    sidebar_hint_shown,
   } = await get()
 
-  if (default_page === 'Library') {
+  sidebarHintShown.value = Boolean(sidebar_hint_shown)
+  sidebarHintLoaded.value = true
+
+  if (route.path === '/' || default_page === 'Modpacks' || default_page === 'Library') {
     await router.push('/library')
   }
 
@@ -122,7 +128,7 @@ async function setupApp() {
     }
   })
 
-  useFetch(`https://api.npoint.io/afbb234aecba3b7af821`, 'news', true).then((res) => {
+  useFetch(`https://cdn.inner-core.org/icmods/news.json`, 'news', true).then((res) => {
     if (res && res.articles) {
       news.value = res.articles
     }
@@ -173,7 +179,7 @@ const credentials = ref()
 async function fetchCredentials() {
   const creds = await getCreds().catch(handleError)
   if (creds && creds.user_id) {
-    creds.user = await get_user(creds.user_id).catch(handleError)
+    creds.user = await get_user(creds.user_id).catch(() => null)
   }
   credentials.value = creds
 }
@@ -196,24 +202,221 @@ const hasPlus = computed(
     (credentials.value.user.badges & MIDAS_BITFLAG) === MIDAS_BITFLAG,
 )
 
-const sidebarToggled = ref(true)
+const isNarrowScreen = ref(typeof window !== 'undefined' ? window.innerWidth <= 960 : false)
+const sidebarToggled = ref(!isNarrowScreen.value)
 
-themeStore.$subscribe(() => {
-  sidebarToggled.value = !themeStore.toggleSidebar
-})
+function updateScreenSize() {
+  const narrow = window.innerWidth <= 960
+  if (narrow !== isNarrowScreen.value) {
+    isNarrowScreen.value = narrow
+    sidebarToggled.value = narrow ? false : !themeStore.toggleSidebar
+  }
+}
+
+watch(
+  () => route.path,
+  () => {
+    if (isNarrowScreen.value) {
+      sidebarToggled.value = false
+    }
+  },
+)
+
+watch(
+  () => themeStore.toggleSidebar,
+  (toggle) => {
+    sidebarToggled.value = isNarrowScreen.value ? false : !toggle
+  },
+)
 
 const forceSidebar = ref(false) // computed(() => route.path.startsWith('/browse') || route.path.startsWith('/project'))
 const sidebarVisible = computed(() => sidebarToggled.value || forceSidebar.value)
+const sidebarHintShown = ref(false)
+const sidebarHintLoaded = ref(false)
+
+const isSearchPage = computed(
+  () =>
+    route.path.startsWith('/browse') ||
+    route.name === 'Discovery' ||
+    route.path === '/library/discovery',
+)
+
+const canShowSidebarButton = computed(
+  () => !forceSidebar.value && (themeStore.toggleSidebar || isNarrowScreen.value),
+)
+
+const showSidebarHint = computed(
+  () =>
+    sidebarHintLoaded.value &&
+    !sidebarHintShown.value &&
+    isSearchPage.value &&
+    canShowSidebarButton.value &&
+    !sidebarVisible.value,
+)
+
+let savingSidebarHint = false
+async function markSidebarHintShown() {
+  if (sidebarHintShown.value || savingSidebarHint) return
+  sidebarHintShown.value = true
+  savingSidebarHint = true
+  try {
+    const current = (await get().catch(() => null)) || {}
+    if (!current.sidebar_hint_shown) {
+      await set({ ...current, sidebar_hint_shown: true })
+    }
+  } catch (err) {
+    handleError(err)
+  } finally {
+    savingSidebarHint = false
+  }
+}
+
+watch(
+  () => [sidebarHintLoaded.value, sidebarVisible.value, isSearchPage.value],
+  ([loaded, visible, onSearch]) => {
+    if (!loaded || sidebarHintShown.value) return
+    if (visible && onSearch) {
+      markSidebarHintShown()
+    }
+  },
+  { immediate: true },
+)
+
+function toggleSidebarFromButton() {
+  const next = !sidebarToggled.value
+  sidebarToggled.value = next
+  if (next) {
+    markSidebarHintShown()
+  }
+}
+
+const sidebarSwipeOffset = ref(0)
+const isSwipingSidebar = ref(false)
+let sidebarPointerId = null
+let sidebarStartX = 0
+let sidebarStartY = 0
+let sidebarStartVisible = false
+let sidebarSuppressClick = false
+
+const sidebarSwipeStyle = computed(() => {
+  if (!isNarrowScreen.value || !isSwipingSidebar.value) return undefined
+  const translate = sidebarStartVisible
+    ? `${sidebarSwipeOffset.value}px`
+    : `calc(100% + ${sidebarSwipeOffset.value}px)`
+  return {
+    transform: `translateX(${translate})`,
+    transition: 'none',
+  }
+})
+
+function hasHorizontalScrollAncestor(target, root) {
+  let el = target
+  while (el && el !== root) {
+    const style = window.getComputedStyle(el)
+    if (
+      (style.overflowX === 'auto' || style.overflowX === 'scroll') &&
+      el.scrollWidth > el.clientWidth + 2
+    ) {
+      return true
+    }
+    el = el.parentElement
+  }
+  return false
+}
+
+function resetSidebarSwipe() {
+  sidebarPointerId = null
+  isSwipingSidebar.value = false
+  sidebarSwipeOffset.value = 0
+}
+
+function onSidebarPointerDown(e) {
+  if (!isNarrowScreen.value) return
+  if (e.button !== undefined && e.button !== 0) return
+  const target = e.target instanceof Element ? e.target : null
+  if (
+    target?.closest('input, textarea, select, [role="slider"], .no-sidebar-swipe') ||
+    hasHorizontalScrollAncestor(target, e.currentTarget)
+  ) {
+    return
+  }
+  sidebarPointerId = e.pointerId
+  sidebarStartX = e.clientX
+  sidebarStartY = e.clientY
+  sidebarStartVisible = sidebarVisible.value
+  isSwipingSidebar.value = false
+  sidebarSwipeOffset.value = 0
+}
+
+function onSidebarPointerMove(e) {
+  if (sidebarPointerId === null || e.pointerId !== sidebarPointerId) return
+  const dx = e.clientX - sidebarStartX
+  const dy = e.clientY - sidebarStartY
+  if (!isSwipingSidebar.value) {
+    if (Math.abs(dy) > 16 && Math.abs(dy) > Math.abs(dx)) {
+      resetSidebarSwipe()
+      return
+    }
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      const validDirection = sidebarStartVisible ? dx > 0 : dx < 0
+      if (!validDirection) {
+        resetSidebarSwipe()
+        return
+      }
+      isSwipingSidebar.value = true
+    }
+  }
+  if (isSwipingSidebar.value) {
+    const drawerWidth = Math.min(270, window.innerWidth * 0.85)
+    sidebarSwipeOffset.value = sidebarStartVisible
+      ? Math.min(drawerWidth, Math.max(0, dx))
+      : Math.max(-drawerWidth, Math.min(0, dx))
+  }
+}
+
+function onSidebarPointerUp(e) {
+  if (sidebarPointerId === null || e.pointerId !== sidebarPointerId) return
+  const dx = e.clientX - sidebarStartX
+  const dy = e.clientY - sidebarStartY
+  const wasSwiping = isSwipingSidebar.value
+  const drawerWidth = Math.min(270, window.innerWidth * 0.85)
+  const threshold = Math.min(64, drawerWidth * 0.28)
+  const completed =
+    wasSwiping && Math.abs(dx) > threshold && Math.abs(dx) > Math.abs(dy) * 1.15
+  resetSidebarSwipe()
+  if (wasSwiping) {
+    sidebarSuppressClick = true
+    setTimeout(() => {
+      sidebarSuppressClick = false
+    }, 0)
+  }
+  if (completed) {
+    const next = !sidebarStartVisible
+    sidebarToggled.value = next
+    if (next) {
+      markSidebarHintShown()
+    }
+  }
+}
+
+function onAppContentsClickCapture(e) {
+  if (sidebarSuppressClick) {
+    sidebarSuppressClick = false
+    e.preventDefault()
+    e.stopPropagation()
+  }
+}
 const showAd = computed(() => !(!sidebarVisible.value || hasPlus.value))
 
 watch(
   showAd,
   () => {
-    if (!showAd.value) {
-      hide_ads_window(true)
-    } else {
-      init_ads_window(true)
-    }
+    hide_ads_window(true)
+    // if (!showAd.value) {
+    //   hide_ads_window(true)
+    // } else {
+    //   init_ads_window(true)
+    // }
   },
   { immediate: true },
 )
@@ -260,9 +463,12 @@ function handleClick(e) {
   while (target != null) {
     if (target.matches('a')) {
       if (
+        !e.defaultPrevented &&
         target.href &&
         ['http://', 'https://', 'mailto:', 'tel:'].some((v) => target.href.startsWith(v)) &&
         !target.classList.contains('router-link-active') &&
+        !target.href.startsWith(window.location.origin) &&
+        !target.href.startsWith('https://icmods.app') &&
         !target.href.startsWith('http://localhost')
       ) {
         openUrl(target.href).catch(handleError)
@@ -273,6 +479,12 @@ function handleClick(e) {
     target = target.parentElement
   }
 }
+
+onErrorCaptured((err) => {
+  loading.stopLoading()
+  handleError(err)
+  return false
+})
 
 function handleAuxClick(e) {
   // disables middle click -> new tab
@@ -296,25 +508,22 @@ function handleAuxClick(e) {
     <Suspense>
       <AppSettingsModal ref="settingsModal" />
     </Suspense>
-    <Suspense>
-      <InstanceCreationModal ref="installationModal" />
-    </Suspense>
     <div
-      class="app-grid-navbar bg-bg-raised min-h-0 flex flex-col p-[0.5rem] pt-0 gap-[0.375rem] w-[--left-bar-width]"
+      class="app-grid-navbar bg-bg-raised min-h-0 flex flex-col p-[0.5rem] pt-0 gap-[0.375rem] w-[--left-bar-width] overflow-y-auto overflow-x-hidden"
     >
-      <NavButton v-tooltip.right="'Home'" to="/">
+      <!-- <NavButton v-tooltip.right="'Home'" to="/">
         <HomeIcon />
-      </NavButton>
+      </NavButton> -->
       <NavButton
-        v-tooltip.right="'Discover content'"
-        to="/browse/modpack"
+        v-tooltip.right="'Discover mods'"
+        to="/browse/mod"
         :is-primary="() => route.path.startsWith('/browse') && !route.query.i"
         :is-subpage="(route) => route.path.startsWith('/project') && !route.query.i"
       >
         <CompassIcon />
       </NavButton>
       <NavButton
-        v-tooltip.right="'Library'"
+        v-tooltip.right="'Modpacks'"
         to="/library"
         :is-subpage="
           () =>
@@ -325,30 +534,32 @@ function handleAuxClick(e) {
       >
         <LibraryIcon />
       </NavButton>
-      <div class="h-px w-6 mx-auto my-2 bg-button-bg"></div>
+      <div class="h-px w-6 mx-auto my-2 bg-button-bg shrink-0"></div>
       <suspense>
         <QuickInstanceSwitcher />
       </suspense>
-      <NavButton
+      <!-- <NavButton
         v-tooltip.right="'Create new modpack'"
         :to="() => $refs.installationModal.show()"
       >
         <PlusIcon />
-      </NavButton>
+      </NavButton> -->
     </div>
     <div data-icmods-drag-region class="app-grid-statusbar bg-bg-raised h-[--top-bar-height] flex">
       <div data-icmods-drag-region class="flex p-3">
         <IcmodsIcon class="h-full w-auto text-contrast pointer-events-none" />
         <div class="flex items-center gap-1 ml-3">
           <button
-            class="cursor-pointer p-0 m-0 border-none outline-none bg-button-bg rounded-full flex items-center justify-center w-6 h-6 hover:brightness-75 transition-all"
-            @click="router.back()"
+            class="cursor-pointer p-0 m-0 border-none outline-none bg-button-bg rounded-full flex items-center justify-center w-6 h-6 [@media(hover:hover)]:hover:brightness-75 active:brightness-75 transition-all"
+            @mousedown.prevent
+            @click="(e) => { e.currentTarget?.blur(); router.back() }"
           >
             <LeftArrowIcon />
           </button>
           <button
-            class="cursor-pointer p-0 m-0 border-none outline-none bg-button-bg rounded-full flex items-center justify-center w-6 h-6 hover:brightness-75 transition-all"
-            @click="router.forward()"
+            class="cursor-pointer p-0 m-0 border-none outline-none bg-button-bg rounded-full flex items-center justify-center w-6 h-6 [@media(hover:hover)]:hover:brightness-75 active:brightness-75 transition-all"
+            @mousedown.prevent
+            @click="(e) => { e.currentTarget?.blur(); router.forward() }"
           >
             <RightArrowIcon />
           </button>
@@ -356,19 +567,30 @@ function handleAuxClick(e) {
         <Breadcrumbs class="pt-[2px]" />
       </div>
       <section class="flex ml-auto items-center">
-        <ButtonStyled
-          v-if="!forceSidebar && themeStore.toggleSidebar"
-          :type="sidebarToggled ? 'standard' : 'transparent'"
-          circular
-        >
-          <button
-            class="mr-3 transition-transform"
-            :class="{ 'rotate-180': !sidebarToggled }"
-            @click="sidebarToggled = !sidebarToggled"
+        <div v-if="canShowSidebarButton" class="relative flex items-center mr-3">
+          <ButtonStyled
+            :type="sidebarToggled ? 'standard' : 'transparent'"
+            circular
           >
-            <RightArrowIcon />
-          </button>
-        </ButtonStyled>
+            <button
+              class="transition-transform"
+              :class="{ 'rotate-180': !sidebarToggled }"
+              @mousedown.prevent
+              @click="(e) => { e.currentTarget?.blur(); toggleSidebarFromButton() }"
+            >
+              <RightArrowIcon />
+            </button>
+          </ButtonStyled>
+          <div
+            v-if="showSidebarHint"
+            class="sidebar-hint-tooltip"
+            role="tooltip"
+            @click="toggleSidebarFromButton"
+          >
+            <div class="sidebar-hint-arrow" />
+            Hey, click here to access search filters!
+          </div>
+        </div>
         <ButtonStyled v-if="updateAvailable" type="standard" circular>
           <button v-tooltip="'Install update'" class="mr-3" @click="() => restartApp()">
             <DownloadIcon />
@@ -379,7 +601,7 @@ function handleAuxClick(e) {
             <SettingsIcon />
           </button>
         </ButtonStyled>
-        <ButtonStyled v-if="credentials" type="transparent" circular>
+        <!-- <ButtonStyled v-if="credentials && credentials.user" type="transparent" circular>
           <OverflowMenu
             :options="[
               {
@@ -399,12 +621,27 @@ function handleAuxClick(e) {
             <template #sign-out> <LogOutIcon /> Sign out </template>
           </OverflowMenu>
         </ButtonStyled>
+        <ButtonStyled v-else-if="credentials" type="transparent" circular>
+          <OverflowMenu
+            :options="[
+              {
+                id: 'sign-out',
+                action: () => logOut(),
+                color: 'danger',
+              },
+            ]"
+            direction="left"
+          >
+            <Avatar alt="Account" size="32px" circle />
+            <template #sign-out> <LogOutIcon /> Sign out </template>
+          </OverflowMenu>
+        </ButtonStyled>
         <ButtonStyled v-else type="transparent" circular>
           <button v-tooltip="'Sign in'" class="mr-3" @click="() => signIn()">
             <LogInIcon />
           </button>
           <template #label>Sign in</template>
-        </ButtonStyled>
+        </ButtonStyled> -->
         <div class="flex mr-3">
           <Suspense>
             <RunningAppBar />
@@ -417,6 +654,11 @@ function handleAuxClick(e) {
     v-if="stateInitialized"
     class="app-contents experimental-styles-within"
     :class="{ 'sidebar-enabled': sidebarVisible }"
+    @click.capture="onAppContentsClickCapture"
+    @pointerdown="onSidebarPointerDown"
+    @pointermove="onSidebarPointerMove"
+    @pointerup="onSidebarPointerUp"
+    @pointercancel="resetSidebarSwipe"
   >
     <div class="app-viewport flex-grow router-view">
       <div
@@ -451,13 +693,16 @@ function handleAuxClick(e) {
       </RouterView>
     </div>
     <div
-      class="app-sidebar mt-px shrink-0 flex flex-col border-0 border-l-[1px] border-[--brand-gradient-border] border-solid overflow-auto"
-      :class="{ 'has-plus': hasPlus }"
+      v-if="isNarrowScreen"
+      class="sidebar-backdrop"
+      :class="{ shown: sidebarVisible, 'no-blur': !themeStore.advancedRendering }"
+      @click="sidebarToggled = false"
+    />
+    <div
+      class="app-sidebar has-plus shrink-0 flex flex-col border-0 border-l-[1px] border-[--brand-gradient-border] border-solid overflow-auto"
+      :style="sidebarSwipeStyle"
     >
-      <div
-        class="app-sidebar-scrollable flex-grow shrink overflow-y-auto relative"
-        :class="{ 'pb-12': !hasPlus }"
-      >
+      <div class="app-sidebar-scrollable flex-grow shrink overflow-y-auto relative">
         <div id="sidebar-teleport-target" class="sidebar-teleport-content"></div>
         <div class="sidebar-default-content" :class="{ 'sidebar-enabled': sidebarVisible }">
           <!-- div class="p-4 border-0 border-b-[1px] border-[--brand-gradient-border] border-solid">
@@ -496,9 +741,9 @@ function handleAuxClick(e) {
           </div>
         </div>
       </div>
-      <template v-if="showAd">
+      <!-- <template v-if="showAd">
         <PromotionWrapper />
-      </template>
+      </template> -->
     </div>
     <div class="view">
       <div v-if="criticalErrorMessage" class="critical-error-banner" data-icmods-drag-region>
@@ -520,7 +765,7 @@ function handleAuxClick(e) {
 .app-contents {
   --top-bar-height: 3rem;
   --left-bar-width: 4rem;
-  --right-bar-width: 260px;
+  --right-bar-width: 270px;
 }
 
 .app-grid-layout {
@@ -536,10 +781,19 @@ function handleAuxClick(e) {
 
 .app-grid-navbar {
   grid-area: nav;
+  position: relative;
+  z-index: 20;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .app-grid-statusbar {
   grid-area: status;
+  position: relative;
+  z-index: 20;
 }
 
 .app-contents {
@@ -558,7 +812,7 @@ function handleAuxClick(e) {
   // transition: grid-template-columns 0.4s ease-in-out;
 
   &.sidebar-enabled {
-    grid-template-columns: 1fr 260px;
+    grid-template-columns: 1fr 270px;
   }
 }
 
@@ -569,7 +823,7 @@ function handleAuxClick(e) {
 
 .app-sidebar {
   overflow: visible;
-  width: 260px;
+  width: 270px;
   position: relative;
   height: calc(100vh - var(--top-bar-height));
   background: var(--brand-gradient-bg);
@@ -628,6 +882,71 @@ function handleAuxClick(e) {
   pointer-events: none;
 }
 
+.sidebar-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(18, 32, 40, 0.52) 0%, rgba(14, 21, 26, 0.95) 100%);
+  transition: all 0.2s ease-out;
+
+  @media (prefers-reduced-motion) {
+    transition: none !important;
+  }
+
+  &.shown {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    backdrop-filter: blur(5px);
+  }
+
+  &.no-blur {
+    backdrop-filter: none;
+    filter: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .app-contents {
+    --right-bar-width: 0px;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    touch-action: pan-y;
+
+    &.sidebar-enabled {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .app-sidebar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 15;
+    width: min(270px, 85vw);
+    height: 100%;
+    background: var(--color-raised-bg);
+    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.25);
+    transform: translateX(100%);
+    pointer-events: none;
+    transition: transform 0.2s ease-out;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+
+  .app-contents.sidebar-enabled .app-sidebar {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+}
+
 .sidebar-teleport-content {
   display: contents;
 }
@@ -638,6 +957,34 @@ function handleAuxClick(e) {
 
 .sidebar-teleport-content:empty + .sidebar-default-content.sidebar-enabled {
   display: contents;
+}
+
+.sidebar-hint-tooltip {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: -0.25rem;
+  z-index: 50;
+  width: max-content;
+  max-width: min(19rem, calc(100vw - 2rem));
+  background: var(--color-tooltip-bg);
+  color: var(--color-tooltip-text);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
+  cursor: pointer;
+}
+
+.sidebar-hint-arrow {
+  position: absolute;
+  top: -5px;
+  right: calc(1.125rem + 0.25rem - 5px);
+  width: 10px;
+  height: 10px;
+  background: var(--color-tooltip-bg);
+  transform: rotate(45deg);
 }
 </style>
 <style>

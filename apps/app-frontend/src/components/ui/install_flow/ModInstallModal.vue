@@ -1,6 +1,7 @@
 <script setup>
 import {
   DownloadIcon,
+  MinusIcon,
   PlusIcon,
   UploadIcon,
   XIcon,
@@ -20,7 +21,7 @@ import { selectFile } from '@/helpers/intents'
 import { installVersionDependencies } from '@/store/install.js'
 import { handleError } from '@/store/notifications.js'
 import { useRouter } from 'vue-router'
-import { pathToUrl } from '@/helpers/utils'
+import { getInstanceSlug, pathToUrl } from '@/helpers/utils'
 import { trackEvent } from '@/helpers/analytics'
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
 
@@ -48,11 +49,12 @@ const shownProfiles = computed(() =>
       return profile.name.toLowerCase().includes(searchFilter.value.toLowerCase())
     })
     .filter((profile) => {
-      const loaders = versions.value.flatMap((v) => v.loaders)
+      const safeVersions = Array.isArray(versions.value) ? versions.value : []
+      const loaders = safeVersions.flatMap((v) => v.loaders ?? [])
 
       return (
-        versions.value.flatMap((v) => v.game_versions).includes(profile.game_version) &&
-        (project.value.project_type === 'mod'
+        safeVersions.flatMap((v) => v.game_versions ?? []).includes(profile.game_version) &&
+        (project.value?.project_type === 'mod'
           ? loaders.includes(profile.loader) || loaders.includes('minecraft')
           : true)
       )
@@ -74,30 +76,36 @@ defineExpose({
     gameVersion.value = null
     loader.value = null
 
-    onInstall.value = callback
+    onInstall.value = callback ?? (() => {})
 
-    const profilesVal = await list().catch(handleError)
-    for (const profile of profilesVal) {
-      profile.installing = false
-      profile.installedMod = await check_installed(profile.path, project.value.id).catch(
-        handleError,
-      )
+    try {
+      const profilesVal = (await list().catch(handleError)) ?? []
+      for (const profile of profilesVal) {
+        profile.installing = false
+        profile.installedMod = await check_installed(profile.path, project.value.id).catch(
+          handleError,
+        )
+      }
+      profiles.value = profilesVal
+
+      installModal.value.show()
+
+      trackEvent('ProjectInstallStart', { source: 'ProjectInstallModal' })
+    } catch (err) {
+      handleError(err)
+      onInstall.value(null)
     }
-    profiles.value = profilesVal
-
-    installModal.value.show()
-
-    trackEvent('ProjectInstallStart', { source: 'ProjectInstallModal' })
   },
 })
 
 async function install(instance) {
   instance.installing = true
-  const version = versions.value.find((v) => {
+  const safeVersions = Array.isArray(versions.value) ? versions.value : []
+  const version = safeVersions.find((v) => {
     return (
-      v.game_versions.includes(instance.game_version) &&
-      (project.value.project_type === 'mod'
-        ? v.loaders.includes(instance.loader) || v.loaders.includes('minecraft')
+      (v.game_versions ?? []).includes(instance.game_version) &&
+      (project.value?.project_type === 'mod'
+        ? (v.loaders ?? []).includes(instance.loader) || (v.loaders ?? []).includes('minecraft')
         : true)
     )
   })
@@ -108,23 +116,28 @@ async function install(instance) {
     return
   }
 
-  await installMod(instance.path, version.id).catch(handleError)
-  await installVersionDependencies(instance, version)
+  try {
+    await installMod(instance.path, version.id)
+    await installVersionDependencies(instance, version)
 
-  instance.installedMod = true
-  instance.installing = false
+    instance.installedMod = true
 
-  trackEvent('ProjectInstall', {
-    loader: instance.loader,
-    game_version: instance.game_version,
-    id: project.value.id,
-    version_id: version.id,
-    project_type: project.value.project_type,
-    title: project.value.title,
-    source: 'ProjectInstallModal',
-  })
+    trackEvent('ProjectInstall', {
+      loader: instance.loader,
+      game_version: instance.game_version,
+      id: project.value.id,
+      version_id: version.id,
+      project_type: project.value.project_type,
+      title: project.value.title,
+      source: 'ProjectInstallModal',
+    })
 
-  onInstall.value(version.id)
+    onInstall.value(version.id)
+  } catch (err) {
+    handleError(err)
+  } finally {
+    instance.installing = false
+  }
 }
 
 const toggleCreation = () => {
@@ -142,6 +155,7 @@ const toggleCreation = () => {
 
 const upload_icon = async () => {
   const res = await selectFile(false, ['png', 'jpeg'])
+  if (!res) return
   icon.value = res.path ?? res
 
   if (!icon.value) return
@@ -171,7 +185,7 @@ const createInstance = async () => {
 
   await installMod(id, versions.value[0].id).catch(handleError)
 
-  await router.push(`/instance/${encodeURIComponent(id)}/`)
+  await router.push(`/instance/${encodeURIComponent(getInstanceSlug(id))}/`)
 
   const instance = await get(id, true)
   await installVersionDependencies(instance, versions.value[0])
@@ -213,10 +227,13 @@ const createInstance = async () => {
         placeholder="Search for an modpack"
       />
       <div class="profiles" :class="{ 'hide-creation': !showCreation }">
+        <div v-if="shownProfiles.length === 0" class="p-3 text-secondary text-sm">
+          No compatible modpacks found. Create a new modpack below to install this project.
+        </div>
         <div v-for="profile in shownProfiles" :key="profile.name" class="option">
           <router-link
             class="btn btn-transparent profile-button"
-            :to="`/instance/${encodeURIComponent(profile.path)}`"
+            :to="`/instance/${encodeURIComponent(getInstanceSlug(profile.path))}`"
             @click="installModal.hide()"
           >
             <Avatar
@@ -272,16 +289,22 @@ const createInstance = async () => {
               placeholder="Name"
               class="creation-input"
             />
-            <Button :disabled="creatingInstance === true || !name" @click="createInstance()">
+            <Button
+              v-tooltip="creatingInstance ? 'Creating...' : 'Create'"
+              icon-only
+              color="primary"
+              :disabled="creatingInstance === true || !name"
+              @click="createInstance()"
+            >
               <RightArrowIcon />
-              {{ creatingInstance ? 'Creating...' : 'Create' }}
             </Button>
           </div>
         </div>
       </Card>
       <div class="input-group push-right">
         <Button :color="showCreation ? '' : 'primary'" @click="toggleCreation()">
-          <PlusIcon />
+          <MinusIcon v-if="showCreation" />
+          <PlusIcon v-else />
           {{ showCreation ? 'Hide New Modpack' : 'Create new modpack' }}
         </Button>
         <Button @click="installModal.hide()">Cancel</Button>
@@ -301,8 +324,8 @@ const createInstance = async () => {
 
 .creation-container {
   display: flex;
-  flex-direction: row;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .creation-icon {
@@ -310,7 +333,6 @@ const createInstance = async () => {
   flex-direction: row;
   gap: 1rem;
   align-items: center;
-  flex-grow: 1;
 
   .creation-icon__description {
     display: flex;
@@ -320,27 +342,20 @@ const createInstance = async () => {
 }
 
 .creation-input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
 }
 
 .no-wrap {
   white-space: nowrap;
 }
 
-.creation-dropdown {
-  width: min-content !important;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
 .creation-settings {
   width: 100%;
-  margin-left: 0.5rem;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
   gap: 0.5rem;
-  justify-content: center;
 }
 
 .modal-body {
@@ -372,12 +387,6 @@ const createInstance = async () => {
 
   img {
     margin-right: 0.5rem;
-  }
-
-  .name {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
   }
 
   .profile-button {

@@ -7,6 +7,9 @@ import { get, set } from '@/helpers/settings'
 const themeStore = useTheming()
 
 const settings = ref(await get())
+if (!settings.value.feature_flags) {
+  settings.value.feature_flags = {}
+}
 const options = ref(['project_background', 'page_path'])
 
 function getStoreValue(key: string) {
@@ -15,6 +18,7 @@ function getStoreValue(key: string) {
 
 function setStoreValue(key: string, value: boolean) {
   themeStore.featureFlags[key] = value
+  settings.value.feature_flags = settings.value.feature_flags || {}
   settings.value.feature_flags[key] = value
 }
 
@@ -35,7 +39,7 @@ watch(
     </div>
 
     <Toggle
-      id="advanced-rendering"
+      :id="`feature-flag-${option}`"
       :model-value="getStoreValue(option)"
       :checked="getStoreValue(option)"
       @update:model-value="() => setStoreValue(option, !themeStore.featureFlags[option])"

@@ -1,3 +1,13 @@
+// Standardized Brand Colors (Cyan & Orange)
+$brand-cyan-light: #1aa6b7;
+$brand-cyan-dark: #88fefe;
+$brand-cyan-dark-accent: #1dbed2;
+
+$brand-orange-light: #e08325;
+$brand-orange-dark: #ffa347;
+$brand-orange-vibrant: #fc8b11;
+$brand-orange-soft: #ffddb8;
+
 html {
   @extend .dark-mode;
   --dark-color-text: #b0bac5;
@@ -56,9 +66,9 @@ html {
   --color-text-inverted: var(--color-bg);
   --color-bg-inverted: var(--color-text);
 
-  --color-brand: #1aa6b7;
-  --color-brand-highlight: rgba(26, 167, 183, 0.25);
-  --color-brand-shadow: rgba(26, 167, 183, 0.7);
+  --color-brand: #{$brand-cyan-light};
+  --color-brand-highlight: #{rgba($brand-cyan-light, 0.25)};
+  --color-brand-shadow: #{rgba($brand-cyan-light, 0.7)};
   --color-brand-inverted: #ffffff;
 
   --tab-underline-hovered: #e2e8f0;
@@ -160,7 +170,7 @@ html {
   --landing-blue-label-bg: rgba(0, 177, 216, 0.15);
   --landing-green-label: #00a936;
   --landing-green-label-bg: rgba(0, 216, 69, 0.15);
-  --landing-orange-label: #fc8b11;
+  --landing-orange-label: #{$brand-orange-vibrant};
   --landing-orange-label-bg: rgba(252, 139, 17, 0.15);
 
   --landing-raw-bg: #fff;
@@ -184,9 +194,9 @@ html {
   --color-text-inverted: var(--color-bg);
   --color-bg-inverted: var(--color-text);
 
-  --color-brand: #88fefe;
-  --color-brand-highlight: rgba(29, 190, 210, 0.25);
-  --color-brand-shadow: rgba(29, 190, 210, 0.7);
+  --color-brand: #{$brand-cyan-dark};
+  --color-brand-highlight: #{rgba($brand-cyan-dark-accent, 0.25)};
+  --color-brand-shadow: #{rgba($brand-cyan-dark-accent, 0.7)};
   --color-brand-inverted: #000;
 
   --tab-underline-hovered: #414146;
@@ -283,7 +293,7 @@ html {
   --landing-blue-label-bg: rgba(0, 177, 216, 0.15);
   --landing-green-label: #00d845;
   --landing-green-label-bg: rgba(0, 216, 69, 0.15);
-  --landing-orange-label: #fc8b11;
+  --landing-orange-label: #{$brand-orange-vibrant};
   --landing-orange-label-bg: rgba(252, 139, 17, 0.15);
 
   --landing-raw-bg: #000;

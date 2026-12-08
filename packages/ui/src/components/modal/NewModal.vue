@@ -1,6 +1,7 @@
 <template>
-  <div
-    v-if="open"
+  <Teleport to="body">
+    <div
+      v-if="open"
     :style="`${mouseX !== -1 ? `--_mouse-x: ${mouseX};` : ''} ${mouseY !== -1 ? `--_mouse-y: ${mouseY};` : ''}`"
   >
     <div
@@ -21,10 +22,9 @@
     <div class="modal-container experimental-styles-within" :class="{ shown: visible }">
       <div class="modal-body flex flex-col bg-bg-raised rounded-2xl">
         <div
-          data-icmods-drag-region
-          class="grid grid-cols-[auto_min-content] items-center gap-12 p-6 py-3 border-solid border-0 border-b-[1px] border-divider max-w-full"
+          class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-6 py-3 border-solid border-0 border-b-[1px] border-divider max-w-full"
         >
-          <div class="flex text-wrap break-words items-center gap-3 min-w-0">
+          <div data-icmods-drag-region class="flex text-wrap break-words items-center gap-3 min-w-0">
             <slot name="title">
               <span v-if="header" class="text-lg font-extrabold text-contrast">
                 {{ header }}
@@ -32,7 +32,13 @@
             </slot>
           </div>
           <ButtonStyled v-if="closable" circular>
-            <button v-tooltip="'Close'" aria-label="Close" @click="hide">
+            <button
+              v-tooltip="'Close'"
+              type="button"
+              aria-label="Close"
+              class="relative z-10 shrink-0"
+              @click.stop="() => hide()"
+            >
               <XIcon aria-hidden="true" />
             </button>
           </ButtonStyled>
@@ -43,7 +49,8 @@
       </div>
     </div>
   </div>
-  <div v-else></div>
+    <div v-else></div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -64,7 +71,6 @@ const props = withDefaults(
     onShow?: () => void
   }>(),
   {
-    type: true,
     closable: true,
     danger: false,
     closeOnClickOutside: true,
@@ -109,15 +115,20 @@ function show(event?: MouseEvent) {
 }
 
 function hide() {
-  props.onHide()
-  visible.value = false
-  document.body.style.overflow = ''
-  document.body.style.paddingRight = ''
-  window.removeEventListener('mousedown', updateMousePosition)
-  window.removeEventListener('keydown', handleKeyDown)
-  setTimeout(() => {
-    open.value = false
-  }, 300)
+  try {
+    props.onHide()
+  } catch (err) {
+    console.error('Error in modal onHide callback:', err)
+  } finally {
+    visible.value = false
+    document.body.style.overflow = ''
+    document.body.style.paddingRight = ''
+    window.removeEventListener('mousedown', updateMousePosition)
+    window.removeEventListener('keydown', handleKeyDown)
+    setTimeout(() => {
+      open.value = false
+    }, 300)
+  }
 }
 
 defineExpose({
@@ -150,7 +161,7 @@ function handleKeyDown(event: KeyboardEvent) {
   left: 0;
   width: 100%;
   height: 100px;
-  z-index: 20;
+  z-index: 40;
 
   &.shown {
     opacity: 1;
@@ -161,10 +172,10 @@ function handleKeyDown(event: KeyboardEvent) {
 .modal-overlay {
   position: fixed;
   inset: -5rem;
-  z-index: 19;
+  z-index: 39;
   opacity: 0;
   transition: all 0.2s ease-out;
-  background: linear-gradient(to bottom, rgba(29, 48, 43, 0.52) 0%, rgba(14, 21, 26, 0.95) 100%);
+  background: linear-gradient(to bottom, rgba(18, 32, 40, 0.52) 0%, rgba(14, 21, 26, 0.95) 100%);
   //transform: translate(
   //    calc((-50vw + var(--_mouse-x, 50vw) * 1px) / 2),
   //    calc((-50vh + var(--_mouse-y, 50vh) * 1px) / 2)
@@ -202,7 +213,7 @@ function handleKeyDown(event: KeyboardEvent) {
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 21;
+  z-index: 41;
   visibility: hidden;
   pointer-events: none;
   transform: translate(

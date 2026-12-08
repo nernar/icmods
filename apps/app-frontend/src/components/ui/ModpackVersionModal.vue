@@ -6,6 +6,7 @@ import { update_managed_modrinth_version } from '@/helpers/profile'
 import { releaseColor } from '@/helpers/utils'
 import { SwapIcon } from '@/assets/icons/index.js'
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
+import { handleError, useNotifications } from '@/store/notifications.js'
 
 const props = defineProps({
   versions: {
@@ -38,9 +39,19 @@ const inProgress = ref(false)
 const switchVersion = async (versionId) => {
   modpackVersionModal.value.hide()
   inProgress.value = true
-  await update_managed_modrinth_version(props.instance.path, versionId)
-  inProgress.value = false
-  emit('finish-install')
+  try {
+    await update_managed_modrinth_version(props.instance.path, versionId)
+    useNotifications().addNotification({
+      title: 'Modpack updated',
+      text: `${props.instance.name} version has been updated.`,
+      type: 'success',
+    })
+  } catch (err) {
+    handleError(err)
+  } finally {
+    inProgress.value = false
+    emit('finish-install')
+  }
 }
 
 const onHide = () => {

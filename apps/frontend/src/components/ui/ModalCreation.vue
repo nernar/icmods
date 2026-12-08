@@ -85,6 +85,7 @@
 
 <script setup>
 import { NewModal, ButtonStyled, DropdownSelect } from "@icmods/ui";
+import { slugify } from "@icmods/utils";
 import { XIcon, PlusIcon } from "@icmods/assets";
 
 const router = useRouter();
@@ -204,12 +205,7 @@ defineExpose({
 
 function updatedName() {
   if (!manualSlug.value) {
-    slug.value = name.value
-      .trim()
-      .toLowerCase()
-      .replaceAll(" ", "-")
-      .replaceAll(/[^a-zA-Z0-9!@$()`.+,_"-]/g, "")
-      .replaceAll(/--+/gm, "-");
+    slug.value = slugify(name.value);
   }
 }
 </script>

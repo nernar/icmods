@@ -26,7 +26,7 @@ import { showProfileInFolder } from '@/helpers/intents'
 import { trackEvent } from '@/helpers/analytics'
 import { handleSevereError } from '@/store/error.js'
 import { install as installVersion } from '@/store/install.js'
-import { openUrl } from '@/helpers/intents'
+import { getInstanceSlug } from '@/helpers/utils.js'
 
 const router = useRouter()
 
@@ -137,7 +137,7 @@ const handleOptionsClick = async (args) => {
       break
     case 'edit':
       await router.push({
-        path: `/instance/${encodeURIComponent(args.item.path)}/`,
+        path: `/instance/${encodeURIComponent(getInstanceSlug(args.item.path))}/`,
       })
       break
     case 'duplicate':

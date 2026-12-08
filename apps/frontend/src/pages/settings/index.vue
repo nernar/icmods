@@ -373,7 +373,9 @@ function disableDeveloperMode() {
 }
 
 const listTypes = computed(() => {
-  const types = tags.value.projectTypes.map((type) => {
+  const types = tags.value.projectTypes
+    .filter((type) => type.id !== "server")
+    .map((type) => {
     return {
       id: type.id as DisplayLocation,
       name: formatProjectType(type.id) + "s",

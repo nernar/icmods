@@ -1,8 +1,9 @@
 <template>
-  <div
-    v-if="!isProjectRoute"
-    class="p-6 pr-2 pb-4"
-  >
+  <div v-if="loadingInstance && !instance" class="flex items-center justify-center py-12">
+    <AnimatedLogo />
+  </div>
+  <template v-else-if="instance">
+    <div v-if="!isProjectRoute" class="p-6 pr-2 pb-0">
     <ExportModal ref="exportModal" :instance="instance" />
     <InstanceSettingsModal ref="settingsModal" :instance="instance" :offline="offline" />
     <ContentPageHeader>
@@ -12,10 +13,13 @@
       <template #title>
         {{ instance.name }}
       </template>
-      <template #summary v-if="instance.description && instance.description.length > 0">
-        {{ instance.description }}
+      <template v-if="instance.author" #title-suffix>
+        <span class="text-secondary">by {{ instance.author }}</span>
       </template>
-      <template #stats>
+      <template #summary v-if="instanceDescription">
+        {{ instanceDescription }}
+      </template>
+      <!-- <template #stats>
         <div class="flex items-center gap-2 font-semibold">
           <TimerIcon class="h-6 w-6 text-secondary" />
           <template v-if="timePlayed > 0">
@@ -23,11 +27,11 @@
           </template>
           <template v-else> Never played </template>
         </div>
-      </template>
+      </template> -->
       <template #actions>
         <div class="flex gap-2">
           <ButtonStyled
-            v-if="instance.install_stage.includes('installing')"
+            v-if="instance.install_stage?.includes('installing')"
             color="brand"
             size="large"
           >
@@ -85,7 +89,7 @@
                 {
                   id: 'copy-path',
                   action: async () => {
-                    const fullPath = await get_full_path(instance.value.path)
+                    const fullPath = await get_full_path(instance.path)
                     await navigator.clipboard.writeText(fullPath)
                   },
                 },
@@ -103,7 +107,7 @@
       </template>
     </ContentPageHeader>
   </div>
-  <div v-if="!isProjectRoute" class="px-6">
+  <div v-if="!isProjectRoute && tabs.filter((x) => x.shown !== false).length > 1" class="px-6 pt-4">
     <NavTabs :links="tabs" />
   </div>
   <div class="p-6 pt-4">
@@ -118,7 +122,8 @@
             :is="Component"
             :instance="instance"
             :projects="projects"
-            :set-projects="(newProjects) => projects = newProjects"
+            :loading-projects="loadingProjects"
+            :set-projects="(newProjects) => (projects = newProjects)"
             :refresh-projects="initProjects"
             :options="options"
             :offline="offline"
@@ -154,9 +159,14 @@
     >
     <template #filter_update><UpdatedIcon />Select Updatable</template>
   </ContextMenu>
+  </template>
+  <MascotMessage v-else mood="clueless" message="Modpack not found.">
+    <Button color="primary" @click="router.push('/library')">Back to Modpacks</Button>
+  </MascotMessage>
 </template>
 <script setup>
-import { Avatar, ButtonStyled, ContentPageHeader, LoadingIndicator, OverflowMenu } from '@icmods/ui'
+import { AnimatedLogo, Avatar, Button, ButtonStyled, ContentPageHeader, LoadingIndicator, OverflowMenu } from '@icmods/ui'
+import MascotMessage from '@/components/ui/MascotMessage.vue'
 import {
   CheckCircleIcon,
   ClipboardCopyIcon,
@@ -185,13 +195,19 @@ import { process_listener, profile_listener } from '@/helpers/events'
 import { useRoute, useRouter } from 'vue-router'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { handleError, useBreadcrumbs, useLoading } from '@/store/state'
-import { pathToUrl } from '@/helpers/utils.js'
+import { getInstanceSlug, pathToUrl } from '@/helpers/utils.js'
 import { showProfileInFolder } from '@/helpers/intents'
 import ContextMenu from '@/components/ui/ContextMenu.vue'
 import NavTabs from '@/components/ui/NavTabs.vue'
 import { trackEvent } from '@/helpers/analytics'
 import { handleSevereError } from '@/store/error.js'
-import { get_project, get_version_many, get_team_many, get_organization_many, get_project_many } from '@/helpers/cache.js'
+import {
+  get_project,
+  get_version_many,
+  get_team_many,
+  get_organization_many,
+  get_project_many,
+} from '@/helpers/cache.js'
 import dayjs from 'dayjs'
 import duration from 'dayjs/plugin/duration'
 import relativeTime from 'dayjs/plugin/relativeTime'
@@ -222,94 +238,205 @@ const instance = ref()
 const icmodsVersions = ref([])
 const playing = ref(false)
 const loading = ref(false)
+const loadingInstance = ref(true)
+
+let mounted = true
+let fetchSeq = 0
+let activeInitProjectsPromise = null
 
 const projects = ref([])
+const loadingProjects = ref(true)
 
-const initProjects = async (cacheBehaviour) => {
-  if (!instance.value) return
-  const newProjects = []
-  const profileProjects = await get_projects(instance.value.path, cacheBehaviour)
-  const fetchProjects = []
-  const fetchVersions = []
-  for (const value of Object.values(profileProjects)) {
-    if (value.metadata) {
-      fetchProjects.push(value.metadata.project_id)
-      fetchVersions.push(value.metadata.version_id)
-    }
+const cleanDescription = (value) => {
+  const trimmed = typeof value === 'string' ? value.trim() : ''
+  return trimmed && trimmed !== '<description>' ? trimmed : null
+}
+
+const instanceDescription = computed(() => cleanDescription(instance.value?.description))
+
+const initProjects = (cacheBehaviour) => {
+  if (!instance.value) {
+    loadingProjects.value = false
+    return Promise.resolve()
   }
-  const [icmodsProjects, icmodsVersions] = await Promise.all([
-    await get_project_many(fetchProjects).catch(handleError),
-    await get_version_many(fetchVersions).catch(handleError),
-  ])
-  const [icmodsTeams, icmodsOrganizations] = await Promise.all([
-    await get_team_many(icmodsProjects.map((x) => x.team)).catch(handleError),
-    await get_organization_many(icmodsProjects.map((x) => x.organization).filter((x) => !!x)).catch(handleError),
-  ])
-  for (const [path, file] of Object.entries(profileProjects)) {
-    if (file.metadata) {
-      const project = icmodsProjects.find((x) => file.metadata.project_id === x.id)
-      const version = icmodsVersions.find((x) => file.metadata.version_id === x.id)
-      if (project && version) {
-        const org = project.organization
-          ? icmodsOrganizations.find((x) => x.id === project.organization)
-          : null
-        const team = icmodsTeams.find((x) => x[0].team_id === project.team)
-        let owner
-        if (org) {
-          owner = org.name
-        } else if (team) {
-          owner = team.find((x) => x.is_owner).user.username
-        } else {
-          owner = null
+  if (activeInitProjectsPromise && cacheBehaviour !== 'bypass') {
+    return activeInitProjectsPromise
+  }
+
+  loadingProjects.value = true
+
+  const targetPath = instance.value.path
+  const runInit = async () => {
+    const newProjects = []
+    const profileProjects = (await get_projects(targetPath, cacheBehaviour).catch(handleError)) ?? {}
+    if (!mounted || instance.value?.path !== targetPath) return
+
+    const fetchProjects = []
+    const fetchVersions = []
+    for (const value of Object.values(profileProjects)) {
+      if (value?.metadata) {
+        if (value.metadata.project_id) fetchProjects.push(value.metadata.project_id)
+        if (value.metadata.version_id) fetchVersions.push(value.metadata.version_id)
+      }
+    }
+    const [rawProjects, rawVersions] = await Promise.all([
+      fetchProjects.length > 0 ? get_project_many(fetchProjects).catch(() => []) : [],
+      fetchVersions.length > 0 ? get_version_many(fetchVersions).catch(() => []) : [],
+    ])
+    const icmodsProjects = (Array.isArray(rawProjects) ? rawProjects : []).filter(Boolean)
+    const icmodsVersionsList = (Array.isArray(rawVersions) ? rawVersions : []).filter(Boolean)
+
+    const teamIds = [...new Set(icmodsProjects.map((x) => x.team).filter(Boolean))]
+    const orgIds = [...new Set(icmodsProjects.map((x) => x.organization).filter(Boolean))]
+    const [rawTeams, rawOrganizations] = await Promise.all([
+      teamIds.length > 0 ? get_team_many(teamIds).catch(() => []) : [],
+      orgIds.length > 0 ? get_organization_many(orgIds).catch(() => []) : [],
+    ])
+    const icmodsTeams = (Array.isArray(rawTeams) ? rawTeams : []).filter(Boolean)
+    const icmodsOrganizations = (Array.isArray(rawOrganizations) ? rawOrganizations : []).filter(Boolean)
+
+    for (const [path, file] of Object.entries(profileProjects)) {
+      if (!file) continue
+      const fileName = String(file.file_name ?? path)
+      if (file.metadata) {
+        const project = icmodsProjects.find((x) => file.metadata.project_id === x.id)
+        const version = icmodsVersionsList.find((x) => file.metadata.version_id === x.id)
+        if (project && version) {
+          const org = project.organization
+            ? icmodsOrganizations.find((x) => x.id === project.organization)
+            : null
+          const team = icmodsTeams.find((x) => x?.[0]?.team_id === project.team)
+          let owner
+          if (org) {
+            owner = org.name
+          } else if (team) {
+            owner = team.find((x) => x.is_owner)?.user?.username ?? null
+          } else {
+            owner = null
+          }
+          newProjects.push({
+            path,
+            name: project.title,
+            slug: project.slug,
+            description: project.description,
+            author: owner,
+            version: version.version_number,
+            file_name: fileName,
+            icon: project.icon_url,
+            disabled: fileName.endsWith('.disabled'),
+            updateVersion: file.update_version_id,
+            updated: dayjs(version.date_published),
+            has_config: Boolean(file.has_config),
+            outdated: !!file.update_version_id,
+            project_type: project.project_type,
+            id: project.id,
+            data: project,
+          })
+          continue
         }
         newProjects.push({
           path,
-          name: project.title,
-          slug: project.slug,
-          description: project.description,
-          author: owner,
-          version: version.version_number,
-          file_name: file.file_name,
-          icon: project.icon_url,
-          disabled: file.file_name.endsWith('.disabled'),
+          name: project?.title ?? fileName.replace('.disabled', ''),
+          slug: project?.slug,
+          description: project?.description ?? cleanDescription(file.description),
+          author: file.project_author || '',
+          version: version?.version_number ?? file.project_version ?? null,
+          file_name: fileName,
+          icon: project?.icon_url ?? file.project_icon ?? null,
+          disabled: fileName.endsWith('.disabled'),
           updateVersion: file.update_version_id,
-          updated: dayjs(version.date_published),
+          updated: version ? dayjs(version.date_published) : dayjs(0),
           outdated: !!file.update_version_id,
-          project_type: project.project_type,
-          id: project.id,
-          data: project,
+          has_config: Boolean(file.has_config),
+          project_type: project?.project_type ?? (file.project_type === 'shaderpack' ? 'shader' : file.project_type),
+          id: file.metadata.project_id,
+          data: project ?? null,
         })
+        continue
       }
-      continue
+      newProjects.push({
+        path,
+        name: fileName.replace('.disabled', ''),
+        description: cleanDescription(file.description),
+        author: file.project_author || '',
+        version: file.project_version || null,
+        file_name: fileName,
+        icon: file.project_icon || null,
+        disabled: fileName.endsWith('.disabled'),
+        outdated: false,
+        has_config: Boolean(file.has_config),
+        updated: dayjs(0),
+        project_type: file.project_type === 'shaderpack' ? 'shader' : file.project_type,
+      })
     }
-    newProjects.push({
-      path,
-      name: file.file_name.replace('.disabled', ''),
-      author: file.project_author || '',
-      version: file.project_version || null,
-      file_name: file.file_name,
-      icon: file.project_icon || null,
-      disabled: file.file_name.endsWith('.disabled'),
-      outdated: false,
-      updated: dayjs(0),
-      project_type: file.project_type === 'shaderpack' ? 'shader' : file.project_type,
-    })
+    if (!mounted || instance.value?.path !== targetPath) return
+    projects.value = newProjects
   }
-  projects.value = newProjects
+
+  const promise = runInit().finally(() => {
+    if (activeInitProjectsPromise === promise) {
+      activeInitProjectsPromise = null
+      loadingProjects.value = false
+    }
+  })
+  activeInitProjectsPromise = promise
+  return promise
 }
 
 async function fetchInstance() {
-  instance.value = await get(route.params.id).catch(handleError)
+  const seq = ++fetchSeq
+  loadingInstance.value = true
+  loadingProjects.value = true
+  projects.value = []
+  icmodsVersions.value = []
+  activeInitProjectsPromise = null
 
-  if (!offline.value && instance.value.linked_data && instance.value.linked_data.project_id) {
-    get_project(instance.value.linked_data.project_id, 'must_revalidate')
-      .catch(handleError)
+  let fetched = null
+  try {
+    fetched = await get(route.params.id)
+  } catch (err) {
+    handleError(err)
+  }
+  if (!mounted || seq !== fetchSeq) return
+
+  instance.value = fetched ?? null
+  loadingInstance.value = false
+  if (!instance.value) {
+    playing.value = false
+    loadingProjects.value = false
+    return
+  }
+
+  breadcrumbs.setName(
+    'Instance',
+    instance.value.name.length > 40
+      ? instance.value.name.substring(0, 40) + '...'
+      : instance.value.name,
+  )
+
+  breadcrumbs.setContext({
+    name: instance.value.name,
+    link: route.path,
+    query: route.query,
+  })
+
+  if (instance.value?.linked_data?.project_id) {
+    const cacheBehaviour = offline.value ? undefined : 'must_revalidate'
+    get_project(instance.value.linked_data.project_id, cacheBehaviour)
+      .catch((err) => {
+        if (!offline.value) handleError(err)
+      })
       .then((project) => {
+        if (!mounted || seq !== fetchSeq) return
         if (project && project.versions) {
-          get_version_many(project.versions, 'must_revalidate')
-            .catch(handleError)
+          get_version_many(project.versions, cacheBehaviour)
+            .catch((err) => {
+              if (!offline.value) handleError(err)
+            })
             .then((versions) => {
-              icmodsVersions.value = versions.sort(
+              if (!mounted || seq !== fetchSeq) return
+              const safeVersions = Array.isArray(versions) ? versions : []
+              icmodsVersions.value = [...safeVersions].sort(
                 (a, b) => dayjs(b.date_published) - dayjs(a.date_published),
               )
             })
@@ -317,45 +444,42 @@ async function fetchInstance() {
       })
   }
 
-  const runningProcesses = await get_by_profile_path(route.params.id).catch(handleError)
+  const targetPath = instance.value.path
+  const [, runningProcesses] = await Promise.all([
+    initProjects(),
+    get_by_profile_path(targetPath).catch(() => []),
+  ])
+  if (!mounted || seq !== fetchSeq) return
 
-  playing.value = runningProcesses.length > 0
+  playing.value = (runningProcesses ?? []).length > 0
 }
 
-await fetchInstance()
+fetchInstance()
+
 watch(
   () => route.params.id,
-  async () => {
-    if (route.params.id && route.path.startsWith('/instance')) {
-      await fetchInstance()
+  () => {
+    if (route.params.id && route.matched.some((r) => r.name === 'Instance')) {
+      fetchInstance()
     }
   },
+)
+
+const instanceSlug = computed(() =>
+  encodeURIComponent(getInstanceSlug(instance.value?.path ?? route.params.id)),
 )
 
 const tabs = computed(() => [
   {
     label: 'Content',
-    href: `/instance/${encodeURIComponent(route.params.id)}`,
+    href: `/instance/${instanceSlug.value}`,
   },
   {
     label: 'Logs',
-    href: `/instance/${encodeURIComponent(route.params.id)}/logs`,
+    href: `/instance/${instanceSlug.value}/logs`,
     shown: false,
   },
 ])
-
-breadcrumbs.setName(
-  'Instance',
-  instance.value.name.length > 40
-    ? instance.value.name.substring(0, 40) + '...'
-    : instance.value.name,
-)
-
-breadcrumbs.setContext({
-  name: instance.value.name,
-  link: route.path,
-  query: route.query,
-})
 
 const loadingBar = useLoading()
 
@@ -364,10 +488,10 @@ const options = ref(null)
 const startInstance = async (context) => {
   loading.value = true
   try {
-    await run(route.params.id)
+    await run(instance.value.path)
     playing.value = true
   } catch (err) {
-    handleSevereError(err, { profilePath: route.params.id })
+    handleSevereError(err, { profilePath: instance.value.path })
   }
   loading.value = false
 
@@ -380,7 +504,7 @@ const startInstance = async (context) => {
 
 const stopInstance = async (context) => {
   playing.value = false
-  await kill(route.params.id).catch(handleError)
+  await kill(instance.value.path).catch(handleError)
 
   trackEvent('InstanceStop', {
     loader: instance.value.loader,
@@ -404,7 +528,7 @@ const handleOptionsClick = async (args) => {
     case 'add_content':
       await router.push({
         path: '/browse/mod',
-        query: { i: route.params.id },
+        query: { i: instance.value.path },
       })
       break
     case 'edit':
@@ -421,30 +545,39 @@ const handleOptionsClick = async (args) => {
   }
 }
 
+function matchesCurrentInstance(profilePathId) {
+  if (!profilePathId) return false
+  return (
+    profilePathId === instance.value?.path ||
+    profilePathId === route.params.id ||
+    getInstanceSlug(profilePathId) === getInstanceSlug(route.params.id)
+  )
+}
+
 const unlistenProfiles = profile_listener(async (event) => {
-  if (event.profile_path_id === route.params.id) {
+  if (matchesCurrentInstance(event.profile_path_id)) {
     if (event.event === 'removed') {
       await router.push({
         path: '/',
       })
       return
     }
-    instance.value = await get(route.params.id).catch(handleError)
+    instance.value = await get(instance.value?.path ?? route.params.id).catch(handleError)
   }
 })
 
 const unlistenProcesses = process_listener((e) => {
-  if (e.event === 'finished' && e.profile_path_id === route.params.id) {
+  if (e.event === 'finished' && matchesCurrentInstance(e.profile_path_id)) {
     playing.value = false
   }
 })
 
-const icon = computed(() => (instance.value.icon_path ? pathToUrl(instance.value.icon_path) : null))
+const icon = computed(() => (instance.value?.icon_path ? pathToUrl(instance.value.icon_path) : null))
 
 const settingsModal = ref()
 
 const timePlayed = computed(() => {
-  return instance.value.recent_time_played + instance.value.submitted_time_played
+  return (instance.value?.recent_time_played ?? 0) + (instance.value?.submitted_time_played ?? 0)
 })
 
 const timePlayedHumanized = computed(() => {
@@ -464,8 +597,9 @@ const timePlayedHumanized = computed(() => {
 })
 
 onUnmounted(() => {
-  unlistenProcesses()
-  unlistenProfiles()
+  mounted = false
+  Promise.resolve(unlistenProcesses).then((unlisten) => unlisten?.()).catch(() => {})
+  Promise.resolve(unlistenProfiles).then((unlisten) => unlisten?.()).catch(() => {})
 })
 </script>
 

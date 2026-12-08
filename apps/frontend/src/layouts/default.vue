@@ -90,12 +90,13 @@
         </ButtonStyled>
         <ButtonStyled
           type="transparent"
+          v-if="false"
           :highlighted="route.name === 'search-servers' || route.path.startsWith('/server/')"
           :highlighted-style="
             route.name === 'search-servers' ? 'main-nav-primary' : 'main-nav-secondary'
           "
         >
-          <nuxt-link to="/servers"> <ServerIcon aria-hidden="true" /> Servers </nuxt-link>
+          <!-- <nuxt-link to="/servers"> <ServerIcon aria-hidden="true" /> Servers </nuxt-link> -->
         </ButtonStyled>
         <ButtonStyled
           v-if="!cosmetics.hideHorizonPromos"
@@ -188,7 +189,7 @@
       >
         <div class="links cascade-links">
           <NuxtLink
-            v-for="navRoute in navRoutes"
+            v-for="navRoute in navRoutes.filter((x) => x.href !== '/servers')"
             :key="navRoute.href"
             :to="navRoute.href"
             class="iconified-button"
@@ -653,7 +654,7 @@ useSeoMeta({
         "Discover and publish projects on Inner Core Mods with a modern, easy to use interface and API.",
     }),
   publisher: "Horizon Team",
-  themeColor: "#1bd96a",
+  themeColor: "#1aa6b7",
   colorScheme: "dark light",
 
   // OpenGraph

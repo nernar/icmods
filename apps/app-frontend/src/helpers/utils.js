@@ -1,5 +1,11 @@
 import { invoke, execute } from '@/composables/bridge'
 
+export function getInstanceSlug(path) {
+  if (!path) return ''
+  const parts = String(path).replace(/\\/g, '/').split('/').filter(Boolean)
+  return parts[parts.length - 1] ?? path
+}
+
 export async function isDev() {
   return await invoke('is_dev')
 }

@@ -6,6 +6,7 @@ import { duplicate, remove } from '@/helpers/profile.js'
 import { handleError } from '@/store/notifications.js'
 import {
   AlignLeftIcon,
+  SortAscendingIcon,
   ClipboardCopyIcon,
   CopyIcon,
   PlayIcon,
@@ -199,16 +200,16 @@ const filteredResults = computed(() => {
       v-slot="{ selected }"
       v-model="sortBy"
       name="Sort Dropdown"
-      class="max-w-[15rem]"
       :options="['Name', 'Last played', 'Date created', 'Date modified']"
       placeholder="Select..."
     >
-      <span class="font-semibold text-primary">Sort by: </span>
+      <SortAscendingIcon class="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
       <span class="font-semibold text-secondary">{{ selected }}</span>
     </DropdownSelect>
     <Button
-      icon-only toolbar
       v-tooltip="group === 'Group' ? 'Ungroup' : 'Group by category'"
+      icon-only
+      toolbar
       @click="group = group === 'Group' ? 'None' : 'Group'"
     >
       <TextQuoteIcon v-if="group === 'Group'" class="w-5 h-5" />

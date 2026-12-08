@@ -13,7 +13,7 @@ import { finish_install, kill, run } from '@/helpers/profile'
 import { get_by_profile_path } from '@/helpers/process'
 import { process_listener } from '@/helpers/events'
 import { handleError } from '@/store/state.js'
-import { pathToUrl } from '@/helpers/utils'
+import { getInstanceSlug, pathToUrl } from '@/helpers/utils'
 import { showProfileInFolder } from '@/helpers/intents'
 import { handleSevereError } from '@/store/error.js'
 import { trackEvent } from '@/helpers/analytics'
@@ -53,7 +53,7 @@ const installed = computed(() => props.instance.install_stage === 'installed')
 const router = useRouter()
 
 const seeInstance = async () => {
-  await router.push(`/instance/${encodeURIComponent(props.instance.path)}`)
+  await router.push(`/instance/${encodeURIComponent(getInstanceSlug(props.instance.path))}`)
 }
 
 const checkProcess = async () => {

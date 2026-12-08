@@ -117,7 +117,7 @@ onUnmounted(() => {
         },
         {
           label: 'Discover a modpack',
-          route: '/browse/modpack',
+          route: '/library/discovery',
           instances: featuredModpacks,
           downloaded: false,
         },

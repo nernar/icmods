@@ -30,10 +30,15 @@
                 : 'Install'
           }}
         </Button>
-        <Button>
+        <a
+          :href="`https://inner-core.org/report?item=version&itemID=${version.id}`"
+          rel="external"
+          target="_blank"
+          class="btn"
+        >
           <ReportIcon />
           Report
-        </Button>
+        </a>
         <a
           :href="`https://inner-core.org/mod/${route.params.id}/version/${route.params.version}`"
           rel="external"

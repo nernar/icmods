@@ -55,6 +55,7 @@
           autocomplete="username"
           class="auth-form__input"
           :placeholder="formatMessage(messages.usernameLabel)"
+          @input="username = sanitizeUsername(username)"
         />
       </div>
 
@@ -146,6 +147,7 @@ import {
   SSOGitLabIcon,
 } from "@icmods/assets";
 import { Checkbox, commonMessages } from "@icmods/ui";
+import { sanitizeUsername } from "@icmods/utils";
 import HCaptcha from "@/components/ui/HCaptcha.vue";
 
 const { formatMessage } = useVIntl();

@@ -31,13 +31,14 @@
 </template>
 
 <script setup>
+defineOptions({ inheritAttrs: false })
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Avatar, LoadingIndicator } from '@icmods/ui'
 import NavTabs from '@/components/ui/NavTabs.vue'
 import InstanceIndicator from '@/components/ui/InstanceIndicator.vue'
 import { SettingsIcon } from '@icmods/assets'
-import { pathToUrl } from '@/helpers/utils.js'
+import { getInstanceSlug, pathToUrl } from '@/helpers/utils.js'
 import { useBreadcrumbs } from '@/store/state'
 
 const breadcrumbs = useBreadcrumbs()
@@ -74,7 +75,7 @@ const icon = computed(() => {
 const tabs = computed(() => [
   {
     label: 'Config',
-    href: `/instance/${encodeURIComponent(props.instance.path)}/project/${encodeURIComponent(props.projectPath)}/config`,
+    href: `/instance/${encodeURIComponent(getInstanceSlug(props.instance.path))}/project/${encodeURIComponent(props.projectPath)}/config`,
   },
   {
     label: 'Edit Instance',

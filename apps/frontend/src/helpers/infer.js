@@ -15,6 +15,25 @@ export const inferVersionInfo = async function (rawFile, project, gameVersions) 
     }
   }
 
+  function createUserError(message) {
+    const err = new Error(message);
+    err.isUserError = true;
+    return err;
+  }
+
+  if (!rawFile || rawFile.size < 4) {
+    throw createUserError(
+      "Unsupported file format. Please upload a valid archive (.zip, .icmod, .icpack, or .mrpack).",
+    );
+  }
+
+  const header = new Uint8Array(await rawFile.slice(0, 2).arrayBuffer());
+  if (header[0] !== 0x50 || header[1] !== 0x4b) {
+    throw createUserError(
+      "Unsupported file format. Please upload a valid archive (.zip, .icmod, .icpack, or .mrpack).",
+    );
+  }
+
   const supportedGameVersions = gameVersions
     .filter((it) => it.version_type === "release" && it.version.includes("1.16"))
     .map((it) => it.version);
@@ -62,7 +81,14 @@ export const inferVersionInfo = async function (rawFile, project, gameVersions) 
 
   const zipReader = new JSZip();
 
-  const zip = await zipReader.loadAsync(rawFile);
+  let zip;
+  try {
+    zip = await zipReader.loadAsync(rawFile);
+  } catch {
+    throw createUserError(
+      "Failed to read archive. Please upload a valid archive (.zip, .icmod, .icpack, or .mrpack).",
+    );
+  }
 
   for (const fileName in inferFunctions) {
     let file = zip.file(fileName.charAt(0) === "/" ? fileName.substring(1) : fileName);
@@ -86,7 +112,7 @@ export const inferVersionInfo = async function (rawFile, project, gameVersions) 
     }
   }
 
-  throw new Error(
+  throw createUserError(
     "Invalid project structure. Missing required metadata file (mod.info, modpack.json, or icmods.index.json).",
   );
 };

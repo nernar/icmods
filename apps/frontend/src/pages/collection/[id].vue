@@ -247,9 +247,9 @@
             </div>
           </template>
         </div>
-        <AdPlaceholder
+        <!-- <AdPlaceholder
           v-if="!auth.user || !isPermission(auth.user.badges, 1 << 0) || flags.showAdsWithPlus"
-        />
+        /> -->
       </div>
       <div class="normal-page__content">
         <nav class="navigation-card">

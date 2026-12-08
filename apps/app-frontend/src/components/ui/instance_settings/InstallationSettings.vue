@@ -41,13 +41,13 @@ const props = defineProps<InstanceSettingsTabProps>()
 
 const [loaders] = await Promise.all([
   get_loaders()
-    .then((value: PlatformTag[]) =>
-      value
+    .then((value: PlatformTag[] | null) =>
+      [...(value ?? [])]
         // .filter((item) => item.supported_project_types.includes('modpack') || item.name === 'vanilla')
         .sort((a, b) => (a.name === 'vanilla' ? -1 : b.name === 'vanilla' ? 1 : 0)),
     )
     .then((loader: PlatformTag[]) => ref(loader))
-    .catch(handleError),
+    .catch(() => ref([] as PlatformTag[])),
 ])
 
 const modpackProject: Ref<Project | null> = ref(null)
@@ -55,30 +55,36 @@ const modpackVersion: Ref<Version | null> = ref(null)
 const modpackVersions: Ref<Version[] | null> = ref(null)
 const fetching = ref(true)
 
-if (props.instance.linked_data && props.instance.linked_data.project_id && !props.offline) {
-  get_project(props.instance.linked_data.project_id, 'must_revalidate')
+const cacheBehaviour = props.offline ? undefined : 'must_revalidate'
+if (props.instance.linked_data && props.instance.linked_data.project_id) {
+  get_project(props.instance.linked_data.project_id, cacheBehaviour)
     .then((project) => {
       modpackProject.value = project
 
       if (project && project.versions) {
-        get_version_many(project.versions, 'must_revalidate')
-          .then((versions: Version[]) => {
-            modpackVersions.value = versions.sort((a, b) =>
+        get_version_many(project.versions, cacheBehaviour)
+          .then((versions: Version[] | null) => {
+            const safeVersions = Array.isArray(versions) ? versions : []
+            modpackVersions.value = [...safeVersions].sort((a, b) =>
               dayjs(b.date_published).diff(dayjs(a.date_published)),
             )
             modpackVersion.value =
-              versions.find(
+              safeVersions.find(
                 (version: Version) => version.id === props.instance.linked_data?.version_id,
               ) ?? null
           })
-          .catch(handleError)
+          .catch((err) => {
+            if (!props.offline) handleError(err)
+          })
           .finally(() => {
             fetching.value = false
           })
+      } else {
+        fetching.value = false
       }
     })
     .catch((err) => {
-      handleError(err)
+      if (!props.offline) handleError(err)
       fetching.value = false
     })
 } else {
@@ -86,7 +92,7 @@ if (props.instance.linked_data && props.instance.linked_data.project_id && !prop
 }
 
 const currentLoaderIcon = computed(
-  () => loaders?.value.find((x) => x.name === props.instance.loader)?.icon,
+  () => loaders?.value?.find((x) => x.name === props.instance.loader)?.icon,
 )
 
 const installing = computed(() => props.instance.install_stage !== 'installed')
@@ -352,7 +358,7 @@ const messages = defineMessages({
               {{
                 modpackProject
                   ? modpackProject.title
-                  : formatMessage(messages.minecraftVersion, { version: instance.game_version })
+                  : instance.name || formatMessage(messages.minecraftVersion, { version: instance.game_version })
               }}
             </span>
             <span class="text-sm text-secondary leading-none">

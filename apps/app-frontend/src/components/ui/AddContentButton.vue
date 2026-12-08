@@ -33,15 +33,16 @@ const handleSearchContent = async () => {
 </script>
 
 <template>
-  <div class="joined-buttons">
+  <div class="joined-buttons add-content-split">
     <ButtonStyled>
-      <button @click="handleSearchContent">
+      <button class="install-main-btn" @click="handleSearchContent">
         <PlusIcon />
-        Install content
+        Install
       </button>
     </ButtonStyled>
     <ButtonStyled>
       <OverflowMenu
+        class="install-dropdown-btn"
         :options="[
           {
             id: 'from_file',
@@ -58,3 +59,14 @@ const handleSearchContent = async () => {
     </ButtonStyled>
   </div>
 </template>
+
+<style scoped lang="scss">
+.add-content-split :deep(.install-main-btn),
+.add-content-split :deep(.install-dropdown-btn) {
+  height: 40px !important;
+}
+
+.add-content-split :deep(.install-main-btn) {
+  padding-inline: 1rem !important;
+}
+</style>

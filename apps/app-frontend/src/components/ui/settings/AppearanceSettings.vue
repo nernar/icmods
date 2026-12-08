@@ -7,6 +7,9 @@ import { watch, ref } from 'vue'
 const themeStore = useTheming()
 
 const settings = ref(await get())
+if (settings.value.default_page === 'Library') {
+  settings.value.default_page = 'Modpacks'
+}
 
 watch(settings, async () => await set(settings.value), { deep: true })
 </script>
@@ -48,7 +51,7 @@ watch(settings, async () => await set(settings.value), { deep: true })
     />
   </div>
 
-  <div class="mt-4 flex items-center justify-between">
+  <!-- <div class="mt-4 flex items-center justify-between">
     <div>
       <h2 class="m-0 text-lg font-extrabold text-contrast">Default landing page</h2>
       <p class="m-0 mt-1">Change the page to which the launcher opens on.</p>
@@ -57,9 +60,9 @@ watch(settings, async () => await set(settings.value), { deep: true })
       id="opening-page"
       v-model="settings.default_page"
       name="Opening page dropdown"
-      :options="['Home', 'Library']"
+      :options="['Home', 'Modpacks']"
     />
-  </div>
+  </div> -->
 
   <div class="mt-4 flex items-center justify-between">
     <div>

@@ -7,7 +7,7 @@ import {
   list,
   remove_project,
 } from '@/helpers/profile.js'
-import { handleError } from '@/store/notifications.js'
+import { handleError, useNotifications } from '@/store/notifications.js'
 import { get_project, get_version_many } from '@/helpers/cache.js'
 import { create_profile_and_install as packInstall } from '@/helpers/pack.js'
 import { trackEvent } from '@/helpers/analytics.js'
@@ -42,14 +42,31 @@ export const useInstall = defineStore('installStore', {
 })
 
 export const install = async (projectId, versionId, instancePath, source, callback = () => {}) => {
+  const notifications = useNotifications()
   const project = await get_project(projectId, 'must_revalidate').catch(handleError)
+  if (!project) {
+    callback(null)
+    return
+  }
 
   if (project.project_type === 'modpack') {
     const version = versionId ?? project.versions[project.versions.length - 1]
-    const packs = await list().catch(handleError)
+    const packs = (await list().catch(handleError)) ?? []
 
     if (packs.length === 0 || !packs.find((pack) => pack.linked_data?.project_id === project.id)) {
-      await packInstall(project.id, version, project.title, project.icon_url).catch(handleError)
+      try {
+        await packInstall(project.id, version, project.title, project.icon_url)
+      } catch (err) {
+        handleError(err)
+        callback(null)
+        return
+      }
+
+      notifications.addNotification({
+        title: 'Modpack installed',
+        text: `${project.title} has been installed.`,
+        type: 'success',
+      })
 
       trackEvent('PackInstall', {
         id: project.id,
@@ -60,18 +77,24 @@ export const install = async (projectId, versionId, instancePath, source, callba
 
       callback(version)
     } else {
-      const install = useInstall()
-      install.showInstallConfirmModal(project, version, callback)
+      const installStore = useInstall()
+      installStore.showInstallConfirmModal(project, version, callback)
     }
   } else {
     if (instancePath) {
       const [instance, instanceProjects, versions] = await Promise.all([
-        await get(instancePath).catch(handleError),
-        await get_projects(instancePath).catch(handleError),
-        await get_version_many(project.versions, 'must_revalidate'),
+        get(instancePath).catch(handleError),
+        get_projects(instancePath).catch(handleError),
+        get_version_many(project.versions, 'must_revalidate').catch(handleError),
       ])
 
-      const projectVersions = versions.sort(
+      const safeVersions = Array.isArray(versions) ? versions : []
+      if (!instance || safeVersions.length === 0) {
+        callback(null)
+        return
+      }
+
+      const projectVersions = [...safeVersions].sort(
         (a, b) => dayjs(b.date_published) - dayjs(a.date_published),
       )
 
@@ -98,14 +121,26 @@ export const install = async (projectId, versionId, instancePath, source, callba
           ? version.loaders.includes(instance.loader) || version.loaders.includes('minecraft')
           : true)
       ) {
-        for (const [path, file] of Object.entries(instanceProjects)) {
+        for (const [path, file] of Object.entries(instanceProjects ?? {})) {
           if (file.metadata && file.metadata.project_id === project.id) {
             await remove_project(instance.path, path)
           }
         }
 
-        await add_project_from_version(instance.path, version.id).catch(handleError)
-        await installVersionDependencies(instance, version)
+        try {
+          await add_project_from_version(instance.path, version.id)
+          await installVersionDependencies(instance, version)
+        } catch (err) {
+          handleError(err)
+          callback(null)
+          return
+        }
+
+        notifications.addNotification({
+          title: 'Project installed',
+          text: `${project.title} has been added to ${instance.name}.`,
+          type: 'success',
+        })
 
         trackEvent('ProjectInstall', {
           loader: instance.loader,
@@ -119,16 +154,22 @@ export const install = async (projectId, versionId, instancePath, source, callba
 
         callback(version.id)
       } else {
-        const install = useInstall()
-        install.showIncompatibilityWarningModal(instance, project, projectVersions, callback)
+        const installStore = useInstall()
+        installStore.showIncompatibilityWarningModal(instance, project, projectVersions, callback)
       }
     } else {
-      const versions = (await get_version_many(project.versions).catch(handleError)).sort(
+      const rawVersions =
+        (await get_version_many(project.versions, 'must_revalidate').catch(handleError)) ?? []
+      if (rawVersions.length === 0) {
+        callback(null)
+        return
+      }
+      const versions = [...rawVersions].sort(
         (a, b) => dayjs(b.date_published) - dayjs(a.date_published),
       )
 
-      const install = useInstall()
-      install.showModInstallModal(project, versions, callback)
+      const installStore = useInstall()
+      installStore.showModInstallModal(project, versions, callback)
     }
   }
 
@@ -147,10 +188,8 @@ export const install = async (projectId, versionId, instancePath, source, callba
 }
 
 export const installVersionDependencies = async (profile, version) => {
-  for (const dep of version.dependencies) {
+  for (const dep of version.dependencies ?? []) {
     if (dep.dependency_type !== 'required') continue
-    // disallow fabric api install on quilt
-    if (dep.project_id === 'P7dR8mSH' && profile.loader === 'quilt') continue
     if (dep.version_id) {
       if (
         dep.project_id &&
@@ -166,10 +205,13 @@ export const installVersionDependencies = async (profile, version) => {
         continue
 
       const depProject = await get_project(dep.project_id, 'must_revalidate').catch(handleError)
+      if (!depProject || !depProject.versions) continue
 
-      const depVersions = (
-        await get_version_many(depProject.versions, 'must_revalidate').catch(handleError)
-      ).sort((a, b) => dayjs(b.date_published) - dayjs(a.date_published))
+      const rawDepVersions =
+        (await get_version_many(depProject.versions, 'must_revalidate').catch(handleError)) ?? []
+      const depVersions = [...rawDepVersions].sort(
+        (a, b) => dayjs(b.date_published) - dayjs(a.date_published),
+      )
 
       const latest = depVersions.find(
         (v) => v.game_versions.includes(profile.game_version) && v.loaders.includes(profile.loader),

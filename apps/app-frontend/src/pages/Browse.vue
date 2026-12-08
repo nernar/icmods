@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue'
 import type { Ref } from 'vue'
-import { SearchIcon, XIcon, ClipboardCopyIcon, GlobeIcon, ExternalIcon } from '@icmods/assets'
+import { SearchIcon, XIcon, ClipboardCopyIcon, GlobeIcon, ExternalIcon, SortAscendingIcon, ListBulletedIcon, UpdatedIcon } from '@icmods/assets'
 import type { Category, GameVersion, Platform, ProjectType, SortType, Tags } from '@icmods/ui'
 import {
+  AnimatedLogo,
   SearchFilterControl,
   SearchSidebarFilter,
   Button,
+  ButtonStyled,
   Checkbox,
   DropdownSelect,
-  LoadingIndicator,
   Pagination,
   useSearch,
 } from '@icmods/ui'
@@ -19,29 +20,35 @@ import { get_categories, get_game_versions, get_loaders } from '@/helpers/tags'
 import type { LocationQuery } from 'vue-router'
 import { useRoute, useRouter } from 'vue-router'
 import SearchCard from '@/components/ui/SearchCard.vue'
-import { get as getInstance, get_projects as getInstanceProjects } from '@/helpers/profile.js'
+import MascotMessage from '@/components/ui/MascotMessage.vue'
+import { get as getInstance, get_projects as getInstanceProjects, list as listInstances } from '@/helpers/profile.js'
 import { get_search_results } from '@/helpers/cache.js'
+import { profile_listener } from '@/helpers/events.js'
 import NavTabs from '@/components/ui/NavTabs.vue'
 import type Instance from '@/components/ui/Instance.vue'
 import InstanceIndicator from '@/components/ui/InstanceIndicator.vue'
 import { defineMessages, useVIntl } from '@vintl/vintl'
 import ContextMenu from '@/components/ui/ContextMenu.vue'
 import { openUrl } from '@/helpers/intents'
+import { getInstanceSlug } from '@/helpers/utils.js'
 
 const { formatMessage } = useVIntl()
 
 const router = useRouter()
 const route = useRoute()
 
+const props = defineProps<{
+  forcedProjectType?: ProjectType
+  embedded?: boolean
+}>()
+
 const projectTypes = computed(() => {
-  return [route.params.projectType as ProjectType]
+  return [(props.forcedProjectType ?? route.params.projectType ?? 'mod') as ProjectType]
 })
 
-const [categories, loaders, availableGameVersions] = await Promise.all([
-  get_categories().catch(handleError).then(ref),
-  get_loaders().catch(handleError).then(ref),
-  get_game_versions().catch(handleError).then(ref),
-])
+const categories = ref<Category[]>([])
+const loaders = ref<Platform[]>([])
+const availableGameVersions = ref<GameVersion[]>([])
 
 const tags: Ref<Tags> = computed(() => ({
   gameVersions: availableGameVersions.value as GameVersion[],
@@ -66,14 +73,13 @@ type InstanceProject = {
 
 const instance: Ref<Instance | null> = ref(null)
 const instanceProjects: Ref<InstanceProject[] | null> = ref(null)
-const instanceHideInstalled = ref(false)
+const instanceHideInstalled = ref(true)
 const newlyInstalled = ref([])
 
 const PERSISTENT_QUERY_PARAMS = ['i', 'ai']
 
-await updateInstanceContext()
-
 watch(route, () => {
+  if (!mounted) return
   updateInstanceContext()
 })
 
@@ -84,15 +90,18 @@ async function updateInstanceContext() {
       getInstanceProjects(route.query.i).catch(handleError),
     ])
     newlyInstalled.value = []
+    if (route.query.ai === undefined && !props.embedded) {
+      instanceHideInstalled.value = true
+    }
   }
 
-  if (route.query.ai && !(projectTypes.value.length === 1 && projectTypes.value[0] === 'modpack')) {
+  if (route.query.ai !== undefined && !(projectTypes.value.length === 1 && projectTypes.value[0] === 'modpack')) {
     instanceHideInstalled.value = route.query.ai === 'true'
   }
 
   if (instance.value && instance.value.path !== route.query.i && route.path.startsWith('/browse')) {
     instance.value = null
-    instanceHideInstalled.value = false
+    instanceHideInstalled.value = true
   }
 }
 
@@ -169,11 +178,13 @@ window.addEventListener('online', () => {
 })
 
 const breadcrumbs = useBreadcrumbs()
-breadcrumbs.setContext({ name: 'Discover content', link: route.path, query: route.query })
+if (!props.embedded) {
+  breadcrumbs.setContext({ name: 'Discover mods', link: route.path, query: route.query })
+}
 
 const loading = ref(true)
 
-const projectType = ref(route.params.projectType)
+const projectType = ref(props.forcedProjectType ?? (route.params.projectType as ProjectType) ?? 'mod')
 
 watch(projectType, () => {
   loading.value = true
@@ -190,18 +201,76 @@ type SearchResults = {
 }
 
 const results: Ref<SearchResults | null> = shallowRef(null)
+const loadError = ref(false)
+const installedPackIds = ref<Set<string>>(new Set())
+const isInstanceLocked = computed(() => Boolean(instance.value?.linked_data?.locked))
+const isBlockedSearchQuery = computed(() =>
+  Boolean(query.value?.trim().toLowerCase().includes('chevron scutes')),
+)
+
+let mounted = true
+let activeSearchSeq = 0
+
+async function refreshInstalledPacks() {
+  try {
+    const packs = await listInstances()
+    if (!mounted) return
+    const ids = new Set<string>()
+    for (const pack of packs ?? []) {
+      if (pack?.linked_data?.project_id) {
+        ids.add(pack.linked_data.project_id)
+      }
+    }
+    installedPackIds.value = ids
+  } catch (err) {
+    handleError(err)
+  }
+}
+
+const unlistenProfilesPromise = profile_listener(() => {
+  if (!mounted) return
+  refreshInstalledPacks()
+})
+
+onUnmounted(() => {
+  mounted = false
+  Promise.resolve(unlistenProfilesPromise).then((unlisten) => unlisten?.()).catch(() => {})
+})
+
+function isBrowseActive() {
+  if (!mounted) return false
+  if (props.embedded) return route.name === 'Discovery'
+  return route.path.startsWith('/browse')
+}
 const pageCount = computed(() =>
   results.value ? Math.ceil(results.value.total_hits / results.value.limit) : 1,
 )
 
 watch(requestParams, () => {
-  if (!route.params.projectType) return
+  if (!isBrowseActive()) return
+  if (!props.forcedProjectType && !route.params.projectType) return
   refreshSearch()
 })
 
 async function refreshSearch() {
-  let rawResults = await get_search_results(requestParams.value)
-  if (!rawResults) {
+  if (!isBrowseActive()) return
+  if (isInstanceLocked.value || isBlockedSearchQuery.value) {
+    loading.value = false
+    return
+  }
+  const searchSeq = ++activeSearchSeq
+  loading.value = true
+  loadError.value = false
+  let rawResults = null
+  try {
+    rawResults = await get_search_results(requestParams.value)
+  } catch (err) {
+    handleError(err)
+  }
+
+  if (!mounted || searchSeq !== activeSearchSeq || !isBrowseActive()) return
+  if (!rawResults || !rawResults.result) {
+    loadError.value = true
     rawResults = {
       result: {
         hits: [],
@@ -214,7 +283,7 @@ async function refreshSearch() {
     for (const val of rawResults.result.hits) {
       val.installed =
         newlyInstalled.value.includes(val.project_id) ||
-        Object.values(instanceProjects.value).some(
+        Object.values(instanceProjects.value ?? {}).some(
           (x) => x.metadata && x.metadata.project_id === val.project_id,
         )
     }
@@ -229,8 +298,8 @@ async function refreshSearch() {
     }
   }
 
-  if (instanceHideInstalled.value) {
-    persistentParams.ai = 'true'
+  if (instance.value && projectType.value !== 'modpack') {
+    persistentParams.ai = instanceHideInstalled.value ? 'true' : 'false'
   } else {
     delete persistentParams.ai
   }
@@ -240,12 +309,19 @@ async function refreshSearch() {
     ...createPageParams(),
   }
 
-  breadcrumbs.setContext({
-    name: 'Discover content',
-    link: `/browse/${projectType.value}`,
-    query: params,
-  })
-  await router.replace({ path: route.path, query: params })
+  if (!props.embedded) {
+    breadcrumbs.setContext({
+      name: 'Discover mods',
+      link: `/browse/${projectType.value}`,
+      query: params,
+    })
+  }
+  const queryChanged =
+    Object.keys(params).length !== Object.keys(route.query).length ||
+    Object.entries(params).some(([key, value]) => String(route.query[key] ?? '') !== String(value))
+  if (queryChanged && isBrowseActive()) {
+    await router.replace({ path: route.path, query: params }).catch(() => {})
+  }
   loading.value = false
 }
 
@@ -301,9 +377,9 @@ const selectableProjectTypes = computed(() => {
   }
 
   const links = [
-    { label: 'Modpacks', href: `/browse/modpack`, shown: modpacks },
+    // { label: 'Modpacks', href: `/browse/modpack`, shown: modpacks },
     { label: 'Mods', href: `/browse/mod`, shown: mods },
-    { label: 'Servers', href: `/browse/server`, shown: mods && modpacks },
+    // { label: 'Servers', href: `/browse/server`, shown: mods && modpacks },
   ]
 
   if (params) {
@@ -366,11 +442,23 @@ const handleOptionsClick = (args) => {
   }
 }
 
-await refreshSearch()
+Promise.all([
+  get_categories().catch(handleError),
+  get_loaders().catch(handleError),
+  get_game_versions().catch(handleError),
+  updateInstanceContext(),
+  refreshInstalledPacks(),
+]).then(([cats, lds, gvs]) => {
+  if (!mounted) return
+  categories.value = (cats as Category[]) ?? []
+  loaders.value = (lds as Platform[]) ?? []
+  availableGameVersions.value = (gvs as GameVersion[]) ?? []
+  refreshSearch()
+})
 </script>
 
 <template>
-  <Teleport v-if="filters" to="#sidebar-teleport-target">
+  <Teleport v-if="filters && !isInstanceLocked" to="#sidebar-teleport-target">
     <div
       v-if="instance"
       class="border-0 border-b-[1px] p-4 last:border-b-0 border-[--brand-gradient-border] border-solid"
@@ -411,12 +499,25 @@ await refreshSearch()
       <template #sync-button> {{ formatMessage(messages.syncFilterButton) }} </template>
     </SearchSidebarFilter>
   </Teleport>
-  <div ref="searchWrapper" class="flex flex-col gap-3 p-6">
+  <div ref="searchWrapper" class="flex flex-col gap-3" :class="{ 'p-6': !embedded }">
     <template v-if="instance">
       <InstanceIndicator :instance="instance" />
-      <h1 class="m-0 mb-1 text-xl">Install content to modpack</h1>
+      <h1 v-if="!isInstanceLocked" class="m-0 mb-1 text-xl">Install content to modpack</h1>
     </template>
-    <NavTabs :links="selectableProjectTypes" />
+    <MascotMessage
+      v-if="isInstanceLocked && instance"
+      mood="stern"
+      message="This modpack is locked. Unlink it in settings to install additional mods."
+    >
+      <Button
+        color="primary"
+        @click="router.push(`/instance/${encodeURIComponent(getInstanceSlug(instance.path))}`)"
+      >
+        Back to modpack
+      </Button>
+    </MascotMessage>
+    <template v-else>
+    <NavTabs v-if="!embedded && selectableProjectTypes.filter((x) => x.shown).length > 1" :links="selectableProjectTypes" />
     <div class="iconified-input">
       <SearchIcon aria-hidden="true" class="text-lg" />
       <input
@@ -435,12 +536,11 @@ await refreshSearch()
       <DropdownSelect
         v-slot="{ selected }"
         v-model="currentSortType"
-        class="max-w-[16rem]"
         name="Sort by"
         :options="sortTypes as any"
         :display-name="(option: SortType | undefined) => option?.display"
       >
-        <span class="font-semibold text-primary">Sort by: </span>
+        <SortAscendingIcon class="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
         <span class="font-semibold text-secondary">{{ selected }}</span>
       </DropdownSelect>
       <DropdownSelect
@@ -448,9 +548,8 @@ await refreshSearch()
         v-model="maxResults"
         name="Max results"
         :options="[5, 10, 15, 20, 50, 100]"
-        class="max-w-[9rem]"
       >
-        <span class="font-semibold text-primary">View: </span>
+        <ListBulletedIcon class="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
         <span class="font-semibold text-secondary">{{ selected }}</span>
       </DropdownSelect>
       <Pagination :page="currentPage" :count="pageCount" class="ml-auto" @switch-page="setPage" />
@@ -463,30 +562,47 @@ await refreshSearch()
       :provided-message="messages.providedByInstance"
     />
     <div class="search">
-      <section v-if="loading" class="offline">
-        <LoadingIndicator />
+      <section v-if="isBlockedSearchQuery" class="py-4">
+        <MascotMessage mood="stern" message="NO." />
       </section>
-      <section v-else-if="offline && results.total_hits === 0" class="offline">
-        You are currently offline. Connect to the internet to browse Inner Core Mods!
+      <section v-else-if="loading" class="flex items-center justify-center py-12">
+        <AnimatedLogo />
+      </section>
+      <section v-else-if="loadError || (offline && (results?.total_hits ?? 0) === 0)" class="py-4">
+        <MascotMessage
+          mood="exhausted"
+          :message="
+            offline
+              ? 'You are currently offline. Connect to the internet to browse Inner Core Mods!'
+              : 'Failed to load search results.'
+          "
+        >
+          <ButtonStyled>
+            <button class="!h-10 !px-4" @click="refreshSearch()">
+              <UpdatedIcon />
+              Retry
+            </button>
+          </ButtonStyled>
+        </MascotMessage>
+
       </section>
       <section v-else class="project-list display-mode--list instance-results" role="list">
         <SearchCard
-          v-for="result in results.hits"
+          v-for="result in results?.hits ?? []"
           :key="result?.project_id"
           :project="result"
           :instance="instance"
-          :categories="[
-            ...categories.filter(
+          :categories="
+            categories.filter(
               (cat) =>
                 result?.display_categories.includes(cat.name) && cat.project_type === projectType,
-            ),
-            ...loaders.filter(
-              (loader) =>
-                result?.display_categories.includes(loader.name) &&
-                loader.supported_project_types?.includes(projectType),
-            ),
-          ]"
-          :installed="result.installed || newlyInstalled.includes(result.project_id)"
+            )
+          "
+          :installed="
+            result.installed ||
+            newlyInstalled.includes(result.project_id) ||
+            (projectType === 'modpack' && installedPackIds.has(result.project_id))
+          "
           @install="
             (id) => {
               newlyInstalled.push(id)
@@ -499,7 +615,7 @@ await refreshSearch()
           <template #copy_link> <ClipboardCopyIcon /> Copy link </template>
         </ContextMenu>
       </section>
-      <div class="flex justify-end">
+      <div v-if="!isBlockedSearchQuery" class="flex justify-end">
         <pagination
           :page="currentPage"
           :count="pageCount"
@@ -508,5 +624,6 @@ await refreshSearch()
         />
       </div>
     </div>
+    </template>
   </div>
 </template>

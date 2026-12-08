@@ -73,6 +73,7 @@
 <script setup>
 import { XIcon, PlusIcon } from "@icmods/assets";
 import { ButtonStyled, NewModal } from "@icmods/ui";
+import { slugify } from "@icmods/utils";
 
 const router = useNativeRouter();
 
@@ -120,12 +121,7 @@ function show(event) {
 
 function updateSlug() {
   if (!manualSlug.value) {
-    slug.value = name.value
-      .trim()
-      .toLowerCase()
-      .replaceAll(" ", "-")
-      .replaceAll(/[^a-zA-Z0-9!@$()`.+,_"-]/g, "")
-      .replaceAll(/--+/gm, "-");
+    slug.value = slugify(name.value);
   }
 }
 

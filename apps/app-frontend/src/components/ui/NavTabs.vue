@@ -1,6 +1,7 @@
 <template>
   <nav
     v-if="filteredLinks.length > 1"
+    ref="navRef"
     class="card-shadow experimental-styles-within relative flex w-fit overflow-clip rounded-full bg-bg-raised p-1 text-sm font-bold"
   >
     <RouterLink
@@ -29,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { useRoute, RouterLink } from 'vue-router'
 
@@ -55,6 +56,18 @@ const sliderBottom = ref(4)
 const activeIndex = ref(-1)
 const oldIndex = ref(-1)
 const subpageSelected = ref(false)
+const navRef = ref<HTMLElement | null>(null)
+const tabLinkElements = ref()
+
+let animationTimers: ReturnType<typeof setTimeout>[] = []
+let resizeObserver: ResizeObserver | null = null
+
+function clearAnimationTimers() {
+  for (const timer of animationTimers) {
+    clearTimeout(timer)
+  }
+  animationTimers = []
+}
 
 const filteredLinks = computed(() =>
   props.links.filter((x) => (x.shown === undefined ? true : x.shown)),
@@ -64,7 +77,7 @@ const sliderTopPx = computed(() => `${sliderTop.value}px`)
 const sliderRightPx = computed(() => `${sliderRight.value}px`)
 const sliderBottomPx = computed(() => `${sliderBottom.value}px`)
 
-function pickLink() {
+function pickLink(animate = true) {
   let index = -1
   subpageSelected.value = false
   for (let i = filteredLinks.value.length - 1; i >= 0; i--) {
@@ -79,21 +92,22 @@ function pickLink() {
       break
     }
   }
+  oldIndex.value = activeIndex.value
   activeIndex.value = index
 
   if (activeIndex.value !== -1) {
-    startAnimation()
+    startAnimation(animate)
   } else {
+    clearAnimationTimers()
     oldIndex.value = -1
     sliderLeft.value = 0
     sliderRight.value = 0
   }
 }
 
-const tabLinkElements = ref()
-
-function startAnimation() {
-  const el = tabLinkElements.value[activeIndex.value].$el
+function startAnimation(animate = true) {
+  clearAnimationTimers()
+  const el = tabLinkElements.value?.[activeIndex.value]?.$el
 
   if (!el || !el.offsetParent) return
 
@@ -104,7 +118,14 @@ function startAnimation() {
     bottom: el.offsetParent.offsetHeight - el.offsetTop - el.offsetHeight,
   }
 
-  if (sliderLeft.value === 4 && sliderRight.value === 4) {
+  const shouldSnap =
+    !animate ||
+    oldIndex.value === -1 ||
+    oldIndex.value === activeIndex.value ||
+    (sliderLeft.value === 4 && sliderRight.value === 4) ||
+    (sliderLeft.value === 0 && sliderRight.value === 0)
+
+  if (shouldSnap) {
     sliderLeft.value = newValues.left
     sliderRight.value = newValues.right
     sliderTop.value = newValues.top
@@ -114,41 +135,61 @@ function startAnimation() {
 
     if (newValues.left < sliderLeft.value) {
       sliderLeft.value = newValues.left
-      setTimeout(() => {
-        sliderRight.value = newValues.right
-      }, delay)
+      animationTimers.push(
+        setTimeout(() => {
+          sliderRight.value = newValues.right
+        }, delay),
+      )
     } else {
       sliderRight.value = newValues.right
-      setTimeout(() => {
-        sliderLeft.value = newValues.left
-      }, delay)
+      animationTimers.push(
+        setTimeout(() => {
+          sliderLeft.value = newValues.left
+        }, delay),
+      )
     }
 
     if (newValues.top < sliderTop.value) {
       sliderTop.value = newValues.top
-      setTimeout(() => {
-        sliderBottom.value = newValues.bottom
-      }, delay)
+      animationTimers.push(
+        setTimeout(() => {
+          sliderBottom.value = newValues.bottom
+        }, delay),
+      )
     } else {
       sliderBottom.value = newValues.bottom
-      setTimeout(() => {
-        sliderTop.value = newValues.top
-      }, delay)
+      animationTimers.push(
+        setTimeout(() => {
+          sliderTop.value = newValues.top
+        }, delay),
+      )
     }
   }
 }
 
+const syncNoAnimate = () => pickLink(false)
+
 onMounted(() => {
-  window.addEventListener('resize', pickLink)
-  pickLink()
+  window.addEventListener('resize', syncNoAnimate)
+  if (navRef.value) {
+    resizeObserver = new ResizeObserver(syncNoAnimate)
+    resizeObserver.observe(navRef.value)
+  }
+  pickLink(false)
+  nextTick(syncNoAnimate)
 })
 
 onUnmounted(() => {
-  window.removeEventListener('resize', pickLink)
+  clearAnimationTimers()
+  if (resizeObserver) {
+    resizeObserver.disconnect()
+    resizeObserver = null
+  }
+  window.removeEventListener('resize', syncNoAnimate)
 })
 
 watch(route, () => {
-  pickLink()
+  nextTick(() => pickLink(true))
 })
 </script>
 <style scoped>

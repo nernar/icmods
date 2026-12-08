@@ -1,6 +1,6 @@
 <template>
   <div
-    class="card-shadow p-4 bg-bg-raised rounded-xl flex gap-3 group cursor-pointer hover:brightness-90 transition-all"
+    class="card-shadow p-4 bg-bg-raised rounded-xl flex items-center gap-3 group cursor-pointer hover:brightness-90 transition-all"
     @click="
       () => {
         emit('open')
@@ -11,10 +11,10 @@
       }
     "
   >
-    <div class="icon w-[96px] h-[96px] relative">
+    <div class="icon w-[96px] h-[96px] relative shrink-0">
       <Avatar :src="project.icon_url" size="96px" class="search-icon origin-top transition-all" />
     </div>
-    <div class="flex flex-col gap-2 overflow-hidden">
+    <div class="flex flex-col gap-1.5 overflow-hidden">
       <div class="gap-2 overflow-hidden no-wrap text-ellipsis">
         <span class="text-lg font-extrabold text-contrast m-0 leading-none">
           {{ project.title }}
@@ -24,44 +24,11 @@
       <div class="m-0 line-clamp-2">
         {{ project.description }}
       </div>
-      <div v-if="categories.length > 0" class="mt-auto flex items-center gap-1 no-wrap">
+      <div
+        v-if="categories.length > 0 || environmentLabel"
+        class="flex flex-wrap items-center gap-1"
+      >
         <TagsIcon class="h-4 w-4 shrink-0" />
-        <div
-          v-if="project.project_type === 'mod' || project.project_type === 'modpack'"
-          class="text-sm font-semibold text-secondary flex gap-1 px-[0.375rem] py-0.5 bg-button-bg rounded-full"
-        >
-          <template v-if="project.client_side === 'optional' && project.server_side === 'optional'">
-            Client or server
-          </template>
-          <template
-            v-else-if="
-              (project.client_side === 'optional' || project.client_side === 'required') &&
-              (project.server_side === 'optional' || project.server_side === 'unsupported')
-            "
-          >
-            Client
-          </template>
-          <template
-            v-else-if="
-              (project.server_side === 'optional' || project.server_side === 'required') &&
-              (project.client_side === 'optional' || project.client_side === 'unsupported')
-            "
-          >
-            Server
-          </template>
-          <template
-            v-else-if="
-              project.client_side === 'unsupported' && project.server_side === 'unsupported'
-            "
-          >
-            Unsupported
-          </template>
-          <template
-            v-else-if="project.client_side === 'required' && project.server_side === 'required'"
-          >
-            Client and server
-          </template>
-        </div>
         <div
           v-for="tag in categories"
           :key="tag"
@@ -69,9 +36,15 @@
         >
           {{ formatCategory(tag.name) }}
         </div>
+        <div
+          v-if="environmentLabel"
+          class="text-sm font-semibold text-secondary flex gap-1 px-[0.375rem] py-0.5 bg-button-bg rounded-full"
+        >
+          {{ environmentLabel }}
+        </div>
       </div>
     </div>
-    <div class="flex flex-col gap-2 items-end shrink-0 ml-auto">
+    <div class="flex flex-col gap-2 items-end shrink-0 ml-auto self-stretch">
       <div class="flex items-center gap-2">
         <DownloadIcon class="shrink-0" />
         <span>
@@ -88,7 +61,7 @@
         <div class="absolute bottom-0 right-0 w-fit">
           <ButtonStyled color="brand" type="outlined">
             <button
-              :disabled="installed || installing"
+              :disabled="(installed && !modpack) || installing"
               class="shrink-0 no-wrap"
               @click.stop="install()"
             >
@@ -157,17 +130,45 @@ const installing = ref(false)
 
 async function install() {
   installing.value = true
-  await installVersion(
-    props.project.project_id ?? props.project.id,
-    null,
-    props.instance ? props.instance.path : null,
-    'SearchCard',
-    () => {
-      installing.value = false
-      emit('install', props.project.project_id ?? props.project.id)
-    },
-  )
+  try {
+    await installVersion(
+      props.project.project_id ?? props.project.id,
+      null,
+      props.instance ? props.instance.path : null,
+      'SearchCard',
+      (installedVersionId) => {
+        installing.value = false
+        if (installedVersionId) {
+          emit('install', props.project.project_id ?? props.project.id)
+        }
+      },
+    )
+  } catch (err) {
+    installing.value = false
+    throw err
+  }
 }
 
 const modpack = computed(() => props.project.project_type === 'modpack')
+
+const environmentLabel = computed(() => {
+  const { project_type: type, client_side: client, server_side: server } = props.project
+  if (type !== 'mod' && type !== 'modpack') return null
+  if (client === 'optional' && server === 'optional') return 'Client or server'
+  if (
+    (client === 'optional' || client === 'required') &&
+    (server === 'optional' || server === 'unsupported')
+  ) {
+    return 'Client'
+  }
+  if (
+    (server === 'optional' || server === 'required') &&
+    (client === 'optional' || client === 'unsupported')
+  ) {
+    return 'Server'
+  }
+  if (client === 'unsupported' && server === 'unsupported') return 'Unsupported'
+  if (client === 'required' && server === 'required') return 'Client and server'
+  return null
+})
 </script>

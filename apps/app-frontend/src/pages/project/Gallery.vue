@@ -1,14 +1,14 @@
 <template>
   <div class="gallery">
     <Card v-for="(image, index) in project.gallery" :key="image.url" class="gallery-item">
-      <a @click="expandImage(image, index)">
+      <a class="cursor-pointer" @click="expandImage(image, index)">
         <img :src="image.url" :alt="image.title" class="gallery-image" />
       </a>
-      <div class="gallery-body">
-        <h3>{{ image.title }}</h3>
-        {{ image.description }}
+      <div v-if="image.title || image.description" class="gallery-body">
+        <h3 v-if="image.title">{{ image.title }}</h3>
+        <p v-if="image.description">{{ image.description }}</p>
       </div>
-      <span class="gallery-time">
+      <span class="gallery-time" :class="{ 'gallery-time--compact': !image.title && !image.description }">
         <CalendarIcon />
         {{
           new Date(image.created).toLocaleDateString('en-US', {
@@ -20,11 +20,29 @@
       </span>
     </Card>
   </div>
-  <div v-if="expandedGalleryItem" class="expanded-image-modal" @click="hideImage">
+  <Teleport to="body">
+    <ContextMenu ref="imageOptions" @option-clicked="handleImageOptionClick">
+      <template #copy_link> <ClipboardCopyIcon /> Copy link </template>
+      <template #open_link> <ExternalIcon /> Open in browser </template>
+    </ContextMenu>
+    <div
+      v-if="expandedGalleryItem"
+      class="expanded-image-modal"
+      :style="galleryModalStyle"
+      @click="onBackdropClick"
+      @contextmenu.prevent.stop="openImageContextMenu"
+      @pointerdown="onGalleryPointerDown"
+      @pointermove="onGalleryPointerMove"
+      @pointerup="onGalleryPointerUp"
+      @pointercancel="resetGallerySwipe"
+    >
     <div class="content">
       <img
         class="image"
-        :class="{ 'zoomed-in': zoomedIn }"
+        :class="{ 'zoomed-in': zoomedIn, 'is-swiping': isGallerySwiping }"
+        :style="galleryImageStyle"
+        draggable="false"
+        @dragstart.prevent
         :src="
           expandedGalleryItem.raw_url
             ? expandedGalleryItem.raw_url
@@ -34,7 +52,12 @@
         @click.stop=""
       />
 
-      <div class="floating" @click.stop="">
+      <div
+        v-if="expandedGalleryItem.title || expandedGalleryItem.description"
+        class="floating"
+        @click.stop=""
+        @pointerdown.stop=""
+      >
         <div class="text">
           <h2 v-if="expandedGalleryItem.title">
             {{ expandedGalleryItem.title }}
@@ -43,7 +66,7 @@
             {{ expandedGalleryItem.description }}
           </p>
         </div>
-        <div class="controls">
+        <div v-if="false" class="controls">
           <div class="buttons">
             <Button class="close" icon-only @click="hideImage">
               <XIcon aria-hidden="true" />
@@ -59,10 +82,10 @@
             >
               <ExternalIcon aria-hidden="true" />
             </a>
-            <Button icon-only @click="zoomedIn = !zoomedIn">
+            <!-- Zoom button removed <Button icon-only @click="zoomedIn = !zoomedIn">
               <ExpandIcon v-if="!zoomedIn" aria-hidden="true" />
               <ContractIcon v-else aria-hidden="true" />
-            </Button>
+            </Button> -->
             <Button
               v-if="project.gallery.length > 1"
               class="previous"
@@ -79,6 +102,7 @@
       </div>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup>
@@ -90,11 +114,15 @@ import {
   ContractIcon,
   XIcon,
   CalendarIcon,
+  ClipboardCopyIcon,
 } from '@icmods/assets'
 import { Button, Card } from '@icmods/ui'
-import { ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { trackEvent } from '@/helpers/analytics'
 import { show_ads_window, hide_ads_window } from '@/helpers/ads.js'
+import ContextMenu from '@/components/ui/ContextMenu.vue'
+import { openUrl } from '@/helpers/intents'
+import { handleError } from '@/store/notifications.js'
 
 const props = defineProps({
   project: {
@@ -106,8 +134,219 @@ const props = defineProps({
 const expandedGalleryItem = ref(null)
 const expandedGalleryIndex = ref(0)
 const zoomedIn = ref(false)
+const imageOptions = ref(null)
+const galleryDragX = ref(0)
+const galleryDragY = ref(0)
+const isGallerySwiping = ref(false)
+let gallerySwipeAxis = null
+let galleryPointerId = null
+let galleryStartX = 0
+let galleryStartY = 0
+let gallerySuppressClick = false
+let longPressTimer = null
+let swipeAnimationTimer = null
+
+const getExpandedImageUrl = (item) =>
+  item?.raw_url || item?.url || 'https://cdn.inner-core.org/artwork/placeholder-banner.svg'
+
+const openImageContextMenu = (e) => {
+  if (!expandedGalleryItem.value || !imageOptions.value) return
+  imageOptions.value.showMenu(e, expandedGalleryItem.value, [
+    { name: 'copy_link' },
+    { name: 'open_link' },
+  ])
+}
+
+const handleImageOptionClick = (args) => {
+  const url = getExpandedImageUrl(args.item)
+  switch (args.option) {
+    case 'copy_link':
+      navigator.clipboard.writeText(url).catch(handleError)
+      break
+    case 'open_link':
+      openUrl(url).catch(handleError)
+      break
+  }
+}
+
+const swallowNextClickCapture = (e) => {
+  e.preventDefault()
+  e.stopPropagation()
+}
+
+const clearLongPressTimer = () => {
+  if (longPressTimer !== null) {
+    clearTimeout(longPressTimer)
+    longPressTimer = null
+  }
+}
+
+const clearSwipeAnimationTimer = () => {
+  if (swipeAnimationTimer !== null) {
+    clearTimeout(swipeAnimationTimer)
+    swipeAnimationTimer = null
+  }
+}
+
+const galleryImageStyle = computed(() => {
+  if (galleryDragX.value === 0 && galleryDragY.value === 0) return undefined
+  const style = {
+    transform: `translate(calc(-50% + ${galleryDragX.value}px), calc(-50% + ${galleryDragY.value}px))`,
+  }
+  if (galleryDragY.value !== 0) {
+    const progress = Math.min(
+      1,
+      Math.abs(galleryDragY.value) / Math.max(220, window.innerHeight * 0.55),
+    )
+    style.opacity = Math.max(0.12, 1 - progress * 0.88)
+  }
+  return style
+})
+
+const galleryModalStyle = computed(() => {
+  if (galleryDragY.value === 0) return undefined
+  const progress = Math.min(1, Math.abs(galleryDragY.value) / Math.max(240, window.innerHeight * 0.6))
+  const alpha = Math.max(0, 0.7 * (1 - progress))
+  return { backgroundColor: `rgba(0, 0, 0, ${alpha})` }
+})
+
+const resetGallerySwipe = () => {
+  clearLongPressTimer()
+  clearSwipeAnimationTimer()
+  galleryPointerId = null
+  gallerySwipeAxis = null
+  isGallerySwiping.value = false
+  galleryDragX.value = 0
+  galleryDragY.value = 0
+}
+
+const onBackdropClick = () => {
+  if (gallerySuppressClick) {
+    gallerySuppressClick = false
+    return
+  }
+  hideImage()
+}
+
+const onGalleryPointerDown = (e) => {
+  if (e.button !== undefined && e.button !== 0) return
+  if (imageOptions.value?.isShown?.()) {
+    imageOptions.value.hideMenu()
+    gallerySuppressClick = true
+    setTimeout(() => {
+      gallerySuppressClick = false
+    }, 300)
+    return
+  }
+  clearLongPressTimer()
+  clearSwipeAnimationTimer()
+  galleryPointerId = e.pointerId
+  gallerySwipeAxis = null
+  galleryStartX = e.clientX
+  galleryStartY = e.clientY
+  isGallerySwiping.value = false
+  galleryDragX.value = 0
+  galleryDragY.value = 0
+  e.currentTarget?.setPointerCapture?.(e.pointerId)
+
+  const pageX = e.pageX
+  const pageY = e.pageY
+  longPressTimer = setTimeout(() => {
+    longPressTimer = null
+    if (!expandedGalleryItem.value || gallerySwipeAxis !== null) return
+    galleryPointerId = null
+    gallerySuppressClick = true
+    window.addEventListener('click', swallowNextClickCapture, { capture: true, once: true })
+    setTimeout(() => {
+      window.removeEventListener('click', swallowNextClickCapture, true)
+      gallerySuppressClick = false
+    }, 600)
+    openImageContextMenu({ pageX, pageY })
+  }, 450)
+}
+
+const onGalleryPointerMove = (e) => {
+  if (galleryPointerId === null || e.pointerId !== galleryPointerId) return
+  const dx = e.clientX - galleryStartX
+  const dy = e.clientY - galleryStartY
+  if (Math.hypot(dx, dy) > 8) {
+    clearLongPressTimer()
+  }
+  if (!gallerySwipeAxis) {
+    if (Math.abs(dx) > 10 && Math.abs(dx) >= Math.abs(dy)) {
+      gallerySwipeAxis = 'horizontal'
+      isGallerySwiping.value = true
+      e.currentTarget?.setPointerCapture?.(e.pointerId)
+    } else if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+      gallerySwipeAxis = 'vertical'
+      isGallerySwiping.value = true
+      e.currentTarget?.setPointerCapture?.(e.pointerId)
+    }
+  }
+  if (gallerySwipeAxis === 'horizontal') {
+    const canPaginate = (props.project?.gallery?.length ?? 0) > 1
+    galleryDragX.value = canPaginate ? dx : dx * 0.25
+    galleryDragY.value = 0
+  } else if (gallerySwipeAxis === 'vertical') {
+    galleryDragX.value = 0
+    galleryDragY.value = dy
+  }
+}
+
+const onGalleryPointerUp = (e) => {
+  clearLongPressTimer()
+  if (galleryPointerId === null || e.pointerId !== galleryPointerId) return
+  if (e.currentTarget?.hasPointerCapture?.(e.pointerId)) {
+    e.currentTarget.releasePointerCapture(e.pointerId)
+  }
+  const dx = e.clientX - galleryStartX
+  const dy = e.clientY - galleryStartY
+  const axis = gallerySwipeAxis
+  galleryPointerId = null
+  gallerySwipeAxis = null
+  isGallerySwiping.value = false
+  if (axis) {
+    gallerySuppressClick = true
+    setTimeout(() => {
+      gallerySuppressClick = false
+    }, 0)
+  }
+  if (axis === 'horizontal' && Math.abs(dx) > 36 && (props.project?.gallery?.length ?? 0) > 1) {
+    const dir = dx < 0 ? -1 : 1
+    galleryDragX.value = dir * window.innerWidth
+    swipeAnimationTimer = setTimeout(() => {
+      swipeAnimationTimer = null
+      if (!expandedGalleryItem.value) return
+      if (dir < 0) {
+        nextImage()
+      } else {
+        previousImage()
+      }
+      isGallerySwiping.value = true
+      galleryDragX.value = -dir * window.innerWidth * 0.45
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          isGallerySwiping.value = false
+          galleryDragX.value = 0
+        })
+      })
+    }, 150)
+  } else if (axis === 'vertical' && Math.abs(dy) > 60) {
+    const dir = dy < 0 ? -1 : 1
+    galleryDragY.value = dir * window.innerHeight
+    swipeAnimationTimer = setTimeout(() => {
+      swipeAnimationTimer = null
+      hideImage()
+    }, 150)
+  } else {
+    galleryDragX.value = 0
+    galleryDragY.value = 0
+  }
+}
 
 const hideImage = () => {
+  imageOptions.value?.hideMenu?.()
+  resetGallerySwipe()
   expandedGalleryItem.value = null
   show_ads_window()
 }
@@ -160,7 +399,14 @@ function keyListener(e) {
     }
   }
 }
-document.addEventListener('keypress', keyListener)
+document.addEventListener('keydown', keyListener)
+onUnmounted(() => {
+  imageOptions.value?.hideMenu?.()
+  clearLongPressTimer()
+  clearSwipeAnimationTimer()
+  window.removeEventListener('click', swallowNextClickCapture, true)
+  document.removeEventListener('keydown', keyListener)
+})
 </script>
 
 <style scoped lang="scss">
@@ -179,6 +425,7 @@ document.addEventListener('keypress', keyListener)
   flex-direction: column;
 
   .gallery-image {
+    display: block;
     width: 100%;
     aspect-ratio: 2/1;
     object-fit: cover;
@@ -187,19 +434,40 @@ document.addEventListener('keypress', keyListener)
 
   .gallery-body {
     flex-grow: 1;
-    padding: 1rem;
+    padding: 0.75rem 1rem 0.5rem;
+
+    h3 {
+      margin: 0 0 0.25rem;
+    }
+
+    p {
+      margin: 0;
+    }
   }
 
   .gallery-time {
-    padding: 0 1rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0 1rem 0.75rem;
+
+    &.gallery-time--compact {
+      padding: 0.75rem 1rem;
+    }
     vertical-align: center;
   }
 }
 
 .expanded-image-modal {
   position: fixed;
-  z-index: 11;
-  overflow: auto;
+  z-index: 50;
+  overflow: hidden;
+  touch-action: none;
+  transition: background-color 0.16s ease-out;
+
+  * {
+    touch-action: none;
+  }
   top: 0;
   left: 0;
   width: 100%;
@@ -212,6 +480,8 @@ document.addEventListener('keypress', keyListener)
 
   .content {
     position: relative;
+    touch-action: none;
+    user-select: none;
     width: calc(100vw - 2 * var(--gap-lg));
     height: calc(100vh - 2 * var(--gap-lg));
 
@@ -257,6 +527,13 @@ document.addEventListener('keypress', keyListener)
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
+      transition:
+        transform 0.16s ease-out,
+        opacity 0.16s ease-out;
+
+      &.is-swiping {
+        transition: none;
+      }
       max-width: calc(100vw - 2 * var(--gap-lg));
       max-height: calc(100vh - 2 * var(--gap-lg));
       border-radius: var(--radius-lg);
@@ -282,10 +559,10 @@ document.addEventListener('keypress', keyListener)
       padding: 2rem 2rem 0 2rem;
 
       &:not(&:hover) {
-        opacity: 0.4;
+        opacity: 0.85;
         .text {
-          transform: translateY(2.5rem) scale(0.8);
-          opacity: 0;
+          transform: none;
+          opacity: 0.85;
         }
         .controls {
           transform: translateY(0.25rem) scale(0.9);

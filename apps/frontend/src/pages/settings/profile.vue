@@ -52,7 +52,12 @@
           {{ formatMessage(messages.usernameDescription) }}
         </span>
       </label>
-      <input id="username-field" v-model="username" type="text" />
+      <input
+        id="username-field"
+        v-model="username"
+        type="text"
+        @input="username = sanitizeUsername(username, true)"
+      />
       <label for="bio-field">
         <span class="label__title">{{ formatMessage(messages.bioTitle) }}</span>
         <span class="label__description">
@@ -88,6 +93,7 @@
 <script setup>
 import { UserIcon, SaveIcon, UploadIcon, UndoIcon, XIcon } from "@icmods/assets";
 import { Avatar, FileInput, Button, commonMessages } from "@icmods/ui";
+import { sanitizeUsername } from "@icmods/utils";
 
 useHead({
   title: "Profile settings — Inner Core Mods",

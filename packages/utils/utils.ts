@@ -322,3 +322,81 @@ export const getArrayOrString = (x: string[] | string): string[] => {
     return x
   }
 }
+
+
+const CYRILLIC_TO_LATIN: Record<string, string> = {
+  а: 'a',
+  б: 'b',
+  в: 'v',
+  г: 'g',
+  д: 'd',
+  е: 'e',
+  ё: 'yo',
+  ж: 'zh',
+  з: 'z',
+  и: 'i',
+  й: 'y',
+  к: 'k',
+  л: 'l',
+  м: 'm',
+  н: 'n',
+  о: 'o',
+  п: 'p',
+  р: 'r',
+  с: 's',
+  т: 't',
+  у: 'u',
+  ф: 'f',
+  х: 'kh',
+  ц: 'ts',
+  ч: 'ch',
+  ш: 'sh',
+  щ: 'shch',
+  ъ: '',
+  ы: 'y',
+  ь: '',
+  э: 'e',
+  ю: 'yu',
+  я: 'ya',
+  і: 'i',
+  ї: 'yi',
+  є: 'ye',
+  ґ: 'g',
+  ў: 'u',
+}
+
+export function transliterate(input: string, preserveCase = false): string {
+  let result = ''
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i]
+    const lower = ch.toLowerCase()
+    const mapped = CYRILLIC_TO_LATIN[lower]
+    if (mapped === undefined) {
+      result += ch
+      continue
+    }
+    if (preserveCase && ch !== lower && mapped.length > 0) {
+      result += mapped.charAt(0).toUpperCase() + mapped.slice(1)
+    } else {
+      result += mapped
+    }
+  }
+  return result
+}
+
+export function slugify(input: string): string {
+  return transliterate(input)
+    .trim()
+    .toLowerCase()
+    .replaceAll(' ', '-')
+    .replaceAll(/[^a-zA-Z0-9!@$()`.+,_"-]/g, '')
+    .replaceAll(/--+/gm, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+export function sanitizeUsername(input: string, strictUrlSafe = false): string {
+  const transliterated = transliterate(input, true).replaceAll(' ', '_')
+  return strictUrlSafe
+    ? transliterated.replaceAll(/[^a-zA-Z0-9_-]/g, '')
+    : transliterated.replaceAll(/[^a-zA-Z0-9!@$()`.+,_"-]/g, '')
+}

@@ -25,9 +25,9 @@ function setTab(index: number) {
 defineExpose({ selectedTab, setTab })
 </script>
 <template>
-  <div class="grid grid-cols-[auto_1fr]">
+  <div class="flex flex-col md:grid md:grid-cols-[auto_1fr] gap-4 md:gap-0 max-w-full">
     <div
-      class="flex flex-col gap-1 border-solid pr-4 border-0 border-r-[1px] border-divider min-w-[200px]"
+      class="flex flex-row md:flex-col overflow-x-auto md:overflow-x-visible gap-1 border-solid pb-2 md:pb-0 md:pr-4 border-0 border-b-[1px] md:border-b-0 md:border-r-[1px] border-divider min-w-0 md:min-w-[200px]"
     >
       <button
         v-for="(tab, index) in tabs"
@@ -41,7 +41,7 @@ defineExpose({ selectedTab, setTab })
 
       <slot name="footer" />
     </div>
-    <div class="w-[600px] h-[300px] overflow-y-auto px-4">
+    <div class="w-full md:w-[600px] max-w-full h-auto min-h-[240px] max-h-[65vh] md:h-[300px] overflow-y-auto px-1 md:px-4">
       <component :is="tabs[selectedTab].content" v-bind="tabs[selectedTab].props ?? {}" />
     </div>
   </div>

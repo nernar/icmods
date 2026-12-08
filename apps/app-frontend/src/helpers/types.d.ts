@@ -84,7 +84,7 @@ type AppSettings = {
   max_concurrent_writes: number
 
   theme: 'dark' | 'light' | 'oled'
-  default_page: 'Home' | 'Library'
+  default_page: 'Home' | 'Modpacks' | 'Library'
   collapsed_navigation: boolean
   advanced_rendering: boolean
 

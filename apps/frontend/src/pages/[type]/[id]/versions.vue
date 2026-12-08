@@ -208,7 +208,7 @@ async function handleFiles(files) {
       throw new Error("Incompatible project type.");
     }
   } catch (err) {
-    console.error("Error parsing version file data", err);
+    if (!err?.isUserError) console.error("Error parsing version file data", err);
     const data = useNuxtApp();
     if (data.$notify) {
       data.$notify({

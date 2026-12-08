@@ -3,7 +3,7 @@ import { pathToUrl } from '@/helpers/utils'
 import { SpinnerIcon, TrashIcon, UploadIcon, PlusIcon, EditIcon, CopyIcon } from '@icmods/assets'
 import { Avatar, ButtonStyled, OverflowMenu, Checkbox } from '@icmods/ui'
 import { computed, ref, type Ref, watch } from 'vue'
-import { duplicate, edit, edit_icon, list, remove } from '@/helpers/profile'
+import { duplicate, edit, edit_icon, get, list, remove } from '@/helpers/profile'
 import { handleError } from '@/store/notifications'
 import { trackEvent } from '@/helpers/analytics'
 import { selectFile } from '@/helpers/intents'
@@ -21,6 +21,13 @@ const props = defineProps<InstanceSettingsTabProps>()
 
 const title = ref(props.instance.name)
 const icon: Ref<string | undefined> = ref(props.instance.icon_path)
+const iconCacheBust = ref(0)
+const resolvedIconUrl = computed(() => {
+  if (!icon.value) return undefined
+  const url = pathToUrl(icon.value)
+  if (!url || url.startsWith('data:') || !iconCacheBust.value) return url
+  return `${url}?t=${iconCacheBust.value}`
+})
 const groups = ref(props.instance.groups)
 
 const newCategoryInput = ref('')
@@ -42,6 +49,7 @@ const availableGroups = computed(() => [
 
 async function resetIcon() {
   icon.value = undefined
+  iconCacheBust.value = 0
   await edit_icon(props.instance.path, null).catch(handleError)
   trackEvent('InstanceRemoveIcon')
 }
@@ -50,8 +58,15 @@ async function setIcon() {
   const value = await selectFile(false, ['png', 'jpeg', 'svg', 'webp', 'gif', 'jpg'])
   if (!value) return
 
-  icon.value = value
-  await edit_icon(props.instance.path, icon.value).catch(handleError)
+  const picked = typeof value === 'object' ? value.path ?? value : value
+  icon.value = picked
+  await edit_icon(props.instance.path, picked).catch(handleError)
+  const updated = await get(props.instance.path).catch(() => null)
+  if (updated?.icon_path) {
+    icon.value = updated.icon_path
+  }
+  iconCacheBust.value = Date.now()
+  // icon edited above
 
   trackEvent('InstanceSetIcon')
 }
@@ -203,7 +218,7 @@ const messages = defineMessages({
         ]"
       >
         <Avatar
-          :src="icon ? pathToUrl(icon) : icon"
+          :src="resolvedIconUrl"
           size="108px"
           class="!border-4 group-hover:brightness-75"
           :tint-by="props.instance.path"

@@ -88,6 +88,7 @@
 </template>
 
 <script setup>
+defineOptions({ inheritAttrs: false })
 import { CheckIcon, ClipboardCopyIcon, ShareIcon, TrashIcon } from '@icmods/assets'
 import { Button, Card, Checkbox, DropdownSelect } from '@icmods/ui'
 import {

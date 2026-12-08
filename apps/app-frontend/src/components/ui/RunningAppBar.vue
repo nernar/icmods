@@ -127,7 +127,7 @@ const stop = async (process) => {
 }
 
 const goToTerminal = (path) => {
-  router.push(`/instance/${encodeURIComponent(path ?? selectedProcess.value.profile.path)}/logs`)
+  router.push(`/instance/${encodeURIComponent(getInstanceSlug(path ?? selectedProcess.value.profile.path))}/logs`)
 }
 
 const currentLoadingBars = ref([])

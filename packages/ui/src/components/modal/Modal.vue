@@ -1,5 +1,6 @@
 <template>
-  <div v-if="shown">
+  <Teleport to="body">
+    <div v-if="shown">
     <div
       :class="{ shown: actuallyShown }"
       class="icmods-overlay"
@@ -28,7 +29,8 @@
       </div>
     </div>
   </div>
-  <div v-else></div>
+    <div v-else></div>
+  </Teleport>
 </template>
 
 <script setup>
@@ -88,7 +90,7 @@ defineExpose({
   left: 0;
   width: 100%;
   height: 100px;
-  z-index: 20;
+  z-index: 40;
 
   &.shown {
     opacity: 1;
@@ -103,7 +105,7 @@ defineExpose({
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 19;
+  z-index: 39;
   transition: all 0.3s ease-in-out;
 
   @media (prefers-reduced-motion) {
@@ -131,7 +133,7 @@ defineExpose({
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 21;
+  z-index: 41;
   visibility: hidden;
   pointer-events: none;
 
