@@ -89,7 +89,7 @@ const fontWeight = computed(() => {
 
 const radius = computed(() => {
   if (props.circular) {
-    return '99999px'
+    return props.size === 'large' ? '1rem' : '0.75rem'
   }
 
   if (props.size === 'large') {

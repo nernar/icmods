@@ -1,7 +1,7 @@
 <template>
   <nav
     ref="scrollContainer"
-    class="card-shadow experimental-styles-within relative flex w-fit overflow-x-auto rounded-full bg-bg-raised p-1 text-sm font-bold"
+    class="card-shadow experimental-styles-within relative flex w-fit overflow-x-auto rounded-2xl bg-bg-raised p-1 text-sm font-bold"
   >
     <NuxtLink
       v-for="(link, index) in filteredLinks"
@@ -9,7 +9,7 @@
       :key="index"
       ref="tabLinkElements"
       :to="query ? (link.href ? `?${query}=${link.href}` : '?') : link.href"
-      class="button-animation z-[1] flex flex-row items-center gap-2 px-4 py-2 focus:rounded-full"
+      class="button-animation z-[1] flex flex-row items-center gap-2 px-4 py-2 focus:rounded-xl"
       :class="{
         'text-button-textSelected': activeIndex === index && !subpageSelected,
         'text-contrast': activeIndex === index && subpageSelected,
@@ -19,7 +19,7 @@
       <span class="text-nowrap">{{ link.label }}</span>
     </NuxtLink>
     <div
-      :class="`navtabs-transition pointer-events-none absolute h-[calc(100%-0.5rem)] overflow-hidden rounded-full p-1 ${
+      :class="`navtabs-transition pointer-events-none absolute h-[calc(100%-0.5rem)] overflow-hidden rounded-xl p-1 ${
         subpageSelected ? 'bg-button-bg' : 'bg-button-bgSelected'
       }`"
       :style="{

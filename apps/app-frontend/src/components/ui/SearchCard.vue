@@ -25,23 +25,30 @@
         {{ project.description }}
       </div>
       <div
-        v-if="categories.length > 0 || environmentLabel"
-        class="flex flex-wrap items-center gap-1"
+        v-if="(categories?.length ?? 0) > 0 || environment"
+        class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
       >
-        <TagsIcon class="h-4 w-4 shrink-0" />
-        <div
+        <span
+          v-if="environment"
+          class="flex items-center gap-1 font-bold text-primary"
+        >
+          <component :is="environment.icon" aria-hidden="true" class="h-4 w-4 shrink-0" />
+          <span>{{ environment.label }}</span>
+        </span>
+        <span
           v-for="tag in categories"
-          :key="tag"
-          class="text-sm font-semibold text-secondary flex gap-1 px-[0.375rem] py-0.5 bg-button-bg rounded-full"
+          :key="tag.name ?? tag"
+          class="flex items-center gap-1 font-medium text-secondary"
         >
-          {{ formatCategory(tag.name) }}
-        </div>
-        <div
-          v-if="environmentLabel"
-          class="text-sm font-semibold text-secondary flex gap-1 px-[0.375rem] py-0.5 bg-button-bg rounded-full"
-        >
-          {{ environmentLabel }}
-        </div>
+          <span
+            v-if="tag.icon"
+            aria-hidden="true"
+            class="inline-flex items-center [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0"
+            v-html="tag.icon"
+          />
+          <TagsIcon v-else aria-hidden="true" class="h-4 w-4 shrink-0" />
+          <span>{{ formatCategory(tag.name ?? tag) }}</span>
+        </span>
       </div>
     </div>
     <div class="flex flex-col gap-2 items-end shrink-0 ml-auto self-stretch">
@@ -88,7 +95,16 @@
 </template>
 
 <script setup>
-import { TagsIcon, DownloadIcon, HeartIcon, PlusIcon, CheckIcon } from '@icmods/assets'
+import {
+  TagsIcon,
+  DownloadIcon,
+  HeartIcon,
+  PlusIcon,
+  CheckIcon,
+  GlobeIcon,
+  ClientIcon,
+  ServerIcon,
+} from '@icmods/assets'
 import { ButtonStyled, Avatar } from '@icmods/ui'
 import { formatNumber, formatCategory } from '@icmods/utils'
 import dayjs from 'dayjs'
@@ -151,24 +167,30 @@ async function install() {
 
 const modpack = computed(() => props.project.project_type === 'modpack')
 
-const environmentLabel = computed(() => {
+const environment = computed(() => {
   const { project_type: type, client_side: client, server_side: server } = props.project
   if (type !== 'mod' && type !== 'modpack') return null
-  if (client === 'optional' && server === 'optional') return 'Client or server'
+  if (client === 'optional' && server === 'optional') {
+    return { label: 'Client or server', icon: GlobeIcon }
+  }
+  if (client === 'required' && server === 'required') {
+    return { label: 'Client and server', icon: GlobeIcon }
+  }
   if (
     (client === 'optional' || client === 'required') &&
     (server === 'optional' || server === 'unsupported')
   ) {
-    return 'Client'
+    return { label: 'Client', icon: ClientIcon }
   }
   if (
     (server === 'optional' || server === 'required') &&
     (client === 'optional' || client === 'unsupported')
   ) {
-    return 'Server'
+    return { label: 'Server', icon: ServerIcon }
   }
-  if (client === 'unsupported' && server === 'unsupported') return 'Unsupported'
-  if (client === 'required' && server === 'required') return 'Client and server'
+  if (client === 'unsupported' && server === 'unsupported') {
+    return { label: 'Unsupported', icon: GlobeIcon }
+  }
   return null
 })
 </script>

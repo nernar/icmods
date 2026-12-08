@@ -25,14 +25,14 @@
         <div
           v-for="option in selectedFilterOptions"
           :key="`selected-filter-${filterType.id}-${option}`"
-          class="flex gap-1 text-xs bg-button-bg px-2 py-0.5 rounded-full font-bold text-secondary w-fit shrink-0 items-center"
+          class="flex gap-1 text-xs bg-button-bg px-2 py-0.5 rounded-md font-bold text-secondary w-fit shrink-0 items-center"
         >
           {{ option.formatted_name ?? option.id }}
         </div>
         <div
           v-for="option in selectedNegativeFilterOptions"
           :key="`excluded-filter-${filterType.id}-${option}`"
-          class="flex gap-1 text-xs bg-button-bg px-2 py-0.5 rounded-full font-bold text-secondary w-fit shrink-0 items-center"
+          class="flex gap-1 text-xs bg-button-bg px-2 py-0.5 rounded-md font-bold text-secondary w-fit shrink-0 items-center"
         >
           <BanIcon class="text-brand-red" /> {{ option.formatted_name ?? option.id }}
         </div>

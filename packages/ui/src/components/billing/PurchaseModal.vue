@@ -54,7 +54,7 @@
             </span>
             <span
               v-if="interval === 'yearly'"
-              class="rounded-full bg-brand px-2 py-1 font-bold text-brand-inverted"
+              class="rounded-md bg-brand px-2 py-1 font-bold text-brand-inverted"
             >
               SAVE {{ calculateSavings(price.prices.intervals.monthly, rawPrice) }}%
             </span>

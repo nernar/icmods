@@ -40,7 +40,7 @@
           class="flex gap-2 rounded-2xl bg-bg-raised p-4"
         >
           <div
-            :class="`flex h-9 w-9 items-center justify-center rounded-full ${file.primary ? 'bg-brand-highlight text-brand' : 'bg-button-bg text-secondary'}`"
+            :class="`flex h-9 w-9 items-center justify-center rounded-xl ${file.primary ? 'bg-brand-highlight text-brand' : 'bg-button-bg text-secondary'}`"
           >
             <FileIcon />
           </div>

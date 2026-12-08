@@ -244,7 +244,7 @@
               </div>
               <div
                 v-if="primaryPaymentMethodId === method.id"
-                class="border-r-ma rounded-full bg-button-bg px-2 py-0.5 text-sm font-bold text-secondary"
+                class="border-r-ma rounded-md bg-button-bg px-2 py-0.5 text-sm font-bold text-secondary"
               >
                 {{ formatMessage(messages.paymentMethodPrimary) }}
               </div>

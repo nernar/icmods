@@ -478,7 +478,7 @@ a,
 
   &.btn-toolbar-round {
     padding: var(--gap-sm);
-    border-radius: 50%;
+    border-radius: var(--radius-md);
     svg {
       width: 1.5rem;
       height: 1.5rem;
@@ -498,7 +498,7 @@ a,
 
   &.btn-large-round {
     padding: 0.75rem;
-    border-radius: 50%;
+    border-radius: var(--radius-lg);
   }
 
   &.btn-dropdown-animation {

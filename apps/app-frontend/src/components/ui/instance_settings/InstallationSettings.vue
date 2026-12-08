@@ -348,7 +348,7 @@ const messages = defineMessages({
           <Avatar v-if="modpackProject" :src="modpackProject?.icon_url" size="40px" />
           <div
             v-else
-            class="w-10 h-10 flex items-center justify-center rounded-full bg-button-bg border-solid border-[1px] border-button-border p-2 [&_svg]:h-full [&_svg]:w-full"
+            class="w-10 h-10 flex items-center justify-center rounded-xl bg-button-bg border-solid border-[1px] border-button-border p-2 [&_svg]:h-full [&_svg]:w-full"
           >
             <div v-if="!!currentLoaderIcon" class="contents" v-html="currentLoaderIcon" />
             <WrenchIcon v-else />

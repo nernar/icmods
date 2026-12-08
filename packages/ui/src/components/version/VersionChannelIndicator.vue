@@ -32,7 +32,7 @@ const messages = defineMessages({
 
 <template>
   <div
-    :class="`flex ${large ? 'text-lg w-[2.625rem] h-[2.625rem]' : 'text-sm w-9 h-9'} font-bold justify-center items-center rounded-full ${channel === 'release' ? 'bg-bg-brand text-brand' : channel === 'beta' ? 'bg-bg-orange text-brand-orange' : 'bg-bg-red text-brand-red'}`"
+    :class="`flex ${large ? 'text-lg w-[2.625rem] h-[2.625rem] rounded-2xl' : 'text-sm w-9 h-9 rounded-xl'} font-bold justify-center items-center ${channel === 'release' ? 'bg-bg-brand text-brand' : channel === 'beta' ? 'bg-bg-orange text-brand-orange' : 'bg-bg-red text-brand-red'}`"
   >
     {{ channel ? formatMessage(messages[`${channel}Symbol`]) : '?' }}
   </div>

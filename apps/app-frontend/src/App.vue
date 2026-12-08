@@ -550,14 +550,14 @@ function handleAuxClick(e) {
         <IcmodsIcon class="h-full w-auto text-contrast pointer-events-none" />
         <div class="flex items-center gap-1 ml-3">
           <button
-            class="cursor-pointer p-0 m-0 border-none outline-none bg-button-bg rounded-full flex items-center justify-center w-6 h-6 [@media(hover:hover)]:hover:brightness-75 active:brightness-75 transition-all"
+            class="cursor-pointer p-0 m-0 border-none outline-none bg-button-bg rounded-lg flex items-center justify-center w-6 h-6 [@media(hover:hover)]:hover:brightness-75 active:brightness-75 transition-all"
             @mousedown.prevent
             @click="(e) => { e.currentTarget?.blur(); router.back() }"
           >
             <LeftArrowIcon />
           </button>
           <button
-            class="cursor-pointer p-0 m-0 border-none outline-none bg-button-bg rounded-full flex items-center justify-center w-6 h-6 [@media(hover:hover)]:hover:brightness-75 active:brightness-75 transition-all"
+            class="cursor-pointer p-0 m-0 border-none outline-none bg-button-bg rounded-lg flex items-center justify-center w-6 h-6 [@media(hover:hover)]:hover:brightness-75 active:brightness-75 transition-all"
             @mousedown.prevent
             @click="(e) => { e.currentTarget?.blur(); router.forward() }"
           >
@@ -673,7 +673,7 @@ function handleAuxClick(e) {
       </div>
       <div
         v-if="themeStore.featureFlags.page_path"
-        class="absolute bottom-0 left-0 m-2 bg-tooltip-bg text-tooltip-text font-semibold rounded-full px-2 py-1 text-xs z-50"
+        class="absolute bottom-0 left-0 m-2 bg-tooltip-bg text-tooltip-text font-semibold rounded-md px-2 py-1 text-xs z-50"
       >
         {{ route.fullPath }}
       </div>

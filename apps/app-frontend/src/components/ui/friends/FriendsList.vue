@@ -280,7 +280,7 @@ onUnmounted(() => {
           Manage friends
           <div
             v-if="acceptedFriends.length > 0"
-            class="bg-button-bg w-6 h-6 rounded-full flex items-center justify-center"
+            class="bg-button-bg w-6 h-6 rounded-lg flex items-center justify-center"
           >
             {{ acceptedFriends.length }}
           </div>
@@ -290,7 +290,7 @@ onUnmounted(() => {
           View friend requests
           <div
             v-if="pendingFriends.length > 0"
-            class="bg-button-bg w-6 h-6 rounded-full flex items-center justify-center"
+            class="bg-button-bg w-6 h-6 rounded-lg flex items-center justify-center"
           >
             {{ pendingFriends.length }}
           </div>

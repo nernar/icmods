@@ -17,7 +17,8 @@
     >
       <img v-if="featuredImage" :src="featuredImage" alt="gallery image" loading="lazy" />
     </nuxt-link>
-    <div class="title">
+    <div class="details">
+      <div class="title">
       <nuxt-link :to="`/${$getProjectTypeForUrl(type, categories)}/${id}`">
         <h2 class="name !text-2xl">
           {{ name }}
@@ -50,7 +51,8 @@
         :search="search"
         :categories="categories"
       />
-    </Categories>
+      </Categories>
+    </div>
     <div class="stats">
       <div v-if="downloads" class="stat">
         <DownloadIcon aria-hidden="true" />
@@ -246,27 +248,42 @@ export default {
 }
 
 .display-mode--list .project-card {
-  grid-template:
-    "icon title stats"
-    "icon description stats"
-    "icon tags stats";
+  grid-template: "icon details stats";
   grid-template-columns: min-content 1fr auto;
-  grid-template-rows: min-content 1fr min-content;
+  grid-template-rows: auto;
   column-gap: var(--spacing-card-md);
   row-gap: var(--spacing-card-sm);
   width: 100%;
+  align-items: center;
+
+  .details {
+    grid-area: details;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--spacing-card-sm);
+    min-width: 0;
+  }
+
+  .stats {
+    align-self: stretch;
+  }
 
   @media screen and (max-width: 750px) {
     grid-template:
-      "icon title"
-      "icon description"
-      "icon tags"
+      "icon details"
       "stats stats";
-    grid-template-columns: min-content auto;
-    grid-template-rows: min-content 1fr min-content min-content;
+    grid-template-columns: min-content 1fr;
+    grid-template-rows: auto min-content;
   }
 
   @media screen and (max-width: 550px) {
+    align-items: stretch;
+
+    .details {
+      display: contents;
+    }
+
     grid-template:
       "icon title"
       "icon description"
@@ -385,6 +402,10 @@ export default {
   .title {
     margin-top: calc(var(--spacing-card-bg) - var(--spacing-card-sm));
   }
+}
+
+.details {
+  display: contents;
 }
 
 .icon {
@@ -510,6 +531,14 @@ export default {
       "stats stats" !important;
     grid-template-columns: min-content auto !important;
     grid-template-rows: min-content 1fr min-content min-content !important;
+
+    .display-mode--list & {
+      grid-template:
+        "icon details"
+        "stats stats" !important;
+      grid-template-columns: min-content 1fr !important;
+      grid-template-rows: auto min-content !important;
+    }
 
     .tags {
       margin-top: var(--spacing-card-xs) !important;

@@ -492,7 +492,7 @@ onUnmounted(() => {
       max-width: 2rem;
       color: var(--color-button-text);
       background-color: var(--color-button-bg);
-      border-radius: var(--size-rounded-max);
+      border-radius: var(--radius-md);
       margin: 0;
       box-shadow: inset 0px -1px 1px rgb(17 24 39 / 10%);
 

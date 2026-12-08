@@ -2,7 +2,7 @@
   <nav
     v-if="filteredLinks.length > 1"
     ref="navRef"
-    class="card-shadow experimental-styles-within relative flex w-fit overflow-clip rounded-full bg-bg-raised p-1 text-sm font-bold"
+    class="card-shadow experimental-styles-within relative flex w-fit overflow-clip rounded-2xl bg-bg-raised p-1 text-sm font-bold"
   >
     <RouterLink
       v-for="(link, index) in filteredLinks"
@@ -10,13 +10,13 @@
       :key="index"
       ref="tabLinkElements"
       :to="query ? (link.href ? `?${query}=${link.href}` : '?') : link.href"
-      :class="`button-animation z-[1] flex flex-row items-center gap-2 px-4 py-2 focus:rounded-full ${activeIndex === index && !subpageSelected ? 'text-button-textSelected' : activeIndex === index && subpageSelected ? 'text-contrast' : 'text-primary'}`"
+      :class="`button-animation z-[1] flex flex-row items-center gap-2 px-4 py-2 focus:rounded-xl ${activeIndex === index && !subpageSelected ? 'text-button-textSelected' : activeIndex === index && subpageSelected ? 'text-contrast' : 'text-primary'}`"
     >
       <component :is="link.icon" v-if="link.icon" class="size-5" />
       <span class="text-nowrap">{{ link.label }}</span>
     </RouterLink>
     <div
-      :class="`navtabs-transition pointer-events-none absolute h-[calc(100%-0.5rem)] overflow-hidden rounded-full p-1 ${subpageSelected ? 'bg-button-bg' : 'bg-button-bgSelected'}`"
+      :class="`navtabs-transition pointer-events-none absolute h-[calc(100%-0.5rem)] overflow-hidden rounded-xl p-1 ${subpageSelected ? 'bg-button-bg' : 'bg-button-bgSelected'}`"
       :style="{
         left: sliderLeftPx,
         top: sliderTopPx,

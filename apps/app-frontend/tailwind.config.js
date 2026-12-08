@@ -33,6 +33,7 @@ export default {
           blue: 'var(--color-blue-bg)',
           purple: 'var(--color-purple-bg)',
           raised: 'var(--color-raised-bg)',
+          brand: 'var(--color-brand-bg)',
         },
         highlight: {
           DEFAULT: 'var(--color-brand-highlight)',
@@ -41,6 +42,7 @@ export default {
           green: 'var(--color-green-highlight)',
           blue: 'var(--color-blue-highlight)',
           purple: 'var(--color-purple-highlight)',
+          brand: 'var(--color-brand-highlight)',
         },
         divider: {
           DEFAULT: 'var(--color-divider)',

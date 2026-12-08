@@ -45,6 +45,7 @@ const props = defineProps<{
 const projectTypes = computed(() => {
   return [(props.forcedProjectType ?? route.params.projectType ?? 'mod') as ProjectType]
 })
+const isModpackBrowse = computed(() => projectTypes.value.length === 1 && projectTypes.value[0] === 'modpack')
 
 const categories = ref<Category[]>([])
 const loaders = ref<Platform[]>([])
@@ -95,7 +96,7 @@ async function updateInstanceContext() {
     }
   }
 
-  if (route.query.ai !== undefined && !(projectTypes.value.length === 1 && projectTypes.value[0] === 'modpack')) {
+  if (route.query.ai !== undefined && !isModpackBrowse.value) {
     instanceHideInstalled.value = route.query.ai === 'true'
   }
 
@@ -142,6 +143,18 @@ const instanceFilters = computed(() => {
           negative: true,
         }))
         .forEach((x) => filters.push(x))
+    }
+  } else if (instanceHideInstalled.value && isModpackBrowse.value) {
+    const excludedPackIds = new Set<string>(installedPackIds.value)
+    for (const id of newlyInstalled.value) {
+      excludedPackIds.add(id)
+    }
+    for (const id of excludedPackIds) {
+      filters.push({
+        type: 'project_id',
+        option: `project_id:${id}`,
+        negative: true,
+      })
     }
   }
 
@@ -221,7 +234,12 @@ async function refreshInstalledPacks() {
         ids.add(pack.linked_data.project_id)
       }
     }
-    installedPackIds.value = ids
+    const changed =
+      ids.size !== installedPackIds.value.size ||
+      [...ids].some((id) => !installedPackIds.value.has(id))
+    if (changed) {
+      installedPackIds.value = ids
+    }
   } catch (err) {
     handleError(err)
   }
@@ -460,12 +478,12 @@ Promise.all([
 <template>
   <Teleport v-if="filters && !isInstanceLocked" to="#sidebar-teleport-target">
     <div
-      v-if="instance"
+      v-if="instance || isModpackBrowse"
       class="border-0 border-b-[1px] p-4 last:border-b-0 border-[--brand-gradient-border] border-solid"
     >
       <Checkbox
         v-model="instanceHideInstalled"
-        label="Hide installed content"
+        :label="isModpackBrowse ? 'Hide installed modpacks' : 'Hide installed content'"
         class="filter-checkbox"
         @update:model-value="onSearchChangeToTop()"
         @click.prevent.stop

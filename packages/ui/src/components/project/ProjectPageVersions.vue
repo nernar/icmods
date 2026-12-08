@@ -151,7 +151,7 @@
           <div
             v-for="(file, fileIdx) in version.files"
             :key="`platform-tag-${fileIdx}`"
-            :class="`flex items-center gap-1 text-wrap rounded-full bg-button-bg px-2 py-0.5 text-xs font-medium ${file.primary || fileIdx === 0 ? 'bg-brand-highlight text-contrast' : 'text-primary'}`"
+            :class="`flex items-center gap-1 text-wrap rounded-md bg-button-bg px-2 py-0.5 text-xs font-medium ${file.primary || fileIdx === 0 ? 'bg-brand-highlight text-contrast' : 'text-primary'}`"
           >
             <StarIcon v-if="file.primary || fileIdx === 0" class="shrink-0" />
             {{ file.filename }} - {{ formatBytes(file.size) }}
