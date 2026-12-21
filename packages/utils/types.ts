@@ -7,7 +7,7 @@ export type Environment = 'required' | 'optional' | 'unsupported' | 'unknown'
 
 export type RequestableStatus = 'approved' | 'archived' | 'unlisted' | 'private'
 export type ApprovedStatus = RequestableStatus | 'scheduled'
-export type UnapprovedStatus = 'draft' | 'processing' | 'rejected' | 'withheld'
+export type UnapprovedStatus = 'draft' | 'processing' | 'rejected' | 'withheld' | 'low_quality'
 export type ProjectStatus = ApprovedStatus | UnapprovedStatus | 'unknown'
 
 export type DonationPlatform =
@@ -20,6 +20,7 @@ export type DonationPlatform =
 
 export type ProjectType = 'mod' | 'modpack'
 export type MonetizationStatus = 'monetized' | 'demonetized' | 'force-demonetized'
+export type AiUsage = 'none' | 'ai-driven' | 'vibecode' | 'dumpcode'
 
 export type GameVersion = string
 export type Platform = string
@@ -51,6 +52,10 @@ export interface Project {
   status: ProjectStatus
   requested_status: RequestableStatus
   monetization_status: MonetizationStatus
+  is_exclusive?: boolean
+  has_native_libs?: boolean
+  ai_usage?: AiUsage
+  ai_usage_locked?: boolean
 
   body: string
   icon_url?: string
@@ -101,6 +106,10 @@ export interface SearchResult {
   title: string
   description: string
   monetization_status: MonetizationStatus
+  is_exclusive?: boolean
+  has_native_libs?: boolean
+  ai_usage?: AiUsage
+  ai_usage_locked?: boolean
 
   icon_url?: string
   color?: number
@@ -125,6 +134,7 @@ export interface SearchResult {
   featured_gallery?: string[]
 
   license: string
+  outdated?: boolean
 }
 
 export type DependencyType = 'required' | 'optional' | 'incompatible' | 'embedded'

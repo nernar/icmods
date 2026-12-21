@@ -1,5 +1,6 @@
 <template>
   <div class="pointer-events-none fixed inset-0 z-[-1]">
+    <SnowOverlay :active="cosmetics.festiveDecorations !== false" class="absolute inset-0" />
     <div id="fixed-background-teleport" class="relative"></div>
   </div>
   <div class="pointer-events-none absolute inset-0 z-[-1]">
@@ -24,7 +25,7 @@
         </nuxt-link>
       </template>
     </div>
-    <div
+    <!-- <div
       v-if="
         user &&
         user.subscriptions &&
@@ -38,7 +39,7 @@
         <SettingsIcon aria-hidden="true" />
         {{ formatMessage(subscriptionPaymentFailedBannerMessages.action) }}
       </nuxt-link>
-    </div>
+    </div> -->
     <div
       v-if="
         config.public.apiBaseUrl.startsWith('https://inner-core.org/api') &&
@@ -477,7 +478,7 @@ import {
   BellIcon as NotificationIcon,
   ServerIcon,
 } from "@icmods/assets";
-import { Button, ButtonStyled, OverflowMenu, Avatar, commonMessages } from "@icmods/ui";
+import { Button, ButtonStyled, OverflowMenu, Avatar, SnowOverlay, commonMessages } from "@icmods/ui";
 
 import ModalCreation from "~/components/ui/ModalCreation.vue";
 import { getProjectTypeMessage } from "~/utils/i18n-project-type.ts";

@@ -272,6 +272,11 @@
         </div>
       </div>
     </div>
+    <ModerationFlagsControls
+      :project="project"
+      :reset-project="resetProject"
+      style="margin-top: 0.5rem"
+    />
     <div class="input-group modpack-buttons">
       <button v-if="!done" class="btn skip-btn" aria-label="Skip" @click="goToNextProject">
         <ExitIcon aria-hidden="true" />
@@ -328,6 +333,7 @@
 </template>
 
 <script setup>
+import ModerationFlagsControls from "~/components/ui/ModerationFlagsControls.vue";
 import {
   LeftArrowIcon,
   RightArrowIcon,

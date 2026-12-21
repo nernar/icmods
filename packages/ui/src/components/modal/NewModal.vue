@@ -22,11 +22,11 @@
     <div class="modal-container experimental-styles-within" :class="{ shown: visible }">
       <div class="modal-body flex flex-col bg-bg-raised rounded-2xl">
         <div
-          class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-6 py-3 border-solid border-0 border-b-[1px] border-divider max-w-full"
+          class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-1.5 border-solid border-0 border-b-[1px] border-divider max-w-full"
         >
           <div data-icmods-drag-region class="flex text-wrap break-words items-center gap-3 min-w-0">
             <slot name="title">
-              <span v-if="header" class="text-lg font-extrabold text-contrast">
+              <span v-if="header" class="text-sm font-extrabold text-contrast">
                 {{ header }}
               </span>
             </slot>
@@ -36,14 +36,14 @@
               v-tooltip="'Close'"
               type="button"
               aria-label="Close"
-              class="relative z-10 shrink-0"
+              class="relative z-10 shrink-0 !h-7 !w-7 !p-0"
               @click.stop="() => hide()"
             >
               <XIcon aria-hidden="true" />
             </button>
           </ButtonStyled>
         </div>
-        <div class="overflow-y-auto p-3">
+        <div class="overflow-y-auto p-3 min-h-0 flex-1">
           <slot> You just lost the game.</slot>
         </div>
       </div>
@@ -211,6 +211,10 @@ function handleKeyDown(event: KeyboardEvent) {
   width: 100%;
   height: 100%;
   display: flex;
+  padding: calc(var(--gap-lg) + var(--safe-area-top, env(safe-area-inset-top, 0px)))
+    calc(var(--gap-lg) + var(--safe-area-right, env(safe-area-inset-right, 0px)))
+    calc(var(--gap-lg) + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)))
+    calc(var(--gap-lg) + var(--safe-area-left, env(safe-area-inset-left, 0px)));
   justify-content: center;
   align-items: center;
   z-index: 41;
@@ -234,12 +238,11 @@ function handleKeyDown(event: KeyboardEvent) {
   }
 
   > .modal-body {
-    position: fixed;
+    position: relative;
     box-shadow: 4px 4px 26px 10px rgba(0, 0, 0, 0.08);
-    max-height: calc(100% - 2 * var(--gap-lg));
-    max-width: min(var(--_max-width, 60rem), calc(100% - 2 * var(--gap-lg)));
-    overflow-y: auto;
-    overflow-x: hidden;
+    max-height: 100%;
+    max-width: min(var(--_max-width, 60rem), 100%);
+    overflow: hidden;
     width: fit-content;
     pointer-events: auto;
     scale: 0.97;

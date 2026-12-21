@@ -36,6 +36,14 @@ pub struct LegacyResultSearchProject {
     pub gallery: Vec<String>,
     pub featured_gallery: Option<String>,
     pub color: Option<u32>,
+    #[serde(default)]
+    pub is_exclusive: bool,
+    #[serde(default)]
+    pub has_native_libs: bool,
+    #[serde(default = "crate::search::default_ai_usage")]
+    pub ai_usage: String,
+    #[serde(default)]
+    pub outdated: bool,
 }
 
 // TODO: In other PR, when these are merged, make sure the v2 search testing functions use these
@@ -155,6 +163,10 @@ impl LegacyResultSearchProject {
             gallery: result_search_project.gallery,
             featured_gallery: result_search_project.featured_gallery,
             color: result_search_project.color,
+            is_exclusive: result_search_project.is_exclusive,
+            has_native_libs: result_search_project.has_native_libs,
+            ai_usage: result_search_project.ai_usage,
+            outdated: result_search_project.outdated,
         }
     }
 }

@@ -70,6 +70,12 @@
           Accessible with a direct link
         </li>
       </ul>
+      <ModerationFlagsControls
+        v-if="isStaff(auth.user)"
+        :project="project"
+        :reset-project="resetProject"
+        style="margin-top: 1rem"
+      />
     </section>
     <section id="messages" class="universal-card">
       <h2>Messages</h2>
@@ -95,6 +101,8 @@
 import { ExitIcon, CheckIcon, IssuesIcon } from "@icmods/assets";
 import { Badge } from "@icmods/ui";
 import ConversationThread from "~/components/ui/thread/ConversationThread.vue";
+import ModerationFlagsControls from "~/components/ui/ModerationFlagsControls.vue";
+import { isStaff } from "~/helpers/users.js";
 import {
   getProjectLink,
   isApproved,

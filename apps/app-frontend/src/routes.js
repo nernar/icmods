@@ -124,6 +124,14 @@ export default new createRouter({
       ],
     },
     {
+      path: '/logs',
+      name: 'Logs',
+      component: Instance.Logs,
+      meta: {
+        breadcrumb: [{ name: 'Logs' }],
+      },
+    },
+    {
       path: '/instance/:id',
       name: 'Instance',
       component: Instance.Index,
@@ -147,15 +155,7 @@ export default new createRouter({
             breadcrumb: [{ name: '?Instance' }],
           },
         },
-        {
-          path: 'logs',
-          name: 'Logs',
-          component: Instance.Logs,
-          meta: {
-            useRootContext: true,
-            breadcrumb: [{ name: '?Instance', link: '/instance/{id}/' }, { name: 'Logs' }],
-          },
-        },
+
         {
           path: 'project/:projectPath',
           name: 'InstanceProject',

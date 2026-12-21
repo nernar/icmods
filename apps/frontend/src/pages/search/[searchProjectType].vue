@@ -175,6 +175,14 @@
                 :search="true"
                 :show-updated-date="currentSortType.name !== 'newest'"
                 :color="result.color"
+                :outdated="
+                  Boolean(result.outdated) &&
+                  selectedGameVersions.length === 0 &&
+                  outdatedFilterState === 'all'
+                "
+                :is-exclusive="Boolean(result.is_exclusive)"
+                :supported-versions="result.versions ?? []"
+                :show-versions="selectedGameVersions.length > 1"
               />
               <NuxtLink
                 v-if="flags.newProjectCards"
@@ -187,7 +195,10 @@
             </template>
           </div>
         </div>
-        <div class="pagination-after">
+        <div
+          v-if="!searchLoading && results && results.hits && results.hits.length > 0"
+          class="pagination-after"
+        >
           <pagination
             :page="currentPage"
             :count="pageCount"
@@ -263,6 +274,20 @@ const currentMaxResultsOptions = computed(
   () => maxResultsForView.value[cosmetics.value.searchDisplayMode[projectType.value.id]],
 );
 
+const config = useRuntimeConfig();
+const apiBase = import.meta.server ? config.apiBaseUrl : config.public.apiBaseUrl;
+const { data: latestGameVersionData } = await useAsyncData("latest-game-version", () =>
+  $fetch(`${apiBase}tag/game_version/latest`).catch(() => null),
+);
+const latestGameVersion = computed(() => {
+  if (latestGameVersionData.value?.version) {
+    return latestGameVersionData.value.version;
+  }
+  const releases = tags.value.gameVersions.filter((v) => v.version_type === "release");
+  const arm64 = releases.find((v) => v.version.endsWith("-arm64"));
+  return arm64?.version ?? releases[releases.length - 1]?.version ?? "1.16.201-arm64";
+});
+
 const {
   // Selections
   query,
@@ -279,10 +304,12 @@ const {
 
   // Computed
   requestParams,
+  selectedGameVersions,
+  outdatedFilterState,
 
   // Functions
   createPageParams,
-} = useSearch(projectTypes, tags, providedFilters);
+} = useSearch(projectTypes, tags, providedFilters, { targetVersion: latestGameVersion });
 
 const noLoad = ref(false);
 const {

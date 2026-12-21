@@ -30,7 +30,7 @@ export const isDraft = (project) => {
 
 export const APPROVED_PROJECT_STATUSES = ['approved', 'archived', 'unlisted', 'private']
 export const LISTED_PROJECT_STATUSES = ['approved', 'archived']
-export const UNLISTED_PROJECT_STATUSES = ['unlisted', 'withheld']
+export const UNLISTED_PROJECT_STATUSES = ['unlisted', 'withheld', 'low_quality']
 export const PRIVATE_PROJECT_STATUSES = ['private', 'rejected', 'processing']
 export const REJECTED_PROJECT_STATUSES = ['rejected', 'withheld']
 export const UNDER_REVIEW_PROJECT_STATUSES = ['processing']

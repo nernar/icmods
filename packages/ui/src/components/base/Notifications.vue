@@ -93,7 +93,7 @@ function stopTimer(notif) {
 .vue-notification-group {
   position: fixed;
   right: 25px;
-  bottom: 25px;
+  bottom: calc(25px + var(--app-bottom-offset, 0px));
   z-index: 99999999;
   width: 300px;
 

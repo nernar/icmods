@@ -22,6 +22,10 @@ export async function getVersion() {
   return await invoke('plugin:utils|get_version')
 }
 
+export async function getGameVersion() {
+  return await invoke('plugin:utils|get_game_version')
+}
+
 export function pathToUrl(path) {
   return execute('plugin:utils|path_to_url', { path })
 }
@@ -32,6 +36,14 @@ export async function checkUpdates() {
 
 export async function restartApp() {
   return await invoke('restart_app')
+}
+
+export async function setFullscreen(enabled) {
+  return await invoke('plugin:utils|set_fullscreen', { enabled })
+}
+
+export async function setUiScale(scale) {
+  return await invoke('plugin:utils|set_ui_scale', { scale })
 }
 
 export const releaseColor = (releaseType) => {

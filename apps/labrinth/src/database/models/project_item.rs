@@ -7,12 +7,13 @@ use crate::database::models;
 use crate::database::models::DatabaseError;
 use crate::database::redis::RedisPool;
 use crate::models::ids::base62_impl::parse_base62;
-use crate::models::projects::{MonetizationStatus, ProjectStatus};
+use crate::models::projects::{AiUsage, MonetizationStatus, ProjectStatus};
 use chrono::{DateTime, Utc};
 use dashmap::{DashMap, DashSet};
 use futures::TryStreamExt;
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
+use sqlx::Row;
 use std::fmt::{Debug, Display};
 use std::hash::Hash;
 
@@ -175,6 +176,10 @@ pub struct ProjectBuilder {
     pub gallery_items: Vec<GalleryItem>,
     pub color: Option<u32>,
     pub monetization_status: MonetizationStatus,
+    pub is_exclusive: bool,
+    pub has_native_libs: bool,
+    pub ai_usage: AiUsage,
+    pub ai_usage_locked: bool,
 }
 
 impl ProjectBuilder {
@@ -211,6 +216,10 @@ impl ProjectBuilder {
             webhook_sent: false,
             color: self.color,
             monetization_status: self.monetization_status,
+            is_exclusive: self.is_exclusive,
+            has_native_libs: self.has_native_libs,
+            ai_usage: self.ai_usage,
+            ai_usage_locked: self.ai_usage_locked,
             loaders: vec![],
         };
         project_struct.insert(&mut *transaction).await?;
@@ -283,6 +292,14 @@ pub struct Project {
     pub webhook_sent: bool,
     pub color: Option<u32>,
     pub monetization_status: MonetizationStatus,
+    #[serde(default)]
+    pub is_exclusive: bool,
+    #[serde(default)]
+    pub has_native_libs: bool,
+    #[serde(default)]
+    pub ai_usage: AiUsage,
+    #[serde(default)]
+    pub ai_usage_locked: bool,
     pub loaders: Vec<String>,
 }
 
@@ -757,6 +774,36 @@ impl Project {
                     .try_collect()
                     .await?;
 
+                let project_extra_flags: DashMap<ProjectId, (bool, bool, AiUsage, bool)> =
+                    sqlx::query(
+                        "
+                        SELECT id, is_exclusive, has_native_libs, ai_usage, ai_usage_locked
+                        FROM mods
+                        WHERE id = ANY($1) OR slug = ANY($2)
+                        ",
+                    )
+                    .bind(&project_ids_parsed)
+                    .bind(&slugs)
+                    .fetch(&mut *exec)
+                    .try_fold(DashMap::new(), |acc, row: sqlx::postgres::PgRow| {
+                        let id: i64 = row.get("id");
+                        let is_exclusive: bool = row.get("is_exclusive");
+                        let has_native_libs: bool = row.get("has_native_libs");
+                        let ai_usage: String = row.get("ai_usage");
+                        let ai_usage_locked: bool = row.get("ai_usage_locked");
+                        acc.insert(
+                            ProjectId(id),
+                            (
+                                is_exclusive,
+                                has_native_libs,
+                                AiUsage::from_string(&ai_usage),
+                                ai_usage_locked,
+                            ),
+                        );
+                        async move { Ok(acc) }
+                    })
+                    .await?;
+
                 let projects = sqlx::query!(
                     "
                     SELECT m.id id, m.name name, m.summary summary, m.downloads downloads, m.follows follows,
@@ -830,6 +877,22 @@ impl Project {
                                 monetization_status: MonetizationStatus::from_string(
                                     &m.monetization_status,
                                 ),
+                                is_exclusive: project_extra_flags
+                                    .get(&project_id)
+                                    .map(|x| x.0)
+                                    .unwrap_or(false),
+                                has_native_libs: project_extra_flags
+                                    .get(&project_id)
+                                    .map(|x| x.1)
+                                    .unwrap_or(false),
+                                ai_usage: project_extra_flags
+                                    .get(&project_id)
+                                    .map(|x| x.2)
+                                    .unwrap_or(AiUsage::None),
+                                ai_usage_locked: project_extra_flags
+                                    .get(&project_id)
+                                    .map(|x| x.3)
+                                    .unwrap_or(false),
                                 loaders,
                             },
                             categories: m.categories.unwrap_or_default(),

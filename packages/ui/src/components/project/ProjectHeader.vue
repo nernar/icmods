@@ -8,6 +8,13 @@
     </template>
     <template #title-suffix>
       <ProjectStatusBadge v-if="member || project.status !== 'approved'" :status="project.status" />
+      <SimpleBadge
+        v-if="project.is_exclusive"
+        :icon="CrownIcon"
+        formatted-name="Exclusive"
+        color="orange"
+        class="!text-[var(--color-orange)]"
+      />
     </template>
     <template #summary>
       {{ project.description }}
@@ -53,7 +60,8 @@
   </ContentPageHeader>
 </template>
 <script setup lang="ts">
-import { DownloadIcon, HeartIcon, TagsIcon } from '@icmods/assets'
+import { CrownIcon, DownloadIcon, HeartIcon, TagsIcon } from '@icmods/assets'
+import SimpleBadge from '../base/SimpleBadge.vue'
 import Avatar from '../base/Avatar.vue'
 import ContentPageHeader from '../base/ContentPageHeader.vue'
 import { formatCategory, formatNumber, type Project } from '@icmods/utils'

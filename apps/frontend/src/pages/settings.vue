@@ -47,12 +47,12 @@
               >
                 <MonitorSmartphoneIcon />
               </NavStackItem>
-              <NavStackItem
+              <!-- <NavStackItem
                 link="/settings/billing"
                 :label="formatMessage(commonSettingsMessages.billing)"
               >
                 <CardIcon />
-              </NavStackItem>
+              </NavStackItem> -->
             </template>
             <template v-if="auth.user">
               <h3>Developer</h3>

@@ -105,6 +105,22 @@ pub struct Project {
     /// The monetization status of this project
     pub monetization_status: MonetizationStatus,
 
+    /// Whether the project is an Inner Core platform exclusive
+    #[serde(default)]
+    pub is_exclusive: bool,
+
+    /// Whether the project contains native libraries
+    #[serde(default)]
+    pub has_native_libs: bool,
+
+    /// AI usage disclosure/moderation label
+    #[serde(default)]
+    pub ai_usage: AiUsage,
+
+    /// Whether AI usage was set/locked by a moderator
+    #[serde(default)]
+    pub ai_usage_locked: bool,
+
     /// Aggregated loader-fields across its myriad of versions
     #[serde(flatten)]
     pub fields: HashMap<String, Vec<serde_json::Value>>,
@@ -233,6 +249,10 @@ impl From<QueryProject> for Project {
             thread_id: data.thread_id.into(),
             comment_thread_id: data.comment_thread_id.into(),
             monetization_status: m.monetization_status,
+            is_exclusive: m.is_exclusive,
+            has_native_libs: m.has_native_libs,
+            ai_usage: m.ai_usage,
+            ai_usage_locked: m.ai_usage_locked,
             fields,
         }
     }
@@ -461,6 +481,8 @@ pub enum ProjectStatus {
     Withheld,
     Scheduled,
     Private,
+    #[serde(rename = "low_quality")]
+    LowQuality,
     Unknown,
 }
 
@@ -481,6 +503,8 @@ impl ProjectStatus {
             "archived" => ProjectStatus::Archived,
             "withheld" => ProjectStatus::Withheld,
             "private" => ProjectStatus::Private,
+            "scheduled" => ProjectStatus::Scheduled,
+            "low_quality" => ProjectStatus::LowQuality,
             _ => ProjectStatus::Unknown,
         }
     }
@@ -496,6 +520,7 @@ impl ProjectStatus {
             ProjectStatus::Withheld => "withheld",
             ProjectStatus::Scheduled => "scheduled",
             ProjectStatus::Private => "private",
+            ProjectStatus::LowQuality => "low_quality",
         }
     }
     pub fn as_friendly_str(&self) -> &'static str {
@@ -510,6 +535,7 @@ impl ProjectStatus {
             ProjectStatus::Withheld => "Withheld",
             ProjectStatus::Scheduled => "Scheduled",
             ProjectStatus::Private => "Private",
+            ProjectStatus::LowQuality => "Low quality",
         }
     }
 
@@ -524,6 +550,7 @@ impl ProjectStatus {
             ProjectStatus::Withheld,
             ProjectStatus::Scheduled,
             ProjectStatus::Private,
+            ProjectStatus::LowQuality,
             ProjectStatus::Unknown,
         ]
         .iter()
@@ -539,6 +566,7 @@ impl ProjectStatus {
             ProjectStatus::Unknown => true,
             ProjectStatus::Scheduled => true,
             ProjectStatus::Private => true,
+            ProjectStatus::LowQuality => false,
 
             ProjectStatus::Approved => false,
             ProjectStatus::Unlisted => false,
@@ -570,6 +598,7 @@ impl ProjectStatus {
             ProjectStatus::Archived => true,
             ProjectStatus::Unlisted => true,
             ProjectStatus::Private => true,
+            ProjectStatus::LowQuality => false,
             ProjectStatus::Draft => true,
 
             ProjectStatus::Rejected => false,
@@ -611,6 +640,46 @@ impl MonetizationStatus {
             MonetizationStatus::Demonetized => "demonetized",
             MonetizationStatus::Monetized => "monetized",
         }
+    }
+}
+
+#[derive(Serialize, Deserialize, Copy, Clone, Debug, Eq, PartialEq, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum AiUsage {
+    #[default]
+    None,
+    AiDriven,
+    Vibecode,
+    Dumpcode,
+}
+
+impl std::fmt::Display for AiUsage {
+    fn fmt(&self, fmt: &mut std::fmt::Formatter) -> std::fmt::Result {
+        fmt.write_str(self.as_str())
+    }
+}
+
+impl AiUsage {
+    pub fn from_string(string: &str) -> AiUsage {
+        match string {
+            "ai-driven" | "ai_driven" => AiUsage::AiDriven,
+            "vibecode" => AiUsage::Vibecode,
+            "dumpcode" => AiUsage::Dumpcode,
+            _ => AiUsage::None,
+        }
+    }
+
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            AiUsage::None => "none",
+            AiUsage::AiDriven => "ai-driven",
+            AiUsage::Vibecode => "vibecode",
+            AiUsage::Dumpcode => "dumpcode",
+        }
+    }
+
+    pub fn is_restricted_from_carousel(&self) -> bool {
+        matches!(self, AiUsage::Vibecode | AiUsage::Dumpcode)
     }
 }
 
@@ -969,6 +1038,8 @@ pub struct SearchRequest {
 
     pub new_filters: Option<String>,
 
+    pub target_version: Option<String>,
+    pub outdated: Option<String>,
     // TODO: Deprecated values below. WILL BE REMOVED V3!
     pub facets: Option<String>,
     pub filters: Option<String>,

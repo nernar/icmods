@@ -1,22 +1,35 @@
 <script setup lang="ts">
-import { RadioButtonIcon, RadioButtonChecked } from '@icmods/assets'
+import { RadioButtonChecked, RadioButtonIcon } from '@icmods/assets'
 
 withDefaults(
   defineProps<{
-    checked: boolean
+    checked?: boolean
   }>(),
   {
     checked: false,
   },
 )
+
+const emit = defineEmits<{
+  (e: 'select'): void
+}>()
 </script>
+
 <template>
-  <div class="" role="button" @click="() => {}">
-    <slot name="preview" />
-    <div>
-      <RadioButtonIcon v-if="!checked" class="w-4 h-4" />
-      <RadioButtonChecked v-else class="w-4 h-4" />
+  <button
+    type="button"
+    class="preview-radio button-base"
+    :class="{ selected: checked }"
+    :aria-pressed="checked"
+    @click="emit('select')"
+  >
+    <div class="preview">
+      <slot name="preview" />
+    </div>
+    <div class="label">
+      <RadioButtonChecked v-if="checked" class="radio" />
+      <RadioButtonIcon v-else class="radio" />
       <slot />
     </div>
-  </div>
+  </button>
 </template>

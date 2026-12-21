@@ -95,6 +95,13 @@ const statusMetadata: Record<ProjectStatus, { icon?: Component; message: Message
       defaultMessage: 'Under review',
     }),
   },
+  low_quality: {
+    icon: XIcon,
+    message: defineMessage({
+      id: 'project.visibility.low-quality',
+      defaultMessage: 'Low quality',
+    }),
+  },
   unknown: {
     icon: UnknownIcon,
     message: defineMessage({

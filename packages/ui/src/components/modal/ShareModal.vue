@@ -11,7 +11,7 @@ import {
 } from '@icmods/assets'
 import { computed, ref, nextTick } from 'vue'
 import QrcodeVue from 'qrcode.vue'
-import { Button, Modal } from '../index'
+import { Button, NewModal } from '../index'
 
 const props = defineProps({
   header: {
@@ -83,7 +83,10 @@ const show = async (passedContent) => {
         })
     })
   }
-  if (navigator.canShare({ title: props.shareTitle.toString(), text: content.value })) {
+  if (
+    typeof navigator.canShare === 'function' &&
+    navigator.canShare({ title: props.shareTitle.toString(), text: content.value })
+  ) {
     canShare.value = true
   }
 }
@@ -125,7 +128,7 @@ defineExpose({
 </script>
 
 <template>
-  <Modal ref="shareModal" :header="header" :noblur="noblur" :on-hide="onHide">
+  <NewModal ref="shareModal" :header="header" :noblur="noblur" :on-hide="onHide">
     <div class="share-body">
       <div v-if="link" class="qr-wrapper">
         <div ref="qrCode">
@@ -153,15 +156,15 @@ defineExpose({
           <ClipboardCopyIcon aria-hidden="true" />
         </Button>
       </div>
-      <div class="all-buttons">
-        <div v-if="link" class="iconified-input">
+      <div v-if="link" class="all-buttons">
+        <div class="iconified-input">
           <LinkIcon />
           <input type="text" :value="url" readonly />
           <Button v-tooltip="'Copy Text'" aria-label="Copy Text" class="r-btn" @click="copyText">
             <ClipboardCopyIcon aria-hidden="true" />
           </Button>
         </div>
-        <div class="button-row">
+        <!-- <div class="button-row">
           <Button v-if="canShare" v-tooltip="'Share'" aria-label="Share" icon-only @click="share">
             <ShareIcon aria-hidden="true" />
           </Button>
@@ -211,20 +214,21 @@ defineExpose({
           >
             <RedditIcon aria-hidden="true" />
           </a>
-        </div>
+        </div> -->
       </div>
     </div>
-  </Modal>
+  </NewModal>
 </template>
 
 <style scoped lang="scss">
 .share-body {
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
   gap: var(--gap-sm);
-  padding: var(--gap-lg);
+  width: min(520px, calc(100vw - 5rem));
+  max-width: 100%;
+  padding: 0;
 }
 
 .all-buttons {
@@ -301,6 +305,8 @@ defineExpose({
 
   textarea {
     width: 100%;
+    min-height: 5rem;
+    resize: vertical;
     margin: 0;
   }
 

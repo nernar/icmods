@@ -18,6 +18,7 @@ pub fn config(cfg: &mut web::ServiceConfig) {
             .service(category_list)
             .service(loader_list)
             .service(game_version_list)
+            .service(game_version_latest)
             .service(license_list)
             .service(license_text)
             .service(donation_platform_list)
@@ -120,6 +121,34 @@ pub struct GameVersionQuery {
     #[serde(rename = "type")]
     type_: Option<String>,
     major: Option<bool>,
+}
+
+#[get("game_version/latest")]
+pub async fn game_version_latest(
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+) -> Result<HttpResponse, ApiError> {
+    let response = v3::tags::game_version_latest(pool, redis).await?;
+    Ok(
+        match v2_reroute::extract_ok_json::<LoaderFieldEnumValue>(response).await {
+            Ok(f) => HttpResponse::Ok().json(GameVersionQueryData {
+                version: f.value,
+                version_type: f
+                    .metadata
+                    .get("type")
+                    .and_then(|m| m.as_str())
+                    .unwrap_or_default()
+                    .to_string(),
+                date: f.created,
+                major: f
+                    .metadata
+                    .get("major")
+                    .and_then(|m| m.as_bool())
+                    .unwrap_or_default(),
+            }),
+            Err(response) => response,
+        },
+    )
 }
 
 #[get("game_version")]

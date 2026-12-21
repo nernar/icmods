@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue'
 import type { Ref } from 'vue'
-import { SearchIcon, XIcon, ClipboardCopyIcon, GlobeIcon, ExternalIcon, SortAscendingIcon, ListBulletedIcon, UpdatedIcon } from '@icmods/assets'
+import { SearchIcon, XIcon, ClipboardCopyIcon, GlobeIcon, ExternalIcon, SortAscendingIcon, UpdatedIcon, FilterIcon } from '@icmods/assets'
 import type { Category, GameVersion, Platform, ProjectType, SortType, Tags } from '@icmods/ui'
 import {
   AnimatedLogo,
@@ -14,7 +14,7 @@ import {
   Pagination,
   useSearch,
 } from '@icmods/ui'
-import { handleError } from '@/store/state'
+import { handleError, useTheming } from '@/store/state'
 import { useBreadcrumbs } from '@/store/breadcrumbs'
 import { get_categories, get_game_versions, get_loaders } from '@/helpers/tags'
 import type { LocationQuery } from 'vue-router'
@@ -30,10 +30,11 @@ import InstanceIndicator from '@/components/ui/InstanceIndicator.vue'
 import { defineMessages, useVIntl } from '@vintl/vintl'
 import ContextMenu from '@/components/ui/ContextMenu.vue'
 import { openUrl } from '@/helpers/intents'
-import { getInstanceSlug } from '@/helpers/utils.js'
+import { getInstanceSlug, getGameVersion } from '@/helpers/utils.js'
 
 const { formatMessage } = useVIntl()
 
+const themeStore = useTheming()
 const router = useRouter()
 const route = useRoute()
 
@@ -110,14 +111,6 @@ const instanceFilters = computed(() => {
   const filters = []
 
   if (instance.value) {
-    const gameVersion = instance.value.game_version
-    if (gameVersion) {
-      filters.push({
-        type: 'game_version',
-        option: gameVersion,
-      })
-    }
-
     const platform = instance.value.loader
 
     const supportedModLoaders = ['innercore', 'coreengine']
@@ -161,13 +154,14 @@ const instanceFilters = computed(() => {
   return filters
 })
 
+const launcherVersion = ref<string | null>(null)
+
 const {
   // Selections
   query,
   currentSortType,
   currentFilters,
   toggledGroups,
-  maxResults,
   currentPage,
   overriddenProvidedFilterTypes,
 
@@ -177,10 +171,14 @@ const {
 
   // Computed
   requestParams,
+  outdatedFilterState,
 
   // Functions
   createPageParams,
-} = useSearch(projectTypes, tags, instanceFilters)
+} = useSearch(projectTypes, tags, instanceFilters, {
+  hideGameVersionFilter: true,
+  targetVersion: launcherVersion,
+})
 
 const offline = ref(!navigator.onLine)
 window.addEventListener('offline', () => {
@@ -250,8 +248,17 @@ const unlistenProfilesPromise = profile_listener(() => {
   refreshInstalledPacks()
 })
 
+watch(
+  () => currentFilters.value.length > 0,
+  (active) => {
+    themeStore.hasActiveFilters = active
+  },
+  { immediate: true },
+)
+
 onUnmounted(() => {
   mounted = false
+  themeStore.hasActiveFilters = false
   Promise.resolve(unlistenProfilesPromise).then((unlisten) => unlisten?.()).catch(() => {})
 })
 
@@ -464,13 +471,17 @@ Promise.all([
   get_categories().catch(handleError),
   get_loaders().catch(handleError),
   get_game_versions().catch(handleError),
+  getGameVersion().catch(() => null),
   updateInstanceContext(),
   refreshInstalledPacks(),
-]).then(([cats, lds, gvs]) => {
+]).then(([cats, lds, gvs, gv]) => {
   if (!mounted) return
   categories.value = (cats as Category[]) ?? []
   loaders.value = (lds as Platform[]) ?? []
   availableGameVersions.value = (gvs as GameVersion[]) ?? []
+  if (gv) {
+    launcherVersion.value = gv
+  }
   refreshSearch()
 })
 </script>
@@ -502,7 +513,9 @@ Promise.all([
       content-class="mb-3"
       inner-panel-class="ml-2 mr-3"
       :open-by-default="
-        filter.id.startsWith('category') || filter.id === 'environment' || filter.id === 'license'
+        filter.id.startsWith('category') ||
+        filter.id === 'environment' ||
+        filter.id === 'misc'
       "
     >
       <template #header>
@@ -561,15 +574,12 @@ Promise.all([
         <SortAscendingIcon class="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
         <span class="font-semibold text-secondary">{{ selected }}</span>
       </DropdownSelect>
-      <DropdownSelect
-        v-slot="{ selected }"
-        v-model="maxResults"
-        name="Max results"
-        :options="[5, 10, 15, 20, 50, 100]"
-      >
-        <ListBulletedIcon class="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-        <span class="font-semibold text-secondary">{{ selected }}</span>
-      </DropdownSelect>
+      <ButtonStyled v-if="themeStore.isNarrowScreen || themeStore.toggleSidebar">
+        <button class="!h-[40px] !px-4" @click="themeStore.sidebarOpen = !themeStore.sidebarOpen">
+          <FilterIcon class="w-4 h-4 shrink-0" aria-hidden="true" />
+          Filters
+        </button>
+      </ButtonStyled>
       <Pagination :page="currentPage" :count="pageCount" class="ml-auto" @switch-page="setPage" />
     </div>
     <SearchFilterControl
@@ -609,6 +619,7 @@ Promise.all([
           v-for="result in results?.hits ?? []"
           :key="result?.project_id"
           :project="result"
+          :outdated="Boolean(result.outdated) && outdatedFilterState === 'all'"
           :instance="instance"
           :categories="
             categories.filter(
@@ -633,7 +644,7 @@ Promise.all([
           <template #copy_link> <ClipboardCopyIcon /> Copy link </template>
         </ContextMenu>
       </section>
-      <div v-if="!isBlockedSearchQuery" class="flex justify-end">
+      <div v-if="!isBlockedSearchQuery && !loading && !loadError && (results?.hits?.length ?? 0) > 0" class="flex justify-end">
         <pagination
           :page="currentPage"
           :count="pageCount"

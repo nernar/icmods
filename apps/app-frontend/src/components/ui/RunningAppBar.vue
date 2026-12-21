@@ -7,7 +7,7 @@
     </ButtonStyled>
   </div>
   <transition name="download">
-    <Card v-if="showCard === true && currentLoadingBars.length > 0" ref="card" class="info-card">
+    <Card v-if="showCard === true && currentLoadingBars.length > 0" ref="card" class="info-card" :class="{ 'is-bottom': themeStore.bottomNavigation }">
       <div v-for="loadingBar in currentLoadingBars" :key="loadingBar.id" class="info-text">
         <h3 class="info-title">
           {{ loadingBar.title }}
@@ -23,7 +23,7 @@
     <Card
       v-if="showProfiles === true && currentProcesses.length > 0"
       ref="profiles"
-      class="profile-card"
+      class="profile-card" :class="{ 'is-bottom': themeStore.bottomNavigation }"
     >
       <Button
         v-for="process in currentProcesses"
@@ -69,9 +69,11 @@ import { useRouter } from 'vue-router'
 import { progress_bars_list } from '@/helpers/state.js'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import { handleError } from '@/store/notifications.js'
+import { useTheming } from '@/store/state'
 import { get_many } from '@/helpers/profile.js'
 import { trackEvent } from '@/helpers/analytics'
 
+const themeStore = useTheming()
 const router = useRouter()
 const card = ref(null)
 const profiles = ref(null)
@@ -318,6 +320,15 @@ onBeforeUnmount(() => {
   &.hidden {
     transform: translateY(-100%);
   }
+
+  &.is-bottom {
+    top: auto;
+    bottom: 3.5rem;
+
+    &.hidden {
+      transform: translateY(100%);
+    }
+  }
 }
 
 .loading-option {
@@ -416,6 +427,15 @@ onBeforeUnmount(() => {
 
   &.hidden {
     transform: translateY(-100%);
+  }
+
+  &.is-bottom {
+    top: auto;
+    bottom: 3.5rem;
+
+    &.hidden {
+      transform: translateY(100%);
+    }
   }
 }
 

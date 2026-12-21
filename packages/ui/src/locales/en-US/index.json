@@ -224,6 +224,21 @@
   "project-type.all": {
     "defaultMessage": "All"
   },
+  "project.about.compatibility.ai_usage": {
+    "defaultMessage": "AI usage"
+  },
+  "project.about.compatibility.ai_usage.ai_driven": {
+    "defaultMessage": "Assisted with AI"
+  },
+  "project.about.compatibility.ai_usage.ai_driven.tooltip": {
+    "defaultMessage": "Development of this project is assisted by AI tools."
+  },
+  "project.about.compatibility.ai_usage.vibecode": {
+    "defaultMessage": "Created with AI"
+  },
+  "project.about.compatibility.ai_usage.vibecode.tooltip": {
+    "defaultMessage": "This project was primarily created using AI code generation."
+  },
   "project.about.compatibility.environments": {
     "defaultMessage": "Supported environments"
   },
@@ -320,6 +335,9 @@
   "project.visibility.scheduled": {
     "defaultMessage": "Scheduled"
   },
+  "project.visibility.low-quality": {
+    "defaultMessage": "Low quality"
+  },
   "project.visibility.under-review": {
     "defaultMessage": "Under review"
   },
@@ -365,8 +383,20 @@
   "search.filter_type.license": {
     "defaultMessage": "License"
   },
+  "search.filter_type.exclusivity": {
+    "defaultMessage": "Exclusivity"
+  },
+  "search.filter_type.exclusivity.exclusive": {
+    "defaultMessage": "Exclusive"
+  },
   "search.filter_type.license.open_source": {
     "defaultMessage": "Open source"
+  },
+  "search.filter_type.misc": {
+    "defaultMessage": "Misc"
+  },
+  "search.filter_type.misc.outdated": {
+    "defaultMessage": "Outdated projects"
   },
   "search.filter_type.mod_loader": {
     "defaultMessage": "Loader"

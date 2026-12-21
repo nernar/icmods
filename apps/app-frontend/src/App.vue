@@ -1,20 +1,24 @@
 <script setup>
-import { computed, onErrorCaptured, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onErrorCaptured, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import {
   IcmodsIcon,
   CompassIcon,
   DownloadIcon,
+  FilterIcon,
   HomeIcon,
+  InfoIcon,
   LeftArrowIcon,
   LibraryIcon,
   LogInIcon,
   LogOutIcon,
+  NewspaperIcon,
   PlusIcon,
   RightArrowIcon,
   SettingsIcon,
+  TerminalSquareIcon,
 } from '@icmods/assets'
-import { Avatar, ButtonStyled, Notifications, OverflowMenu } from '@icmods/ui'
+import { Avatar, ButtonStyled, Notifications, OverflowMenu, SnowOverlay } from '@icmods/ui'
 import { useLoading, useTheming } from '@/store/state'
 import InstanceCreationModal from '@/components/ui/InstanceCreationModal.vue'
 import { get, set } from '@/helpers/settings'
@@ -24,7 +28,7 @@ import ErrorModal from '@/components/ui/ErrorModal.vue'
 import IcmodsLoadingIndicator from '@/components/LoadingIndicatorBar.vue'
 import { handleError, useNotifications } from '@/store/notifications.js'
 import { command_listener, warning_listener } from '@/helpers/events.js'
-import { isDev, getVersion } from '@/helpers/utils.js'
+import { isDev, getVersion, setFullscreen } from '@/helpers/utils.js'
 import { trackEvent } from '@/helpers/analytics'
 import URLConfirmModal from '@/components/ui/URLConfirmModal.vue'
 import { create_profile_and_install_from_file } from './helpers/pack'
@@ -71,6 +75,10 @@ onUnmounted(() => {
   document.querySelector('body').removeEventListener('click', handleClick)
   document.querySelector('body').removeEventListener('auxclick', handleAuxClick)
   window.removeEventListener('resize', updateScreenSize)
+  if (modalObserver) {
+    modalObserver.disconnect()
+    modalObserver = null
+  }
 })
 
 async function setupApp() {
@@ -83,6 +91,10 @@ async function setupApp() {
     onboarded,
     default_page,
     toggle_sidebar,
+    bottom_navigation,
+    ui_scale,
+    festive_decorations,
+    fullscreen,
     developer_mode,
     feature_flags,
     sidebar_hint_shown,
@@ -100,9 +112,24 @@ async function setupApp() {
   showOnboarding.value = !onboarded
 
   themeStore.setThemeState(theme)
+  themeStore.setUiScale(ui_scale || 'normal')
+  themeStore.festiveDecorations = festive_decorations !== false
+  themeStore.fullscreen = Boolean(fullscreen)
+  setFullscreen(themeStore.fullscreen)
   themeStore.collapsedNavigation = collapsed_navigation
   themeStore.advancedRendering = advanced_rendering
   themeStore.toggleSidebar = toggle_sidebar
+  themeStore.bottomNavigation = Boolean(bottom_navigation)
+  watch(
+    () => themeStore.bottomNavigation,
+    (enabled) => {
+      document.documentElement.style.setProperty(
+        '--app-bottom-offset',
+        enabled ? '3rem' : '0px',
+      )
+    },
+    { immediate: true },
+  )
   themeStore.devMode = developer_mode
   themeStore.featureFlags = feature_flags || {}
 
@@ -203,31 +230,64 @@ const hasPlus = computed(
 )
 
 const isNarrowScreen = ref(typeof window !== 'undefined' ? window.innerWidth <= 960 : false)
-const sidebarToggled = ref(!isNarrowScreen.value)
+const isOverlaySidebar = computed(() => isNarrowScreen.value || Boolean(themeStore.toggleSidebar))
+const sidebarToggled = ref(!isOverlaySidebar.value)
+themeStore.isNarrowScreen = isOverlaySidebar.value
+themeStore.sidebarOpen = sidebarToggled.value
 
 function updateScreenSize() {
   const narrow = window.innerWidth <= 960
   if (narrow !== isNarrowScreen.value) {
     isNarrowScreen.value = narrow
-    sidebarToggled.value = narrow ? false : !themeStore.toggleSidebar
+    themeStore.isNarrowScreen = isOverlaySidebar.value
+    sidebarToggled.value = isOverlaySidebar.value ? false : true
   }
 }
 
 watch(
-  () => route.path,
+  () => themeStore.toggleSidebar,
   () => {
-    if (isNarrowScreen.value) {
-      sidebarToggled.value = false
+    themeStore.isNarrowScreen = isOverlaySidebar.value
+    sidebarToggled.value = isOverlaySidebar.value ? false : true
+  },
+)
+
+watch(
+  () => themeStore.uiScale,
+  () => {
+    nextTick(updateScreenSize)
+    setTimeout(updateScreenSize, 150)
+  },
+)
+
+watch(sidebarToggled, (val) => {
+  if (themeStore.sidebarOpen !== val) {
+    themeStore.sidebarOpen = val
+  }
+})
+
+watch(
+  () => themeStore.sidebarOpen,
+  (val) => {
+    if (sidebarToggled.value !== val) {
+      sidebarToggled.value = val
+      if (val) {
+        markSidebarHintShown()
+      }
     }
   },
 )
 
 watch(
-  () => themeStore.toggleSidebar,
-  (toggle) => {
-    sidebarToggled.value = isNarrowScreen.value ? false : !toggle
+  () => route.path,
+  () => {
+    if (isOverlaySidebar.value) {
+      sidebarToggled.value = false
+    }
   },
 )
+
+
 
 const forceSidebar = ref(false) // computed(() => route.path.startsWith('/browse') || route.path.startsWith('/project'))
 const sidebarVisible = computed(() => sidebarToggled.value || forceSidebar.value)
@@ -240,6 +300,14 @@ const isSearchPage = computed(
     route.name === 'Discovery' ||
     route.path === '/library/discovery',
 )
+
+const isProjectPage = computed(() => route.path.startsWith('/project'))
+
+const sidebarButtonTooltip = computed(() => {
+  if (isSearchPage.value) return 'Filters'
+  if (isProjectPage.value) return 'Project info'
+  return 'News'
+})
 
 const canShowSidebarButton = computed(
   () => !forceSidebar.value && (themeStore.toggleSidebar || isNarrowScreen.value),
@@ -299,7 +367,7 @@ let sidebarStartVisible = false
 let sidebarSuppressClick = false
 
 const sidebarSwipeStyle = computed(() => {
-  if (!isNarrowScreen.value || !isSwipingSidebar.value) return undefined
+  if (!isOverlaySidebar.value || !isSwipingSidebar.value) return undefined
   const translate = sidebarStartVisible
     ? `${sidebarSwipeOffset.value}px`
     : `calc(100% + ${sidebarSwipeOffset.value}px)`
@@ -331,7 +399,7 @@ function resetSidebarSwipe() {
 }
 
 function onSidebarPointerDown(e) {
-  if (!isNarrowScreen.value) return
+  if (!isOverlaySidebar.value) return
   if (e.button !== undefined && e.button !== 0) return
   const target = e.target instanceof Element ? e.target : null
   if (
@@ -421,8 +489,23 @@ watch(
   { immediate: true },
 )
 
+const hasOpenModal = ref(false)
+let modalObserver = null
+
+const updateModalOpenState = () => {
+  hasOpenModal.value = Boolean(document.querySelector('.modal-container.shown'))
+}
+
 onMounted(() => {
   invoke('show_window')
+  updateModalOpenState()
+  modalObserver = new MutationObserver(updateModalOpenState)
+  modalObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class'],
+  })
 
   notifications.setNotifs(notificationsWrapper.value)
 
@@ -504,7 +587,16 @@ function handleAuxClick(e) {
 <template>
   <!-- SplashScreen v-if="!stateFailed" ref="splashScreen" data-icmods-drag-region /-->
   <div id="teleports"></div>
-  <div v-if="stateInitialized" class="app-grid-layout relative">
+  <div
+    v-if="stateInitialized"
+    class="app-grid-layout relative"
+    :class="{ 'bottom-navigation': themeStore.bottomNavigation }"
+    :style="
+      themeStore.bottomNavigation
+        ? { '--app-bottom-offset': '3rem' }
+        : { '--app-bottom-offset': '0px' }
+    "
+  >
     <Suspense>
       <AppSettingsModal ref="settingsModal" />
     </Suspense>
@@ -515,7 +607,7 @@ function handleAuxClick(e) {
         <HomeIcon />
       </NavButton> -->
       <NavButton
-        v-tooltip.right="'Discover mods'"
+        v-tooltip="{ content: 'Discover mods', placement: themeStore.bottomNavigation ? 'left' : 'right' }"
         to="/browse/mod"
         :is-primary="() => route.path.startsWith('/browse') && !route.query.i"
         :is-subpage="(route) => route.path.startsWith('/project') && !route.query.i"
@@ -523,7 +615,7 @@ function handleAuxClick(e) {
         <CompassIcon />
       </NavButton>
       <NavButton
-        v-tooltip.right="'Modpacks'"
+        v-tooltip="{ content: 'Modpacks', placement: themeStore.bottomNavigation ? 'left' : 'right' }"
         to="/library"
         :is-subpage="
           () =>
@@ -534,7 +626,13 @@ function handleAuxClick(e) {
       >
         <LibraryIcon />
       </NavButton>
-      <div class="h-px w-6 mx-auto my-2 bg-button-bg shrink-0"></div>
+      <NavButton
+        v-tooltip="{ content: 'Logs', placement: themeStore.bottomNavigation ? 'left' : 'right' }"
+        to="/logs"
+      >
+        <TerminalSquareIcon />
+      </NavButton>
+  <div class="h-px w-6 mx-auto my-2 bg-button-bg shrink-0 app-navbar-divider"></div>
       <suspense>
         <QuickInstanceSwitcher />
       </suspense>
@@ -573,12 +671,19 @@ function handleAuxClick(e) {
             circular
           >
             <button
-              class="transition-transform"
-              :class="{ 'rotate-180': !sidebarToggled }"
+              v-tooltip="sidebarButtonTooltip"
+              class="relative"
               @mousedown.prevent
               @click="(e) => { e.currentTarget?.blur(); toggleSidebarFromButton() }"
             >
-              <RightArrowIcon />
+              <FilterIcon v-if="isSearchPage" />
+              <InfoIcon v-else-if="isProjectPage" />
+              <NewspaperIcon v-else />
+              <span
+                v-if="isSearchPage && themeStore.hasActiveFilters"
+                class="filter-active-dot"
+                aria-hidden="true"
+              />
             </button>
           </ButtonStyled>
           <div
@@ -653,29 +758,40 @@ function handleAuxClick(e) {
   <div
     v-if="stateInitialized"
     class="app-contents experimental-styles-within"
-    :class="{ 'sidebar-enabled': sidebarVisible }"
+    :class="{
+      'sidebar-enabled': sidebarVisible,
+      'bottom-navigation': themeStore.bottomNavigation,
+      'narrow-screen': isOverlaySidebar,
+    }"
     @click.capture="onAppContentsClickCapture"
     @pointerdown="onSidebarPointerDown"
     @pointermove="onSidebarPointerMove"
     @pointerup="onSidebarPointerUp"
     @pointercancel="resetSidebarSwipe"
   >
+    <SnowOverlay
+      :active="themeStore.festiveDecorations"
+      :dimmed="hasOpenModal"
+      class="snow-viewport-overlay"
+    />
     <div class="app-viewport flex-grow router-view">
       <div
-        class="loading-indicator-container h-8 fixed z-50"
-        :style="{
-          top: 'calc(var(--top-bar-height))',
-          left: 'calc(var(--left-bar-width))',
-          width: 'calc(100% - var(--left-bar-width) - var(--right-bar-width))',
-        }"
+        class="loading-indicator-container h-8 fixed z-50 pointer-events-none"
+        :style="
+          themeStore.bottomNavigation
+            ? {
+                top: '0',
+                left: '0',
+                width: 'calc(100% - var(--left-bar-width) - var(--right-bar-width))',
+              }
+            : {
+                top: 'calc(var(--top-bar-height))',
+                left: 'calc(var(--left-bar-width))',
+                width: 'calc(100% - var(--left-bar-width) - var(--right-bar-width))',
+              }
+        "
       >
         <IcmodsLoadingIndicator />
-      </div>
-      <div
-        v-if="themeStore.featureFlags.page_path"
-        class="absolute bottom-0 left-0 m-2 bg-tooltip-bg text-tooltip-text font-semibold rounded-md px-2 py-1 text-xs z-50"
-      >
-        {{ route.fullPath }}
       </div>
       <div
         id="background-teleport-target"
@@ -686,14 +802,24 @@ function handleAuxClick(e) {
       ></div>
       <RouterView v-slot="{ Component }">
         <template v-if="Component">
-          <Suspense @pending="loading.startLoading()" @resolve="loading.stopLoading()">
+          <Suspense
+            :key="route.matched[0]?.path || route.path"
+            @pending="loading.startLoading()"
+            @resolve="loading.stopLoading()"
+          >
             <component :is="Component"></component>
           </Suspense>
         </template>
       </RouterView>
     </div>
     <div
-      v-if="isNarrowScreen"
+      v-if="themeStore.featureFlags.page_path"
+      class="page-path-overlay absolute bottom-0 left-0 m-2 bg-tooltip-bg text-tooltip-text font-semibold rounded-md px-2 py-1 text-xs z-20 pointer-events-none"
+    >
+      {{ route.fullPath }}
+    </div>
+    <div
+      v-if="isOverlaySidebar"
       class="sidebar-backdrop"
       :class="{ shown: sidebarVisible, 'no-blur': !themeStore.advancedRendering }"
       @click="sidebarToggled = false"
@@ -766,6 +892,8 @@ function handleAuxClick(e) {
   --top-bar-height: 3rem;
   --left-bar-width: 4rem;
   --right-bar-width: 270px;
+  --nav-status-height: 3rem;
+  --bottom-nav-height: 3.75rem;
 }
 
 .app-grid-layout {
@@ -774,15 +902,47 @@ function handleAuxClick(e) {
   grid-template-columns: auto 1fr;
   grid-template-rows: auto 1fr;
   position: relative;
-  //z-index: 0;
+  width: 100%;
   background-color: var(--color-raised-bg);
-  height: 100vh;
+  height: 100%;
+}
+
+.app-grid-layout.bottom-navigation {
+  grid-template: 'dummy nav' 'status status';
+  grid-template-columns: 1fr auto;
+  grid-template-rows: 1fr auto;
+
+  .app-grid-navbar {
+    flex-direction: column-reverse;
+    align-items: center;
+    padding: calc(0.5rem + var(--safe-area-top, env(safe-area-inset-top, 0px)))
+      calc(0.5rem + var(--safe-area-right, env(safe-area-inset-right, 0px))) 0.5rem 0.5rem;
+    width: calc(var(--left-bar-width) + var(--safe-area-right, env(safe-area-inset-right, 0px)));
+  }
+
+  .app-grid-statusbar {
+    height: calc(var(--top-bar-height) + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+    padding-top: 0;
+    padding-bottom: var(--safe-area-bottom, env(safe-area-inset-bottom, 0px));
+  }
+
+  .sidebar-hint-tooltip {
+    top: auto;
+    bottom: calc(100% + 10px);
+  }
+
+  .sidebar-hint-arrow {
+    top: auto;
+    bottom: -5px;
+  }
 }
 
 .app-grid-navbar {
   grid-area: nav;
   position: relative;
   z-index: 20;
+  padding-left: calc(0.5rem + var(--safe-area-left, env(safe-area-inset-left, 0px)));
+  padding-bottom: calc(0.5rem + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)));
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -794,25 +954,78 @@ function handleAuxClick(e) {
   grid-area: status;
   position: relative;
   z-index: 20;
+  height: calc(var(--top-bar-height) + var(--safe-area-top, env(safe-area-inset-top, 0px)));
+  padding-top: var(--safe-area-top, env(safe-area-inset-top, 0px));
+  padding-left: var(--safe-area-left, env(safe-area-inset-left, 0px));
+  padding-right: var(--safe-area-right, env(safe-area-inset-right, 0px));
+}
+
+.snow-viewport-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
 }
 
 .app-contents {
   position: absolute;
   z-index: 1;
-  left: var(--left-bar-width);
-  top: var(--top-bar-height);
+  left: calc(var(--left-bar-width) + var(--safe-area-left, env(safe-area-inset-left, 0px)));
+  top: calc(var(--top-bar-height) + var(--safe-area-top, env(safe-area-inset-top, 0px)));
   right: 0;
   bottom: 0;
-  height: calc(100vh - var(--top-bar-height));
+  height: auto;
   background-color: var(--color-bg);
   border-top-left-radius: var(--radius-xl);
 
   display: grid;
   grid-template-columns: 1fr 0px;
-  // transition: grid-template-columns 0.4s ease-in-out;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
 
   &.sidebar-enabled {
     grid-template-columns: 1fr 270px;
+  }
+
+  .app-viewport {
+    position: relative;
+    z-index: 1;
+    padding-bottom: var(--safe-area-bottom, env(safe-area-inset-bottom, 0px));
+    padding-right: var(--safe-area-right, env(safe-area-inset-right, 0px));
+  }
+
+  &.bottom-navigation {
+    left: 0;
+    top: 0;
+    right: calc(var(--left-bar-width) + var(--safe-area-right, env(safe-area-inset-right, 0px)));
+    bottom: calc(var(--top-bar-height) + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+    height: auto;
+    border-top-left-radius: 0;
+    border-bottom-right-radius: var(--radius-xl);
+
+    .app-viewport {
+      padding-top: var(--safe-area-top, env(safe-area-inset-top, 0px));
+      padding-bottom: 0;
+      padding-left: var(--safe-area-left, env(safe-area-inset-left, 0px));
+      padding-right: 0;
+    }
+
+    .loading-indicator-container {
+      border-top-left-radius: 0;
+    }
+
+    .app-sidebar {
+      height: 100%;
+    }
+
+    &::before {
+      left: calc(-1 * var(--left-bar-width));
+      top: calc(-1 * var(--left-bar-width));
+      right: calc(var(--left-bar-width) + var(--safe-area-right, env(safe-area-inset-right, 0px)));
+      bottom: calc(var(--top-bar-height) + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)));
+    }
   }
 }
 
@@ -822,11 +1035,15 @@ function handleAuxClick(e) {
 }
 
 .app-sidebar {
-  overflow: visible;
+  overflow: hidden;
+  min-height: 0;
+  max-height: 100%;
   width: 270px;
   position: relative;
-  height: calc(100vh - var(--top-bar-height));
+  z-index: 2;
+  height: 100%;
   background: var(--brand-gradient-bg);
+  box-shadow: -8px 0 16px -8px rgba(0, 0, 0, 0.25);
 
   --color-button-bg: var(--brand-gradient-button);
   --color-button-bg-hover: var(--brand-gradient-border);
@@ -871,8 +1088,8 @@ function handleAuxClick(e) {
   z-index: 1;
   content: '';
   position: fixed;
-  left: var(--left-bar-width);
-  top: var(--top-bar-height);
+  left: calc(var(--left-bar-width) + var(--safe-area-left, env(safe-area-inset-left, 0px)));
+  top: calc(var(--top-bar-height) + var(--safe-area-top, env(safe-area-inset-top, 0px)));
   right: calc(-1 * var(--left-bar-width));
   bottom: calc(-1 * var(--left-bar-width));
   border-radius: var(--radius-xl);
@@ -909,16 +1126,20 @@ function handleAuxClick(e) {
   }
 }
 
-@media (max-width: 960px) {
-  .app-contents {
-    --right-bar-width: 0px;
-    grid-template-columns: minmax(0, 1fr);
-    overflow: hidden;
-    touch-action: pan-y;
+.app-sidebar-scrollable {
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+}
 
-    &.sidebar-enabled {
-      grid-template-columns: minmax(0, 1fr);
-    }
+.app-contents.narrow-screen {
+  --right-bar-width: 0px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  touch-action: pan-y;
+
+  &.sidebar-enabled {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .app-sidebar {
@@ -929,7 +1150,7 @@ function handleAuxClick(e) {
     z-index: 15;
     width: min(270px, 85vw);
     height: 100%;
-    background: var(--color-raised-bg);
+    background: var(--brand-gradient-bg), var(--color-bg);
     box-shadow: -4px 0 16px rgba(0, 0, 0, 0.25);
     transform: translateX(100%);
     pointer-events: none;
@@ -941,7 +1162,7 @@ function handleAuxClick(e) {
     }
   }
 
-  .app-contents.sidebar-enabled .app-sidebar {
+  &.sidebar-enabled .app-sidebar {
     transform: translateX(0);
     pointer-events: auto;
   }
@@ -957,6 +1178,18 @@ function handleAuxClick(e) {
 
 .sidebar-teleport-content:empty + .sidebar-default-content.sidebar-enabled {
   display: contents;
+}
+
+.filter-active-dot {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background-color: var(--color-brand);
+  box-shadow: 0 0 0 2px var(--color-raised-bg);
+  pointer-events: none;
 }
 
 .sidebar-hint-tooltip {

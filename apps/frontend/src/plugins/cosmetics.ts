@@ -19,6 +19,7 @@ export interface Cosmetics {
   preferredDarkTheme: DarkTheme;
   searchDisplayMode: Record<DisplayLocation, DisplayMode>;
   hideStagingBanner: boolean;
+  festiveDecorations: boolean;
 }
 
 export default defineNuxtPlugin({
@@ -46,6 +47,7 @@ export default defineNuxtPlugin({
           collection: "list",
         },
         hideStagingBanner: false,
+        festiveDecorations: true,
       }),
     });
 

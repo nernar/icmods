@@ -353,6 +353,12 @@ const DEFAULT_DISPLAYED_ATTRIBUTES: &[&str] = &[
     "gallery_items",
     "loaders", // search uses loaders as categories- this is purely for the Project model.
     "project_loader_fields",
+    "is_exclusive",
+    "has_native_libs",
+    "ai_usage",
+    "project_game_versions",
+    "recent_downloads",
+    "recent_activity_timestamp",
 ];
 
 const DEFAULT_SEARCHABLE_ATTRIBUTES: &[&str] =
@@ -372,6 +378,10 @@ const DEFAULT_ATTRIBUTES_FOR_FACETING: &[&str] = &[
     "modified_timestamp",
     "project_id",
     "open_source",
+    "is_exclusive",
+    "has_native_libs",
+    "ai_usage",
+    "project_game_versions",
     "color",
     // Note: loader fields are not here, but are added on as they are needed (so they can be dynamically added depending on which exist).
     // TODO: remove these- as they should be automatically populated. This is a band-aid fix.
@@ -387,4 +397,4 @@ const DEFAULT_ATTRIBUTES_FOR_FACETING: &[&str] = &[
 ];
 
 const DEFAULT_SORTABLE_ATTRIBUTES: &[&str] =
-    &["downloads", "follows", "date_created", "date_modified"];
+    &["downloads", "follows", "date_created", "date_modified", "recent_downloads", "recent_activity_timestamp"];

@@ -90,6 +90,7 @@ export function useSearch(
   projectTypes: Ref<ProjectType[]>,
   tags: Ref<Tags>,
   providedFilters: Ref<FilterValue[]>,
+  options?: { hideGameVersionFilter?: boolean; targetVersion?: Ref<string | null> },
 ) {
   const query = ref('')
   const maxResults = ref(20)
@@ -141,25 +142,29 @@ export function useSearch(
 
     const filterTypes: FilterType[] = [
       ...Object.values(categoryFilters),
-      {
-        id: 'game_version',
-        formatted_name: formatMessage(
-          defineMessage({ id: 'search.filter_type.game_version', defaultMessage: 'Game version' }),
-        ),
-        supported_project_types: ALL_PROJECT_TYPES,
-        display: 'scrollable',
-        query_param: 'v',
-        supports_negative_filter: false,
-        searchable: false,
-        options: tags.value.gameVersions
-          .filter((gameVersion) => gameVersion.version_type === 'release')
-          .map((gameVersion) => ({
-            id: gameVersion.version,
-            value: `versions:${gameVersion.version}`,
-            query_value: gameVersion.version,
-            method: 'or',
-          })),
-      },
+      ...(options?.hideGameVersionFilter
+        ? []
+        : [
+            {
+              id: 'game_version',
+              formatted_name: formatMessage(
+                defineMessage({ id: 'search.filter_type.game_version', defaultMessage: 'Game version' }),
+              ),
+              supported_project_types: ALL_PROJECT_TYPES,
+              display: 'scrollable' as const,
+              query_param: 'v',
+              supports_negative_filter: false,
+              searchable: false,
+              options: tags.value.gameVersions
+                .filter((gameVersion) => gameVersion.version_type === 'release')
+                .map((gameVersion) => ({
+                  id: gameVersion.version,
+                  value: `versions:${gameVersion.version}`,
+                  query_value: gameVersion.version,
+                  method: 'or' as const,
+                })),
+            },
+          ]),
       {
         id: 'environment',
         formatted_name: formatMessage(
@@ -197,6 +202,7 @@ export function useSearch(
           },
         ],
       },
+
       /*
       TODO: Do we really need to support other loaders, like ModPE and such?
       {
@@ -250,9 +256,9 @@ export function useSearch(
       },
       */
       {
-        id: 'license',
+        id: 'misc',
         formatted_name: formatMessage(
-          defineMessage({ id: 'search.filter_type.license', defaultMessage: 'License' }),
+          defineMessage({ id: 'search.filter_type.misc', defaultMessage: 'Misc' }),
         ),
         supported_project_types: ['mod', 'modpack'],
         query_param: 'l',
@@ -271,6 +277,32 @@ export function useSearch(
             method: 'and',
             value: 'open_source:true',
           },
+          {
+            id: 'exclusive',
+            formatted_name: formatMessage(
+              defineMessage({
+                id: 'search.filter_type.exclusivity.exclusive',
+                defaultMessage: 'Exclusive',
+              }),
+            ),
+            method: 'and',
+            value: 'is_exclusive:true',
+          },
+          ...(options?.hideGameVersionFilter
+            ? [
+                {
+                  id: 'outdated',
+                  formatted_name: formatMessage(
+                    defineMessage({
+                      id: 'search.filter_type.misc.outdated',
+                      defaultMessage: 'Outdated projects',
+                    }),
+                  ),
+                  method: 'and' as const,
+                  value: 'outdated:true',
+                },
+              ]
+            : []),
         ],
       },
       {
@@ -367,11 +399,34 @@ export function useSearch(
     }
   })
 
+  const selectedGameVersions = computed(() =>
+    currentFilters.value
+      .filter((filter) => filter.type === 'game_version' && !filter.negative)
+      .map((filter) => filter.option),
+  )
+
+  const outdatedFilterState = computed<'all' | 'only' | 'exclude'>(() => {
+    const outdatedFilter = currentFilters.value.find(
+      (filter) => filter.type === 'misc' && filter.option === 'outdated',
+    )
+    if (!outdatedFilter) {
+      return 'all'
+    }
+    return outdatedFilter.negative ? 'exclude' : 'only'
+  })
+
   const requestParams: Ref<string> = computed(() => {
     const params = [`limit=${maxResults.value}`, `index=${currentSortType.value.name}`]
 
     if (query.value.length > 0) {
       params.push(`query=${encodeURIComponent(query.value)}`)
+    }
+
+    if (
+      options?.targetVersion?.value &&
+      (options.hideGameVersionFilter || selectedGameVersions.value.length === 0)
+    ) {
+      params.push(`target_version=${encodeURIComponent(options.targetVersion.value)}`)
     }
 
     params.push(`facets=${encodeURIComponent(JSON.stringify(facets.value))}`)
@@ -394,11 +449,11 @@ export function useSearch(
       if (
         openSource === 'true' &&
         !currentFilters.value.some(
-          (filter) => filter.type === 'license' && filter.option === 'open_source',
+          (filter) => filter.type === 'misc' && filter.option === 'open_source',
         )
       ) {
         currentFilters.value.push({
-          type: 'license',
+          type: 'misc',
           option: 'open_source',
           negative: false,
         })
@@ -575,6 +630,8 @@ export function useSearch(
     // Computed
     facets,
     requestParams,
+    selectedGameVersions,
+    outdatedFilterState,
 
     // Functions
     createPageParams,

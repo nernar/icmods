@@ -2,13 +2,16 @@
 import { list } from '@/helpers/profile'
 import { handleError } from '@/store/notifications'
 import dayjs from 'dayjs'
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useTheming } from '@/store/state'
 import { profile_listener } from '@/helpers/events.js'
 import NavButton from '@/components/ui/NavButton.vue'
 import { Avatar } from '@icmods/ui'
 import { getInstanceSlug, pathToUrl } from '@/helpers/utils'
 import { SpinnerIcon } from '@icmods/assets'
 
+const themeStore = useTheming()
+const isHorizontal = computed(() => false)
 const allProfiles = ref([])
 const maxVisible = ref(0)
 const recentInstances = computed(() => {
@@ -26,35 +29,38 @@ const calculateMaxVisible = () => {
   if (!navbar || !container) return
 
   const navbarRect = navbar.getBoundingClientRect()
-  if (navbarRect.height <= 0) return
+  const horizontal = isHorizontal.value
+  const totalSpan = horizontal ? navbarRect.width : navbarRect.height
+  if (totalSpan <= 0) return
 
   let usedSpace = 0
   const computedStyle = window.getComputedStyle(navbar)
-  const paddingTop = parseFloat(computedStyle.paddingTop) || 0
-  const paddingBottom = parseFloat(computedStyle.paddingBottom) || 0
-  const gap = parseFloat(computedStyle.rowGap) || 6
+  const padStart = parseFloat(horizontal ? computedStyle.paddingLeft : computedStyle.paddingTop) || 0
+  const padEnd = parseFloat(horizontal ? computedStyle.paddingRight : computedStyle.paddingBottom) || 0
+  const gap = parseFloat(horizontal ? computedStyle.columnGap : computedStyle.rowGap) || 6
 
-  usedSpace += paddingTop + paddingBottom
+  usedSpace += padStart + padEnd
 
   const children = Array.from(navbar.children)
   for (const child of children) {
     if (child === container) continue
     const style = window.getComputedStyle(child)
+    const childRect = child.getBoundingClientRect()
     usedSpace +=
-      child.getBoundingClientRect().height +
-      (parseFloat(style.marginTop) || 0) +
-      (parseFloat(style.marginBottom) || 0)
+      (horizontal ? childRect.width : childRect.height) +
+      (parseFloat(horizontal ? style.marginLeft : style.marginTop) || 0) +
+      (parseFloat(horizontal ? style.marginRight : style.marginBottom) || 0)
   }
 
   usedSpace += Math.max(0, children.length - 1) * gap
 
-  const availableSpace = navbarRect.height - usedSpace
+  const availableSpace = totalSpan - usedSpace
   const sampleButton = navbar.querySelector('a, button')
-  const buttonHeight = sampleButton?.getBoundingClientRect().height || 48
-  const itemStride = buttonHeight + gap
-  const dividerReserve = 0
+  const sampleRect = sampleButton?.getBoundingClientRect()
+  const buttonSize = (horizontal ? sampleRect?.width : sampleRect?.height) || 48
+  const itemStride = buttonSize + gap
 
-  const count = Math.floor((availableSpace - dividerReserve) / itemStride)
+  const count = Math.floor(availableSpace / itemStride)
   maxVisible.value = Math.max(0, count)
 }
 
@@ -91,6 +97,13 @@ const unlistenProfilePromise = profile_listener(async (event) => {
   }
 })
 
+watch(isHorizontal, async () => {
+  await nextTick()
+  if (mounted) {
+    calculateMaxVisible()
+  }
+})
+
 onMounted(() => {
   const navbar = document.querySelector('.app-grid-navbar')
   if (navbar) {
@@ -120,11 +133,15 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="containerRef" class="flex flex-col gap-[0.375rem] items-center">
+  <div
+    ref="containerRef"
+    class="flex gap-[0.375rem] items-center"
+    :class="isHorizontal ? 'flex-row' : 'flex-col'"
+  >
     <NavButton
       v-for="instance in recentInstances"
       :key="instance.path"
-      v-tooltip.right="instance.name"
+      v-tooltip="{ content: instance.name, placement: isHorizontal ? 'top' : 'right' }"
       :to="`/instance/${encodeURIComponent(getInstanceSlug(instance.path))}`"
       class="relative"
     >

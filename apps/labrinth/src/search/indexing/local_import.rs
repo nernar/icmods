@@ -19,6 +19,7 @@ use crate::models::v2::projects::LegacyProject;
 use crate::routes::v2_reroute;
 use crate::search::UploadSearchProject;
 use sqlx::postgres::PgPool;
+use sqlx::Row;
 
 pub async fn index_local(
     pool: &PgPool,
@@ -73,6 +74,45 @@ pub async fn index_local(
         .await?;
 
     let project_ids = db_projects.iter().map(|x| x.id.0).collect::<Vec<i64>>();
+
+    let project_extra_flags: DashMap<ProjectId, (bool, bool, String)> =
+        sqlx::query(
+            "
+            SELECT id, is_exclusive, has_native_libs, ai_usage
+            FROM mods
+            WHERE id = ANY($1)
+            ",
+        )
+        .bind(&project_ids)
+        .fetch(pool)
+        .try_fold(DashMap::new(), |acc, row: sqlx::postgres::PgRow| {
+            let id: i64 = row.get("id");
+            let is_exclusive: bool = row.get("is_exclusive");
+            let has_native_libs: bool = row.get("has_native_libs");
+            let ai_usage: String = row.get("ai_usage");
+            acc.insert(ProjectId(id), (is_exclusive, has_native_libs, ai_usage));
+            async move { Ok(acc) }
+        })
+        .await?;
+
+    let recent_downloads_map: DashMap<ProjectId, i64> = sqlx::query(
+        "
+        SELECT project_id, COUNT(*)::bigint AS cnt
+        FROM analytics_downloads
+        WHERE project_id = ANY($1)
+          AND recorded >= date_trunc('month', NOW()) - interval '1 month'
+        GROUP BY project_id
+        ",
+    )
+    .bind(&project_ids)
+    .fetch(pool)
+    .try_fold(DashMap::new(), |acc, row: sqlx::postgres::PgRow| {
+        let project_id: i64 = row.get("project_id");
+        let cnt: i64 = row.get("cnt");
+        acc.insert(ProjectId(project_id), cnt);
+        async move { Ok(acc) }
+    })
+    .await?;
 
     struct PartialGallery {
         url: String,
@@ -302,6 +342,26 @@ pub async fn index_local(
             let project_loader_fields =
                 from_duplicate_version_fields(aggregated_version_fields);
 
+            let project_game_versions = project_loader_fields
+                .get("game_versions")
+                .map(|vals| {
+                    vals.iter()
+                        .filter_map(|v| v.as_str().map(String::from))
+                        .unique()
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+
+            let (is_exclusive, has_native_libs, ai_usage) = project_extra_flags
+                .get(&project.id)
+                .map(|v| (v.0, v.1, v.2.clone()))
+                .unwrap_or((false, false, "none".to_string()));
+            let recent_downloads = recent_downloads_map
+                .get(&project.id)
+                .map(|v| *v)
+                .unwrap_or(0);
+            let recent_activity_timestamp = project.updated.max(project.approved).timestamp();
+
             // aggregated project loaders
             let project_loaders = versions
                 .iter()
@@ -329,7 +389,6 @@ pub async fn index_local(
 
                 // Uses version loaders, not project loaders.
                 let mut categories = categories.clone();
-                categories.append(&mut version_loaders.clone());
 
                 let display_categories = display_categories.clone();
                 categories.append(&mut version_loaders);
@@ -400,6 +459,12 @@ pub async fn index_local(
                     gallery: gallery.clone(),
                     featured_gallery: featured_gallery.clone(),
                     open_source,
+                    is_exclusive,
+                    has_native_libs,
+                    ai_usage: ai_usage.clone(),
+                    project_game_versions: project_game_versions.clone(),
+                    recent_downloads,
+                    recent_activity_timestamp,
                     color: project.color.map(|x| x as u32),
                     loader_fields,
                     project_loader_fields: project_loader_fields.clone(),

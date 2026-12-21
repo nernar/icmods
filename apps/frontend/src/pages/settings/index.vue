@@ -38,34 +38,25 @@
             </div>
           </div>
           <div class="project-list-layouts">
-            <button
-              class="preview-radio button-base"
-              :class="{ selected: cosmetics.searchDisplayMode[projectType.id] === 'list' }"
-              @click="() => (cosmetics.searchDisplayMode[projectType.id] = 'list')"
+            <PreviewSelectButton
+              :checked="cosmetics.searchDisplayMode[projectType.id] === 'list'"
+              @select="() => (cosmetics.searchDisplayMode[projectType.id] = 'list')"
             >
-              <div class="preview">
+              <template #preview>
                 <div class="layout-list-mode">
                   <div class="example-card card"></div>
                   <div class="example-card card"></div>
                   <div class="example-card card"></div>
                   <div class="example-card card"></div>
                 </div>
-              </div>
-              <div class="label">
-                <RadioButtonChecked
-                  v-if="cosmetics.searchDisplayMode[projectType.id] === 'list'"
-                  class="radio"
-                />
-                <RadioButtonIcon v-else class="radio" />
-                Rows
-              </div>
-            </button>
-            <button
-              class="preview-radio button-base"
-              :class="{ selected: cosmetics.searchDisplayMode[projectType.id] === 'grid' }"
-              @click="() => (cosmetics.searchDisplayMode[projectType.id] = 'grid')"
+              </template>
+              Rows
+            </PreviewSelectButton>
+            <PreviewSelectButton
+              :checked="cosmetics.searchDisplayMode[projectType.id] === 'grid'"
+              @select="() => (cosmetics.searchDisplayMode[projectType.id] = 'grid')"
             >
-              <div class="preview">
+              <template #preview>
                 <div class="layout-grid-mode">
                   <div class="example-card card"></div>
                   <div class="example-card card"></div>
@@ -74,38 +65,23 @@
                   <div class="example-card card"></div>
                   <div class="example-card card"></div>
                 </div>
-              </div>
-              <div class="label">
-                <RadioButtonChecked
-                  v-if="cosmetics.searchDisplayMode[projectType.id] === 'grid'"
-                  class="radio"
-                />
-                <RadioButtonIcon v-else class="radio" />
-                Grid
-              </div>
-            </button>
-            <button
-              class="preview-radio button-base"
-              :class="{ selected: cosmetics.searchDisplayMode[projectType.id] === 'gallery' }"
-              @click="() => (cosmetics.searchDisplayMode[projectType.id] = 'gallery')"
+              </template>
+              Grid
+            </PreviewSelectButton>
+            <PreviewSelectButton
+              :checked="cosmetics.searchDisplayMode[projectType.id] === 'gallery'"
+              @select="() => (cosmetics.searchDisplayMode[projectType.id] = 'gallery')"
             >
-              <div class="preview">
+              <template #preview>
                 <div class="layout-gallery-mode">
                   <div class="example-card card"></div>
                   <div class="example-card card"></div>
                   <div class="example-card card"></div>
                   <div class="example-card card"></div>
                 </div>
-              </div>
-              <div class="label">
-                <RadioButtonChecked
-                  v-if="cosmetics.searchDisplayMode[projectType.id] === 'gallery'"
-                  class="radio"
-                />
-                <RadioButtonIcon v-else class="radio" />
-                Gallery
-              </div>
-            </button>
+              </template>
+              Gallery
+            </PreviewSelectButton>
           </div>
         </div>
       </div>
@@ -193,17 +169,35 @@
           type="checkbox"
         />
       </div>
+      <div class="adjacent-input small">
+        <label for="festive-decorations">
+          <span class="label__title">
+            Festive decorations
+          </span>
+          <span class="label__description">
+            Show light falling snowflake dots in the background across the site.
+          </span>
+        </label>
+        <input
+          id="festive-decorations"
+          :checked="cosmetics.festiveDecorations !== false"
+          class="switch stylized-toggle"
+          type="checkbox"
+          @change="(e) => (cosmetics.festiveDecorations = (e.target as HTMLInputElement).checked)"
+        />
+      </div>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { CodeIcon, RadioButtonChecked, RadioButtonIcon } from "@icmods/assets";
-import { Button, ThemeSelector } from "@icmods/ui";
+import { CodeIcon } from "@icmods/assets";
+import { Button, PreviewSelectButton, ThemeSelector } from "@icmods/ui";
 import MessageBanner from "~/components/ui/MessageBanner.vue";
 import type { DisplayLocation } from "~/plugins/cosmetics";
 import { formatProjectType } from "~/plugins/shorthands.js";
 import { isDarkTheme, type Theme } from "~/plugins/theme/index.ts";
+import { normalizeChildren } from "~/utils/vue-children";
 
 useHead({
   title: "Display settings — Inner Core Mods",
@@ -449,11 +443,11 @@ const listTypes = computed(() => {
   grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
   gap: var(--gap-lg);
 
-  .preview-radio .example-card {
+  :deep(.preview-radio) .example-card {
     border: 2px solid transparent;
   }
 
-  .preview-radio.selected .example-card {
+  :deep(.preview-radio.selected) .example-card {
     border-color: var(--color-brand);
     background-color: var(--color-brand-highlight);
   }

@@ -1,5 +1,6 @@
 <template>
-  <Card class="log-card">
+  <div :class="instance ? '' : 'p-6 h-full box-border'">
+    <Card class="log-card" :class="{ 'standalone-log-card': !instance }">
     <div class="button-row">
       <DropdownSelect
         v-model="selectedLogIndex"
@@ -85,6 +86,7 @@
       link
     />
   </Card>
+  </div>
 </template>
 
 <script setup>
@@ -118,7 +120,7 @@ const route = useRoute()
 const props = defineProps({
   instance: {
     type: Object,
-    required: true,
+    default: null,
   },
   offline: {
     type: Boolean,
@@ -135,7 +137,7 @@ const currentLiveLogCursor = ref(0)
 const emptyText = ['No live game detected.', 'Start your game to proceed.']
 
 const logs = ref([])
-await setLogs()
+
 
 const logsColored = true
 
@@ -176,66 +178,113 @@ const displayProcessedLogs = computed(() => {
   return processedLogs.value.filter((l) => shouldDisplay(l))
 })
 
+const MAX_LOG_CHARS = 250000
+const MAX_DISPLAY_LINES = 5000
+
+function clampLogTail(text) {
+  if (!text || text.length <= MAX_LOG_CHARS) return text || ''
+  const start = text.length - MAX_LOG_CHARS
+  const nextNewline = text.indexOf('\n', start)
+  return nextNewline !== -1 && nextNewline < text.length - 1
+    ? text.slice(nextNewline + 1)
+    : text.slice(start)
+}
+
+function getLineMeta(text) {
+  if (text.trimStart()[0] === '#') {
+    return { level: 'Comment', weight: 'normal', prefixColor: 'var(--color-green)', textColor: 'var(--color-green)' }
+  }
+  if (text.includes('/ERROR') || text.includes('Exception:') || text.includes(':?]') || text.includes('Error') || text.includes('[thread') || text.includes('\tat')) {
+    return { level: 'Error', weight: 'bold', prefixColor: 'var(--color-red)', textColor: 'var(--color-red)' }
+  }
+  if (text.includes('/WARN')) {
+    return { level: 'Warn', weight: 'bold', prefixColor: 'var(--color-orange)', textColor: 'var(--color-orange)' }
+  }
+  if (text.includes('[System] [CHAT]')) {
+    return { level: 'Info', weight: 'normal', prefixColor: 'var(--color-white)', textColor: 'var(--color-white)' }
+  }
+  if (text.includes('/INFO')) {
+    return { level: 'Info', weight: 'normal', prefixColor: 'var(--color-blue)', textColor: undefined }
+  }
+  if (text.includes('/DEBUG')) {
+    return { level: 'Debug', weight: 'normal', prefixColor: 'var(--color-blue)', textColor: undefined }
+  }
+  if (text.includes('/TRACE')) {
+    return { level: 'Trace', weight: 'normal', prefixColor: 'var(--color-blue)', textColor: undefined }
+  }
+  return { level: undefined, weight: undefined, prefixColor: undefined, textColor: undefined }
+}
+
 const processedLogs = computed(() => {
   // split based on newline and timestamp lookahead
   // (not just newline because of multiline messages)
+  const raw = logs.value[selectedLogIndex.value]?.stdout
+  if (!raw) return []
   const splitPattern = /\n(?=(?:#|\[\d\d:\d\d:\d\d\]))/
-
-  const lines = logs.value[selectedLogIndex.value]?.stdout.split(splitPattern) || []
+  const lines = raw.split(splitPattern)
+  const startIdx = Math.max(0, lines.length - MAX_DISPLAY_LINES)
   const processed = []
   let id = 0
-  for (let i = 0; i < lines.length; i++) {
-    // Then split off of \n.
-    // Lines that are not the first have prefix = null
-    const text = getLineText(lines[i])
-    const prefix = getLinePrefix(lines[i])
-    const prefixColor = getLineColor(lines[i], true)
-    const textColor = getLineColor(lines[i], false)
-    const weight = getLineWeight(lines[i])
-    const level = getLineLevel(lines[i])
-    text.split('\n').forEach((line, index) => {
+  for (let i = startIdx; i < lines.length; i++) {
+    const chunk = lines[i]
+    const sepIdx = chunk.indexOf(']:')
+    const prefix = sepIdx !== -1 ? chunk.slice(0, sepIdx + 2) : null
+    const text = sepIdx !== -1 ? chunk.slice(sepIdx + 2) : chunk
+    const { level, weight, prefixColor, textColor } = logsColored
+      ? getLineMeta(chunk)
+      : { level: getLineMeta(chunk).level, weight: 'normal', prefixColor: 'var(--color-white)', textColor: 'var(--color-white)' }
+    const subLines = text.split('\n')
+    for (let index = 0; index < subLines.length; index++) {
       processed.push({
-        id: id,
-        text: line,
+        id: id++,
+        text: subLines[index],
         prefix: index === 0 ? prefix : null,
-        prefixColor: prefixColor,
-        textColor: textColor,
-        weight: weight,
-        level: level,
+        prefixColor,
+        textColor,
+        weight,
+        level,
       })
-      id += 1
-    })
+    }
   }
-  return processed
+  return processed.length > MAX_DISPLAY_LINES
+    ? processed.slice(processed.length - MAX_DISPLAY_LINES)
+    : processed
 })
 
 async function getLiveStdLog() {
-  if (route.params.id) {
-    const logCursor = await get_latest_log_cursor(
-      props.instance.path,
-      currentLiveLogCursor.value,
-    ).catch(handleError)
-    if (logCursor && logCursor.new_file) {
-      currentLiveLog.value = ''
-    }
-    if (logCursor) {
-      currentLiveLog.value = currentLiveLog.value + (logCursor.output || '')
-      currentLiveLogCursor.value = logCursor.cursor
-    }
-    return { name: 'Live Log', stdout: currentLiveLog.value || '', live: true }
+  const logCursor = await get_latest_log_cursor(
+    props.instance?.path ?? '',
+    currentLiveLogCursor.value,
+  ).catch(handleError)
+  let changed = false
+  if (logCursor && logCursor.new_file) {
+    currentLiveLog.value = ''
+    changed = true
   }
-  return null
+  if (logCursor) {
+    const chunk = logCursor.output || ''
+    if (chunk.length > 0) {
+      currentLiveLog.value = clampLogTail((currentLiveLog.value || '') + chunk)
+      changed = true
+    }
+    currentLiveLogCursor.value = logCursor.cursor
+  }
+  return {
+    changed,
+    log: { name: 'Live Log', stdout: currentLiveLog.value || '', live: true },
+  }
 }
 
 async function getLogs() {
-  return (await get_logs(props.instance.path, true).catch(handleError))
+  return ((await get_logs(props.instance?.path ?? '', true).catch(handleError)) ?? [])
     .filter(
       // filter out latest_stdout.log or anything without .log in it
       (log) =>
+        log &&
+        log.filename &&
         log.filename !== 'latest_stdout.log' &&
         log.filename !== 'latest_stdout' &&
-        log.stdout !== '' &&
-        (log.filename.includes('.log') || log.filename.endsWith('.txt')),
+        (log.filename.includes('.log') || log.filename.includes('.txt')),
     )
     .map((log) => {
       log.name = log.filename || 'Unknown'
@@ -245,8 +294,8 @@ async function getLogs() {
 }
 
 async function setLogs() {
-  const [liveStd, allLogs] = await Promise.all([getLiveStdLog(), getLogs()])
-  logs.value = [liveStd, ...allLogs]
+  const [liveResult, allLogs] = await Promise.all([getLiveStdLog(), getLogs()])
+  logs.value = [liveResult.log, ...allLogs]
 }
 
 const copyLog = () => {
@@ -276,11 +325,12 @@ watch(selectedLogIndex, async (newIndex) => {
 
   if (logs.value.length > 1 && newIndex !== 0) {
     logs.value[newIndex].stdout = 'Loading...'
-    logs.value[newIndex].stdout = await get_output_by_filename(
-      props.instance.path,
-      logs.value[newIndex].log_type,
-      logs.value[newIndex].filename,
-    ).catch(handleError)
+    logs.value[newIndex].stdout =
+      (await get_output_by_filename(
+        props.instance?.path ?? '',
+        logs.value[newIndex].log_type,
+        logs.value[newIndex].filename,
+      ).catch(handleError)) || ''
   }
 })
 
@@ -291,16 +341,20 @@ const deleteLog = async () => {
     const deleteIndex = selectedLogIndex.value
     selectedLogIndex.value = deleteIndex - 1
     await delete_logs_by_filename(
-      props.instance.path,
+      props.instance?.path ?? '',
       logs.value[deleteIndex].log_type,
       logs.value[deleteIndex].filename,
     ).catch(handleError)
     await setLogs()
+    
   }
 }
 
 const clearLiveLog = async () => {
   currentLiveLog.value = ''
+  if (logs.value.length > 0 && logs.value[0]?.live) {
+    logs.value[0] = { name: 'Live Log', stdout: '', live: true }
+  }
   // does not reset cursor
 }
 
@@ -402,46 +456,57 @@ function handleUserScroll() {
   }
 }
 
+let pollingLiveLog = false
 interval.value = setInterval(async () => {
-  if (logs.value.length > 0) {
-    logs.value[0] = await getLiveStdLog()
-    const scroll = logContainer.value.getScroll()
+  if (pollingLiveLog || logs.value.length === 0 || selectedLogIndex.value !== 0) return
+  pollingLiveLog = true
+  try {
+    const { changed, log } = await getLiveStdLog()
+    if (!changed) return
+    logs.value[0] = log
+    const scroll = logContainer.value?.getScroll()
+    if (!scroll || !logContainer.value) return
 
     // Allow resetting of userScrolled if the user scrolls to the bottom
-    if (selectedLogIndex.value === 0) {
-      if (scroll.end >= logContainer.value.$el.scrollHeight - 10) userScrolled.value = false
-      if (!userScrolled.value) {
-        await nextTick()
-        isAutoScrolling.value = true
-        logContainer.value.scrollToItem(displayProcessedLogs.value.length - 1)
-        setTimeout(() => (isAutoScrolling.value = false), 50)
-      }
+    if (scroll.end >= logContainer.value.$el.scrollHeight - 10) userScrolled.value = false
+    if (!userScrolled.value) {
+      await nextTick()
+      isAutoScrolling.value = true
+      logContainer.value.scrollToItem(displayProcessedLogs.value.length - 1)
+      setTimeout(() => (isAutoScrolling.value = false), 50)
     }
+  } finally {
+    pollingLiveLog = false
   }
-}, 250)
+}, 1000)
 
 const unlistenProcesses = process_listener(async (e) => {
   if (e.event === 'launched') {
     currentLiveLog.value = ''
+  if (logs.value.length > 0 && logs.value[0]?.live) {
+    logs.value[0] = { name: 'Live Log', stdout: '', live: true }
+  }
     currentLiveLogCursor.value = 0
     selectedLogIndex.value = 0
   }
   if (e.event === 'finished') {
     userScrolled.value = false
     await setLogs()
+    
   }
 })
 
 onMounted(() => {
-  logContainer.value.$el.addEventListener('scroll', handleUserScroll)
+  setLogs().catch(handleError)
+  logContainer.value?.$el?.addEventListener('scroll', handleUserScroll)
 })
 
 onBeforeUnmount(() => {
-  logContainer.value.$el.removeEventListener('scroll', handleUserScroll)
+  logContainer.value?.$el?.removeEventListener('scroll', handleUserScroll)
 })
 onUnmounted(() => {
   clearInterval(interval.value)
-  unlistenProcesses()
+  Promise.resolve(unlistenProcesses).then((unlisten) => unlisten?.()).catch(() => {})
 })
 </script>
 
@@ -451,6 +516,9 @@ onUnmounted(() => {
   flex-direction: column;
   gap: 1rem;
   height: calc(100vh - 11rem);
+  &.standalone-log-card {
+    height: 100%;
+  }
 }
 
 .button-row {

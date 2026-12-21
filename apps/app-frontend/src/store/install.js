@@ -9,6 +9,7 @@ import {
 } from '@/helpers/profile.js'
 import { handleError, useNotifications } from '@/store/notifications.js'
 import { get_project, get_version_many } from '@/helpers/cache.js'
+import { getGameVersion } from '@/helpers/utils.js'
 import { create_profile_and_install as packInstall } from '@/helpers/pack.js'
 import { trackEvent } from '@/helpers/analytics.js'
 import dayjs from 'dayjs'
@@ -45,6 +46,23 @@ export const install = async (projectId, versionId, instancePath, source, callba
   const notifications = useNotifications()
   const project = await get_project(projectId, 'must_revalidate').catch(handleError)
   if (!project) {
+    callback(null)
+    return
+  }
+
+  const launcherVersion = await getGameVersion()
+  const supportedVersions = Array.isArray(project.game_versions) ? project.game_versions : []
+  if (
+    project.has_native_libs &&
+    launcherVersion &&
+    supportedVersions.length > 0 &&
+    !supportedVersions.includes(launcherVersion)
+  ) {
+    notifications.addNotification({
+      title: 'Incompatible mod',
+      text: `${project.title} contains native libraries and is not compatible with your current pack architecture.`,
+      type: 'error',
+    })
     callback(null)
     return
   }

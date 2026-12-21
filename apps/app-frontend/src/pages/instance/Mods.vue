@@ -52,6 +52,7 @@
             filename: x.file_name,
             icon: x.icon,
             title: x.name,
+            description: x.description || undefined,
             data: x,
           }
 
@@ -104,10 +105,6 @@
                   action: () => shareNames(),
                 },
                 {
-                  id: 'share-file-names',
-                  action: () => shareFileNames(),
-                },
-                {
                   id: 'share-urls',
                   action: () => shareUrls(),
                 },
@@ -119,7 +116,6 @@
             >
               <ShareIcon /> Share <DropdownIcon />
               <template #share-names> <TextInputIcon /> Project names </template>
-              <template #share-file-names> <FileIcon /> File names </template>
               <template #share-urls> <LinkIcon /> Project links </template>
               <template #share-markdown> <CodeIcon /> Markdown links </template>
             </OverflowMenu>
@@ -218,7 +214,7 @@
             direction="left"
           >
             <MoreVerticalIcon />
-            <template #show-file> <ExternalIcon /> Show file </template>
+            <template #show-file> <FolderOpenIcon /> Open folder </template>
             <template #copy-link> <ClipboardCopyIcon /> Copy link </template>
           </OverflowMenu>
         </ButtonStyled>
@@ -270,8 +266,7 @@ import {
   CodeIcon,
   DownloadIcon,
   DropdownIcon,
-  ExternalIcon,
-  FileIcon,
+  FolderOpenIcon,
   FilterIcon,
   LinkIcon,
   MoreVerticalIcon,
@@ -754,10 +749,6 @@ const deleteSelected = () => {
 
 const shareNames = async () => {
   await shareModal.value.show(functionValues.value.map((x) => x.name).join('\n'))
-}
-
-const shareFileNames = async () => {
-  await shareModal.value.show(functionValues.value.map((x) => x.file_name).join('\n'))
 }
 
 const shareUrls = async () => {

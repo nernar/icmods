@@ -9,7 +9,7 @@ use crate::database::models::{version_item, DatabaseError};
 use crate::database::redis::RedisPool;
 use crate::models::ids::{ProjectId, VersionId};
 use crate::models::projects::{
-    Dependency, License, Link, Loader, ModeratorMessage, MonetizationStatus,
+    Dependency, License, Link, Loader, ModeratorMessage, MonetizationStatus, AiUsage,
     Project, ProjectStatus, Version, VersionFile, VersionStatus, VersionType,
 };
 use crate::models::threads::ThreadId;
@@ -68,6 +68,14 @@ pub struct LegacyProject {
     pub thread_id: ThreadId,
     pub comment_thread_id: ThreadId,
     pub monetization_status: MonetizationStatus,
+    #[serde(default)]
+    pub is_exclusive: bool,
+    #[serde(default)]
+    pub has_native_libs: bool,
+    #[serde(default)]
+    pub ai_usage: AiUsage,
+    #[serde(default)]
+    pub ai_usage_locked: bool,
 }
 
 impl LegacyProject {
@@ -215,6 +223,10 @@ impl LegacyProject {
             thread_id: data.thread_id,
             comment_thread_id: data.comment_thread_id,
             monetization_status: data.monetization_status,
+            is_exclusive: data.is_exclusive,
+            has_native_libs: data.has_native_libs,
+            ai_usage: data.ai_usage,
+            ai_usage_locked: data.ai_usage_locked,
             client_side,
             server_side,
             game_versions,

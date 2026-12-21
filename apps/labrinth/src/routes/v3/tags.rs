@@ -18,7 +18,8 @@ pub fn config(cfg: &mut web::ServiceConfig) {
     cfg.service(
         web::scope("tag")
             .route("category", web::get().to(category_list))
-            .route("loader", web::get().to(loader_list)),
+            .route("loader", web::get().to(loader_list))
+            .route("game_version/latest", web::get().to(game_version_latest)),
     )
     .route("games", web::get().to(games_list))
     .route("loader_field", web::get().to(loader_fields_list))
@@ -128,6 +129,64 @@ pub async fn loader_list(
 pub struct LoaderFieldsEnumQuery {
     pub loader_field: String,
     pub filters: Option<HashMap<String, Value>>, // For metadata
+}
+
+pub async fn game_version_latest(
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+) -> Result<HttpResponse, ApiError> {
+    let mut filters = HashMap::new();
+    filters.insert("type".to_string(), serde_json::json!("release"));
+    let response = loader_fields_list(
+        pool.clone(),
+        web::Query(LoaderFieldsEnumQuery {
+            loader_field: "game_versions".to_string(),
+            filters: Some(filters),
+        }),
+        redis.clone(),
+    )
+    .await?;
+
+    let mut versions =
+        match crate::routes::v2_reroute::extract_ok_json::<
+            Vec<LoaderFieldEnumValue>,
+        >(response)
+        .await
+        {
+            Ok(v) => v,
+            Err(_) => {
+                let fallback = loader_fields_list(
+                    pool,
+                    web::Query(LoaderFieldsEnumQuery {
+                        loader_field: "game_versions".to_string(),
+                        filters: None,
+                    }),
+                    redis,
+                )
+                .await?;
+                match crate::routes::v2_reroute::extract_ok_json::<
+                    Vec<LoaderFieldEnumValue>,
+                >(fallback)
+                .await
+                {
+                    Ok(v) => v,
+                    Err(resp) => return Ok(resp),
+                }
+            }
+        };
+
+    // Sort newest first; prefer arm64 when multiple builds share the same release date/ordering.
+    versions.sort_by(|a, b| {
+        b.created
+            .cmp(&a.created)
+            .then_with(|| b.value.ends_with("-arm64").cmp(&a.value.ends_with("-arm64")))
+            .then_with(|| b.value.cmp(&a.value))
+    });
+
+    match versions.into_iter().next() {
+        Some(latest) => Ok(HttpResponse::Ok().json(latest)),
+        None => Err(ApiError::NotFound),
+    }
 }
 
 // Provides the variants for any enumerable loader field.

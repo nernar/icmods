@@ -197,6 +197,24 @@
           :disabled="!hasPermission"
         />
       </div>
+      <div class="adjacent-input">
+        <label for="project-ai-driven">
+          <span class="label__title">AI-assisted development</span>
+          <div class="label__description">
+            Mark this project if AI tools help with its development (AI-Driven).
+            <span v-if="aiUsageLocked" class="block mt-1" style="color: var(--color-orange)">
+              This label was set by a moderator ({{ project.ai_usage }}) and cannot be changed here.
+            </span>
+          </div>
+        </label>
+        <input
+          id="project-ai-driven"
+          v-model="aiDriven"
+          type="checkbox"
+          :disabled="!hasPermission || aiUsageLocked"
+          style="width: 1.25rem; height: 1.25rem; accent-color: var(--color-brand)"
+        />
+      </div>
       <div class="button-group">
         <button
           type="button"
@@ -286,6 +304,17 @@ const icon = ref(null);
 const previewImage = ref(null);
 const clientSide = ref(props.project.client_side);
 const serverSide = ref(props.project.server_side);
+const aiDriven = ref(
+  props.project.ai_usage === "ai-driven" ||
+    props.project.ai_usage === "vibecode" ||
+    props.project.ai_usage === "dumpcode",
+);
+const aiUsageLocked = computed(
+  () =>
+    Boolean(props.project.ai_usage_locked) ||
+    props.project.ai_usage === "vibecode" ||
+    props.project.ai_usage === "dumpcode",
+);
 const deletedIcon = ref(false);
 const visibility = ref(
   tags.value.approvedStatuses.includes(props.project.status)
@@ -322,6 +351,13 @@ const patchData = computed(() => {
   }
   if (serverSide.value !== props.project.server_side) {
     data.server_side = serverSide.value;
+  }
+  if (!aiUsageLocked.value) {
+    const nextAiUsage = aiDriven.value ? "ai-driven" : "none";
+    const currentAiUsage = props.project.ai_usage ?? "none";
+    if (nextAiUsage !== currentAiUsage) {
+      data.ai_usage = nextAiUsage;
+    }
   }
   if (tags.value.approvedStatuses.includes(props.project.status)) {
     if (visibility.value !== props.project.status) {

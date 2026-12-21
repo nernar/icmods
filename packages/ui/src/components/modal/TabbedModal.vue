@@ -25,7 +25,7 @@ function setTab(index: number) {
 defineExpose({ selectedTab, setTab })
 </script>
 <template>
-  <div class="flex flex-col md:grid md:grid-cols-[auto_1fr] gap-4 md:gap-0 max-w-full">
+  <div class="flex flex-col md:grid md:grid-cols-[auto_1fr] gap-4 md:gap-0 max-w-full min-h-0">
     <div
       class="flex flex-row md:flex-col overflow-x-auto md:overflow-x-visible gap-1 border-solid pb-2 md:pb-0 md:pr-4 border-0 border-b-[1px] md:border-b-0 md:border-r-[1px] border-divider min-w-0 md:min-w-[200px]"
     >
@@ -41,7 +41,7 @@ defineExpose({ selectedTab, setTab })
 
       <slot name="footer" />
     </div>
-    <div class="w-full md:w-[600px] max-w-full h-auto min-h-[240px] max-h-[65vh] md:h-[300px] overflow-y-auto px-1 md:px-4">
+    <div class="w-full md:w-[600px] max-w-full h-auto min-h-[240px] max-h-[calc(100vh-8rem)] md:h-[min(560px,calc(100vh-8rem))] overflow-y-auto px-1 md:px-4">
       <component :is="tabs[selectedTab].content" v-bind="tabs[selectedTab].props ?? {}" />
     </div>
   </div>

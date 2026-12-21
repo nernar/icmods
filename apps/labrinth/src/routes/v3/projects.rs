@@ -46,6 +46,7 @@ pub fn config(cfg: &mut web::ServiceConfig) {
 
     cfg.service(
         web::scope("project")
+            .route("legacy/{legacy_id}", web::get().to(project_get_legacy))
             .route("{id}", web::get().to(project_get))
             .route("{id}/check", web::get().to(project_get_check))
             .route("{id}", web::delete().to(project_delete))
@@ -92,18 +93,20 @@ pub async fn random_projects_get(
         ApiError::Validation(validation_errors_to_string(err, None))
     })?;
 
-    let project_ids = sqlx::query!(
+    let project_ids = sqlx::query_scalar::<_, i64>(
         "
-            SELECT id FROM mods TABLESAMPLE SYSTEM_ROWS($1) WHERE status = ANY($2)
+            SELECT id FROM mods TABLESAMPLE SYSTEM_ROWS($1) WHERE status = ANY($2) AND ai_usage NOT IN ('vibecode', 'dumpcode')
             ",
-        count.count as i32,
-        &*crate::models::projects::ProjectStatus::iterator()
+    )
+    .bind(count.count as i32)
+    .bind(
+        crate::models::projects::ProjectStatus::iterator()
             .filter(|x| x.is_searchable())
             .map(|x| x.to_string())
             .collect::<Vec<String>>(),
     )
     .fetch(&**pool)
-    .map_ok(|m| db_ids::ProjectId(m.id))
+    .map_ok(db_ids::ProjectId)
     .try_collect::<Vec<_>>()
     .await?;
 
@@ -239,6 +242,9 @@ pub struct EditProject {
     #[validate(length(max = 65536))]
     pub moderation_message_body: Option<Option<String>>,
     pub monetization_status: Option<MonetizationStatus>,
+    pub is_exclusive: Option<bool>,
+    pub has_native_libs: Option<bool>,
+    pub ai_usage: Option<crate::models::projects::AiUsage>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -495,7 +501,7 @@ pub async fn project_edit(
                     remove_documents(
                         &project_item
                             .versions
-                            .into_iter()
+                            .iter().copied()
                             .map(|x| x.into())
                             .collect::<Vec<_>>(),
                         &search_config,
@@ -864,6 +870,116 @@ pub async fn project_edit(
                 .await?;
             }
 
+            if let Some(is_exclusive) = new_project.is_exclusive {
+                if !user.role.is_mod() {
+                    return Err(ApiError::CustomAuthentication(
+                        "You do not have the permissions to edit exclusivity for this project!"
+                            .to_string(),
+                    ));
+                }
+                sqlx::query("UPDATE mods SET is_exclusive = $1 WHERE id = $2")
+                    .bind(is_exclusive)
+                    .bind(id.0)
+                    .execute(&mut *transaction)
+                    .await?;
+            }
+
+            if let Some(has_native_libs) = new_project.has_native_libs {
+                if !user.role.is_mod() {
+                    return Err(ApiError::CustomAuthentication(
+                        "You do not have the permissions to edit native library flags for this project!"
+                            .to_string(),
+                    ));
+                }
+                sqlx::query("UPDATE mods SET has_native_libs = $1 WHERE id = $2")
+                    .bind(has_native_libs)
+                    .bind(id.0)
+                    .execute(&mut *transaction)
+                    .await?;
+            }
+
+            if let Some(ai_usage) = new_project.ai_usage {
+                use crate::models::projects::AiUsage;
+                if !perms.contains(ProjectPermissions::EDIT_DETAILS) {
+                    return Err(ApiError::CustomAuthentication(
+                        "You do not have the permissions to edit the AI usage label of this project!"
+                            .to_string(),
+                    ));
+                }
+
+                let is_mod = user.role.is_mod();
+                if !is_mod {
+                    if project_item.inner.ai_usage_locked {
+                        return Err(ApiError::CustomAuthentication(
+                            "This AI usage label was set by a moderator and cannot be changed."
+                                .to_string(),
+                        ));
+                    }
+                    if !matches!(ai_usage, AiUsage::None | AiUsage::AiDriven)
+                        || !matches!(
+                            project_item.inner.ai_usage,
+                            AiUsage::None | AiUsage::AiDriven
+                        )
+                    {
+                        return Err(ApiError::CustomAuthentication(
+                            "You do not have the permissions to set this AI usage label!"
+                                .to_string(),
+                        ));
+                    }
+                }
+
+                let locked = if is_mod {
+                    ai_usage != AiUsage::None
+                } else {
+                    false
+                };
+
+                sqlx::query(
+                    "UPDATE mods SET ai_usage = $1, ai_usage_locked = $2 WHERE id = $3",
+                )
+                .bind(ai_usage.as_str())
+                .bind(locked)
+                .bind(id.0)
+                .execute(&mut *transaction)
+                .await?;
+
+                if ai_usage == AiUsage::Dumpcode
+                    && new_project.status.is_none()
+                    && project_item.inner.status != ProjectStatus::LowQuality
+                {
+                    sqlx::query("UPDATE mods SET status = $1 WHERE id = $2")
+                        .bind(ProjectStatus::LowQuality.as_str())
+                        .bind(id.0)
+                        .execute(&mut *transaction)
+                        .await?;
+
+                    ThreadMessageBuilder {
+                        author_id: Some(user.id.into()),
+                        body: MessageBody::StatusChange {
+                            new_status: ProjectStatus::LowQuality,
+                            old_status: project_item.inner.status,
+                        },
+                        thread_id: project_item.thread_id,
+                        hide_identity: is_mod,
+                    }
+                    .insert(&mut transaction)
+                    .await?;
+
+                    if project_item.inner.status.is_searchable() {
+                        remove_documents(
+                            &project_item
+                                .versions
+                                .iter()
+                                .copied()
+                                .map(|x| x.into())
+                                .collect::<Vec<_>>(),
+                            &search_config,
+                        )
+                        .await?;
+                    }
+                }
+            }
+
             // check new description and body for links to associated images
             // if they no longer exist in the description or body, delete them
             let checkable_strings: Vec<&str> =
@@ -967,6 +1083,35 @@ pub async fn project_search(
     // };
 
     Ok(HttpResponse::Ok().json(results))
+}
+
+//maps a legacy numeric icmods project id to its new base62 project id
+pub async fn project_get_legacy(
+    info: web::Path<(i64,)>,
+    pool: web::Data<PgPool>,
+) -> Result<HttpResponse, ApiError> {
+    let legacy_id = info.into_inner().0;
+
+    let project_id: Option<i64> = sqlx::query_scalar(
+        "
+        SELECT l.project_id
+        FROM legacy_project_ids l
+        INNER JOIN mods m ON m.id = l.project_id
+        WHERE l.legacy_id = $1
+        ",
+    )
+    .bind(legacy_id)
+    .fetch_optional(&**pool)
+    .await?;
+
+    if let Some(project_id) = project_id {
+        Ok(HttpResponse::Ok().json(json!({
+            "id": models::ids::ProjectId::from(db_ids::ProjectId(project_id)),
+            "legacy_id": legacy_id,
+        })))
+    } else {
+        Err(ApiError::NotFound)
+    }
 }
 
 //checks the validity of a project id or slug

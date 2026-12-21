@@ -12,7 +12,12 @@
     "
   >
     <div class="icon w-[96px] h-[96px] relative shrink-0">
-      <Avatar :src="project.icon_url" size="96px" class="search-icon origin-top transition-all" />
+      <Avatar
+        :src="project.icon_url"
+        size="96px"
+        class="search-icon origin-top transition-all"
+        :class="{ 'grayscale opacity-65': outdated }"
+      />
     </div>
     <div class="flex flex-col gap-1.5 overflow-hidden">
       <div class="gap-2 overflow-hidden no-wrap text-ellipsis">
@@ -20,6 +25,13 @@
           {{ project.title }}
         </span>
         <span v-if="project.author" class="text-secondary"> by {{ project.author }}</span>
+        <span
+          v-if="project.is_exclusive"
+          class="ml-1.5 inline-flex items-center rounded px-1.5 py-0.5 text-xs font-bold align-middle"
+          style="color: var(--color-orange); background: var(--color-orange-highlight)"
+        >
+          Exclusive
+        </span>
       </div>
       <div class="m-0 line-clamp-2">
         {{ project.description }}
@@ -68,7 +80,8 @@
         <div class="absolute bottom-0 right-0 w-fit">
           <ButtonStyled color="brand" type="outlined">
             <button
-              :disabled="(installed && !modpack) || installing"
+              :disabled="(installed && !modpack) || installing || blockedNative"
+              :title="blockedNative ? 'Not compatible with your processor architecture' : undefined"
               class="shrink-0 no-wrap"
               @click.stop="install()"
             >
@@ -80,7 +93,9 @@
               {{
                 installing
                   ? 'Installing'
-                  : installed
+                  : blockedNative
+                    ? 'Incompatible'
+                    : installed
                     ? 'Installed'
                     : modpack || instance
                       ? 'Install'
@@ -138,6 +153,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  outdated: {
+    type: Boolean,
+    default: false,
+  },
 })
 
 const emit = defineEmits(['open', 'install'])
@@ -166,6 +185,7 @@ async function install() {
 }
 
 const modpack = computed(() => props.project.project_type === 'modpack')
+const blockedNative = computed(() => Boolean(props.project.outdated && props.project.has_native_libs))
 
 const environment = computed(() => {
   const { project_type: type, client_side: client, server_side: server } = props.project

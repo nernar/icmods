@@ -130,6 +130,10 @@ defineExpose({
   left: 0;
   width: 100%;
   height: 100%;
+  padding: calc(var(--gap-lg) + var(--safe-area-top, env(safe-area-inset-top, 0px)))
+    calc(var(--gap-lg) + var(--safe-area-right, env(safe-area-inset-right, 0px)))
+    calc(var(--gap-lg) + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)))
+    calc(var(--gap-lg) + var(--safe-area-left, env(safe-area-inset-left, 0px)));
   display: flex;
   justify-content: center;
   align-items: center;
@@ -147,25 +151,35 @@ defineExpose({
   }
 
   .modal-body {
-    position: fixed;
+    position: relative;
+    display: flex;
+    flex-direction: column;
     box-shadow: var(--shadow-raised), var(--shadow-inset);
     border-radius: var(--radius-lg);
     background-color: var(--color-raised-bg);
-    max-height: calc(100% - 2 * var(--gap-lg));
-    overflow-y: visible;
+    max-height: 100%;
+    overflow: hidden;
     width: 600px;
+    max-width: 100%;
     pointer-events: auto;
+
+    .content {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
 
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       background-color: var(--color-bg);
-      padding: var(--gap-md) var(--gap-lg);
+      padding: 0.4rem 0.75rem;
 
       h1 {
         font-weight: bold;
-        font-size: 1.25rem;
+        font-size: 0.9rem;
+        margin: 0;
       }
     }
 

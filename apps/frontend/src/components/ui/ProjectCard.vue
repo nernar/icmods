@@ -6,7 +6,14 @@
       tabindex="-1"
       :to="`/${$getProjectTypeForUrl(type, categories)}/${id}`"
     >
-      <Avatar :src="iconUrl" :alt="name" size="md" no-shadow loading="lazy" />
+      <Avatar
+        :src="iconUrl"
+        :alt="name"
+        size="md"
+        no-shadow
+        loading="lazy"
+        :style="outdated ? 'filter: grayscale(100%); opacity: 0.65;' : ''"
+      />
     </nuxt-link>
     <nuxt-link
       class="gallery"
@@ -31,6 +38,14 @@
         </nuxt-link>
       </p>
       <Badge v-if="status && status !== 'approved'" :type="status" class="status" />
+      <span
+        v-if="isExclusive"
+        class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-bold"
+        style="color: var(--color-orange); background: var(--color-orange-highlight)"
+        title="Inner Core exclusive"
+      >
+        Exclusive
+      </span>
     </div>
     <p class="description">
       {{ description }}
@@ -42,6 +57,14 @@
       :type="type"
       class="tags"
     >
+      <span
+        v-for="ver in showVersions ? supportedVersions : []"
+        :key="`ver-${ver}`"
+        class="rounded px-1.5 py-0.5 text-xs font-semibold"
+        style="background: var(--color-button-bg); color: var(--color-base); margin-right: 0.35rem"
+      >
+        {{ ver }}
+      </span>
       <EnvironmentIndicator
         v-if="clientSide && serverSide"
         :type-only="moderation"
@@ -215,6 +238,26 @@ export default {
       type: Number,
       required: false,
       default: null,
+    },
+    outdated: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    isExclusive: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    supportedVersions: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
+    showVersions: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   setup() {

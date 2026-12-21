@@ -29,6 +29,7 @@ pub fn config(cfg: &mut web::ServiceConfig) {
 
     cfg.service(
         web::scope("project")
+            .service(project_get_legacy)
             .service(project_get)
             .service(project_get_check)
             .service(project_delete)
@@ -241,6 +242,16 @@ pub async fn project_get(
     }
 }
 
+#[get("legacy/{legacy_id}")]
+pub async fn project_get_legacy(
+    info: web::Path<(i64,)>,
+    pool: web::Data<PgPool>,
+) -> Result<HttpResponse, ApiError> {
+    v3::projects::project_get_legacy(info, pool)
+        .await
+        .or_else(v2_reroute::flatten_404_error)
+}
+
 //checks the validity of a project id or slug
 #[get("{id}/check")]
 pub async fn project_get_check(
@@ -403,6 +414,9 @@ pub struct EditProject {
     #[validate(length(max = 65536))]
     pub moderation_message_body: Option<Option<String>>,
     pub monetization_status: Option<MonetizationStatus>,
+    pub is_exclusive: Option<bool>,
+    pub has_native_libs: Option<bool>,
+    pub ai_usage: Option<crate::models::projects::AiUsage>,
 }
 
 #[patch("{id}")]
@@ -511,6 +525,9 @@ pub async fn project_edit(
         moderation_message: v2_new_project.moderation_message,
         moderation_message_body: v2_new_project.moderation_message_body,
         monetization_status: v2_new_project.monetization_status,
+        is_exclusive: v2_new_project.is_exclusive,
+        has_native_libs: v2_new_project.has_native_libs,
+        ai_usage: v2_new_project.ai_usage,
     };
 
     // This returns 204 or failure so we don't need to do anything with it

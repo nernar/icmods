@@ -87,6 +87,11 @@ type AppSettings = {
   default_page: 'Home' | 'Modpacks' | 'Library'
   collapsed_navigation: boolean
   advanced_rendering: boolean
+  toggle_sidebar?: boolean
+  bottom_navigation?: boolean
+  ui_scale?: 'small' | 'normal' | 'large'
+  festive_decorations?: boolean
+  fullscreen?: boolean
 
   telemetry: boolean
   developer_mode: boolean

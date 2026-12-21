@@ -9,6 +9,12 @@
   --expanded-view-width: calc(100% - 13rem);
 }
 
+html,
+body,
+#app {
+  height: 100%;
+}
+
 body {
   position: fixed;
   width: 100%;

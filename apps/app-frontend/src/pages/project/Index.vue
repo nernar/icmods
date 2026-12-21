@@ -35,13 +35,13 @@
           <template #actions>
             <ButtonStyled size="large" color="brand">
               <button
-                v-tooltip="installed ? `This project is already installed` : null"
-                :disabled="installed || installing"
+                v-tooltip="isNativeBlocked ? 'Not compatible with your current processor architecture' : installed ? `This project is already installed` : null"
+                :disabled="installed || installing || isNativeBlocked"
                 @click="install(null)"
               >
                 <DownloadIcon v-if="!installed && !installing" />
                 <CheckIcon v-else-if="installed" />
-                {{ installing ? 'Installing...' : installed ? 'Installed' : 'Install' }}
+                {{ installing ? 'Installing...' : isNativeBlocked ? 'Incompatible' : installed ? 'Installed' : 'Install' }}
               </button>
             </ButtonStyled>
             <ButtonStyled size="large" circular type="transparent">
@@ -86,6 +86,47 @@
             </ButtonStyled>
           </template>
         </ProjectHeader>
+        <div
+          v-if="data.status === 'low_quality'"
+          class="flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm font-medium border border-solid"
+          style="
+            background: rgba(245, 158, 11, 0.12);
+            border-color: var(--color-orange);
+            color: var(--color-contrast);
+          "
+        >
+          <span>
+            This project is marked as low quality and is accessible by direct link only.
+          </span>
+        </div>
+        <div
+          v-if="isNativeBlocked"
+          class="flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm font-medium border border-solid"
+          style="
+            background: rgba(239, 68, 68, 0.14);
+            border-color: var(--color-red);
+            color: var(--color-red);
+          "
+        >
+          <span>
+            This mod contains native libraries and is not designed for your current pack
+            architecture ({{ launcherVersion }}).
+          </span>
+        </div>
+        <div
+          v-else-if="isUnsupported"
+          class="flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm font-medium border border-solid"
+          style="
+            background: rgba(245, 158, 11, 0.12);
+            border-color: var(--color-orange);
+            color: var(--color-contrast);
+          "
+        >
+          <span>
+            This mod has not been updated for {{ launcherVersion }} in a long time and may work
+            incorrectly.
+          </span>
+        </div>
         <NavTabs
           :links="[
             {
@@ -164,7 +205,7 @@ import { get as getInstance, get_projects as getInstanceProjects } from '@/helpe
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { useRoute } from 'vue-router'
-import { ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useBreadcrumbs } from '@/store/breadcrumbs'
 import { handleError } from '@/store/notifications.js'
 import ContextMenu from '@/components/ui/ContextMenu.vue'
@@ -175,6 +216,7 @@ import { useTheming } from '@/store/state.js'
 import InstanceIndicator from '@/components/ui/InstanceIndicator.vue'
 import MascotMessage from '@/components/ui/MascotMessage.vue'
 import { openUrl } from '@/helpers/intents'
+import { getGameVersion } from '@/helpers/utils.js'
 
 dayjs.extend(relativeTime)
 
@@ -192,6 +234,15 @@ const instanceProjects = ref(null)
 
 const installed = ref(false)
 const installedVersion = ref(null)
+const launcherVersion = ref(await getGameVersion())
+const isUnsupported = computed(() => {
+  if (!data.value || !launcherVersion.value) return false
+  const projectVersions = Array.isArray(data.value.game_versions) ? data.value.game_versions : []
+  if (projectVersions.includes(launcherVersion.value)) return false
+  if (versions.value.some((v) => v.game_versions?.includes(launcherVersion.value))) return false
+  return projectVersions.length > 0 || versions.value.length > 0
+})
+const isNativeBlocked = computed(() => Boolean(isUnsupported.value && data.value?.has_native_libs))
 
 const [allLoaders, allGameVersions] = await Promise.all([
   get_loaders().catch(handleError).then(ref),
@@ -241,6 +292,7 @@ watch(
 )
 
 async function install(version) {
+  if (isNativeBlocked.value) return
   installing.value = true
   await installVersion(
     data.value.id,

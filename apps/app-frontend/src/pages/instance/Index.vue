@@ -254,6 +254,8 @@ const cleanDescription = (value) => {
 
 const instanceDescription = computed(() => cleanDescription(instance.value?.description))
 
+let initProjectsSeq = 0
+
 const initProjects = (cacheBehaviour) => {
   if (!instance.value) {
     loadingProjects.value = false
@@ -266,111 +268,112 @@ const initProjects = (cacheBehaviour) => {
   loadingProjects.value = true
 
   const targetPath = instance.value.path
-  const runInit = async () => {
-    const newProjects = []
-    const profileProjects = (await get_projects(targetPath, cacheBehaviour).catch(handleError)) ?? {}
-    if (!mounted || instance.value?.path !== targetPath) return
+  const runSeq = ++initProjectsSeq
+  const isStale = () => !mounted || instance.value?.path !== targetPath || runSeq !== initProjectsSeq
 
+  const runInit = async () => {
+    const profileProjects = (await get_projects(targetPath, cacheBehaviour).catch(handleError)) ?? {}
+    if (isStale()) return
+
+    // Render local mods immediately without waiting for network metadata.
+    const localProjects = []
     const fetchProjects = []
     const fetchVersions = []
-    for (const value of Object.values(profileProjects)) {
-      if (value?.metadata) {
-        if (value.metadata.project_id) fetchProjects.push(value.metadata.project_id)
-        if (value.metadata.version_id) fetchVersions.push(value.metadata.version_id)
-      }
-    }
-    const [rawProjects, rawVersions] = await Promise.all([
-      fetchProjects.length > 0 ? get_project_many(fetchProjects).catch(() => []) : [],
-      fetchVersions.length > 0 ? get_version_many(fetchVersions).catch(() => []) : [],
-    ])
-    const icmodsProjects = (Array.isArray(rawProjects) ? rawProjects : []).filter(Boolean)
-    const icmodsVersionsList = (Array.isArray(rawVersions) ? rawVersions : []).filter(Boolean)
-
-    const teamIds = [...new Set(icmodsProjects.map((x) => x.team).filter(Boolean))]
-    const orgIds = [...new Set(icmodsProjects.map((x) => x.organization).filter(Boolean))]
-    const [rawTeams, rawOrganizations] = await Promise.all([
-      teamIds.length > 0 ? get_team_many(teamIds).catch(() => []) : [],
-      orgIds.length > 0 ? get_organization_many(orgIds).catch(() => []) : [],
-    ])
-    const icmodsTeams = (Array.isArray(rawTeams) ? rawTeams : []).filter(Boolean)
-    const icmodsOrganizations = (Array.isArray(rawOrganizations) ? rawOrganizations : []).filter(Boolean)
-
     for (const [path, file] of Object.entries(profileProjects)) {
       if (!file) continue
       const fileName = String(file.file_name ?? path)
-      if (file.metadata) {
-        const project = icmodsProjects.find((x) => file.metadata.project_id === x.id)
-        const version = icmodsVersionsList.find((x) => file.metadata.version_id === x.id)
-        if (project && version) {
-          const org = project.organization
-            ? icmodsOrganizations.find((x) => x.id === project.organization)
-            : null
-          const team = icmodsTeams.find((x) => x?.[0]?.team_id === project.team)
-          let owner
-          if (org) {
-            owner = org.name
-          } else if (team) {
-            owner = team.find((x) => x.is_owner)?.user?.username ?? null
-          } else {
-            owner = null
-          }
-          newProjects.push({
-            path,
-            name: project.title,
-            slug: project.slug,
-            description: project.description,
-            author: owner,
-            version: version.version_number,
-            file_name: fileName,
-            icon: project.icon_url,
-            disabled: fileName.endsWith('.disabled'),
-            updateVersion: file.update_version_id,
-            updated: dayjs(version.date_published),
-            has_config: Boolean(file.has_config),
-            outdated: !!file.update_version_id,
-            project_type: project.project_type,
-            id: project.id,
-            data: project,
-          })
-          continue
-        }
-        newProjects.push({
-          path,
-          name: project?.title ?? fileName.replace('.disabled', ''),
-          slug: project?.slug,
-          description: project?.description ?? cleanDescription(file.description),
-          author: file.project_author || '',
-          version: version?.version_number ?? file.project_version ?? null,
-          file_name: fileName,
-          icon: project?.icon_url ?? file.project_icon ?? null,
-          disabled: fileName.endsWith('.disabled'),
-          updateVersion: file.update_version_id,
-          updated: version ? dayjs(version.date_published) : dayjs(0),
-          outdated: !!file.update_version_id,
-          has_config: Boolean(file.has_config),
-          project_type: project?.project_type ?? (file.project_type === 'shaderpack' ? 'shader' : file.project_type),
-          id: file.metadata.project_id,
-          data: project ?? null,
-        })
-        continue
-      }
-      newProjects.push({
+      const projectId = file.metadata?.project_id ?? null
+      const versionId = file.metadata?.version_id ?? null
+      if (projectId) fetchProjects.push(projectId)
+      if (versionId) fetchVersions.push(versionId)
+
+      localProjects.push({
         path,
         name: fileName.replace('.disabled', ''),
+        slug: undefined,
         description: cleanDescription(file.description),
         author: file.project_author || '',
         version: file.project_version || null,
         file_name: fileName,
         icon: file.project_icon || null,
         disabled: fileName.endsWith('.disabled'),
-        outdated: false,
-        has_config: Boolean(file.has_config),
+        updateVersion: file.update_version_id,
         updated: dayjs(0),
+        has_config: Boolean(file.has_config),
+        outdated: !!file.update_version_id,
         project_type: file.project_type === 'shaderpack' ? 'shader' : file.project_type,
+        id: projectId,
+        data: null,
+        _versionId: versionId,
       })
     }
-    if (!mounted || instance.value?.path !== targetPath) return
-    projects.value = newProjects
+
+    projects.value = localProjects
+    loadingProjects.value = false
+
+    // Asynchronously enrich installed mods with remote metadata in the background.
+    if (fetchProjects.length === 0 && fetchVersions.length === 0) return
+
+    ;(async () => {
+      const [rawProjects, rawVersions] = await Promise.all([
+        fetchProjects.length > 0 ? get_project_many(fetchProjects).catch(() => []) : [],
+        fetchVersions.length > 0 ? get_version_many(fetchVersions).catch(() => []) : [],
+      ])
+      if (isStale()) return
+
+      const icmodsProjects = (Array.isArray(rawProjects) ? rawProjects : []).filter(Boolean)
+      const icmodsVersionsList = (Array.isArray(rawVersions) ? rawVersions : []).filter(Boolean)
+      if (icmodsProjects.length === 0 && icmodsVersionsList.length === 0) return
+
+      const projectById = new Map(icmodsProjects.map((p) => [p.id, p]))
+      const versionById = new Map(icmodsVersionsList.map((v) => [v.id, v]))
+
+      projects.value = projects.value.map((item) => {
+        const project = item.id ? projectById.get(item.id) : null
+        const version = item._versionId ? versionById.get(item._versionId) : null
+        if (!project && !version) return item
+        return {
+          ...item,
+          name: project?.title ?? item.name,
+          slug: project?.slug ?? item.slug,
+          description: project?.description ?? item.description,
+          version: version?.version_number ?? item.version,
+          icon: project?.icon_url ?? item.icon,
+          updated: version ? dayjs(version.date_published) : item.updated,
+          project_type: project?.project_type ?? item.project_type,
+          data: project ?? item.data,
+        }
+      })
+
+      const teamIds = [...new Set(icmodsProjects.map((x) => x.team).filter(Boolean))]
+      const orgIds = [...new Set(icmodsProjects.map((x) => x.organization).filter(Boolean))]
+      if (teamIds.length === 0 && orgIds.length === 0) return
+
+      const [rawTeams, rawOrganizations] = await Promise.all([
+        teamIds.length > 0 ? get_team_many(teamIds).catch(() => []) : [],
+        orgIds.length > 0 ? get_organization_many(orgIds).catch(() => []) : [],
+      ])
+      if (isStale()) return
+
+      const icmodsTeams = (Array.isArray(rawTeams) ? rawTeams : []).filter(Boolean)
+      const icmodsOrganizations = (Array.isArray(rawOrganizations) ? rawOrganizations : []).filter(Boolean)
+
+      projects.value = projects.value.map((item) => {
+        const project = item.data
+        if (!project) return item
+        const org = project.organization
+          ? icmodsOrganizations.find((x) => x.id === project.organization)
+          : null
+        const team = icmodsTeams.find((x) => x?.[0]?.team_id === project.team)
+        const owner = org
+          ? org.name
+          : team
+            ? team.find((x) => x.is_owner)?.user?.username ?? item.author
+            : item.author
+        if (owner === item.author) return item
+        return { ...item, author: owner }
+      })
+    })().catch(() => {})
   }
 
   const promise = runInit().finally(() => {
@@ -445,10 +448,8 @@ async function fetchInstance() {
   }
 
   const targetPath = instance.value.path
-  const [, runningProcesses] = await Promise.all([
-    initProjects(),
-    get_by_profile_path(targetPath).catch(() => []),
-  ])
+  initProjects()
+  const runningProcesses = await get_by_profile_path(targetPath).catch(() => [])
   if (!mounted || seq !== fetchSeq) return
 
   playing.value = (runningProcesses ?? []).length > 0
@@ -473,11 +474,6 @@ const tabs = computed(() => [
   {
     label: 'Content',
     href: `/instance/${instanceSlug.value}`,
-  },
-  {
-    label: 'Logs',
-    href: `/instance/${instanceSlug.value}/logs`,
-    shown: false,
   },
 ])
 

@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { setUiScale as setNativeUiScale } from '@/helpers/utils'
 
 export const useTheming = defineStore('themeStore', {
   state: () => ({
@@ -6,6 +7,13 @@ export const useTheming = defineStore('themeStore', {
     advancedRendering: true,
     selectedTheme: 'dark',
     toggleSidebar: false,
+    bottomNavigation: false,
+    uiScale: 'normal',
+    festiveDecorations: true,
+    fullscreen: false,
+    isNarrowScreen: false,
+    sidebarOpen: false,
+    hasActiveFilters: false,
 
     devMode: false,
     featureFlags: {},
@@ -33,6 +41,26 @@ export const useTheming = defineStore('themeStore', {
       }
 
       document.getElementsByTagName('html')[0].classList.add(`${theme}-mode`)
+    },
+    setUiScale(newScale) {
+      const scaleMap = {
+        small: 0.75,
+        normal: 1,
+        large: 1.25,
+      }
+      const scale = newScale in scaleMap ? newScale : 'normal'
+      const factor = scaleMap[scale]
+      this.uiScale = scale
+      document.documentElement.style.fontSize = ''
+      const viewportMeta = document.querySelector('meta[name="viewport"]')
+      if (viewportMeta) {
+        const content =
+          factor === 1
+            ? 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
+            : `initial-scale=${factor}, minimum-scale=${factor}, maximum-scale=${factor}, user-scalable=no, viewport-fit=cover`
+        viewportMeta.setAttribute('content', content)
+      }
+      setNativeUiScale(scale).catch(() => {})
     },
   },
 })
