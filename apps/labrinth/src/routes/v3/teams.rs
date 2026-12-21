@@ -82,7 +82,13 @@ pub async fn team_members_get_project(
         .await?;
 
         let user_id = current_user.as_ref().map(|x| x.id.into());
-        let logged_in = if let Some(user_id) = user_id {
+        let is_admin = current_user
+            .as_ref()
+            .map(|x| x.role.is_admin())
+            .unwrap_or(false);
+        let logged_in = if is_admin {
+            true
+        } else if let Some(user_id) = user_id {
             let (team_member, organization_team_member) =
                 TeamMember::get_for_project_permissions(
                     &project.inner,
@@ -164,12 +170,14 @@ pub async fn team_members_get_organization(
         let user_id = current_user.as_ref().map(|x| x.id.into());
 
         let logged_in = current_user
-            .and_then(|user| {
-                members_data
-                    .iter()
-                    .find(|x| x.user_id == user.id.into() && x.accepted)
+            .as_ref()
+            .map(|user| {
+                user.role.is_admin()
+                    || members_data
+                        .iter()
+                        .any(|x| x.user_id == user.id.into() && x.accepted)
             })
-            .is_some();
+            .unwrap_or(false);
 
         let team_members: Vec<_> = members_data
             .into_iter()
@@ -230,12 +238,14 @@ pub async fn team_members_get(
     let user_id = current_user.as_ref().map(|x| x.id.into());
 
     let logged_in = current_user
-        .and_then(|user| {
-            members_data
-                .iter()
-                .find(|x| x.user_id == user.id.into() && x.accepted)
+        .as_ref()
+        .map(|user| {
+            user.role.is_admin()
+                || members_data
+                    .iter()
+                    .any(|x| x.user_id == user.id.into() && x.accepted)
         })
-        .is_some();
+        .unwrap_or(false);
 
     let team_members: Vec<_> = members_data
         .into_iter()

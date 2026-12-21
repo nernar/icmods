@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -13,6 +13,15 @@ const props = withDefaults(
     density: 1,
   },
 )
+
+const isNewYearSeason = (date = new Date()) => {
+  const month = date.getMonth()
+  const day = date.getDate()
+  return (month === 11 && day >= 18) || (month === 0 && day <= 15)
+}
+
+const inSeason = ref(false)
+const isActive = computed(() => props.active && inSeason.value)
 
 interface Flake {
   x: number
@@ -83,7 +92,7 @@ const draw = (timeSec: number) => {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   ctx.clearRect(0, 0, width, height)
-  if (!props.active || width === 0 || height === 0) return
+  if (!isActive.value || width === 0 || height === 0) return
 
   const rgb = isLightMode() ? '110, 145, 180' : '255, 255, 255'
   for (const f of flakes) {
@@ -96,7 +105,7 @@ const draw = (timeSec: number) => {
 }
 
 const step = (now: number) => {
-  if (!props.active || reducedMotion) {
+  if (!isActive.value || reducedMotion) {
     rafId = null
     return
   }
@@ -117,7 +126,7 @@ const step = (now: number) => {
 }
 
 const startLoop = () => {
-  if (rafId !== null || !props.active) return
+  if (rafId !== null || !isActive.value) return
   lastTime = 0
   if (reducedMotion) {
     draw(0)
@@ -134,7 +143,7 @@ const stopLoop = () => {
 }
 
 watch(
-  () => props.active,
+  isActive,
   (enabled) => {
     if (enabled) {
       resize()
@@ -157,6 +166,7 @@ const onMotionChange = (e: MediaQueryListEvent) => {
 }
 
 onMounted(() => {
+  inSeason.value = isNewYearSeason()
   mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
   reducedMotion = mediaQuery.matches
   mediaQuery.addEventListener?.('change', onMotionChange)
@@ -184,7 +194,7 @@ onUnmounted(() => {
     ref="canvasRef"
     aria-hidden="true"
     class="snow-overlay pointer-events-none block h-full w-full"
-    :class="{ 'is-hidden': !active || dimmed }"
+    :class="{ 'is-hidden': !isActive || dimmed }"
   />
 </template>
 
