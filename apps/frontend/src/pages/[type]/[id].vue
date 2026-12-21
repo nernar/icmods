@@ -715,6 +715,17 @@
               </div>
             </div>
             <div
+              v-if="aiUsageKind"
+              v-tooltip="aiUsageTooltip"
+              class="details-list__item cursor-help"
+              :style="aiUsageKind === 'created' ? 'color: var(--color-orange)' : undefined"
+            >
+              <SparklesIcon aria-hidden="true" />
+              <div>
+                {{ aiUsageLabel }}
+              </div>
+            </div>
+            <div
               v-if="project.approved"
               v-tooltip="$dayjs(project.approved).format('MMMM D, YYYY [at] h:mm A')"
               class="details-list__item"
@@ -808,6 +819,7 @@ import {
   ReportIcon,
   ScaleIcon,
   SettingsIcon,
+  SparklesIcon,
   TagsIcon,
   UsersIcon,
   VersionIcon,
@@ -939,6 +951,56 @@ const detailsMessages = defineMessages({
     id: "project.about.details.updated",
     defaultMessage: "Updated {date}",
   },
+  aiDriven: {
+    id: "project.about.details.ai_usage.ai_driven",
+    defaultMessage: "Assisted with AI",
+  },
+  aiDrivenTooltip: {
+    id: "project.about.details.ai_usage.ai_driven.tooltip",
+    defaultMessage: "Development of this project is assisted by AI tools.",
+  },
+  vibecode: {
+    id: "project.about.details.ai_usage.vibecode",
+    defaultMessage: "Created with AI",
+  },
+  vibecodeTooltip: {
+    id: "project.about.details.ai_usage.vibecode.tooltip",
+    defaultMessage: "This project was primarily created using AI code generation.",
+  },
+});
+
+const aiUsageKind = computed(() => {
+  if (
+    project.value.status === "low_quality" ||
+    project.value.ai_usage === "vibecode" ||
+    project.value.ai_usage === "dumpcode"
+  ) {
+    return "created";
+  }
+  if (project.value.ai_usage === "ai-driven") {
+    return "assisted";
+  }
+  return null;
+});
+
+const aiUsageLabel = computed(() => {
+  if (aiUsageKind.value === "created") {
+    return formatMessage(detailsMessages.vibecode);
+  }
+  if (aiUsageKind.value === "assisted") {
+    return formatMessage(detailsMessages.aiDriven);
+  }
+  return "";
+});
+
+const aiUsageTooltip = computed(() => {
+  if (aiUsageKind.value === "created") {
+    return formatMessage(detailsMessages.vibecodeTooltip);
+  }
+  if (aiUsageKind.value === "assisted") {
+    return formatMessage(detailsMessages.aiDrivenTooltip);
+  }
+  return "";
 });
 
 const modalLicense = ref(null);

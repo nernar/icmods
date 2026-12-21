@@ -28,6 +28,17 @@
         </div>
       </div>
       <div
+        v-if="aiUsageKind"
+        v-tooltip="aiUsageTooltip"
+        class="cursor-help"
+        :style="aiUsageKind === 'created' ? 'color: var(--color-orange)' : undefined"
+      >
+        <SparklesIcon aria-hidden="true" />
+        <div>
+          {{ aiUsageLabel }}
+        </div>
+      </div>
+      <div
         v-if="project.approved"
         v-tooltip="dayjs(project.approved).format('MMMM D, YYYY [at] h:mm A')"
       >
@@ -64,7 +75,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { BookTextIcon, CalendarIcon, ScaleIcon, VersionIcon, ExternalIcon } from '@icmods/assets'
+import { BookTextIcon, CalendarIcon, ScaleIcon, SparklesIcon, VersionIcon, ExternalIcon } from '@icmods/assets'
 import { useVIntl, defineMessages } from '@vintl/vintl'
 import { computed } from 'vue'
 import dayjs from 'dayjs'
@@ -79,6 +90,7 @@ const props = defineProps<{
     approved: string
     queued: string
     status: string
+    ai_usage?: 'none' | 'ai-driven' | 'vibecode' | 'dumpcode'
     license: {
       id: string
       url: string
@@ -87,6 +99,40 @@ const props = defineProps<{
   linkTarget: string
   hasVersions: boolean
 }>()
+
+const aiUsageKind = computed<'assisted' | 'created' | null>(() => {
+  if (
+    props.project.status === 'low_quality' ||
+    props.project.ai_usage === 'vibecode' ||
+    props.project.ai_usage === 'dumpcode'
+  ) {
+    return 'created'
+  }
+  if (props.project.ai_usage === 'ai-driven') {
+    return 'assisted'
+  }
+  return null
+})
+
+const aiUsageLabel = computed(() => {
+  if (aiUsageKind.value === 'created') {
+    return formatMessage(messages.vibecode)
+  }
+  if (aiUsageKind.value === 'assisted') {
+    return formatMessage(messages.aiDriven)
+  }
+  return ''
+})
+
+const aiUsageTooltip = computed(() => {
+  if (aiUsageKind.value === 'created') {
+    return formatMessage(messages.vibecodeTooltip)
+  }
+  if (aiUsageKind.value === 'assisted') {
+    return formatMessage(messages.aiDrivenTooltip)
+  }
+  return ''
+})
 
 const createdDate = computed(() =>
   props.project.published ? dayjs(props.project.published).fromNow() : 'unknown',
@@ -137,6 +183,22 @@ const messages = defineMessages({
   updated: {
     id: 'project.about.details.updated',
     defaultMessage: 'Updated {date}',
+  },
+  aiDriven: {
+    id: 'project.about.details.ai_usage.ai_driven',
+    defaultMessage: 'Assisted with AI',
+  },
+  aiDrivenTooltip: {
+    id: 'project.about.details.ai_usage.ai_driven.tooltip',
+    defaultMessage: 'Development of this project is assisted by AI tools.',
+  },
+  vibecode: {
+    id: 'project.about.details.ai_usage.vibecode',
+    defaultMessage: 'Created with AI',
+  },
+  vibecodeTooltip: {
+    id: 'project.about.details.ai_usage.vibecode.tooltip',
+    defaultMessage: 'This project was primarily created using AI code generation.',
   },
 })
 </script>

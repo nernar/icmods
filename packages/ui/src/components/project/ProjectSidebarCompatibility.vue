@@ -72,20 +72,10 @@
         </TagItem>
       </div>
     </section>
-    <div
-      v-if="aiUsageKind"
-      v-tooltip="aiUsageTooltip"
-      class="flex items-center gap-2 font-semibold cursor-help"
-      :class="aiUsageKind === 'created' ? 'text-[var(--color-orange)]' : 'text-secondary'"
-    >
-      <SparklesIcon class="h-4 w-4 shrink-0" aria-hidden="true" />
-      <span>{{ aiUsageLabel }}</span>
-    </div>
   </div>
 </template>
 <script setup lang="ts">
-import { ClientIcon, MonitorSmartphoneIcon, ServerIcon, SparklesIcon, UserIcon } from '@icmods/assets'
-import { computed } from 'vue'
+import { ClientIcon, MonitorSmartphoneIcon, ServerIcon, UserIcon } from '@icmods/assets'
 import { getVersionsToDisplay } from '@icmods/utils'
 import type { GameVersionTag, PlatformTag } from '@icmods/utils'
 import { useVIntl, defineMessages } from '@vintl/vintl'
@@ -104,8 +94,6 @@ const props = defineProps<{
     loaders: string[]
     client_side: EnvironmentValue
     server_side: EnvironmentValue
-    ai_usage?: 'none' | 'ai-driven' | 'vibecode' | 'dumpcode'
-    status?: string
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     versions: any[]
   }
@@ -114,40 +102,6 @@ const props = defineProps<{
     loaders: PlatformTag[]
   }
 }>()
-
-const aiUsageKind = computed<'assisted' | 'created' | null>(() => {
-  if (
-    props.project.status === 'low_quality' ||
-    props.project.ai_usage === 'vibecode' ||
-    props.project.ai_usage === 'dumpcode'
-  ) {
-    return 'created'
-  }
-  if (props.project.ai_usage === 'ai-driven') {
-    return 'assisted'
-  }
-  return null
-})
-
-const aiUsageLabel = computed(() => {
-  if (aiUsageKind.value === 'created') {
-    return formatMessage(messages.vibecode)
-  }
-  if (aiUsageKind.value === 'assisted') {
-    return formatMessage(messages.aiDriven)
-  }
-  return ''
-})
-
-const aiUsageTooltip = computed(() => {
-  if (aiUsageKind.value === 'created') {
-    return formatMessage(messages.vibecodeTooltip)
-  }
-  if (aiUsageKind.value === 'assisted') {
-    return formatMessage(messages.aiDrivenTooltip)
-  }
-  return ''
-})
 
 const messages = defineMessages({
   title: {
@@ -165,26 +119,6 @@ const messages = defineMessages({
   environments: {
     id: 'project.about.compatibility.environments',
     defaultMessage: 'Supported environments',
-  },
-  aiUsage: {
-    id: 'project.about.compatibility.ai_usage',
-    defaultMessage: 'AI usage',
-  },
-  aiDriven: {
-    id: 'project.about.compatibility.ai_usage.ai_driven',
-    defaultMessage: 'Assisted with AI',
-  },
-  aiDrivenTooltip: {
-    id: 'project.about.compatibility.ai_usage.ai_driven.tooltip',
-    defaultMessage: 'Development of this project is assisted by AI tools.',
-  },
-  vibecode: {
-    id: 'project.about.compatibility.ai_usage.vibecode',
-    defaultMessage: 'Created with AI',
-  },
-  vibecodeTooltip: {
-    id: 'project.about.compatibility.ai_usage.vibecode.tooltip',
-    defaultMessage: 'This project was primarily created using AI code generation.',
   },
 })
 </script>

@@ -43,22 +43,10 @@
           in an account suspension.
         </p>
       </template>
-      <template v-else-if="project.status === 'low_quality'">
-        <p>
-          This project is marked as low quality and is accessible by direct link only. It is hidden
-          from search results, user profiles, and the homepage carousel.
-        </p>
-        <button
-          v-if="isStaff(auth.user)"
-          type="button"
-          class="btn btn-green"
-          style="margin-bottom: 0.75rem"
-          @click="setStatus('approved')"
-        >
-          <CheckIcon aria-hidden="true" />
-          Remove low quality
-        </button>
-      </template>
+      <p v-else-if="project.status === 'low_quality'">
+        This project is marked as low quality and is accessible by direct link only. It is hidden
+        from search results, user profiles, and the homepage carousel.
+      </p>
       <h3>Current visibility</h3>
       <ul class="visibility-info">
         <li v-if="isListed(project)">
