@@ -305,7 +305,14 @@ pub async fn send_slack_webhook(
             })
         );
 
-        let client = reqwest::Client::new();
+        let client = reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(5))
+            .build()
+            .map_err(|_| {
+                ApiError::Discord(
+                    "Error while initializing webhook client".to_string(),
+                )
+            })?;
 
         client
             .post(&webhook_url)
@@ -440,7 +447,14 @@ pub async fn send_discord_webhook(
             }),
         };
 
-        let client = reqwest::Client::new();
+        let client = reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(5))
+            .build()
+            .map_err(|_| {
+                ApiError::Discord(
+                    "Error while initializing webhook client".to_string(),
+                )
+            })?;
 
         client
             .post(&webhook_url)

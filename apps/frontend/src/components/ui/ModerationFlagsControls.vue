@@ -80,8 +80,9 @@ async function patchFlag(body) {
       body.ai_usage !== "dumpcode" &&
       props.project.ai_usage === "dumpcode" &&
       props.project.status === "low_quality";
+    const restoredStatus = props.project.approved ? "approved" : "draft";
     if (restoringFromDumpcode) {
-      payload.status = "approved";
+      payload.status = restoredStatus;
     }
     await useBaseFetch(`project/${props.project.id}`, {
       method: "PATCH",
@@ -99,7 +100,7 @@ async function patchFlag(body) {
       if (payload.ai_usage === "dumpcode") {
         props.project.status = "low_quality";
       } else if (restoringFromDumpcode) {
-        props.project.status = "approved";
+        props.project.status = restoredStatus;
       }
     }
     if (props.resetProject) {

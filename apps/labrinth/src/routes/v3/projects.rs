@@ -982,8 +982,14 @@ pub async fn project_edit(
                     && new_project.status.is_none()
                     && project_item.inner.status == ProjectStatus::LowQuality
                 {
+                    let restored_status = if project_item.inner.approved.is_some() {
+                        ProjectStatus::Approved
+                    } else {
+                        ProjectStatus::Draft
+                    };
+
                     sqlx::query("UPDATE mods SET status = $1 WHERE id = $2")
-                        .bind(ProjectStatus::Approved.as_str())
+                        .bind(restored_status.as_str())
                         .bind(id.0)
                         .execute(&mut *transaction)
                         .await?;
@@ -991,7 +997,7 @@ pub async fn project_edit(
                     ThreadMessageBuilder {
                         author_id: Some(user.id.into()),
                         body: MessageBody::StatusChange {
-                            new_status: ProjectStatus::Approved,
+                            new_status: restored_status,
                             old_status: project_item.inner.status,
                         },
                         thread_id: project_item.thread_id,

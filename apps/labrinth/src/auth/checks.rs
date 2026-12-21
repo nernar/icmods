@@ -97,7 +97,7 @@ pub async fn filter_visible_project_ids(
     // Return projects that are not hidden or we are a mod of
     for project in projects {
         if (if hide_unlisted {
-            project.status.is_searchable()
+            project.status.is_profile_visible()
         } else {
             !project.status.is_hidden()
         }) || user_option

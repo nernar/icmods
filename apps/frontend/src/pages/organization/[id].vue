@@ -217,7 +217,8 @@
               :client-side="project.client_side"
               :server-side="project.server_side"
               :status="
-                auth.user && (auth.user.id === user.id || tags.staffRoles.includes(auth.user.role))
+                project.status === 'low_quality' ||
+                (auth.user && (auth.user.id === user.id || tags.staffRoles.includes(auth.user.role)))
                   ? project.status
                   : null
               "

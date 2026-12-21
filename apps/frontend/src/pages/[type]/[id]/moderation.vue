@@ -45,7 +45,7 @@
       </template>
       <p v-else-if="project.status === 'low_quality'">
         This project is marked as low quality and is accessible by direct link only. It is hidden
-        from search results, user profiles, and the homepage carousel.
+        from search results and the homepage carousel.
       </p>
       <h3>Current visibility</h3>
       <ul class="visibility-info">
@@ -57,7 +57,7 @@
           <ExitIcon class="bad" />
           Not listed in search results
         </li>
-        <li v-if="isListed(project)">
+        <li v-if="isListed(project) || project.status === 'low_quality'">
           <CheckIcon class="good" />
           Listed on the profiles of members
         </li>

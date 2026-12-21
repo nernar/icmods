@@ -580,6 +580,16 @@ impl ProjectStatus {
         matches!(self, ProjectStatus::Approved | ProjectStatus::Archived)
     }
 
+    // Project can be displayed on user/organization profile pages
+    pub fn is_profile_visible(&self) -> bool {
+        matches!(
+            self,
+            ProjectStatus::Approved
+                | ProjectStatus::Archived
+                | ProjectStatus::LowQuality
+        )
+    }
+
     // Project is "Approved" by moderators
     pub fn is_approved(&self) -> bool {
         matches!(
