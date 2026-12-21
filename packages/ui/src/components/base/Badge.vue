@@ -41,6 +41,9 @@
     <template v-else-if="type === 'rejected'">
       <XIcon aria-hidden="true" /> {{ formatMessage(messages.rejectedLabel) }}
     </template>
+    <template v-else-if="type === 'low_quality'">
+      <XIcon aria-hidden="true" /> {{ formatMessage(messages.lowQualityLabel) }}
+    </template>
     <template v-else-if="type === 'processing'">
       <UpdatedIcon aria-hidden="true" /> {{ formatMessage(messages.underReviewLabel) }}
     </template>
@@ -149,6 +152,10 @@ const messages = defineMessages({
     id: 'omorphia.component.badge.label.rejected',
     defaultMessage: 'Rejected',
   },
+  lowQualityLabel: {
+    id: 'omorphia.component.badge.label.low-quality',
+    defaultMessage: 'Low quality',
+  },
   returnedLabel: {
     id: 'omorphia.component.badge.label.returned',
     defaultMessage: 'Returned',
@@ -202,6 +209,7 @@ defineProps<{
   &.type--closed,
   &.type--withheld,
   &.type--rejected,
+  &.type--low_quality,
   &.type--returned,
   &.type--failed,
   &.red {

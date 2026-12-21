@@ -15,6 +15,12 @@ ENV SQLX_OFFLINE=true
 RUN cargo build --release --package labrinth
 
 FROM scratch AS artifact
-COPY --from=build /usr/src/labrinth/target/release/labrinth /labrinth
-COPY --from=build /usr/src/labrinth/apps/labrinth/migrations /migrations
-COPY --from=build /usr/src/labrinth/apps/labrinth/assets /assets
+LABEL org.opencontainers.image.source=https://github.com/nernar/icmods
+LABEL org.opencontainers.image.description="Inner Core Mods API"
+LABEL org.opencontainers.image.licenses=AGPL-3.0
+
+COPY --from=build /usr/src/labrinth/target/release/labrinth /labrinth/labrinth
+COPY --from=build /usr/src/labrinth/apps/labrinth/migrations /labrinth/migrations
+COPY --from=build /usr/src/labrinth/apps/labrinth/assets /labrinth/assets
+
+CMD ["/labrinth/labrinth"]

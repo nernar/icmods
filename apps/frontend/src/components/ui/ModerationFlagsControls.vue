@@ -1,6 +1,5 @@
 <template>
-  <div class="moderation-flags-card">
-    <h4 class="flags-title">Moderation labels</h4>
+  <div class="moderation-flags">
     <div class="flags-row">
       <button
         type="button"
@@ -42,7 +41,7 @@
         </button>
       </div>
       <p v-if="project.ai_usage === 'dumpcode'" class="dumpcode-hint">
-        Dumpcode sets project status to low_quality (direct link only, hidden from search &amp; carousel).
+        Dumpcode sets project status to low quality (direct link only, hidden from search &amp; carousel).
       </p>
     </div>
   </div>
@@ -75,21 +74,32 @@ const app = useNuxtApp();
 async function patchFlag(body) {
   saving.value = true;
   try {
+    const payload = { ...body };
+    const restoringFromDumpcode =
+      "ai_usage" in body &&
+      body.ai_usage !== "dumpcode" &&
+      props.project.ai_usage === "dumpcode" &&
+      props.project.status === "low_quality";
+    if (restoringFromDumpcode) {
+      payload.status = "approved";
+    }
     await useBaseFetch(`project/${props.project.id}`, {
       method: "PATCH",
-      body,
+      body: payload,
     });
-    if ("is_exclusive" in body) {
-      props.project.is_exclusive = body.is_exclusive;
+    if ("is_exclusive" in payload) {
+      props.project.is_exclusive = payload.is_exclusive;
     }
-    if ("has_native_libs" in body) {
-      props.project.has_native_libs = body.has_native_libs;
+    if ("has_native_libs" in payload) {
+      props.project.has_native_libs = payload.has_native_libs;
     }
-    if ("ai_usage" in body) {
-      props.project.ai_usage = body.ai_usage;
-      props.project.ai_usage_locked = body.ai_usage !== "none";
-      if (body.ai_usage === "dumpcode") {
+    if ("ai_usage" in payload) {
+      props.project.ai_usage = payload.ai_usage;
+      props.project.ai_usage_locked = payload.ai_usage !== "none";
+      if (payload.ai_usage === "dumpcode") {
         props.project.status = "low_quality";
+      } else if (restoringFromDumpcode) {
+        props.project.status = "approved";
       }
     }
     if (props.resetProject) {
@@ -109,20 +119,10 @@ async function patchFlag(body) {
 </script>
 
 <style lang="scss" scoped>
-.moderation-flags-card {
+.moderation-flags {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 0.75rem;
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-  border: 1px solid var(--color-divider);
-}
-
-.flags-title {
-  margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: 700;
 }
 
 .flags-row {

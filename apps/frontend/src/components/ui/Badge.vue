@@ -23,6 +23,7 @@
     <template v-else-if="type === 'draft'"><DraftIcon /> Draft</template>
     <template v-else-if="type === 'archived'"> <ArchiveIcon /> Archived</template>
     <template v-else-if="type === 'rejected'"><CrossIcon /> Rejected</template>
+    <template v-else-if="type === 'low_quality'"><CrossIcon /> Low quality</template>
     <template v-else-if="type === 'processing'"> <ProcessingIcon /> Under review</template>
 
     <!-- Team members -->
@@ -73,6 +74,8 @@ defineProps({
 
 <style lang="scss" scoped>
 .badge {
+  --badge-color: var(--color-secondary);
+
   .circle {
     width: 0.5rem;
     height: 0.5rem;
@@ -91,6 +94,7 @@ defineProps({
   &.type--closed,
   &.type--withheld,
   &.type--rejected,
+  &.type--low_quality,
   &.red {
     --badge-color: var(--color-red);
   }

@@ -40,7 +40,7 @@
       <Badge v-if="status && status !== 'approved'" :type="status" class="status" />
       <span
         v-if="isExclusive"
-        class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-bold"
+        class="exclusive-badge inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-bold"
         style="color: var(--color-orange); background: var(--color-orange-highlight)"
         title="Inner Core exclusive"
       >
@@ -386,8 +386,13 @@ export default {
       font-size: 1.25rem;
     }
 
-    .status {
+    .status,
+    .exclusive-badge {
       margin-top: var(--spacing-card-xs);
+    }
+
+    .exclusive-badge {
+      align-self: flex-start;
     }
   }
 
@@ -476,6 +481,11 @@ export default {
   h2,
   p {
     margin: 0;
+  }
+
+  .exclusive-badge {
+    align-self: center;
+    width: fit-content;
   }
 
   svg {

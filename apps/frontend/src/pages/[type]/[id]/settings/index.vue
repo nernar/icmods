@@ -197,7 +197,7 @@
           :disabled="!hasPermission"
         />
       </div>
-      <div class="adjacent-input">
+      <div class="adjacent-input small">
         <label for="project-ai-driven">
           <span class="label__title">AI-assisted development</span>
           <div class="label__description">
@@ -205,14 +205,20 @@
             <span v-if="aiUsageLocked" class="block mt-1" style="color: var(--color-orange)">
               This label was set by a moderator ({{ project.ai_usage }}) and cannot be changed here.
             </span>
+            <span
+              v-else-if="project.ai_usage === 'vibecode' || project.ai_usage === 'dumpcode'"
+              class="block mt-1"
+            >
+              Current moderator label: {{ project.ai_usage }}. Turning this off resets it to none.
+            </span>
           </div>
         </label>
         <input
           id="project-ai-driven"
           v-model="aiDriven"
+          class="switch stylized-toggle"
           type="checkbox"
           :disabled="!hasPermission || aiUsageLocked"
-          style="width: 1.25rem; height: 1.25rem; accent-color: var(--color-brand)"
         />
       </div>
       <div class="button-group">
@@ -265,6 +271,7 @@ import TrashIcon from "~/assets/images/utils/trash.svg?component";
 import ExitIcon from "~/assets/images/utils/x.svg?component";
 import IssuesIcon from "~/assets/images/utils/issues.svg?component";
 import CheckIcon from "~/assets/images/utils/check.svg?component";
+import { isStaff } from "~/helpers/users.js";
 
 const props = defineProps({
   project: {
@@ -294,6 +301,8 @@ const props = defineProps({
   },
 });
 
+const auth = await useAuth();
+const isModerator = computed(() => isStaff(auth.user));
 const tags = useTags();
 const router = useNativeRouter();
 
@@ -311,9 +320,10 @@ const aiDriven = ref(
 );
 const aiUsageLocked = computed(
   () =>
-    Boolean(props.project.ai_usage_locked) ||
-    props.project.ai_usage === "vibecode" ||
-    props.project.ai_usage === "dumpcode",
+    !isModerator.value &&
+    (Boolean(props.project.ai_usage_locked) ||
+      props.project.ai_usage === "vibecode" ||
+      props.project.ai_usage === "dumpcode"),
 );
 const deletedIcon = ref(false);
 const visibility = ref(
@@ -353,10 +363,11 @@ const patchData = computed(() => {
     data.server_side = serverSide.value;
   }
   if (!aiUsageLocked.value) {
-    const nextAiUsage = aiDriven.value ? "ai-driven" : "none";
     const currentAiUsage = props.project.ai_usage ?? "none";
-    if (nextAiUsage !== currentAiUsage) {
-      data.ai_usage = nextAiUsage;
+    if (aiDriven.value && currentAiUsage === "none") {
+      data.ai_usage = "ai-driven";
+    } else if (!aiDriven.value && currentAiUsage !== "none") {
+      data.ai_usage = "none";
     }
   }
   if (tags.value.approvedStatuses.includes(props.project.status)) {
@@ -383,8 +394,10 @@ const hasModifiedVisibility = () => {
 };
 
 const saveChanges = async () => {
+  const data = patchData.value;
+  const aiUsageChanged = "ai_usage" in data;
   if (hasChanges.value) {
-    await props.patchProject(patchData.value);
+    await props.patchProject(data);
   }
 
   if (deletedIcon.value) {
@@ -393,6 +406,14 @@ const saveChanges = async () => {
   } else if (icon.value) {
     await props.patchIcon(icon.value);
     icon.value = null;
+  }
+
+  if (aiUsageChanged) {
+    await props.resetProject();
+    aiDriven.value =
+      props.project.ai_usage === "ai-driven" ||
+      props.project.ai_usage === "vibecode" ||
+      props.project.ai_usage === "dumpcode";
   }
 };
 

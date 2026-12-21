@@ -180,6 +180,8 @@ export const formatProjectStatus = (name) => {
     return 'Public'
   } else if (name === 'processing') {
     return 'Under review'
+  } else if (name === 'low_quality') {
+    return 'Low quality'
   }
 
   return capitalizeString(name)

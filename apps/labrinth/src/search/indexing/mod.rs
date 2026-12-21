@@ -357,8 +357,6 @@ const DEFAULT_DISPLAYED_ATTRIBUTES: &[&str] = &[
     "has_native_libs",
     "ai_usage",
     "project_game_versions",
-    "recent_downloads",
-    "recent_activity_timestamp",
 ];
 
 const DEFAULT_SEARCHABLE_ATTRIBUTES: &[&str] =

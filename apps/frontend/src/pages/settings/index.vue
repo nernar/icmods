@@ -396,7 +396,7 @@ const listTypes = computed(() => {
     margin-top: 0;
   }
 
-  .preview {
+  :deep(.preview) {
     --_layout-width: 7rem;
     --_layout-height: 4.5rem;
     --_layout-gap: 0.25rem;
@@ -452,7 +452,7 @@ const listTypes = computed(() => {
     background-color: var(--color-brand-highlight);
   }
 
-  .preview {
+  :deep(.preview) {
     display: flex;
     align-items: center;
     justify-content: center;

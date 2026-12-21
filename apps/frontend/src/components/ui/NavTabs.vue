@@ -1,7 +1,7 @@
 <template>
   <nav
     ref="scrollContainer"
-    class="card-shadow experimental-styles-within relative flex w-fit overflow-x-auto rounded-2xl bg-bg-raised p-1 text-sm font-bold"
+    class="navtabs card-shadow experimental-styles-within relative flex w-fit max-w-full overflow-x-auto overflow-y-hidden rounded-2xl bg-bg-raised p-1 text-sm font-bold"
   >
     <NuxtLink
       v-for="(link, index) in filteredLinks"
@@ -156,6 +156,14 @@ watch(
 </script>
 
 <style scoped>
+.navtabs {
+  scrollbar-width: none;
+}
+
+.navtabs::-webkit-scrollbar {
+  display: none;
+}
+
 .navtabs-transition {
   transition:
     all 150ms cubic-bezier(0.4, 0, 0.2, 1),

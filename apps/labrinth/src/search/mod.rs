@@ -179,6 +179,10 @@ pub struct ResultSearchProject {
     pub ai_usage: String,
     #[serde(default)]
     pub project_game_versions: Vec<String>,
+    #[serde(default, skip_serializing)]
+    pub recent_downloads: i64,
+    #[serde(default, skip_serializing)]
+    pub recent_activity_timestamp: i64,
     #[serde(default)]
     pub outdated: bool,
 

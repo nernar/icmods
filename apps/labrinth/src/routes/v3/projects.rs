@@ -977,6 +977,28 @@ pub async fn project_edit(
                         )
                         .await?;
                     }
+                } else if ai_usage != AiUsage::Dumpcode
+                    && project_item.inner.ai_usage == AiUsage::Dumpcode
+                    && new_project.status.is_none()
+                    && project_item.inner.status == ProjectStatus::LowQuality
+                {
+                    sqlx::query("UPDATE mods SET status = $1 WHERE id = $2")
+                        .bind(ProjectStatus::Approved.as_str())
+                        .bind(id.0)
+                        .execute(&mut *transaction)
+                        .await?;
+
+                    ThreadMessageBuilder {
+                        author_id: Some(user.id.into()),
+                        body: MessageBody::StatusChange {
+                            new_status: ProjectStatus::Approved,
+                            old_status: project_item.inner.status,
+                        },
+                        thread_id: project_item.thread_id,
+                        hide_identity: is_mod,
+                    }
+                    .insert(&mut transaction)
+                    .await?;
                 }
             }
 
