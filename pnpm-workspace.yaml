@@ -1,3 +1,14 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+strictPeerDependencies: false
+autoInstallPeers: true
+minimumReleaseAgeExclude:
+  - baseline-browser-mapping
+  - browserslist
+  - caniuse-lite
+allowBuilds:
+  esbuild: true
+  vue-demi: true
+patchedDependencies:
+  'readable-stream@2.3.8': patches/readable-stream@2.3.8.patch
