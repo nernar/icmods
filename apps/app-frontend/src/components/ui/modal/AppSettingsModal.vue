@@ -5,12 +5,14 @@ import {
   ShieldIcon,
   SettingsIcon,
   GaugeIcon,
+  LanguagesIcon,
   PaintBrushIcon,
 } from '@icmods/assets'
 import { TabbedModal } from '@icmods/ui'
 import { computed, ref } from 'vue'
 import { useVIntl, defineMessage } from '@vintl/vintl'
 import AppearanceSettings from '@/components/ui/settings/AppearanceSettings.vue'
+import LanguageSettings from '@/components/ui/settings/LanguageSettings.vue'
 import ResourceManagementSettings from '@/components/ui/settings/ResourceManagementSettings.vue'
 import PrivacySettings from '@/components/ui/settings/PrivacySettings.vue'
 import { getOs, getOsVersion, getVersion } from '@/helpers/utils'
@@ -25,6 +27,11 @@ const { formatMessage } = useVIntl()
 
 const devModeCounter = ref(0)
 
+const settingsTitle = defineMessage({
+  id: 'instance.settings.title',
+  defaultMessage: 'Settings',
+})
+
 const developerModeEnabled = defineMessage({
   id: 'app.settings.developer-mode-enabled',
   defaultMessage: 'Developer mode enabled.',
@@ -38,6 +45,14 @@ const tabs = [
     }),
     icon: PaintBrushIcon,
     content: AppearanceSettings,
+  },
+  {
+    name: defineMessage({
+      id: 'app.settings.tabs.language',
+      defaultMessage: 'Language',
+    }),
+    icon: LanguagesIcon,
+    content: LanguageSettings,
   },
   {
     name: defineMessage({
@@ -99,7 +114,7 @@ async function devModeCount() {
   <ModalWrapper ref="modal">
     <template #title>
       <span class="flex items-center gap-2 text-lg font-extrabold text-contrast">
-        <SettingsIcon /> Settings
+        <SettingsIcon /> {{ formatMessage(settingsTitle) }}
       </span>
     </template>
 

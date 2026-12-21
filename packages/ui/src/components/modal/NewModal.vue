@@ -33,9 +33,9 @@
           </div>
           <ButtonStyled v-if="closable" circular>
             <button
-              v-tooltip="'Close'"
+              v-tooltip="formatMessage(messages.close)"
               type="button"
-              aria-label="Close"
+              :aria-label="formatMessage(messages.close)"
               class="relative z-10 shrink-0 !h-7 !w-7 !p-0"
               @click.stop="() => hide()"
             >
@@ -57,6 +57,16 @@
 import { XIcon } from '@icmods/assets'
 import { ref } from 'vue'
 import ButtonStyled from '../base/ButtonStyled.vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  close: {
+    id: 'omorphia.component.modal.close',
+    defaultMessage: 'Close',
+  },
+})
 
 const props = withDefaults(
   defineProps<{

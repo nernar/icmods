@@ -2,7 +2,17 @@
 import AutoLink from '../base/AutoLink.vue'
 import Avatar from '../base/Avatar.vue'
 import Checkbox from '../base/Checkbox.vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
 import type { RouteLocationRaw } from 'vue-router'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  by: {
+    id: 'omorphia.component.content_list_item.by',
+    defaultMessage: 'by {name}',
+  },
+})
 
 export interface ContentCreator {
   name: string
@@ -78,7 +88,9 @@ const model = defineModel<boolean>()
             :to="item.creator.link ?? ''"
             v-bind="item.creator.linkProps ?? {}"
           >
-            <span class="text-secondary font-normal"> by {{ item.creator.name }}</span>
+            <span class="text-secondary font-normal">
+              {{ ' ' + formatMessage(messages.by, { name: item.creator.name }) }}
+            </span>
           </AutoLink>
         </div>
         <div v-if="item.description" class="text-secondary text-xs line-clamp-1 overflow-hidden text-ellipsis">

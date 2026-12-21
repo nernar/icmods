@@ -10,7 +10,7 @@
         <Button
           v-if="filterQuery"
           class="r-btn"
-          aria-label="Clear search"
+          :aria-label="formatMessage(messages.clearSearchLabel)"
           @click="() => (filterQuery = '')"
         >
           <XIcon aria-hidden="true" />
@@ -122,6 +122,10 @@ const messages = defineMessages({
   searchInputLabel: {
     id: "dashboard.collections.label.search-input",
     defaultMessage: "Search your collections",
+  },
+  clearSearchLabel: {
+    id: "dashboard.collections.label.clear-search",
+    defaultMessage: "Clear search",
   },
 });
 

@@ -22,8 +22,8 @@
   </div>
   <Teleport to="body">
     <ContextMenu ref="imageOptions" @option-clicked="handleImageOptionClick">
-      <template #copy_link> <ClipboardCopyIcon /> Copy link </template>
-      <template #open_link> <ExternalIcon /> Open in browser </template>
+      <template #copy_link> <ClipboardCopyIcon /> {{ formatMessage(messages.copyLink) }} </template>
+      <template #open_link> <ExternalIcon /> {{ formatMessage(messages.openInBrowser) }} </template>
     </ContextMenu>
     <div
       v-if="expandedGalleryItem"
@@ -48,7 +48,7 @@
             ? expandedGalleryItem.raw_url
             : 'https://cdn.inner-core.org/artwork/placeholder-banner.svg'
         "
-        :alt="expandedGalleryItem.title ? expandedGalleryItem.title : 'gallery-image'"
+        :alt="expandedGalleryItem.title ? expandedGalleryItem.title : formatMessage(messages.galleryImageAlt)"
         @click.stop=""
       />
 
@@ -118,11 +118,28 @@ import {
 } from '@icmods/assets'
 import { Button, Card } from '@icmods/ui'
 import { computed, onUnmounted, ref } from 'vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
 import { trackEvent } from '@/helpers/analytics'
 import { show_ads_window, hide_ads_window } from '@/helpers/ads.js'
 import ContextMenu from '@/components/ui/ContextMenu.vue'
 import { openUrl } from '@/helpers/intents'
 import { handleError } from '@/store/notifications.js'
+
+const { formatMessage } = useVIntl()
+const messages = defineMessages({
+  copyLink: {
+    id: 'common.copy-link',
+    defaultMessage: 'Copy link',
+  },
+  openInBrowser: {
+    id: 'common.open-in-browser',
+    defaultMessage: 'Open in browser',
+  },
+  galleryImageAlt: {
+    id: 'project.gallery.image-alt',
+    defaultMessage: 'Gallery image',
+  },
+})
 
 const props = defineProps({
   project: {

@@ -10,6 +10,7 @@ import {
 } from '@icmods/assets'
 import { Avatar, Button, Card } from '@icmods/ui'
 import { computed, ref } from 'vue'
+import { useVIntl, defineMessages } from '@vintl/vintl'
 import {
   add_project_from_version as installMod,
   check_installed,
@@ -24,6 +25,75 @@ import { useRouter } from 'vue-router'
 import { getInstanceSlug, pathToUrl } from '@/helpers/utils'
 import { trackEvent } from '@/helpers/analytics'
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  header: {
+    id: 'modal.mod-install.header',
+    defaultMessage: 'Install project to modpack',
+  },
+  searchPlaceholder: {
+    id: 'modal.mod-install.search-placeholder',
+    defaultMessage: 'Search for a modpack',
+  },
+  noCompatible: {
+    id: 'modal.mod-install.no-compatible',
+    defaultMessage: 'No compatible modpacks found. Create a new modpack below to install this project.',
+  },
+  lockedTooltip: {
+    id: 'modal.mod-install.locked-tooltip',
+    defaultMessage: 'Unpair or unlock a modpack to add mods.',
+  },
+  installing: {
+    id: 'modal.mod-install.installing',
+    defaultMessage: 'Installing...',
+  },
+  installed: {
+    id: 'modal.mod-install.installed',
+    defaultMessage: 'Installed',
+  },
+  install: {
+    id: 'modal.mod-install.install',
+    defaultMessage: 'Install',
+  },
+  selectIcon: {
+    id: 'modal.mod-install.select-icon',
+    defaultMessage: 'Select icon',
+  },
+  removeIcon: {
+    id: 'modal.mod-install.remove-icon',
+    defaultMessage: 'Remove icon',
+  },
+  namePlaceholder: {
+    id: 'modal.mod-install.name-placeholder',
+    defaultMessage: 'Name',
+  },
+  creating: {
+    id: 'modal.mod-install.creating',
+    defaultMessage: 'Creating...',
+  },
+  create: {
+    id: 'modal.mod-install.create',
+    defaultMessage: 'Create',
+  },
+  hideNewModpack: {
+    id: 'modal.mod-install.hide-new-modpack',
+    defaultMessage: 'Hide new modpack',
+  },
+  createNewModpack: {
+    id: 'modal.mod-install.create-new-modpack',
+    defaultMessage: 'Create new modpack',
+  },
+  cancel: {
+    id: 'modal.mod-install.cancel',
+    defaultMessage: 'Cancel',
+  },
+  noCompatibleVersion: {
+    id: 'modal.mod-install.no-compatible-version',
+    defaultMessage: 'No compatible version found',
+  },
+})
 
 const router = useRouter()
 
@@ -112,7 +182,7 @@ async function install(instance) {
 
   if (!version) {
     instance.installing = false
-    handleError('No compatible version found')
+    handleError(formatMessage(messages.noCompatibleVersion))
     return
   }
 
@@ -217,18 +287,18 @@ const createInstance = async () => {
 </script>
 
 <template>
-  <ModalWrapper ref="installModal" header="Install project to modpack" :on-hide="onInstall">
+  <ModalWrapper ref="installModal" :header="formatMessage(messages.header)" :on-hide="onInstall">
     <div class="modal-body">
       <input
         v-model="searchFilter"
         autocomplete="off"
         type="text"
         class="search"
-        placeholder="Search for an modpack"
+        :placeholder="formatMessage(messages.searchPlaceholder)"
       />
       <div class="profiles" :class="{ 'hide-creation': !showCreation }">
         <div v-if="shownProfiles.length === 0" class="p-3 text-secondary text-sm">
-          No compatible modpacks found. Create a new modpack below to install this project.
+          {{ formatMessage(messages.noCompatible) }}
         </div>
         <div v-for="profile in shownProfiles" :key="profile.name" class="option">
           <router-link
@@ -245,7 +315,7 @@ const createInstance = async () => {
           <div
             v-tooltip="
               profile.linked_data?.locked && !profile.installedMod
-                ? 'Unpair or unlock an modpack to add mods.'
+                ? formatMessage(messages.lockedTooltip)
                 : ''
             "
           >
@@ -257,10 +327,10 @@ const createInstance = async () => {
               <CheckIcon v-else-if="profile.installedMod" />
               {{
                 profile.installing
-                  ? 'Installing...'
+                  ? formatMessage(messages.installing)
                   : profile.installedMod
-                    ? 'Installed'
-                    : 'Install'
+                    ? formatMessage(messages.installed)
+                    : formatMessage(messages.install)
               }}
             </Button>
           </div>
@@ -273,11 +343,11 @@ const createInstance = async () => {
             <div class="creation-icon__description">
               <Button @click="upload_icon()">
                 <UploadIcon />
-                <span class="no-wrap"> Select icon </span>
+                <span class="no-wrap"> {{ formatMessage(messages.selectIcon) }} </span>
               </Button>
               <Button :disabled="!display_icon" @click="reset_icon()">
                 <XIcon />
-                <span class="no-wrap"> Remove icon </span>
+                <span class="no-wrap"> {{ formatMessage(messages.removeIcon) }} </span>
               </Button>
             </div>
           </div>
@@ -286,11 +356,13 @@ const createInstance = async () => {
               v-model="name"
               autocomplete="off"
               type="text"
-              placeholder="Name"
+              :placeholder="formatMessage(messages.namePlaceholder)"
               class="creation-input"
             />
             <Button
-              v-tooltip="creatingInstance ? 'Creating...' : 'Create'"
+              v-tooltip="
+                creatingInstance ? formatMessage(messages.creating) : formatMessage(messages.create)
+              "
               icon-only
               color="primary"
               :disabled="creatingInstance === true || !name"
@@ -305,9 +377,13 @@ const createInstance = async () => {
         <Button :color="showCreation ? '' : 'primary'" @click="toggleCreation()">
           <MinusIcon v-if="showCreation" />
           <PlusIcon v-else />
-          {{ showCreation ? 'Hide New Modpack' : 'Create new modpack' }}
+          {{
+            showCreation
+              ? formatMessage(messages.hideNewModpack)
+              : formatMessage(messages.createNewModpack)
+          }}
         </Button>
-        <Button @click="installModal.hide()">Cancel</Button>
+        <Button @click="installModal.hide()">{{ formatMessage(messages.cancel) }}</Button>
       </div>
     </div>
   </ModalWrapper>

@@ -14,7 +14,7 @@
         {{ instance.name }}
       </template>
       <template v-if="instance.author" #title-suffix>
-        <span class="text-secondary">by {{ instance.author }}</span>
+        <span class="text-secondary">{{ formatMessage(messages.byAuthor, { author: instance.author }) }}</span>
       </template>
       <template #summary v-if="instanceDescription">
         {{ instanceDescription }}
@@ -35,7 +35,7 @@
             color="brand"
             size="large"
           >
-            <button disabled>Installing...</button>
+            <button disabled>{{ formatMessage(messages.installing) }}</button>
           </ButtonStyled>
           <ButtonStyled
             v-else-if="instance.install_stage !== 'installed'"
@@ -44,13 +44,13 @@
           >
             <button @click="repairInstance()">
               <DownloadIcon />
-              Repair
+              {{ formatMessage(messages.repair) }}
             </button>
           </ButtonStyled>
           <ButtonStyled v-else-if="playing === true" color="red" size="large">
             <button @click="stopInstance('InstancePage')">
               <StopCircleIcon />
-              Stop
+              {{ formatMessage(messages.stop) }}
             </button>
           </ButtonStyled>
           <ButtonStyled
@@ -60,7 +60,7 @@
           >
             <button @click="startInstance('InstancePage')">
               <PlayIcon />
-              Play
+              {{ formatMessage(messages.play) }}
             </button>
           </ButtonStyled>
           <ButtonStyled
@@ -68,10 +68,10 @@
             color="brand"
             size="large"
           >
-            <button disabled>Loading...</button>
+            <button disabled>{{ formatMessage(messages.loading) }}</button>
           </ButtonStyled>
           <ButtonStyled size="large" circular>
-            <button v-tooltip="'Modpack settings'" @click="settingsModal.show()">
+            <button v-tooltip="formatMessage(messages.modpackSettings)" @click="settingsModal.show()">
               <SettingsIcon />
             </button>
           </ButtonStyled>
@@ -96,11 +96,11 @@
               ]"
             >
               <MoreVerticalIcon />
-              <template #share-instance> <UserPlusIcon /> Share modpack </template>
-              <template #host-a-server> <ServerIcon /> Create a server </template>
-              <template #open-folder> <FolderOpenIcon /> Open folder </template>
-              <template #export-mrpack> <PackageIcon /> Export modpack </template>
-              <template #copy-path> <ClipboardCopyIcon /> Copy path </template>
+              <template #share-instance> <UserPlusIcon /> {{ formatMessage(messages.shareModpack) }} </template>
+              <template #host-a-server> <ServerIcon /> {{ formatMessage(messages.createServer) }} </template>
+              <template #open-folder> <FolderOpenIcon /> {{ formatMessage(messages.openFolder) }} </template>
+              <template #export-mrpack> <PackageIcon /> {{ formatMessage(messages.exportModpack) }} </template>
+              <template #copy-path> <ClipboardCopyIcon /> {{ formatMessage(messages.copyPath) }} </template>
             </OverflowMenu>
           </ButtonStyled>
         </div>
@@ -139,29 +139,29 @@
     </RouterView>
   </div>
   <ContextMenu ref="options" @option-clicked="handleOptionsClick">
-    <template #play> <PlayIcon /> Play </template>
-    <template #stop> <StopCircleIcon /> Stop </template>
-    <template #add_content> <PlusIcon /> Add content </template>
-    <template #edit> <EditIcon /> Edit </template>
-    <template #copy_path> <ClipboardCopyIcon /> Copy path </template>
-    <template #open_folder> <ClipboardCopyIcon /> Open folder </template>
-    <template #copy_link> <ClipboardCopyIcon /> Copy link </template>
-    <template #open_link> <ClipboardCopyIcon /> Open in browser <ExternalIcon /> </template>
-    <template #copy_names><EditIcon />Copy names</template>
-    <template #copy_slugs><HashIcon />Copy slugs</template>
-    <template #copy_links><GlobeIcon />Copy links</template>
-    <template #toggle><EditIcon />Toggle selected</template>
-    <template #disable><XIcon />Disable selected</template>
-    <template #enable><CheckCircleIcon />Enable selected</template>
-    <template #hide_show><EyeIcon />Show/Hide unselected</template>
+    <template #play> <PlayIcon /> {{ formatMessage(messages.play) }} </template>
+    <template #stop> <StopCircleIcon /> {{ formatMessage(messages.stop) }} </template>
+    <template #add_content> <PlusIcon /> {{ formatMessage(messages.addContent) }} </template>
+    <template #edit> <EditIcon /> {{ formatMessage(messages.edit) }} </template>
+    <template #copy_path> <ClipboardCopyIcon /> {{ formatMessage(messages.copyPath) }} </template>
+    <template #open_folder> <ClipboardCopyIcon /> {{ formatMessage(messages.openFolder) }} </template>
+    <template #copy_link> <ClipboardCopyIcon /> {{ formatMessage(messages.copyLink) }} </template>
+    <template #open_link> <ClipboardCopyIcon /> {{ formatMessage(messages.openInBrowser) }} <ExternalIcon /> </template>
+    <template #copy_names><EditIcon />{{ formatMessage(messages.copyNames) }}</template>
+    <template #copy_slugs><HashIcon />{{ formatMessage(messages.copySlugs) }}</template>
+    <template #copy_links><GlobeIcon />{{ formatMessage(messages.copyLinks) }}</template>
+    <template #toggle><EditIcon />{{ formatMessage(messages.toggleSelected) }}</template>
+    <template #disable><XIcon />{{ formatMessage(messages.disableSelected) }}</template>
+    <template #enable><CheckCircleIcon />{{ formatMessage(messages.enableSelected) }}</template>
+    <template #hide_show><EyeIcon />{{ formatMessage(messages.hideShowUnselected) }}</template>
     <template #update_all
-      ><UpdatedIcon />Update {{ selected.length > 0 ? 'selected' : 'all' }}</template
+      ><UpdatedIcon />{{ selected.length > 0 ? formatMessage(messages.updateSelected) : formatMessage(messages.updateAll) }}</template
     >
-    <template #filter_update><UpdatedIcon />Select Updatable</template>
+    <template #filter_update><UpdatedIcon />{{ formatMessage(messages.selectUpdatable) }}</template>
   </ContextMenu>
   </template>
-  <MascotMessage v-else mood="clueless" message="Modpack not found.">
-    <Button color="primary" @click="router.push('/library')">Back to Modpacks</Button>
+  <MascotMessage v-else mood="clueless" :message="formatMessage(messages.notFound)">
+    <Button color="primary" @click="router.push('/library')">{{ formatMessage(messages.backToModpacks) }}</Button>
   </MascotMessage>
 </template>
 <script setup>
@@ -194,6 +194,7 @@ import { get_by_profile_path } from '@/helpers/process'
 import { process_listener, profile_listener } from '@/helpers/events'
 import { useRoute, useRouter } from 'vue-router'
 import { computed, onUnmounted, ref, watch } from 'vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
 import { handleError, useBreadcrumbs, useLoading } from '@/store/state'
 import { getInstanceSlug, pathToUrl } from '@/helpers/utils.js'
 import { showProfileInFolder } from '@/helpers/intents'
@@ -213,6 +214,126 @@ import duration from 'dayjs/plugin/duration'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import ExportModal from '@/components/ui/ExportModal.vue'
 import InstanceSettingsModal from '@/components/ui/modal/InstanceSettingsModal.vue'
+
+const { formatMessage } = useVIntl()
+const messages = defineMessages({
+  byAuthor: {
+    id: 'instance.by-author',
+    defaultMessage: 'by {author}',
+  },
+  installing: {
+    id: 'project.install.installing',
+    defaultMessage: 'Installing...',
+  },
+  repair: {
+    id: 'instance.action.repair',
+    defaultMessage: 'Repair',
+  },
+  stop: {
+    id: 'instance.action.stop',
+    defaultMessage: 'Stop',
+  },
+  play: {
+    id: 'instance.action.play',
+    defaultMessage: 'Play',
+  },
+  loading: {
+    id: 'common.loading',
+    defaultMessage: 'Loading...',
+  },
+  modpackSettings: {
+    id: 'instance.settings.tooltip',
+    defaultMessage: 'Modpack settings',
+  },
+  shareModpack: {
+    id: 'instance.action.share-modpack',
+    defaultMessage: 'Share modpack',
+  },
+  createServer: {
+    id: 'instance.action.create-server',
+    defaultMessage: 'Create a server',
+  },
+  openFolder: {
+    id: 'common.open-folder',
+    defaultMessage: 'Open folder',
+  },
+  exportModpack: {
+    id: 'instance.action.export-modpack',
+    defaultMessage: 'Export modpack',
+  },
+  copyPath: {
+    id: 'common.copy-path',
+    defaultMessage: 'Copy path',
+  },
+  addContent: {
+    id: 'instance.action.add-content',
+    defaultMessage: 'Add content',
+  },
+  edit: {
+    id: 'common.edit',
+    defaultMessage: 'Edit',
+  },
+  copyLink: {
+    id: 'common.copy-link',
+    defaultMessage: 'Copy link',
+  },
+  openInBrowser: {
+    id: 'common.open-in-browser',
+    defaultMessage: 'Open in browser',
+  },
+  copyNames: {
+    id: 'instance.action.copy-names',
+    defaultMessage: 'Copy names',
+  },
+  copySlugs: {
+    id: 'instance.action.copy-slugs',
+    defaultMessage: 'Copy slugs',
+  },
+  copyLinks: {
+    id: 'instance.action.copy-links',
+    defaultMessage: 'Copy links',
+  },
+  toggleSelected: {
+    id: 'instance.action.toggle-selected',
+    defaultMessage: 'Toggle selected',
+  },
+  disableSelected: {
+    id: 'instance.action.disable-selected',
+    defaultMessage: 'Disable selected',
+  },
+  enableSelected: {
+    id: 'instance.action.enable-selected',
+    defaultMessage: 'Enable selected',
+  },
+  hideShowUnselected: {
+    id: 'instance.action.hide-show-unselected',
+    defaultMessage: 'Show/Hide unselected',
+  },
+  updateSelected: {
+    id: 'instance.action.update-selected',
+    defaultMessage: 'Update selected',
+  },
+  updateAll: {
+    id: 'instance.action.update-all',
+    defaultMessage: 'Update all',
+  },
+  selectUpdatable: {
+    id: 'instance.action.select-updatable',
+    defaultMessage: 'Select Updatable',
+  },
+  notFound: {
+    id: 'instance.not-found',
+    defaultMessage: 'Modpack not found.',
+  },
+  backToModpacks: {
+    id: 'instance.back-to-modpacks',
+    defaultMessage: 'Back to Modpacks',
+  },
+  contentTab: {
+    id: 'instance.tab.content',
+    defaultMessage: 'Content',
+  },
+})
 
 const props = defineProps(['id'])
 
@@ -472,7 +593,7 @@ const instanceSlug = computed(() =>
 
 const tabs = computed(() => [
   {
-    label: 'Content',
+    label: formatMessage(messages.contentTab),
     href: `/instance/${instanceSlug.value}`,
   },
 ])

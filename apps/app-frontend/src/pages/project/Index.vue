@@ -35,29 +35,29 @@
           <template #actions>
             <ButtonStyled size="large" color="brand">
               <button
-                v-tooltip="isNativeBlocked ? 'Not compatible with your current processor architecture' : installed ? `This project is already installed` : null"
+                v-tooltip="isNativeBlocked ? formatMessage(messages.incompatibleArchTooltip) : installed ? formatMessage(messages.alreadyInstalledTooltip) : null"
                 :disabled="installed || installing || isNativeBlocked"
                 @click="install(null)"
               >
                 <DownloadIcon v-if="!installed && !installing" />
                 <CheckIcon v-else-if="installed" />
-                {{ installing ? 'Installing...' : isNativeBlocked ? 'Incompatible' : installed ? 'Installed' : 'Install' }}
+                {{ installing ? formatMessage(messages.installing) : isNativeBlocked ? formatMessage(messages.incompatible) : installed ? formatMessage(messages.installed) : formatMessage(messages.install) }}
               </button>
             </ButtonStyled>
             <ButtonStyled size="large" circular type="transparent">
               <OverflowMenu
-                :tooltip="`More options`"
+                :tooltip="formatMessage(messages.moreOptions)"
                 :options="[
                   {
                     id: 'follow',
                     disabled: true,
-                    tooltip: 'Coming soon',
+                    tooltip: formatMessage(messages.comingSoon),
                     action: () => {},
                   },
                   {
                     id: 'save',
                     disabled: true,
-                    tooltip: 'Coming soon',
+                    tooltip: formatMessage(messages.comingSoon),
                     action: () => {},
                   },
                   {
@@ -75,13 +75,13 @@
                     link: `https://inner-core.org/report?item=project&itemID=${data.id}`,
                   },
                 ]"
-                aria-label="More options"
+                :aria-label="formatMessage(messages.moreOptions)"
               >
                 <MoreVerticalIcon aria-hidden="true" />
-                <template #open-in-browser> <ExternalIcon /> Open in browser </template>
-                <template #follow> <HeartIcon /> Follow </template>
-                <template #save> <BookmarkIcon /> Save </template>
-                <template #report> <ReportIcon /> Report </template>
+                <template #open-in-browser> <ExternalIcon /> {{ formatMessage(messages.openInBrowser) }} </template>
+                <template #follow> <HeartIcon /> {{ formatMessage(messages.follow) }} </template>
+                <template #save> <BookmarkIcon /> {{ formatMessage(messages.save) }} </template>
+                <template #report> <ReportIcon /> {{ formatMessage(messages.report) }} </template>
               </OverflowMenu>
             </ButtonStyled>
           </template>
@@ -96,7 +96,7 @@
           "
         >
           <span>
-            This project is marked as low quality and is accessible by direct link only.
+            {{ formatMessage(messages.lowQualityWarning) }}
           </span>
         </div>
         <div
@@ -109,8 +109,7 @@
           "
         >
           <span>
-            This mod contains native libraries and is not designed for your current pack
-            architecture ({{ launcherVersion }}).
+            {{ formatMessage(messages.nativeBlockedWarning, { version: launcherVersion }) }}
           </span>
         </div>
         <div
@@ -123,18 +122,17 @@
           "
         >
           <span>
-            This mod has not been updated for {{ launcherVersion }} in a long time and may work
-            incorrectly.
+            {{ formatMessage(messages.unsupportedWarning, { version: launcherVersion }) }}
           </span>
         </div>
         <NavTabs
           :links="[
             {
-              label: 'Description',
+              label: formatMessage(messages.descriptionTab),
               href: `/project/${$route.params.id}`,
             },
             {
-              label: 'Versions',
+              label: formatMessage(messages.versionsTab),
               href: {
                 path: `/project/${$route.params.id}/versions`,
                 query: { l: instance?.loader, g: instance?.game_version },
@@ -142,7 +140,7 @@
               subpages: ['version'],
             },
             {
-              label: 'Gallery',
+              label: formatMessage(messages.galleryTab),
               href: `/project/${$route.params.id}/gallery`,
               shown: data.gallery.length > 0,
             },
@@ -159,19 +157,19 @@
           :installed-version="installedVersion"
         />
       </template>
-      <MascotMessage v-else mood="exhausted" message="Failed to load project data.">
+      <MascotMessage v-else mood="exhausted" :message="formatMessage(messages.loadFailed)">
         <ButtonStyled>
           <button class="!h-10 !px-4" @click="fetchProjectData()">
             <UpdatedIcon />
-            Retry
+            {{ formatMessage(messages.retry) }}
           </button>
         </ButtonStyled>
       </MascotMessage>
     </div>
     <ContextMenu ref="options" @option-clicked="handleOptionsClick">
-      <template #install> <DownloadIcon /> Install </template>
-      <template #open_link> <GlobeIcon /> Open in browser <ExternalIcon /> </template>
-      <template #copy_link> <ClipboardCopyIcon /> Copy link </template>
+      <template #install> <DownloadIcon /> {{ formatMessage(messages.install) }} </template>
+      <template #open_link> <GlobeIcon /> {{ formatMessage(messages.openInBrowser) }} <ExternalIcon /> </template>
+      <template #copy_link> <ClipboardCopyIcon /> {{ formatMessage(messages.copyLink) }} </template>
     </ContextMenu>
   </div>
 </template>
@@ -205,6 +203,7 @@ import { get as getInstance, get_projects as getInstanceProjects } from '@/helpe
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { useRoute } from 'vue-router'
+import { defineMessages, useVIntl } from '@vintl/vintl'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useBreadcrumbs } from '@/store/breadcrumbs'
 import { handleError } from '@/store/notifications.js'
@@ -219,6 +218,94 @@ import { openUrl } from '@/helpers/intents'
 import { getGameVersion } from '@/helpers/utils.js'
 
 dayjs.extend(relativeTime)
+
+const { formatMessage } = useVIntl()
+const messages = defineMessages({
+  incompatibleArchTooltip: {
+    id: 'project.install.incompatible-arch',
+    defaultMessage: 'Not compatible with your current processor architecture',
+  },
+  alreadyInstalledTooltip: {
+    id: 'project.install.already-installed',
+    defaultMessage: 'This project is already installed',
+  },
+  installing: {
+    id: 'project.install.installing',
+    defaultMessage: 'Installing...',
+  },
+  incompatible: {
+    id: 'project.install.incompatible',
+    defaultMessage: 'Incompatible',
+  },
+  installed: {
+    id: 'project.install.installed',
+    defaultMessage: 'Installed',
+  },
+  install: {
+    id: 'project.install.action',
+    defaultMessage: 'Install',
+  },
+  moreOptions: {
+    id: 'common.more-options',
+    defaultMessage: 'More options',
+  },
+  comingSoon: {
+    id: 'common.coming-soon',
+    defaultMessage: 'Coming soon',
+  },
+  openInBrowser: {
+    id: 'common.open-in-browser',
+    defaultMessage: 'Open in browser',
+  },
+  follow: {
+    id: 'project.action.follow',
+    defaultMessage: 'Follow',
+  },
+  save: {
+    id: 'project.action.save',
+    defaultMessage: 'Save',
+  },
+  report: {
+    id: 'project.action.report',
+    defaultMessage: 'Report',
+  },
+  copyLink: {
+    id: 'common.copy-link',
+    defaultMessage: 'Copy link',
+  },
+  lowQualityWarning: {
+    id: 'project.warning.low-quality',
+    defaultMessage: 'This project is marked as low quality and is accessible by direct link only.',
+  },
+  nativeBlockedWarning: {
+    id: 'project.warning.native-blocked',
+    defaultMessage: 'This mod contains native libraries and is not designed for your current pack architecture ({version}).',
+  },
+  unsupportedWarning: {
+    id: 'project.warning.unsupported',
+    defaultMessage: 'This mod has not been updated for {version} in a long time and may work incorrectly.',
+  },
+  descriptionTab: {
+    id: 'project.tab.description',
+    defaultMessage: 'Description',
+  },
+  versionsTab: {
+    id: 'project.tab.versions',
+    defaultMessage: 'Versions',
+  },
+  galleryTab: {
+    id: 'project.tab.gallery',
+    defaultMessage: 'Gallery',
+  },
+  loadFailed: {
+    id: 'project.load-failed',
+    defaultMessage: 'Failed to load project data.',
+  },
+  retry: {
+    id: 'common.retry',
+    defaultMessage: 'Retry',
+  },
+})
 
 const route = useRoute()
 const breadcrumbs = useBreadcrumbs()

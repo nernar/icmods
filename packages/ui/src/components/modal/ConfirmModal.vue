@@ -9,9 +9,9 @@
       <div class="markdown-body max-w-[35rem]" v-html="renderString(description)" />
       <label v-if="hasToType" for="confirmation" class="confirmation-label">
         <span>
-          <strong>To verify, type</strong>
+          <strong>{{ formatMessage(messages.verifyPrefix) }}</strong>
           <em class="confirmation-text">{{ confirmationText }}</em>
-          <strong>below:</strong>
+          <strong>{{ formatMessage(messages.verifyBelow) }}</strong>
         </span>
       </label>
       <div class="confirmation-input">
@@ -20,7 +20,7 @@
           id="confirmation"
           v-model="confirmation_typed"
           type="text"
-          placeholder="Type here..."
+          :placeholder="formatMessage(messages.typeHere)"
           @input="type"
         />
       </div>
@@ -34,7 +34,7 @@
         <ButtonStyled>
           <button @click="modal.hide()">
             <XIcon />
-            Cancel
+            {{ formatMessage(messages.cancel) }}
           </button>
         </ButtonStyled>
       </div>
@@ -48,6 +48,28 @@ import { ref } from 'vue'
 import { TrashIcon, XIcon } from '@icmods/assets'
 import NewModal from './NewModal.vue'
 import ButtonStyled from '../base/ButtonStyled.vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  verifyPrefix: {
+    id: 'omorphia.component.confirm_modal.verify_prefix',
+    defaultMessage: 'To verify, type',
+  },
+  verifyBelow: {
+    id: 'omorphia.component.confirm_modal.verify_below',
+    defaultMessage: 'below:',
+  },
+  typeHere: {
+    id: 'omorphia.component.confirm_modal.type_here',
+    defaultMessage: 'Type here...',
+  },
+  cancel: {
+    id: 'button.cancel',
+    defaultMessage: 'Cancel',
+  },
+})
 
 const props = defineProps({
   confirmationText: {

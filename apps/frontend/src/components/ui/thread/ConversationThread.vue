@@ -2,25 +2,27 @@
   <div>
     <Modal
       ref="modalSubmit"
-      :header="isRejected(project) ? 'Resubmit for review' : 'Submit for review'"
+      :header="
+        isRejected(project)
+          ? formatMessage(messages.resubmitHeader)
+          : formatMessage(messages.submitHeader)
+      "
     >
       <div class="modal-submit universal-body">
         <span>
-          You're submitting <span class="project-title">{{ project.title }}</span> to be reviewed
-          again by the moderators.
+          {{ formatMessage(messages.submittingIntro, { title: project.title }) }}
         </span>
         <span>
-          Make sure you have addressed the comments from the moderation team.
+          {{ formatMessage(messages.makeSureAddressed) }}
           <span class="known-errors">
-            Repeated submissions without addressing the moderators' comments may result in an
-            account suspension.
+            {{ formatMessage(messages.repeatedSubmissionsWarning) }}
           </span>
         </span>
         <Checkbox
           v-model="submissionConfirmation"
-          description="Confirm I have addressed the messages from the moderators"
+          :description="formatMessage(messages.confirmAddressedDesc)"
         >
-          I confirm that I have properly addressed the moderators' comments.
+          {{ formatMessage(messages.confirmAddressed) }}
         </Checkbox>
         <div class="input-group push-right">
           <button
@@ -28,13 +30,13 @@
             :disabled="!submissionConfirmation"
             @click="resubmit()"
           >
-            <ModerationIcon aria-hidden="true" /> Resubmit for review
+            <ModerationIcon aria-hidden="true" /> {{ formatMessage(messages.resubmitHeader) }}
           </button>
         </div>
       </div>
     </Modal>
     <div v-if="flags.developerMode" class="thread-id">
-      Thread ID: <CopyCode :text="thread.id" />
+      {{ formatMessage(messages.threadIdLabel) }} <CopyCode :text="thread.id" />
     </div>
     <div v-if="sortedMessages.length > 0" class="messages universal-card recessed">
       <ThreadMessage
@@ -50,9 +52,9 @@
       />
     </div>
     <template v-if="report && report.closed">
-      <p>This thread is closed and new messages cannot be sent to it.</p>
+      <p>{{ formatMessage(messages.threadClosed) }}</p>
       <button v-if="isStaff(auth.user)" class="iconified-button" @click="reopenReport()">
-        <CloseIcon aria-hidden="true" /> Reopen thread
+        <CloseIcon aria-hidden="true" /> {{ formatMessage(messages.reopenThread) }}
       </button>
     </template>
     <template v-else-if="auth.user && (!report || !report.closed)">
@@ -63,10 +65,10 @@
           :heading-buttons="props.headingButtons"
           :placeholder="
             commentary
-              ? 'Publish a comment...'
+              ? formatMessage(messages.placeholderComment)
               : sortedMessages.length > 0
-                ? 'Reply to thread...'
-                : 'Send a message...'
+                ? formatMessage(messages.placeholderReply)
+                : formatMessage(messages.placeholderSend)
           "
           :on-image-upload="onUploadImage"
         />
@@ -78,7 +80,7 @@
           :disabled="!replyBody"
           @click="sendReply()"
         >
-          <PublishIcon aria-hidden="true" /> Publish
+          <PublishIcon aria-hidden="true" /> {{ formatMessage(messages.publish) }}
         </button>
         <button
           v-else-if="sortedMessages.length > 0"
@@ -86,10 +88,10 @@
           :disabled="!replyBody"
           @click="sendReply()"
         >
-          <ReplyIcon aria-hidden="true" /> Reply
+          <ReplyIcon aria-hidden="true" /> {{ formatMessage(messages.reply) }}
         </button>
         <button v-else class="btn btn-primary" :disabled="!replyBody" @click="sendReply()">
-          <SendIcon aria-hidden="true" /> Send
+          <SendIcon aria-hidden="true" /> {{ formatMessage(messages.send) }}
         </button>
         <button
           v-if="isStaff(auth.user)"
@@ -97,7 +99,7 @@
           :disabled="!replyBody"
           @click="sendReply(null, true)"
         >
-          <ModerationIcon aria-hidden="true" /> Add private note
+          <ModerationIcon aria-hidden="true" /> {{ formatMessage(messages.addPrivateNote) }}
         </button>
         <template v-if="currentMember && !isStaff(auth.user)">
           <template v-if="isRejected(project)">
@@ -106,14 +108,14 @@
               class="iconified-button moderation-button"
               @click="openResubmitModal(true)"
             >
-              <ModerationIcon aria-hidden="true" /> Resubmit for review with reply
+              <ModerationIcon aria-hidden="true" /> {{ formatMessage(messages.resubmitWithReply) }}
             </button>
             <button
               v-else
               class="iconified-button moderation-button"
               @click="openResubmitModal(false)"
             >
-              <ModerationIcon aria-hidden="true" /> Resubmit for review
+              <ModerationIcon aria-hidden="true" /> {{ formatMessage(messages.resubmitHeader) }}
             </button>
           </template>
         </template>
@@ -126,10 +128,10 @@
                 class="iconified-button danger-button"
                 @click="closeReport(true)"
               >
-                <CloseIcon aria-hidden="true" /> Close with reply
+                <CloseIcon aria-hidden="true" /> {{ formatMessage(messages.closeWithReply) }}
               </button>
               <button v-else class="iconified-button danger-button" @click="closeReport()">
-                <CloseIcon aria-hidden="true" /> Close thread
+                <CloseIcon aria-hidden="true" /> {{ formatMessage(messages.closeThread) }}
               </button>
             </template>
           </template>
@@ -141,7 +143,7 @@
                 :disabled="isApproved(project)"
                 @click="sendReply(requestedStatus)"
               >
-                <CheckIcon aria-hidden="true" /> Approve with reply
+                <CheckIcon aria-hidden="true" /> {{ formatMessage(messages.approveWithReply) }}
               </button>
               <button
                 v-else
@@ -149,7 +151,7 @@
                 :disabled="isApproved(project)"
                 @click="setStatus(requestedStatus)"
               >
-                <CheckIcon aria-hidden="true" /> Approve
+                <CheckIcon aria-hidden="true" /> {{ formatMessage(messages.approve) }}
               </button>
               <div class="joined-buttons">
                 <button
@@ -158,7 +160,7 @@
                   :disabled="project.status === 'rejected'"
                   @click="sendReply('rejected')"
                 >
-                  <CrossIcon aria-hidden="true" /> Reject with reply
+                  <CrossIcon aria-hidden="true" /> {{ formatMessage(messages.rejectWithReply) }}
                 </button>
                 <button
                   v-else
@@ -166,7 +168,7 @@
                   :disabled="project.status === 'rejected'"
                   @click="setStatus('rejected')"
                 >
-                  <CrossIcon aria-hidden="true" /> Reject
+                  <CrossIcon aria-hidden="true" /> {{ formatMessage(messages.reject) }}
                 </button>
                 <OverflowMenu
                   class="btn btn-danger btn-dropdown-animation icon-only"
@@ -198,9 +200,11 @@
                 >
                   <DropdownIcon style="rotate: 180deg" aria-hidden="true" />
                   <template #withhold-reply>
-                    <EyeOffIcon aria-hidden="true" /> Withhold with reply
+                    <EyeOffIcon aria-hidden="true" /> {{ formatMessage(messages.withholdWithReply) }}
                   </template>
-                  <template #withhold> <EyeOffIcon aria-hidden="true" /> Withhold </template>
+                  <template #withhold>
+                    <EyeOffIcon aria-hidden="true" /> {{ formatMessage(messages.withhold) }}
+                  </template>
                 </OverflowMenu>
               </div>
             </template>
@@ -212,8 +216,11 @@
       <div class="suggestion-blurb">
         <SuggestionIcon />
         <span>
-          Would you like to share your impressions or support developer?
-          <nuxt-link class="text-link" to="/auth/sign-in">Sign in</nuxt-link> to leave a comment.
+          {{ formatMessage(messages.signInPrompt) }}
+          <nuxt-link class="text-link" to="/auth/sign-in">{{
+            formatMessage(messages.signInLink)
+          }}</nuxt-link>
+          {{ formatMessage(messages.signInSuffix) }}
         </span>
       </div>
     </div>
@@ -221,6 +228,7 @@
 </template>
 
 <script setup>
+import { useVIntl, defineMessages } from "@vintl/vintl";
 import { OverflowMenu, MarkdownEditor } from "@icmods/ui";
 import { DropdownIcon } from "@icmods/assets";
 import { useImageUpload } from "~/composables/image-upload.ts";
@@ -239,6 +247,139 @@ import { isStaff } from "~/helpers/users.js";
 import { isApproved, isRejected } from "~/helpers/projects.js";
 import Modal from "~/components/ui/Modal.vue";
 import Checkbox from "~/components/ui/Checkbox.vue";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  resubmitHeader: {
+    id: "thread.conversation.resubmit-header",
+    defaultMessage: "Resubmit for review",
+  },
+  submitHeader: {
+    id: "thread.conversation.submit-header",
+    defaultMessage: "Submit for review",
+  },
+  submittingIntro: {
+    id: "thread.conversation.submitting-intro",
+    defaultMessage: "You're submitting {title} to be reviewed again by the moderators.",
+  },
+  makeSureAddressed: {
+    id: "thread.conversation.make-sure-addressed",
+    defaultMessage: "Make sure you have addressed the comments from the moderation team.",
+  },
+  repeatedSubmissionsWarning: {
+    id: "thread.conversation.repeated-warning",
+    defaultMessage:
+      "Repeated submissions without addressing the moderators' comments may result in an account suspension.",
+  },
+  confirmAddressedDesc: {
+    id: "thread.conversation.confirm-addressed-desc",
+    defaultMessage: "Confirm I have addressed the messages from the moderators",
+  },
+  confirmAddressed: {
+    id: "thread.conversation.confirm-addressed",
+    defaultMessage: "I confirm that I have properly addressed the moderators' comments.",
+  },
+  threadIdLabel: {
+    id: "thread.conversation.thread-id",
+    defaultMessage: "Thread ID:",
+  },
+  threadClosed: {
+    id: "thread.conversation.closed",
+    defaultMessage: "This thread is closed and new messages cannot be sent to it.",
+  },
+  reopenThread: {
+    id: "thread.conversation.reopen",
+    defaultMessage: "Reopen thread",
+  },
+  placeholderComment: {
+    id: "thread.conversation.placeholder-comment",
+    defaultMessage: "Publish a comment...",
+  },
+  placeholderReply: {
+    id: "thread.conversation.placeholder-reply",
+    defaultMessage: "Reply to thread...",
+  },
+  placeholderSend: {
+    id: "thread.conversation.placeholder-send",
+    defaultMessage: "Send a message...",
+  },
+  publish: {
+    id: "thread.conversation.publish",
+    defaultMessage: "Publish",
+  },
+  reply: {
+    id: "thread.conversation.reply",
+    defaultMessage: "Reply",
+  },
+  send: {
+    id: "thread.conversation.send",
+    defaultMessage: "Send",
+  },
+  addPrivateNote: {
+    id: "thread.conversation.add-private-note",
+    defaultMessage: "Add private note",
+  },
+  resubmitWithReply: {
+    id: "thread.conversation.resubmit-with-reply",
+    defaultMessage: "Resubmit for review with reply",
+  },
+  closeWithReply: {
+    id: "thread.conversation.close-with-reply",
+    defaultMessage: "Close with reply",
+  },
+  closeThread: {
+    id: "thread.conversation.close-thread",
+    defaultMessage: "Close thread",
+  },
+  approveWithReply: {
+    id: "thread.conversation.approve-with-reply",
+    defaultMessage: "Approve with reply",
+  },
+  approve: {
+    id: "thread.conversation.approve",
+    defaultMessage: "Approve",
+  },
+  rejectWithReply: {
+    id: "thread.conversation.reject-with-reply",
+    defaultMessage: "Reject with reply",
+  },
+  reject: {
+    id: "thread.conversation.reject",
+    defaultMessage: "Reject",
+  },
+  withholdWithReply: {
+    id: "thread.conversation.withhold-with-reply",
+    defaultMessage: "Withhold with reply",
+  },
+  withhold: {
+    id: "thread.conversation.withhold",
+    defaultMessage: "Withhold",
+  },
+  signInPrompt: {
+    id: "thread.conversation.sign-in-prompt",
+    defaultMessage: "Would you like to share your impressions or support developer?",
+  },
+  signInLink: {
+    id: "thread.conversation.sign-in-link",
+    defaultMessage: "Sign in",
+  },
+  signInSuffix: {
+    id: "thread.conversation.sign-in-suffix",
+    defaultMessage: "to leave a comment.",
+  },
+  errorSending: {
+    id: "thread.conversation.error-sending",
+    defaultMessage: "Error sending message",
+  },
+  errorClosing: {
+    id: "thread.conversation.error-closing",
+    defaultMessage: "Error closing report",
+  },
+  errorReopening: {
+    id: "thread.conversation.error-reopening",
+    defaultMessage: "Error reopening report",
+  },
+});
 
 const props = defineProps({
   thread: {
@@ -372,7 +513,7 @@ async function sendReply(status = null, privateMessage = false) {
   } catch (err) {
     app.$notify({
       group: "main",
-      title: "Error sending message",
+      title: formatMessage(messages.errorSending),
       text: err.data ? err.data.description : err,
       type: "error",
     });
@@ -395,7 +536,7 @@ async function closeReport(reply) {
   } catch (err) {
     app.$notify({
       group: "main",
-      title: "Error closing report",
+      title: formatMessage(messages.errorClosing),
       text: err.data ? err.data.description : err,
       type: "error",
     });
@@ -414,7 +555,7 @@ async function reopenReport() {
   } catch (err) {
     app.$notify({
       group: "main",
-      title: "Error reopening report",
+      title: formatMessage(messages.errorReopening),
       text: err.data ? err.data.description : err,
       type: "error",
     });

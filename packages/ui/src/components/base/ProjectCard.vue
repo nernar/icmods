@@ -10,7 +10,7 @@
       :to="`/${projectTypeUrl}/${id}`"
       :style="color ? `background-color: ${toColor};` : ''"
     >
-      <img v-if="featuredImage" :src="featuredImage" alt="gallery image" loading="lazy" />
+      <img v-if="featuredImage" :src="featuredImage" :alt="formatMessage(messages.galleryImage)" loading="lazy" />
     </router-link>
     <div class="title">
       <router-link :to="`/${projectTypeUrl}/${id}`">
@@ -19,7 +19,7 @@
         </h2>
       </router-link>
       <p v-if="author" class="author">
-        by
+        {{ formatMessage(messages.by) }}
         <router-link class="title-link" :to="'/user/' + author">{{ author }} </router-link>
       </p>
       <Badge v-if="status && status !== 'approved'" :type="status" class="status" />
@@ -42,14 +42,14 @@
         <DownloadIcon aria-hidden="true" />
         <p>
           <strong>{{ formatNumber(downloads) }}</strong
-          ><span class="stat-label"> download<span v-if="downloads !== '1'">s</span></span>
+          ><span class="stat-label"> {{ formatMessage(messages.download, { count: Number(downloads) }) }}</span>
         </p>
       </div>
       <div v-if="follows" class="stat">
         <HeartIcon aria-hidden="true" />
         <p>
           <strong>{{ formatNumber(follows) }}</strong
-          ><span class="stat-label"> follower<span v-if="follows !== '1'">s</span></span>
+          ><span class="stat-label"> {{ formatMessage(messages.follower, { count: Number(follows) }) }}</span>
         </p>
       </div>
       <div class="buttons">
@@ -57,11 +57,11 @@
       </div>
       <div v-if="showUpdatedDate" v-tooltip="updatedDate" class="stat date">
         <EditIcon aria-hidden="true" />
-        <span class="date-label">Updated </span> {{ sinceUpdated }}
+        <span class="date-label">{{ formatMessage(messages.updated) }} </span> {{ sinceUpdated }}
       </div>
       <div v-else v-tooltip="createdDate" class="stat date">
         <CalendarIcon aria-hidden="true" />
-        <span class="date-label">Published </span>{{ sinceCreation }}
+        <span class="date-label">{{ formatMessage(messages.published) }} </span>{{ sinceCreation }}
       </div>
     </div>
   </article>
@@ -77,6 +77,36 @@ import Categories from '../search/Categories.vue'
 import Badge from './SimpleBadge.vue'
 import Avatar from './Avatar.vue'
 import EnvironmentIndicator from './EnvironmentIndicator.vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  galleryImage: {
+    id: 'omorphia.component.project_card.gallery_image',
+    defaultMessage: 'Gallery image',
+  },
+  by: {
+    id: 'omorphia.component.project_card.by',
+    defaultMessage: 'by',
+  },
+  download: {
+    id: 'omorphia.component.project_card.download',
+    defaultMessage: '{count, plural, one {download} other {downloads}}',
+  },
+  follower: {
+    id: 'omorphia.component.project_card.follower',
+    defaultMessage: '{count, plural, one {follower} other {followers}}',
+  },
+  updated: {
+    id: 'omorphia.component.project_card.updated',
+    defaultMessage: 'Updated',
+  },
+  published: {
+    id: 'omorphia.component.project_card.published',
+    defaultMessage: 'Published',
+  },
+})
 </script>
 
 <script>

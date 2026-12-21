@@ -3,18 +3,22 @@
     <section class="universal-card">
       <Breadcrumbs
         v-if="history"
-        current-title="History"
-        :link-stack="[{ href: `/dashboard/notifications`, label: 'Notifications' }]"
+        :current-title="formatMessage(messages.historyBreadcrumb)"
+        :link-stack="[
+          { href: `/dashboard/notifications`, label: formatMessage(messages.notificationsTitle) },
+        ]"
       />
       <div class="header__row">
         <div class="header__title">
-          <h2 v-if="history" class="text-2xl">Notification history</h2>
-          <h2 v-else class="text-2xl">Notifications</h2>
+          <h2 v-if="history" class="text-2xl">{{ formatMessage(messages.historyTitle) }}</h2>
+          <h2 v-else class="text-2xl">{{ formatMessage(messages.notificationsTitle) }}</h2>
         </div>
         <template v-if="!history">
-          <Button v-if="hasRead" @click="updateRoute()"> <HistoryIcon /> View history </Button>
+          <Button v-if="hasRead" @click="updateRoute()">
+            <HistoryIcon /> {{ formatMessage(messages.viewHistory) }}
+          </Button>
           <Button v-if="notifications.length > 0" color="danger" @click="readAll()">
-            <CheckCheckIcon /> Mark all as read
+            <CheckCheckIcon /> {{ formatMessage(messages.markAllAsRead) }}
           </Button>
         </template>
       </div>
@@ -22,12 +26,17 @@
         v-if="notifTypes.length > 1"
         v-model="selectedType"
         :items="notifTypes"
-        :format-label="(x) => (x === 'all' ? 'All' : $formatProjectType(x).replace('_', ' ') + 's')"
+        :format-label="
+          (x) =>
+            x === 'all'
+              ? formatMessage(messages.filterAll)
+              : $formatProjectType(x).replace('_', ' ') + 's'
+        "
         :capitalize="false"
       />
-      <p v-if="pending">Loading notifications...</p>
+      <p v-if="pending">{{ formatMessage(messages.loading) }}</p>
       <template v-else-if="error">
-        <p>Error loading notifications:</p>
+        <p>{{ formatMessage(messages.errorLoading) }}</p>
         <pre>
           {{ error }}
         </pre>
@@ -44,12 +53,13 @@
           @update:notifications="() => refresh()"
         />
       </template>
-      <p v-else>You don't have any unread notifications.</p>
+      <p v-else>{{ formatMessage(messages.emptyState) }}</p>
       <Pagination :page="page" :count="pages" @switch-page="changePage" />
     </section>
   </div>
 </template>
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { Button } from "@icmods/ui";
 import { HistoryIcon } from "@icmods/assets";
 import {
@@ -63,8 +73,53 @@ import CheckCheckIcon from "~/assets/images/utils/check-check.svg?component";
 import Breadcrumbs from "~/components/ui/Breadcrumbs.vue";
 import Pagination from "~/components/ui/Pagination.vue";
 
+const { formatMessage } = useVIntl();
+
+const messages = defineMessages({
+  pageTitle: {
+    id: "dashboard.notifications.page-title",
+    defaultMessage: "Notifications — Inner Core Mods",
+  },
+  historyBreadcrumb: {
+    id: "dashboard.notifications.breadcrumb.history",
+    defaultMessage: "History",
+  },
+  historyTitle: {
+    id: "dashboard.notifications.history.title",
+    defaultMessage: "Notification history",
+  },
+  notificationsTitle: {
+    id: "dashboard.notifications.title",
+    defaultMessage: "Notifications",
+  },
+  viewHistory: {
+    id: "dashboard.notifications.button.view-history",
+    defaultMessage: "View history",
+  },
+  markAllAsRead: {
+    id: "dashboard.notifications.button.mark-all-read",
+    defaultMessage: "Mark all as read",
+  },
+  filterAll: {
+    id: "dashboard.notifications.filter.all",
+    defaultMessage: "All",
+  },
+  loading: {
+    id: "dashboard.notifications.loading",
+    defaultMessage: "Loading notifications...",
+  },
+  errorLoading: {
+    id: "dashboard.notifications.error.loading",
+    defaultMessage: "Error loading notifications:",
+  },
+  emptyState: {
+    id: "dashboard.notifications.empty",
+    defaultMessage: "You don't have any unread notifications.",
+  },
+});
+
 useHead({
-  title: "Notifications — Inner Core Mods",
+  title: () => formatMessage(messages.pageTitle),
 });
 
 const auth = await useAuth();

@@ -3,21 +3,21 @@
     <Modal
       v-if="currentMember"
       ref="modal_edit_item"
-      :header="editIndex === -1 ? 'Upload gallery image' : 'Edit gallery item'"
+      :header="editIndex === -1 ? formatMessage(messages.uploadGalleryImage) : formatMessage(messages.editGalleryItem)"
     >
       <div class="modal-gallery universal-labels">
         <div class="gallery-file-input">
           <div class="file-header">
             <ImageIcon aria-hidden="true" />
-            <strong>{{ editFile ? editFile.name : "Current image" }}</strong>
+            <strong>{{ editFile ? editFile.name : formatMessage(messages.currentImage) }}</strong>
             <FileInput
               v-if="editIndex === -1"
               class="iconified-button raised-button"
-              prompt="Replace"
+              :prompt="formatMessage(messages.replace)"
               :accept="acceptFileTypes"
               :max-size="524288000"
               should-always-reset
-              aria-label="Replace image"
+              :aria-label="formatMessage(messages.replaceImage)"
               @change="
                 (x) => {
                   editFile = x[0];
@@ -40,40 +40,40 @@
           />
         </div>
         <label for="gallery-image-title">
-          <span class="label__title">Title</span>
+          <span class="label__title">{{ formatMessage(messages.titleLabel) }}</span>
         </label>
         <input
           id="gallery-image-title"
           v-model="editTitle"
           type="text"
           maxlength="64"
-          placeholder="Enter title..."
+          :placeholder="formatMessage(messages.titlePlaceholder)"
         />
         <label for="gallery-image-desc">
-          <span class="label__title">Description</span>
+          <span class="label__title">{{ formatMessage(messages.descriptionLabel) }}</span>
         </label>
         <div class="textarea-wrapper">
           <textarea
             id="gallery-image-desc"
             v-model="editDescription"
             maxlength="255"
-            placeholder="Enter description..."
+            :placeholder="formatMessage(messages.descriptionPlaceholder)"
           />
         </div>
         <label for="gallery-image-ordering">
-          <span class="label__title">Order Index</span>
+          <span class="label__title">{{ formatMessage(messages.orderIndexLabel) }}</span>
         </label>
         <input
           id="gallery-image-ordering"
           v-model="editOrder"
           type="number"
-          placeholder="Enter order index..."
+          :placeholder="formatMessage(messages.orderIndexPlaceholder)"
         />
         <label for="gallery-image-featured">
-          <span class="label__title">Featured</span>
+          <span class="label__title">{{ formatMessage(messages.featuredLabel) }}</span>
           <span class="label__description">
-            A featured gallery image shows up in search and your project card. Only one gallery
-            image can be featured.
+            {{ formatMessage(messages.featuredDescription) }}
+
           </span>
         </label>
         <button
@@ -83,7 +83,7 @@
           @click="editFeatured = true"
         >
           <StarIcon aria-hidden="true" />
-          Feature image
+          {{ formatMessage(messages.featureImage) }}
         </button>
         <button
           v-else
@@ -92,12 +92,12 @@
           @click="editFeatured = false"
         >
           <StarIcon fill="currentColor" aria-hidden="true" />
-          Unfeature image
+          {{ formatMessage(messages.unfeatureImage) }}
         </button>
         <div class="button-group">
           <button class="iconified-button" @click="$refs.modal_edit_item.hide()">
             <XIcon aria-hidden="true" />
-            Cancel
+            {{ formatMessage(messages.cancel) }}
           </button>
           <button
             v-if="editIndex === -1"
@@ -106,7 +106,7 @@
             @click="createGalleryItem"
           >
             <PlusIcon aria-hidden="true" />
-            Add gallery image
+            {{ formatMessage(messages.addGalleryImage) }}
           </button>
           <button
             v-else
@@ -115,7 +115,7 @@
             @click="editGalleryItem"
           >
             <SaveIcon aria-hidden="true" />
-            Save changes
+            {{ formatMessage(messages.saveChanges) }}
           </button>
         </div>
       </div>
@@ -123,10 +123,10 @@
     <ConfirmModal
       v-if="currentMember"
       ref="modal_confirm"
-      title="Are you sure you want to delete this gallery image?"
-      description="This will remove this gallery image forever (like really forever)."
+      :title="formatMessage(messages.deleteConfirmTitle)"
+      :description="formatMessage(messages.deleteConfirmDescription)"
       :has-to-type="false"
-      proceed-label="Delete"
+      :proceed-label="formatMessage(messages.delete)"
       @proceed="deleteGalleryImage"
     />
     <div
@@ -199,8 +199,8 @@
       <FileInput
         :max-size="524288000"
         :accept="acceptFileTypes"
-        prompt="Upload an image"
-        aria-label="Upload an image"
+        :prompt="formatMessage(messages.uploadImage)"
+        :aria-label="formatMessage(messages.uploadImage)"
         class="iconified-button brand-button"
         :disabled="!isPermission(currentMember?.permissions, 1 << 2)"
         @change="handleFiles"
@@ -208,7 +208,7 @@
         <UploadIcon aria-hidden="true" />
       </FileInput>
       <span class="indicator">
-        <InfoIcon aria-hidden="true" /> Click to choose an image or drag one onto this page
+        <InfoIcon aria-hidden="true" /> {{ formatMessage(messages.uploadHint) }}
       </span>
       <DropArea
         :accept="acceptFileTypes"
@@ -236,8 +236,8 @@
         </div>
         <div class="gallery-bottom">
           <div class="gallery-created">
-            <CalendarIcon aria-hidden="true" aria-label="Date created" />
-            {{ $dayjs(item.created).format("MMMM D, YYYY") }}
+            <CalendarIcon aria-hidden="true" :aria-label="formatMessage(messages.dateCreatedAria)" />
+            {{ formatMessage(commonMessages.dateTooltip, { date: new Date(item.created) }) }}
           </div>
           <div v-if="currentMember" class="gallery-buttons input-group">
             <button
@@ -255,7 +255,7 @@
               "
             >
               <EditIcon aria-hidden="true" />
-              Edit
+              {{ formatMessage(messages.edit) }}
             </button>
             <button
               class="iconified-button"
@@ -267,7 +267,7 @@
               "
             >
               <TrashIcon aria-hidden="true" />
-              Remove
+              {{ formatMessage(messages.remove) }}
             </button>
           </div>
         </div>
@@ -295,11 +295,12 @@ import {
   ImageIcon,
   TransferIcon,
 } from "@icmods/assets";
-import { ConfirmModal } from "@icmods/ui";
+import { commonMessages, ConfirmModal } from "@icmods/ui";
 import FileInput from "~/components/ui/FileInput.vue";
 import DropArea from "~/components/ui/DropArea.vue";
 import Modal from "~/components/ui/Modal.vue";
 
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { isPermission } from "~/utils/permissions.ts";
 
 const props = defineProps({
@@ -322,8 +323,40 @@ const props = defineProps({
   },
 });
 
-const title = `${props.project.title} - Gallery`;
-const description = `View ${props.project.gallery.length} images of ${props.project.title} on Inner Core Mods.`;
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  uploadGalleryImage: { id: "project.gallery.modal.upload-title", defaultMessage: "Upload gallery image" },
+  editGalleryItem: { id: "project.gallery.modal.edit-title", defaultMessage: "Edit gallery item" },
+  currentImage: { id: "project.gallery.modal.current-image", defaultMessage: "Current image" },
+  replace: { id: "project.gallery.modal.replace", defaultMessage: "Replace" },
+  replaceImage: { id: "project.gallery.modal.replace-aria", defaultMessage: "Replace image" },
+  titleLabel: { id: "project.gallery.modal.title.label", defaultMessage: "Title" },
+  titlePlaceholder: { id: "project.gallery.modal.title.placeholder", defaultMessage: "Enter title..." },
+  descriptionLabel: { id: "project.gallery.modal.description.label", defaultMessage: "Description" },
+  descriptionPlaceholder: { id: "project.gallery.modal.description.placeholder", defaultMessage: "Enter description..." },
+  orderIndexLabel: { id: "project.gallery.modal.order.label", defaultMessage: "Order Index" },
+  orderIndexPlaceholder: { id: "project.gallery.modal.order.placeholder", defaultMessage: "Enter order index..." },
+  featuredLabel: { id: "project.gallery.modal.featured.label", defaultMessage: "Featured" },
+  featuredDescription: { id: "project.gallery.modal.featured.description", defaultMessage: "A featured gallery image shows up in search and your project card. Only one gallery image can be featured." },
+  featureImage: { id: "project.gallery.modal.feature-button", defaultMessage: "Feature image" },
+  unfeatureImage: { id: "project.gallery.modal.unfeature-button", defaultMessage: "Unfeature image" },
+  cancel: { id: "project.gallery.modal.cancel", defaultMessage: "Cancel" },
+  addGalleryImage: { id: "project.gallery.modal.add-button", defaultMessage: "Add gallery image" },
+  saveChanges: { id: "project.gallery.modal.save-button", defaultMessage: "Save changes" },
+  deleteConfirmTitle: { id: "project.gallery.delete-modal.title", defaultMessage: "Are you sure you want to delete this gallery image?" },
+  deleteConfirmDescription: { id: "project.gallery.delete-modal.description", defaultMessage: "This will remove this gallery image forever (like really forever)." },
+  delete: { id: "project.gallery.delete-modal.confirm", defaultMessage: "Delete" },
+  uploadImage: { id: "project.gallery.upload.button", defaultMessage: "Upload an image" },
+  uploadHint: { id: "project.gallery.upload.hint", defaultMessage: "Click to choose an image or drag one onto this page" },
+  dateCreatedAria: { id: "project.gallery.item.date-created", defaultMessage: "Date created" },
+  edit: { id: "project.gallery.item.edit", defaultMessage: "Edit" },
+  remove: { id: "project.gallery.item.remove", defaultMessage: "Remove" },
+  seoTitle: { id: "project.gallery.seo.title", defaultMessage: "{title} - Gallery" },
+  seoDescription: { id: "project.gallery.seo.description", defaultMessage: "View {count} images of {title} on Inner Core Mods." },
+});
+
+const title = computed(() => formatMessage(messages.seoTitle, { title: props.project.title }));
+const description = computed(() => formatMessage(messages.seoDescription, { count: props.project.gallery.length, title: props.project.title }));
 
 useSeoMeta({
   title,

@@ -1,23 +1,23 @@
 <template>
-  <ModalWrapper ref="modal" header="Create modpack">
+  <ModalWrapper ref="modal" :header="formatMessage(messages.header)">
     <div class="modal-body">
       <div class="image-upload">
         <Avatar :src="display_icon" size="md" :rounded="true" />
         <div class="image-input">
           <Button @click="upload_icon()">
             <UploadIcon />
-            Select icon
+            {{ formatMessage(messages.selectIcon) }}
           </Button>
           <Button :disabled="!display_icon" @click="reset_icon">
             <XIcon />
-            Remove icon
+            {{ formatMessage(messages.removeIcon) }}
           </Button>
         </div>
       </div>
       <input
         v-model="profile_name"
         autocomplete="off"
-        placeholder="Name"
+        :placeholder="formatMessage(messages.namePlaceholder)"
         class="text-input"
         type="text"
         maxlength="100"
@@ -26,11 +26,11 @@
       <div class="input-group push-right">
         <Button @click="hide()">
           <XIcon />
-          Cancel
+          {{ formatMessage(messages.cancel) }}
         </Button>
         <Button color="primary" :disabled="!check_valid || creating" @click="create_instance()">
           <PlusIcon v-if="!creating" />
-          {{ creating ? 'Creating...' : 'Create' }}
+          {{ creating ? formatMessage(messages.creating) : formatMessage(messages.create) }}
         </Button>
       </div>
     </div>
@@ -42,11 +42,45 @@ import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
 import { PlusIcon, UploadIcon, XIcon } from '@icmods/assets'
 import { Avatar, Button } from '@icmods/ui'
 import { computed, ref } from 'vue'
+import { useVIntl, defineMessages } from '@vintl/vintl'
 import { create } from '@/helpers/profile'
 import { selectFile } from '@/helpers/intents'
 import { pathToUrl } from '@/helpers/utils'
 import { handleError } from '@/store/notifications.js'
 import { trackEvent } from '@/helpers/analytics'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  header: {
+    id: 'modal.instance-creation.header',
+    defaultMessage: 'Create modpack',
+  },
+  selectIcon: {
+    id: 'modal.instance-creation.select-icon',
+    defaultMessage: 'Select icon',
+  },
+  removeIcon: {
+    id: 'modal.instance-creation.remove-icon',
+    defaultMessage: 'Remove icon',
+  },
+  namePlaceholder: {
+    id: 'modal.instance-creation.name-placeholder',
+    defaultMessage: 'Name',
+  },
+  cancel: {
+    id: 'modal.instance-creation.cancel',
+    defaultMessage: 'Cancel',
+  },
+  creating: {
+    id: 'modal.instance-creation.creating',
+    defaultMessage: 'Creating...',
+  },
+  create: {
+    id: 'modal.instance-creation.create',
+    defaultMessage: 'Create',
+  },
+})
 
 const profile_name = ref('')
 const icon = ref(null)

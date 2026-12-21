@@ -92,7 +92,10 @@
       <span v-if="project.queued" :class="`submitter-info ${project.age_warning}`">
         <WarningIcon v-if="project.age_warning" />
         Submitted
-        <span v-tooltip="$dayjs(project.queued).format('MMMM D, YYYY [at] h:mm A')">{{
+        <span v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
+          date: new Date(project.queued),
+          time: new Date(project.queued),
+        })">{{
           fromNow(project.queued)
         }}</span>
       </span>
@@ -101,6 +104,7 @@
   </section>
 </template>
 <script setup>
+import { commonMessages } from "@icmods/ui";
 import Chips from "~/components/ui/Chips.vue";
 import Avatar from "~/components/ui/Avatar.vue";
 import UnknownIcon from "~/assets/images/utils/unknown.svg?component";

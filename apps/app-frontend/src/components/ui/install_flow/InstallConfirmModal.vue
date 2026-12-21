@@ -3,9 +3,35 @@ import { DownloadIcon, XIcon } from '@icmods/assets'
 import { Button } from '@icmods/ui'
 import { create_profile_and_install as pack_install } from '@/helpers/pack'
 import { ref } from 'vue'
+import { useVIntl, defineMessages } from '@vintl/vintl'
 import { trackEvent } from '@/helpers/analytics'
 import { handleError } from '@/store/state.js'
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  header: {
+    id: 'modal.install-confirm.header',
+    defaultMessage: 'Are you sure?',
+  },
+  body: {
+    id: 'modal.install-confirm.body',
+    defaultMessage: 'You already have this modpack installed. Are you sure you want to install it again?',
+  },
+  cancel: {
+    id: 'modal.install-confirm.cancel',
+    defaultMessage: 'Cancel',
+  },
+  installing: {
+    id: 'modal.install-confirm.installing',
+    defaultMessage: 'Installing',
+  },
+  install: {
+    id: 'modal.install-confirm.install',
+    defaultMessage: 'Install',
+  },
+})
 
 const versionId = ref()
 const project = ref()
@@ -50,14 +76,17 @@ async function install() {
 </script>
 
 <template>
-  <ModalWrapper ref="confirmModal" header="Are you sure?" :on-hide="onInstall">
+  <ModalWrapper ref="confirmModal" :header="formatMessage(messages.header)" :on-hide="onInstall">
     <div class="modal-body">
-      <p>You already have this modpack installed. Are you sure you want to install it again?</p>
+      <p>{{ formatMessage(messages.body) }}</p>
       <div class="input-group push-right">
-        <Button @click="() => $refs.confirmModal.hide()"><XIcon />Cancel</Button>
-        <Button color="primary" :disabled="installing" @click="install()"
-          ><DownloadIcon /> {{ installing ? 'Installing' : 'Install' }}</Button
-        >
+        <Button @click="() => $refs.confirmModal.hide()">
+          <XIcon />{{ formatMessage(messages.cancel) }}
+        </Button>
+        <Button color="primary" :disabled="installing" @click="install()">
+          <DownloadIcon />
+          {{ installing ? formatMessage(messages.installing) : formatMessage(messages.install) }}
+        </Button>
       </div>
     </div>
   </ModalWrapper>

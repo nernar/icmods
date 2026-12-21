@@ -96,7 +96,7 @@ import { Avatar, FileInput, Button, commonMessages } from "@icmods/ui";
 import { sanitizeUsername } from "@icmods/utils";
 
 useHead({
-  title: "Profile settings — Inner Core Mods",
+  title: () => `${formatMessage(messages.pageTitle)} — Inner Core Mods`,
 });
 
 definePageMeta({
@@ -109,6 +109,10 @@ const messages = defineMessages({
   title: {
     id: "settings.profile.profile-info",
     defaultMessage: "Profile information",
+  },
+  pageTitle: {
+    id: "settings.profile.page-title",
+    defaultMessage: "Profile settings",
   },
   description: {
     id: "settings.profile.description",
@@ -210,7 +214,7 @@ async function saveChanges() {
   } catch (err) {
     addNotification({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(commonMessages.errorNotificationTitle),
       text: err
         ? err.data
           ? err.data.description

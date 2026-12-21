@@ -186,16 +186,29 @@ const messages = defineMessages({
     id: 'instance.settings.tabs.general.deleting.button',
     defaultMessage: 'Deleting...',
   },
+  deleteConfirmTitle: {
+    id: 'instance.settings.tabs.general.delete.confirm.title',
+    defaultMessage: 'Are you sure you want to delete this modpack?',
+  },
+  deleteConfirmDescription: {
+    id: 'instance.settings.tabs.general.delete.confirm.description',
+    defaultMessage:
+      'If you proceed, all data for your modpack will be permanently erased, including your worlds. You will not be able to recover it.',
+  },
+  deleteConfirmProceed: {
+    id: 'instance.settings.tabs.general.delete.confirm.proceed',
+    defaultMessage: 'Delete',
+  },
 })
 </script>
 
 <template>
   <ConfirmModalWrapper
     ref="deleteConfirmModal"
-    title="Are you sure you want to delete this modpack?"
-    description="If you proceed, all data for your modpack will be permanently erased, including your worlds. You will not be able to recover it."
+    :title="formatMessage(messages.deleteConfirmTitle)"
+    :description="formatMessage(messages.deleteConfirmDescription)"
     :has-to-type="false"
-    proceed-label="Delete"
+    :proceed-label="formatMessage(messages.deleteConfirmProceed)"
     :show-ad-on-close="false"
     @proceed="removeProfile"
   />

@@ -7,7 +7,12 @@
     </ButtonStyled>
   </div>
   <transition name="download">
-    <Card v-if="showCard === true && currentLoadingBars.length > 0" ref="card" class="info-card" :class="{ 'is-bottom': themeStore.bottomNavigation }">
+    <Card
+      v-if="showCard === true && currentLoadingBars.length > 0"
+      ref="card"
+      class="info-card"
+      :class="{ 'is-bottom': themeStore.bottomNavigation }"
+    >
       <div v-for="loadingBar in currentLoadingBars" :key="loadingBar.id" class="info-text">
         <h3 class="info-title">
           {{ loadingBar.title }}
@@ -23,7 +28,8 @@
     <Card
       v-if="showProfiles === true && currentProcesses.length > 0"
       ref="profiles"
-      class="profile-card" :class="{ 'is-bottom': themeStore.bottomNavigation }"
+      class="profile-card"
+      :class="{ 'is-bottom': themeStore.bottomNavigation }"
     >
       <Button
         v-for="process in currentProcesses"
@@ -33,7 +39,7 @@
       >
         <div class="text"><span class="circle running" /> {{ process.profile.name }}</div>
         <Button
-          v-tooltip="'Stop modpack'"
+          v-tooltip="formatMessage(messages.stopModpack)"
           icon-only
           class="icon-button stop"
           @click.stop="stop(process)"
@@ -41,7 +47,7 @@
           <StopCircleIcon />
         </Button>
         <Button
-          v-tooltip="'View logs'"
+          v-tooltip="formatMessage(messages.viewLogs)"
           icon-only
           class="icon-button"
           @click.stop="goToTerminal(process.profile.path)"
@@ -63,6 +69,7 @@ import {
 } from '@icmods/assets'
 import { Button, ButtonStyled, Card } from '@icmods/ui'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useVIntl, defineMessages } from '@vintl/vintl'
 import { get_all as getRunningProcesses, kill as killProcess } from '@/helpers/process'
 import { loading_listener, process_listener } from '@/helpers/events'
 import { useRouter } from 'vue-router'
@@ -72,6 +79,24 @@ import { handleError } from '@/store/notifications.js'
 import { useTheming } from '@/store/state'
 import { get_many } from '@/helpers/profile.js'
 import { trackEvent } from '@/helpers/analytics'
+import { getInstanceSlug } from '@/helpers/utils'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  stopModpack: {
+    id: 'running-app-bar.stop-modpack',
+    defaultMessage: 'Stop modpack',
+  },
+  viewLogs: {
+    id: 'running-app-bar.view-logs',
+    defaultMessage: 'View logs',
+  },
+  downloadingJava: {
+    id: 'running-app-bar.downloading-java',
+    defaultMessage: 'Downloading Java {version}',
+  },
+})
 
 const themeStore = useTheming()
 const router = useRouter()
@@ -129,7 +154,9 @@ const stop = async (process) => {
 }
 
 const goToTerminal = (path) => {
-  router.push(`/instance/${encodeURIComponent(getInstanceSlug(path ?? selectedProcess.value.profile.path))}/logs`)
+  router.push(
+    `/instance/${encodeURIComponent(getInstanceSlug(path ?? selectedProcess.value.profile.path))}/logs`,
+  )
 }
 
 const currentLoadingBars = ref([])
@@ -139,7 +166,7 @@ const refreshInfo = async () => {
   currentLoadingBars.value = Object.values(await progress_bars_list().catch(handleError)).map(
     (x) => {
       if (x.bar_type.type === 'java_download') {
-        x.title = 'Downloading Java ' + x.bar_type.version
+        x.title = formatMessage(messages.downloadingJava, { version: x.bar_type.version })
       }
       if (x.bar_type.profile_path) {
         x.title = x.bar_type.profile_path

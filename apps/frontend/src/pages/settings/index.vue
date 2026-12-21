@@ -50,7 +50,7 @@
                   <div class="example-card card"></div>
                 </div>
               </template>
-              Rows
+              {{ formatMessage(projectListLayouts.viewRows) }}
             </PreviewSelectButton>
             <PreviewSelectButton
               :checked="cosmetics.searchDisplayMode[projectType.id] === 'grid'"
@@ -66,7 +66,7 @@
                   <div class="example-card card"></div>
                 </div>
               </template>
-              Grid
+              {{ formatMessage(projectListLayouts.viewGrid) }}
             </PreviewSelectButton>
             <PreviewSelectButton
               :checked="cosmetics.searchDisplayMode[projectType.id] === 'gallery'"
@@ -80,7 +80,7 @@
                   <div class="example-card card"></div>
                 </div>
               </template>
-              Gallery
+              {{ formatMessage(projectListLayouts.viewGallery) }}
             </PreviewSelectButton>
           </div>
         </div>
@@ -172,10 +172,10 @@
       <div class="adjacent-input small">
         <label for="festive-decorations">
           <span class="label__title">
-            Festive decorations
+            {{ formatMessage(toggleFeatures.festiveDecorationsTitle) }}
           </span>
           <span class="label__description">
-            Show light falling snowflake dots in the background across the site.
+            {{ formatMessage(toggleFeatures.festiveDecorationsDescription) }}
           </span>
         </label>
         <input
@@ -200,10 +200,17 @@ import { isDarkTheme, type Theme } from "~/plugins/theme/index.ts";
 import { normalizeChildren } from "~/utils/vue-children";
 
 useHead({
-  title: "Display settings — Inner Core Mods",
+  title: () => `${formatMessage(pageMessages.pageTitle)} — Inner Core Mods`,
 });
 
 const { formatMessage } = useVIntl();
+
+const pageMessages = defineMessages({
+  pageTitle: {
+    id: "settings.display.title",
+    defaultMessage: "Display settings",
+  },
+});
 
 const developerModeBanner = defineMessages({
   description: {
@@ -214,6 +221,14 @@ const developerModeBanner = defineMessages({
   deactivate: {
     id: "settings.display.banner.developer-mode.button",
     defaultMessage: "Deactivate developer mode",
+  },
+  deactivatedTitle: {
+    id: "settings.display.notification.developer-mode-deactivated.title",
+    defaultMessage: "Developer mode deactivated",
+  },
+  deactivatedText: {
+    id: "settings.display.notification.developer-mode-deactivated.text",
+    defaultMessage: "Developer mode has been disabled",
   },
 });
 
@@ -257,6 +272,18 @@ const projectListLayouts = defineMessages({
   collection: {
     id: "settings.display.project-list.layouts.collection",
     defaultMessage: "Collection",
+  },
+  viewRows: {
+    id: "settings.display.project-list-layouts.view.rows",
+    defaultMessage: "Rows",
+  },
+  viewGrid: {
+    id: "settings.display.project-list-layouts.view.grid",
+    defaultMessage: "Grid",
+  },
+  viewGallery: {
+    id: "settings.display.project-list-layouts.view.gallery",
+    defaultMessage: "Gallery",
   },
 });
 
@@ -312,6 +339,14 @@ const toggleFeatures = defineMessages({
     id: "settings.display.sidebar.right-aligned-content-sidebar.description",
     defaultMessage: "Aligns the sidebar to the left of the page's content.",
   },
+  festiveDecorationsTitle: {
+    id: "settings.display.sidebar.festive-decorations.title",
+    defaultMessage: "Festive decorations",
+  },
+  festiveDecorationsDescription: {
+    id: "settings.display.sidebar.festive-decorations.description",
+    defaultMessage: "Show light falling snowflake dots in the background across the site.",
+  },
 });
 
 const cosmetics = useCosmetics();
@@ -360,8 +395,8 @@ function disableDeveloperMode() {
   saveFeatureFlags();
   addNotification({
     group: "main",
-    title: "Developer mode deactivated",
-    text: "Developer mode has been disabled",
+    title: formatMessage(developerModeBanner.deactivatedTitle),
+    text: formatMessage(developerModeBanner.deactivatedText),
     type: "success",
   });
 }

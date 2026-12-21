@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, reactive } from 'vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
 import {
   get_config,
   get_config_info,
@@ -11,6 +12,22 @@ import {
 import { Button, LoadingIndicator, Toggle, Slider } from '@icmods/ui'
 import { ChevronLeftIcon, UndoIcon } from '@icmods/assets'
 import { handleError } from '@/store/state'
+
+const { formatMessage } = useVIntl()
+const messages = defineMessages({
+  resetting: {
+    id: 'instance.config.resetting',
+    defaultMessage: 'Resetting...',
+  },
+  resetAll: {
+    id: 'instance.config.reset-all',
+    defaultMessage: 'Reset all',
+  },
+  resetToDefault: {
+    id: 'instance.config.reset-to-default',
+    defaultMessage: 'Reset to default',
+  },
+})
 
 const props = defineProps({
   instance: {
@@ -278,7 +295,7 @@ function toggleGroup(group: any) {
     <div v-if="!loading && hasChanges" class="flex justify-end">
       <Button :disabled="resetting" @click="resetAll">
         <UndoIcon class="w-4 h-4" />
-        {{ resetting ? 'Resetting...' : 'Reset all' }}
+        {{ resetting ? formatMessage(messages.resetting) : formatMessage(messages.resetAll) }}
       </Button>
     </div>
 
@@ -322,11 +339,11 @@ function toggleGroup(group: any) {
                   >
                     <Button
                       v-if="child.changed"
-                      v-tooltip="'Reset to default'"
+                      v-tooltip="formatMessage(messages.resetToDefault)"
                       icon-only
                       transparent
                       class="shrink-0"
-                      aria-label="Reset to default"
+                      :aria-label="formatMessage(messages.resetToDefault)"
                       @click="resetSetting(child.fullKey)"
                     >
                       <UndoIcon class="w-4 h-4 text-secondary hover:text-contrast" />
@@ -389,11 +406,11 @@ function toggleGroup(group: any) {
             >
               <Button
                 v-if="setting.changed"
-                v-tooltip="'Reset to default'"
+                v-tooltip="formatMessage(messages.resetToDefault)"
                 icon-only
                 transparent
                 class="shrink-0"
-                aria-label="Reset to default"
+                :aria-label="formatMessage(messages.resetToDefault)"
                 @click="resetSetting(setting.fullKey)"
               >
                 <UndoIcon class="w-4 h-4 text-secondary hover:text-contrast" />

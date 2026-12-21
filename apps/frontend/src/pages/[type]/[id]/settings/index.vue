@@ -2,21 +2,23 @@
   <div>
     <ModalConfirm
       ref="modal_confirm"
-      title="Are you sure you want to delete this project?"
-      description="If you proceed, all versions and any attached data will be removed from our servers. This may break other projects, so be careful."
+      :title="formatMessage(messages.deleteConfirmTitle)"
+      :description="formatMessage(messages.deleteConfirmDesc)"
       :has-to-type="true"
       :confirmation-text="project.title"
-      proceed-label="Delete"
+      :proceed-label="formatMessage(messages.deleteProceed)"
       @proceed="deleteProject"
     />
     <section class="universal-card">
       <div class="label">
         <h3>
-          <span class="label__title size-card-header">Project information</span>
+          <span class="label__title size-card-header">{{
+            formatMessage(messages.projectInfoTitle)
+          }}</span>
         </h3>
       </div>
       <label for="project-icon">
-        <span class="label__title">Icon</span>
+        <span class="label__title">{{ formatMessage(messages.iconLabel) }}</span>
       </label>
       <div class="input-group">
         <Avatar
@@ -32,8 +34,8 @@
             :show-icon="true"
             accept="image/png,image/jpeg,image/gif,image/webp"
             class="choose-image iconified-button"
-            prompt="Upload icon"
-            aria-label="Upload icon"
+            :prompt="formatMessage(messages.uploadIcon)"
+            :aria-label="formatMessage(messages.uploadIcon)"
             :disabled="!hasPermission"
             @change="showPreviewImage"
           >
@@ -46,13 +48,13 @@
             @click="markIconForDeletion"
           >
             <TrashIcon aria-hidden="true" />
-            Remove icon
+            {{ formatMessage(messages.removeIcon) }}
           </button>
         </div>
       </div>
 
       <label for="project-name">
-        <span class="label__title">Name</span>
+        <span class="label__title">{{ formatMessage(messages.nameLabel) }}</span>
       </label>
       <input
         id="project-name"
@@ -63,7 +65,7 @@
       />
 
       <label for="project-slug">
-        <span class="label__title">URL</span>
+        <span class="label__title">{{ formatMessage(messages.urlLabel) }}</span>
       </label>
       <div class="text-input-wrapper">
         <div class="text-input-wrapper__before">
@@ -80,7 +82,7 @@
       </div>
 
       <label for="project-summary">
-        <span class="label__title">Summary</span>
+        <span class="label__title">{{ formatMessage(messages.summaryLabel) }}</span>
       </label>
       <div class="textarea-wrapper summary-input">
         <textarea
@@ -93,19 +95,20 @@
       <template v-if="project.versions?.length !== 0">
         <div class="adjacent-input">
           <label for="project-env-client">
-            <span class="label__title">Client-side</span>
+            <span class="label__title">{{ formatMessage(messages.clientSideLabel) }}</span>
             <span class="label__description">
-              Select based on if the
-              {{ $formatProjectType(project.project_type).toLowerCase() }} has functionality on the
-              client side. Just because a mod works in Singleplayer doesn't mean it has actual
-              client-side functionality.
+              {{
+                formatMessage(messages.clientSideDesc, {
+                  type: $formatProjectType(project.project_type).toLowerCase(),
+                })
+              }}
             </span>
           </label>
           <Multiselect
             id="project-env-client"
             v-model="clientSide"
             class="small-multiselect"
-            placeholder="Select one"
+            :placeholder="formatMessage(messages.selectOne)"
             :options="sideTypes"
             :custom-label="(value) => value.charAt(0).toUpperCase() + value.slice(1)"
             :searchable="false"
@@ -117,19 +120,20 @@
         </div>
         <div class="adjacent-input">
           <label for="project-env-server">
-            <span class="label__title">Server-side</span>
+            <span class="label__title">{{ formatMessage(messages.serverSideLabel) }}</span>
             <span class="label__description">
-              Select based on if the
-              {{ $formatProjectType(project.project_type).toLowerCase() }} has functionality on the
-              <strong>logical</strong> server. Remember that Singleplayer contains an integrated
-              server.
+              {{
+                formatMessage(messages.serverSideDesc, {
+                  type: $formatProjectType(project.project_type).toLowerCase(),
+                })
+              }}
             </span>
           </label>
           <Multiselect
             id="project-env-server"
             v-model="serverSide"
             class="small-multiselect"
-            placeholder="Select one"
+            :placeholder="formatMessage(messages.selectOne)"
             :options="sideTypes"
             :custom-label="(value) => value.charAt(0).toUpperCase() + value.slice(1)"
             :searchable="false"
@@ -142,13 +146,11 @@
       </template>
       <div class="adjacent-input">
         <label for="project-visibility">
-          <span class="label__title">Visibility</span>
+          <span class="label__title">{{ formatMessage(messages.visibilityLabel) }}</span>
           <div class="label__description">
-            Public and archived projects are visible in search. Unlisted projects are published, but
-            not visible in search or on user profiles. Private projects are only accessible by
-            members of the project.
+            {{ formatMessage(messages.visibilityDesc) }}
 
-            <p>If approved by the moderators:</p>
+            <p>{{ formatMessage(messages.visibilityIfApproved) }}</p>
             <ul class="visibility-info">
               <li>
                 <CheckIcon
@@ -156,7 +158,11 @@
                   class="good"
                 />
                 <ExitIcon v-else class="bad" />
-                {{ hasModifiedVisibility() ? "Will be v" : "V" }}isible in search
+                {{
+                  hasModifiedVisibility()
+                    ? formatMessage(messages.willBeVisibleInSearch)
+                    : formatMessage(messages.visibleInSearch)
+                }}
               </li>
               <li>
                 <ExitIcon
@@ -164,7 +170,11 @@
                   class="bad"
                 />
                 <CheckIcon v-else class="good" />
-                {{ hasModifiedVisibility() ? "Will be v" : "V" }}isible on profile
+                {{
+                  hasModifiedVisibility()
+                    ? formatMessage(messages.willBeVisibleOnProfile)
+                    : formatMessage(messages.visibleOnProfile)
+                }}
               </li>
               <li>
                 <CheckIcon v-if="visibility !== 'private'" class="good" />
@@ -172,13 +182,15 @@
                   v-else
                   v-tooltip="{
                     content:
-                      visibility === 'private'
-                        ? 'Only members will be able to view the project.'
-                        : '',
+                      visibility === 'private' ? formatMessage(messages.onlyMembersTooltip) : '',
                   }"
                   class="warn"
                 />
-                {{ hasModifiedVisibility() ? "Will be v" : "V" }}isible via URL
+                {{
+                  hasModifiedVisibility()
+                    ? formatMessage(messages.willBeVisibleViaUrl)
+                    : formatMessage(messages.visibleViaUrl)
+                }}
               </li>
             </ul>
           </div>
@@ -187,7 +199,7 @@
           id="project-visibility"
           v-model="visibility"
           class="small-multiselect"
-          placeholder="Select one"
+          :placeholder="formatMessage(messages.selectOne)"
           :options="tags.approvedStatuses"
           :custom-label="(value) => formatProjectStatus(value)"
           :searchable="false"
@@ -199,17 +211,17 @@
       </div>
       <div class="adjacent-input small">
         <label for="project-ai-driven">
-          <span class="label__title">AI-assisted development</span>
+          <span class="label__title">{{ formatMessage(messages.aiAssistedLabel) }}</span>
           <div class="label__description">
-            Mark this project if AI tools help with its development (AI-Driven).
+            {{ formatMessage(messages.aiAssistedDesc) }}
             <span v-if="aiUsageLocked" class="block mt-1" style="color: var(--color-orange)">
-              This label was set by a moderator ({{ project.ai_usage }}) and cannot be changed here.
+              {{ formatMessage(messages.aiLabelLocked, { label: project.ai_usage }) }}
             </span>
             <span
               v-else-if="project.ai_usage === 'vibecode' || project.ai_usage === 'dumpcode'"
               class="block mt-1"
             >
-              Current moderator label: {{ project.ai_usage }}. Turning this off resets it to none.
+              {{ formatMessage(messages.aiLabelCurrent, { label: project.ai_usage }) }}
             </span>
           </div>
         </label>
@@ -229,7 +241,7 @@
           @click="saveChanges()"
         >
           <SaveIcon aria-hidden="true" />
-          Save changes
+          {{ formatMessage(messages.saveChanges) }}
         </button>
       </div>
     </section>
@@ -237,12 +249,13 @@
     <section class="universal-card">
       <div class="label">
         <h3>
-          <span class="label__title size-card-header">Delete project</span>
+          <span class="label__title size-card-header">{{
+            formatMessage(messages.deleteProjectTitle)
+          }}</span>
         </h3>
       </div>
       <p>
-        Removes your project from Inner Core Mods servers and search. Clicking on this will delete
-        your project, so be extra careful!
+        {{ formatMessage(messages.deleteProjectDesc) }}
       </p>
       <button
         type="button"
@@ -251,13 +264,14 @@
         @click="$refs.modal_confirm.show()"
       >
         <TrashIcon aria-hidden="true" />
-        Delete project
+        {{ formatMessage(messages.deleteProjectButton) }}
       </button>
     </section>
   </div>
 </template>
 
 <script setup>
+import { useVIntl, defineMessages } from "@vintl/vintl";
 import { Multiselect } from "vue-multiselect";
 
 import { formatProjectStatus } from "@icmods/utils";
@@ -272,6 +286,164 @@ import ExitIcon from "~/assets/images/utils/x.svg?component";
 import IssuesIcon from "~/assets/images/utils/issues.svg?component";
 import CheckIcon from "~/assets/images/utils/check.svg?component";
 import { isStaff } from "~/helpers/users.js";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  deleteConfirmTitle: {
+    id: "project.settings.general.delete-confirm-title",
+    defaultMessage: "Are you sure you want to delete this project?",
+  },
+  deleteConfirmDesc: {
+    id: "project.settings.general.delete-confirm-desc",
+    defaultMessage:
+      "If you proceed, all versions and any attached data will be removed from our servers. This may break other projects, so be careful.",
+  },
+  deleteProceed: {
+    id: "project.settings.general.delete-proceed",
+    defaultMessage: "Delete",
+  },
+  projectInfoTitle: {
+    id: "project.settings.general.info-title",
+    defaultMessage: "Project information",
+  },
+  iconLabel: {
+    id: "project.settings.general.icon-label",
+    defaultMessage: "Icon",
+  },
+  uploadIcon: {
+    id: "project.settings.general.upload-icon",
+    defaultMessage: "Upload icon",
+  },
+  removeIcon: {
+    id: "project.settings.general.remove-icon",
+    defaultMessage: "Remove icon",
+  },
+  nameLabel: {
+    id: "project.settings.general.name-label",
+    defaultMessage: "Name",
+  },
+  urlLabel: {
+    id: "project.settings.general.url-label",
+    defaultMessage: "URL",
+  },
+  summaryLabel: {
+    id: "project.settings.general.summary-label",
+    defaultMessage: "Summary",
+  },
+  clientSideLabel: {
+    id: "project.settings.general.client-side-label",
+    defaultMessage: "Client-side",
+  },
+  clientSideDesc: {
+    id: "project.settings.general.client-side-desc",
+    defaultMessage:
+      "Select based on if the {type} has functionality on the client side. Just because a mod works in Singleplayer doesn't mean it has actual client-side functionality.",
+  },
+  serverSideLabel: {
+    id: "project.settings.general.server-side-label",
+    defaultMessage: "Server-side",
+  },
+  serverSideDesc: {
+    id: "project.settings.general.server-side-desc",
+    defaultMessage:
+      "Select based on if the {type} has functionality on the logical server. Remember that Singleplayer contains an integrated server.",
+  },
+  selectOne: {
+    id: "project.settings.general.select-one",
+    defaultMessage: "Select one",
+  },
+  visibilityLabel: {
+    id: "project.settings.general.visibility-label",
+    defaultMessage: "Visibility",
+  },
+  visibilityDesc: {
+    id: "project.settings.general.visibility-desc",
+    defaultMessage:
+      "Public and archived projects are visible in search. Unlisted projects are published, but not visible in search or on user profiles. Private projects are only accessible by members of the project.",
+  },
+  visibilityIfApproved: {
+    id: "project.settings.general.visibility-if-approved",
+    defaultMessage: "If approved by the moderators:",
+  },
+  visibleInSearch: {
+    id: "project.settings.general.visible-in-search",
+    defaultMessage: "Visible in search",
+  },
+  willBeVisibleInSearch: {
+    id: "project.settings.general.will-be-visible-in-search",
+    defaultMessage: "Will be visible in search",
+  },
+  visibleOnProfile: {
+    id: "project.settings.general.visible-on-profile",
+    defaultMessage: "Visible on profile",
+  },
+  willBeVisibleOnProfile: {
+    id: "project.settings.general.will-be-visible-on-profile",
+    defaultMessage: "Will be visible on profile",
+  },
+  visibleViaUrl: {
+    id: "project.settings.general.visible-via-url",
+    defaultMessage: "Visible via URL",
+  },
+  willBeVisibleViaUrl: {
+    id: "project.settings.general.will-be-visible-via-url",
+    defaultMessage: "Will be visible via URL",
+  },
+  onlyMembersTooltip: {
+    id: "project.settings.general.only-members-tooltip",
+    defaultMessage: "Only members will be able to view the project.",
+  },
+  aiAssistedLabel: {
+    id: "project.settings.general.ai-assisted-label",
+    defaultMessage: "AI-assisted development",
+  },
+  aiAssistedDesc: {
+    id: "project.settings.general.ai-assisted-desc",
+    defaultMessage: "Mark this project if AI tools help with its development (AI-Driven).",
+  },
+  aiLabelLocked: {
+    id: "project.settings.general.ai-label-locked",
+    defaultMessage:
+      "This label was set by a moderator ({label}) and cannot be changed here.",
+  },
+  aiLabelCurrent: {
+    id: "project.settings.general.ai-label-current",
+    defaultMessage: "Current moderator label: {label}. Turning this off resets it to none.",
+  },
+  saveChanges: {
+    id: "project.settings.save-changes",
+    defaultMessage: "Save changes",
+  },
+  deleteProjectTitle: {
+    id: "project.settings.general.delete-title",
+    defaultMessage: "Delete project",
+  },
+  deleteProjectDesc: {
+    id: "project.settings.general.delete-desc",
+    defaultMessage:
+      "Removes your project from Inner Core Mods servers and search. Clicking on this will delete your project, so be extra careful!",
+  },
+  deleteProjectButton: {
+    id: "project.settings.general.delete-button",
+    defaultMessage: "Delete project",
+  },
+  projectDeletedTitle: {
+    id: "project.settings.general.deleted-title",
+    defaultMessage: "Project deleted",
+  },
+  projectDeletedText: {
+    id: "project.settings.general.deleted-text",
+    defaultMessage: "Your project has been deleted.",
+  },
+  iconRemovedTitle: {
+    id: "project.settings.general.icon-removed-title",
+    defaultMessage: "Project icon removed",
+  },
+  iconRemovedText: {
+    id: "project.settings.general.icon-removed-text",
+    defaultMessage: "Your project's icon has been removed.",
+  },
+});
 
 const props = defineProps({
   project: {
@@ -435,8 +607,8 @@ const deleteProject = async () => {
   await router.push("/dashboard/projects");
   addNotification({
     group: "main",
-    title: "Project deleted",
-    text: "Your project has been deleted.",
+    title: formatMessage(messages.projectDeletedTitle),
+    text: formatMessage(messages.projectDeletedText),
     type: "success",
   });
 };
@@ -454,8 +626,8 @@ const deleteIcon = async () => {
   await props.resetProject();
   addNotification({
     group: "main",
-    title: "Project icon removed",
-    text: "Your project's icon has been removed.",
+    title: formatMessage(messages.iconRemovedTitle),
+    text: formatMessage(messages.iconRemovedText),
     type: "success",
   });
 };

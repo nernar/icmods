@@ -2,8 +2,8 @@
   <NewModal ref="purchaseModal">
     <template #title>
       <span class="text-contrast text-xl font-extrabold">
-        <template v-if="product.metadata.type === 'midas'">Subscribe to Inner Core Plus!</template>
-        <template v-else>Purchase product</template>
+        <template v-if="product.metadata.type === 'midas'">{{ formatMessage(messages.subscribePlus) }}</template>
+        <template v-else>{{ formatMessage(messages.purchaseProduct) }}</template>
       </span>
     </template>
     <div class="flex items-center gap-1 pb-4">
@@ -13,7 +13,7 @@
           'font-bold': purchaseModalStep === 0,
         }"
       >
-        Plan selection
+        {{ formatMessage(messages.stepPlanSelection) }}
       </span>
       <ChevronRightIcon class="h-5 w-5 text-secondary" />
       <span
@@ -22,7 +22,7 @@
           'font-bold': purchaseModalStep === 1,
         }"
       >
-        Payment
+        {{ formatMessage(messages.stepPayment) }}
       </span>
       <ChevronRightIcon class="h-5 w-5 text-secondary" />
       <span
@@ -31,12 +31,12 @@
           'font-bold': purchaseModalStep === 2,
         }"
       >
-        Review
+        {{ formatMessage(messages.stepReview) }}
       </span>
     </div>
     <div v-if="purchaseModalStep === 0" class="md:w-[600px]">
       <div>
-        <p class="my-2 text-lg font-bold">Choose billing interval</p>
+        <p class="my-2 text-lg font-bold">{{ formatMessage(messages.chooseBillingInterval) }}</p>
         <div class="flex flex-col gap-4">
           <div
             v-for="([interval, rawPrice], index) in Object.entries(price.prices.intervals)"
@@ -56,7 +56,7 @@
               v-if="interval === 'yearly'"
               class="rounded-md bg-brand px-2 py-1 font-bold text-brand-inverted"
             >
-              SAVE {{ calculateSavings(price.prices.intervals.monthly, rawPrice) }}%
+              {{ formatMessage(messages.savePercent, { percent: calculateSavings(price.prices.intervals.monthly, rawPrice) }) }}
             </span>
             <span class="ml-auto text-lg" :class="{ 'text-secondary': selectedPlan !== interval }">
               {{ formatPrice(locale, rawPrice, price.currency_code) }}
@@ -64,7 +64,7 @@
           </div>
         </div>
         <div class="mt-4 flex justify-between border-0 border-t border-solid border-code-bg pt-4">
-          <span class="text-xl text-secondary">Total</span>
+          <span class="text-xl text-secondary">{{ formatMessage(messages.total) }}</span>
           <div class="flex items-baseline gap-2">
             <span class="text-2xl font-extrabold text-primary">
               {{ formatPrice(locale, price.prices.intervals[selectedPlan], price.currency_code) }}
@@ -76,7 +76,7 @@
         <div class="flex items-center gap-2 pt-4">
           <InfoIcon class="hidden sm:block" />
           <span class="text-sm text-secondary">
-            Final price and currency will be based on your selected payment method.
+            {{ formatMessage(messages.finalPriceNote) }}
           </span>
         </div>
       </div>
@@ -96,31 +96,32 @@
     <div v-if="purchaseModalStep === 2" class="md:w-[650px]">
       <div>
         <div class="r-4 rounded-xl bg-bg p-4">
-          <p class="my-2 text-lg font-bold text-primary">Purchase details</p>
+          <p class="my-2 text-lg font-bold text-primary">{{ formatMessage(messages.purchaseDetails) }}</p>
           <div class="mb-2 flex justify-between">
             <span class="text-secondary">Inner Core+ {{ selectedPlan }}</span>
             <span class="text-secondary text-end">
+      
               {{ formatPrice(locale, price.prices.intervals[selectedPlan], price.currency_code) }} /
               {{ selectedPlan }}
             </span>
           </div>
           <div class="flex justify-between">
-            <span class="text-secondary">Tax</span>
+            <span class="text-secondary">{{ formatMessage(messages.tax) }}</span>
             <span class="text-secondary text-end">{{
               formatPrice(locale, tax, price.currency_code)
             }}</span>
           </div>
           <div class="mt-4 flex justify-between border-0 border-t border-solid border-code-bg pt-4">
-            <span class="text-lg font-bold">Today's total</span>
+            <span class="text-lg font-bold">{{ formatMessage(messages.todaysTotal) }}</span>
             <span class="text-lg font-extrabold text-primary text-end">
               {{ formatPrice(locale, price.prices.intervals[selectedPlan], price.currency_code) }}
             </span>
           </div>
         </div>
-        <p class="my-2 text-lg font-bold">Pay for it with</p>
+        <p class="my-2 text-lg font-bold">{{ formatMessage(messages.payWith) }}</p>
         <multiselect
           v-model="selectedPaymentMethod"
-          placeholder="Payment method"
+          :placeholder="formatMessage(messages.paymentMethodPlaceholder)"
           label="id"
           track-by="id"
           :options="selectablePaymentMethods"
@@ -170,7 +171,7 @@
             <div class="flex items-center gap-2">
               <template v-if="props.option.id === 'new'">
                 <PlusIcon class="h-8 w-8" />
-                <span class="text-secondary">Add payment method</span>
+                <span class="text-secondary">{{ formatMessage(messages.addPaymentMethod) }}</span>
               </template>
               <template v-else>
                 <CardIcon v-if="props.option.type === 'card'" class="h-8 w-8" />
@@ -206,24 +207,24 @@
         </multiselect>
       </div>
       <p class="m-0 mt-9 text-sm text-secondary">
-        <strong>By clicking "Subscribe", you are purchasing a recurring subscription.</strong>
+        <strong>{{ formatMessage(messages.recurringDisclaimer) }}</strong>
         <br />
-        You'll be charged
-        {{ formatPrice(locale, price.prices.intervals[selectedPlan], price.currency_code) }} /
-        {{ selectedPlan }} plus applicable taxes starting today, until you cancel.
+        {{ formatMessage(messages.recurringChargeNote, { price: formatPrice(locale, price.prices.intervals[selectedPlan], price.currency_code), interval: selectedPlan }) }}
+
+
         <br />
-        You can cancel anytime from your settings page.
+        {{ formatMessage(messages.recurringCancelNote) }}
       </p>
     </div>
     <div class="input-group push-right pt-4">
       <template v-if="purchaseModalStep === 0">
         <button class="btn" @click="$refs.purchaseModal.hide()">
           <XIcon />
-          Cancel
+          {{ formatMessage(messages.cancel) }}
         </button>
         <button class="btn btn-primary" :disabled="paymentLoading" @click="beginPurchaseFlow(true)">
           <RightArrowIcon />
-          Select
+          {{ formatMessage(messages.select) }}
         </button>
       </template>
       <template v-else-if="purchaseModalStep === 1">
@@ -237,20 +238,20 @@
             }
           "
         >
-          Back
+          {{ formatMessage(messages.back) }}
         </button>
         <button class="btn btn-primary" :disabled="paymentLoading" @click="validatePayment">
           <RightArrowIcon />
-          Continue
+          {{ formatMessage(messages.continue) }}
         </button>
       </template>
       <template v-else-if="purchaseModalStep === 2">
         <button class="btn" @click="$refs.purchaseModal.hide()">
           <XIcon />
-          Cancel
+          {{ formatMessage(messages.cancel) }}
         </button>
         <button class="btn btn-primary" :disabled="paymentLoading" @click="submitPayment">
-          <CheckCircleIcon /> Subscribe
+          <CheckCircleIcon /> {{ formatMessage(messages.subscribe) }}
         </button>
       </template>
     </div>
@@ -320,6 +321,98 @@ const props = defineProps({
 })
 
 const messages = defineMessages({
+  cancel: {
+    id: 'button.cancel',
+    defaultMessage: 'Cancel',
+  },
+  continue: {
+    id: 'button.continue',
+    defaultMessage: 'Continue',
+  },
+  subscribePlus: {
+    id: 'omorphia.component.purchase_modal.subscribe_plus',
+    defaultMessage: 'Subscribe to Inner Core Plus!',
+  },
+  purchaseProduct: {
+    id: 'omorphia.component.purchase_modal.purchase_product',
+    defaultMessage: 'Purchase product',
+  },
+  stepPlanSelection: {
+    id: 'omorphia.component.purchase_modal.step.plan_selection',
+    defaultMessage: 'Plan selection',
+  },
+  stepPayment: {
+    id: 'omorphia.component.purchase_modal.step.payment',
+    defaultMessage: 'Payment',
+  },
+  stepReview: {
+    id: 'omorphia.component.purchase_modal.step.review',
+    defaultMessage: 'Review',
+  },
+  chooseBillingInterval: {
+    id: 'omorphia.component.purchase_modal.choose_billing_interval',
+    defaultMessage: 'Choose billing interval',
+  },
+  savePercent: {
+    id: 'omorphia.component.purchase_modal.save_percent',
+    defaultMessage: 'SAVE {percent}%',
+  },
+  total: {
+    id: 'omorphia.component.purchase_modal.total',
+    defaultMessage: 'Total',
+  },
+  finalPriceNote: {
+    id: 'omorphia.component.purchase_modal.final_price_note',
+    defaultMessage: 'Final price and currency will be based on your selected payment method.',
+  },
+  purchaseDetails: {
+    id: 'omorphia.component.purchase_modal.purchase_details',
+    defaultMessage: 'Purchase details',
+  },
+  tax: {
+    id: 'omorphia.component.purchase_modal.tax',
+    defaultMessage: 'Tax',
+  },
+  todaysTotal: {
+    id: 'omorphia.component.purchase_modal.todays_total',
+    defaultMessage: "Today's total",
+  },
+  payWith: {
+    id: 'omorphia.component.purchase_modal.pay_with',
+    defaultMessage: 'Pay for it with',
+  },
+  paymentMethodPlaceholder: {
+    id: 'omorphia.component.purchase_modal.payment_method_placeholder',
+    defaultMessage: 'Payment method',
+  },
+  addPaymentMethod: {
+    id: 'omorphia.component.purchase_modal.add_payment_method',
+    defaultMessage: 'Add payment method',
+  },
+  recurringDisclaimer: {
+    id: 'omorphia.component.purchase_modal.recurring_disclaimer',
+    defaultMessage: 'By clicking "Subscribe", you are purchasing a recurring subscription.',
+  },
+  recurringChargeNote: {
+    id: 'omorphia.component.purchase_modal.recurring_charge_note',
+    defaultMessage: "You'll be charged {price} / {interval} plus applicable taxes starting today, until you cancel.",
+  },
+  recurringCancelNote: {
+    id: 'omorphia.component.purchase_modal.recurring_cancel_note',
+    defaultMessage: 'You can cancel anytime from your settings page.',
+  },
+  select: {
+    id: 'omorphia.component.purchase_modal.button.select',
+    defaultMessage: 'Select',
+  },
+  back: {
+    id: 'omorphia.component.purchase_modal.button.back',
+    defaultMessage: 'Back',
+  },
+  subscribe: {
+    id: 'omorphia.component.purchase_modal.button.subscribe',
+    defaultMessage: 'Subscribe',
+  },
   paymentMethodCardDisplay: {
     id: 'omorphia.component.purchase_modal.payment_method_card_display',
     defaultMessage: '{card_brand} ending in {last_four}',

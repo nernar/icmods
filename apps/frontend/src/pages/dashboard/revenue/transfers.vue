@@ -2,25 +2,30 @@
   <div>
     <section class="universal-card payout-history">
       <Breadcrumbs
-        current-title="Transfer history"
-        :link-stack="[{ href: '/dashboard/revenue', label: 'Revenue' }]"
+        :current-title="formatMessage(messages.title)"
+        :link-stack="[{ href: '/dashboard/revenue', label: formatMessage(messages.revenueLabel) }]"
       />
-      <h2>Transfer history</h2>
-      <p>All of your withdrawals from your Inner Core Mods balance will be listed here:</p>
+      <h2>{{ formatMessage(messages.title) }}</h2>
+      <p>{{ formatMessage(messages.description) }}</p>
       <div class="input-group">
         <DropdownSelect
           v-model="selectedYear"
           :options="years"
-          :display-name="(x) => (x === 'all' ? 'All years' : x)"
-          name="Year filter"
+          :display-name="(x) => (x === 'all' ? formatMessage(messages.allYears) : x)"
+          :name="formatMessage(messages.yearFilterName)"
         />
         <DropdownSelect
           v-model="selectedMethod"
           :options="methods"
           :display-name="
-            (x) => (x === 'all' ? 'Any method' : x === 'paypal' ? 'PayPal' : capitalizeString(x))
+            (x) =>
+              x === 'all'
+                ? formatMessage(messages.anyMethod)
+                : x === 'paypal'
+                  ? 'PayPal'
+                  : capitalizeString(x)
           "
-          name="Method filter"
+          :name="formatMessage(messages.methodFilterName)"
         />
       </div>
       <p>
@@ -58,20 +63,45 @@
         <div class="payout-info">
           <div>
             <strong>
-              {{ $dayjs(payout.created).format("MMMM D, YYYY [at] h:mm A") }}
+              {{ formatMessage(commonMessages.dateAtTimeTooltip, {
+                date: new Date(payout.created),
+                time: new Date(payout.created),
+              }) }}
             </strong>
           </div>
           <div>
             <span class="amount">{{ $formatMoney(payout.amount) }}</span>
-            <template v-if="payout.fee">⋅ Fee {{ $formatMoney(payout.fee) }}</template>
+            <template v-if="payout.fee">
+              ⋅ {{ formatMessage(messages.feeLabel, { amount: $formatMoney(payout.fee) }) }}
+            </template>
           </div>
           <div class="payout-status">
             <span>
-              <Badge v-if="payout.status === 'success'" color="green" type="Success" />
-              <Badge v-else-if="payout.status === 'cancelling'" color="yellow" type="Cancelling" />
-              <Badge v-else-if="payout.status === 'cancelled'" color="red" type="Cancelled" />
-              <Badge v-else-if="payout.status === 'failed'" color="red" type="Failed" />
-              <Badge v-else-if="payout.status === 'in-transit'" color="yellow" type="In transit" />
+              <Badge
+                v-if="payout.status === 'success'"
+                color="green"
+                :type="formatMessage(messages.statusSuccess)"
+              />
+              <Badge
+                v-else-if="payout.status === 'cancelling'"
+                color="yellow"
+                :type="formatMessage(messages.statusCancelling)"
+              />
+              <Badge
+                v-else-if="payout.status === 'cancelled'"
+                color="red"
+                :type="formatMessage(messages.statusCancelled)"
+              />
+              <Badge
+                v-else-if="payout.status === 'failed'"
+                color="red"
+                :type="formatMessage(messages.statusFailed)"
+              />
+              <Badge
+                v-else-if="payout.status === 'in-transit'"
+                color="yellow"
+                :type="formatMessage(messages.statusInTransit)"
+              />
               <Badge v-else :type="payout.status" />
             </span>
             <template v-if="payout.method">
@@ -86,7 +116,7 @@
             class="iconified-button raised-button"
             @click="cancelPayout(payout.id)"
           >
-            <XIcon /> Cancel payment
+            <XIcon /> {{ formatMessage(messages.cancelPayment) }}
           </button>
         </div>
       </div>
@@ -94,9 +124,10 @@
   </div>
 </template>
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { XIcon, PayPalIcon, UnknownIcon } from "@icmods/assets";
 import { capitalizeString } from "@icmods/utils";
-import { Badge, Breadcrumbs, DropdownSelect } from "@icmods/ui";
+import { commonMessages, Badge, Breadcrumbs, DropdownSelect } from "@icmods/ui";
 import dayjs from "dayjs";
 import TremendousIcon from "~/assets/images/external/tremendous.svg?component";
 import VenmoIcon from "~/assets/images/external/venmo-small.svg?component";
@@ -104,8 +135,91 @@ import VenmoIcon from "~/assets/images/external/venmo-small.svg?component";
 const vintl = useVIntl();
 const { formatMessage } = vintl;
 
+const messages = defineMessages({
+  pageTitle: {
+    id: "revenue.transfers.page-title",
+    defaultMessage: "Transfer history — Inner Core Mods",
+  },
+  title: {
+    id: "revenue.transfers.title",
+    defaultMessage: "Transfer history",
+  },
+  revenueLabel: {
+    id: "revenue.transfers.breadcrumb.revenue",
+    defaultMessage: "Revenue",
+  },
+  description: {
+    id: "revenue.transfers.description",
+    defaultMessage: "All of your withdrawals from your Inner Core Mods balance will be listed here:",
+  },
+  allYears: {
+    id: "revenue.transfers.filter.all-years",
+    defaultMessage: "All years",
+  },
+  yearFilterName: {
+    id: "revenue.transfers.filter.year-name",
+    defaultMessage: "Year filter",
+  },
+  anyMethod: {
+    id: "revenue.transfers.filter.any-method",
+    defaultMessage: "Any method",
+  },
+  methodFilterName: {
+    id: "revenue.transfers.filter.method-name",
+    defaultMessage: "Method filter",
+  },
+  feeLabel: {
+    id: "revenue.transfers.label.fee",
+    defaultMessage: "Fee {amount}",
+  },
+  statusSuccess: {
+    id: "revenue.transfers.status.success",
+    defaultMessage: "Success",
+  },
+  statusCancelling: {
+    id: "revenue.transfers.status.cancelling",
+    defaultMessage: "Cancelling",
+  },
+  statusCancelled: {
+    id: "revenue.transfers.status.cancelled",
+    defaultMessage: "Cancelled",
+  },
+  statusFailed: {
+    id: "revenue.transfers.status.failed",
+    defaultMessage: "Failed",
+  },
+  statusInTransit: {
+    id: "revenue.transfers.status.in-transit",
+    defaultMessage: "In transit",
+  },
+  cancelPayment: {
+    id: "revenue.transfers.button.cancel",
+    defaultMessage: "Cancel payment",
+  },
+  errorTitle: {
+    id: "revenue.transfers.error.title",
+    defaultMessage: "An error occurred",
+  },
+  transfersTotal: {
+    id: "revenue.transfers.total",
+    defaultMessage: "You have withdrawn {amount} in total.",
+  },
+  transfersTotalYear: {
+    id: "revenue.transfers.total.year",
+    defaultMessage: "You have withdrawn {amount} in {year}.",
+  },
+  transfersTotalMethod: {
+    id: "revenue.transfers.total.method",
+    defaultMessage: "You have withdrawn {amount} through {method}.",
+  },
+  transfersTotalYearMethod: {
+    id: "revenue.transfers.total.year_method",
+    defaultMessage: "You have withdrawn {amount} in {year} through {method}.",
+  },
+});
+
 useHead({
-  title: "Transfer history — Inner Core Mods",
+  title: () => formatMessage(messages.pageTitle),
 });
 
 const data = await useNuxtApp();
@@ -157,32 +271,13 @@ async function cancelPayout(id) {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(messages.errorTitle),
       text: err.data.description,
       type: "error",
     });
   }
   stopLoading();
 }
-
-const messages = defineMessages({
-  transfersTotal: {
-    id: "revenue.transfers.total",
-    defaultMessage: "You have withdrawn {amount} in total.",
-  },
-  transfersTotalYear: {
-    id: "revenue.transfers.total.year",
-    defaultMessage: "You have withdrawn {amount} in {year}.",
-  },
-  transfersTotalMethod: {
-    id: "revenue.transfers.total.method",
-    defaultMessage: "You have withdrawn {amount} through {method}.",
-  },
-  transfersTotalYearMethod: {
-    id: "revenue.transfers.total.year_method",
-    defaultMessage: "You have withdrawn {amount} in {year} through {method}.",
-  },
-});
 </script>
 <style lang="scss" scoped>
 .payout {

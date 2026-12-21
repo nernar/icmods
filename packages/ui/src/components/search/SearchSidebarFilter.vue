@@ -71,10 +71,10 @@
           v-model="query"
           class="!min-h-9 text-sm"
           type="text"
-          :placeholder="`Search...`"
+          :placeholder="formatMessage(messages.searchPlaceholder)"
           autocomplete="off"
         />
-        <Button v-if="query" class="r-btn" aria-label="Clear search" @click="() => (query = '')">
+        <Button v-if="query" class="r-btn" :aria-label="formatMessage(messages.clearSearch)" @click="() => (query = '')">
           <XIcon aria-hidden="true" />
         </Button>
       </div>
@@ -109,7 +109,7 @@
               class="h-4 w-4 transition-transform"
               :class="{ 'rotate-180': showMore }"
             />
-            <span class="truncate text-sm">{{ showMore ? 'Show fewer' : 'Show more' }}</span>
+            <span class="truncate text-sm">{{ showMore ? formatMessage(messages.showFewer) : formatMessage(messages.showMore) }}</span>
           </button>
         </div>
       </ScrollablePanel>
@@ -314,6 +314,22 @@ function clearFilters() {
 }
 
 const messages = defineMessages({
+  searchPlaceholder: {
+    id: 'search.filter.search_placeholder',
+    defaultMessage: 'Search...',
+  },
+  clearSearch: {
+    id: 'search.filter.clear_search',
+    defaultMessage: 'Clear search',
+  },
+  showFewer: {
+    id: 'search.filter.show_fewer',
+    defaultMessage: 'Show fewer',
+  },
+  showMore: {
+    id: 'search.filter.show_more',
+    defaultMessage: 'Show more',
+  },
   unlockFilterButton: {
     id: 'search.filter.locked.default.unlock',
     defaultMessage: 'Unlock filter',

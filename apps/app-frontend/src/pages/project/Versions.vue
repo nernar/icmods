@@ -10,7 +10,7 @@
       <template #actions="{ version }">
         <ButtonStyled circular type="transparent">
           <button
-            v-tooltip="`Install`"
+            v-tooltip="formatMessage(messages.install)"
             :class="{
               'group-hover:!bg-brand group-hover:[&>svg]:!text-brand-inverted':
                 !installed || version.id !== installedVersion,
@@ -40,18 +40,18 @@
                 link: `https://inner-core.org/${project.project_type}/${project.slug}/version/${version.id}`,
               },
             ]"
-            aria-label="More options"
+            :aria-label="formatMessage(messages.moreOptions)"
           >
             <MoreVerticalIcon aria-hidden="true" />
             <template #install-elsewhere>
               <DownloadIcon aria-hidden="true" />
-              Add to another modpack
+              {{ formatMessage(messages.addToAnother) }}
             </template>
-            <template #open-in-browser> <ExternalIcon /> Open in browser </template>
+            <template #open-in-browser> <ExternalIcon /> {{ formatMessage(messages.openInBrowser) }} </template>
           </OverflowMenu>
           <a
             v-else
-            v-tooltip="`Open in browser`"
+            v-tooltip="formatMessage(messages.openInBrowser)"
             class="group-hover:!bg-button-bg"
             :href="`https://inner-core.org/${project.project_type}/${project.slug}/version/${version.id}`"
             target="_blank"
@@ -68,6 +68,27 @@
 import { ProjectPageVersions, ButtonStyled, OverflowMenu } from '@icmods/ui'
 import { CheckIcon, DownloadIcon, ExternalIcon, MoreVerticalIcon } from '@icmods/assets'
 import { ref } from 'vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+const messages = defineMessages({
+  install: {
+    id: 'project.install.action',
+    defaultMessage: 'Install',
+  },
+  moreOptions: {
+    id: 'common.more-options',
+    defaultMessage: 'More options',
+  },
+  addToAnother: {
+    id: 'project.versions.add-to-another',
+    defaultMessage: 'Add to another modpack',
+  },
+  openInBrowser: {
+    id: 'common.open-in-browser',
+    defaultMessage: 'Open in browser',
+  },
+})
 import { SwapIcon } from '@/assets/icons/index.js'
 import { get_game_versions, get_loaders } from '@/helpers/tags.js'
 import { handleError } from '@/store/notifications.js'

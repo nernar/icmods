@@ -3,7 +3,7 @@
     <div class="landing-hero">
       <IcmodsIcon class="icmods-icon" />
       <h1 class="main-header">
-        Your pocket launcher with
+        {{ formatMessage(messages.heroTitlePrefix) }}
         <div class="animate-strong">
           <span>
             <strong v-for="category in categories" class="main-header-strong">
@@ -15,20 +15,20 @@
         </div>
       </h1>
       <h2>
-        Discover, share and just have fun with your favourite modifications and something brand new.
+        {{ formatMessage(messages.heroSubtitle) }}
       </h2>
       <div class="button-group">
         <ButtonStyled color="brand" size="large">
-          <nuxt-link to="/mods"> <CompassIcon aria-hidden="true" /> Discover mods </nuxt-link>
+          <nuxt-link to="/mods"> <CompassIcon aria-hidden="true" /> {{ formatMessage(messages.discoverMods) }} </nuxt-link>
         </ButtonStyled>
         <ButtonStyled size="large" type="outlined">
           <nuxt-link v-if="!auth.user" to="/auth/sign-up" rel="noopener nofollow">
             <LogInIcon aria-hidden="true" />
-            Sign up
+            {{ formatMessage(messages.signUp) }}
           </nuxt-link>
           <nuxt-link v-else to="/dashboard/projects">
             <DashboardIcon aria-hidden="true" />
-            Go to dashboard
+            {{ formatMessage(messages.goToDashboard) }}
           </nuxt-link>
         </ButtonStyled>
       </div>
@@ -70,7 +70,7 @@
                   class="text-group"
                   :class="{ active: activeSlideIndex === index }"
                 >
-                  <h2 class="main-header" v-html="slide.title"></h2>
+                  <h2 class="main-header">{{ slide.titlePrefix }} <br /><span class="feature">{{ slide.titleHighlight }}</span></h2>
                   <p>{{ slide.desc }}</p>
 
                   <div class="slide-features" v-if="slide.features">
@@ -106,7 +106,7 @@
                 >
                   <img
                     :src="slide.img"
-                    :alt="slide.title"
+                    :alt="`${slide.titlePrefix} ${slide.titleHighlight}`"
                     :style="{ transform: getTransform(index) }"
                   />
                 </div>
@@ -117,23 +117,23 @@
       </div>
       <div class="creator-section">
         <div class="section-header">
-          <h2 class="section-tagline">Evolving through the years</h2>
+          <h2 class="section-tagline">{{ formatMessage(messages.evolvingTitle) }}</h2>
           <p class="section-description">
-            Our Horizon launcher and Inner Core engine have been evolving for years, providing
-            players and modders with powerful built-in framework functionality.
+            {{ formatMessage(messages.evolvingDesc) }}
+
           </p>
         </div>
 
         <div class="features-tabs-section">
           <div class="tabs-nav">
             <button :class="{ active: showcaseTab === 'user' }" @click="showcaseTab = 'user'">
-              For Players
+              {{ formatMessage(messages.tabPlayers) }}
             </button>
             <button
               :class="{ active: showcaseTab === 'developer', 'developer-tab': true }"
               @click="showcaseTab = 'developer'"
             >
-              For Developers
+              {{ formatMessage(messages.tabDevelopers) }}
             </button>
           </div>
 
@@ -148,70 +148,47 @@
               <div class="era-content">
                 <div v-if="showcaseTab === 'user'" class="tab-pane">
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Play multiplayer with friends where all mods, complex factories, and
-                      inventories are synchronized</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlHorizonPlayer1) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Install and switch between dozens of unique modpacks with separate worlds and
-                      saves</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlHorizonPlayer2) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Heavyweight mods running at the game's core level to alter built-in
-                      mechanics</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlHorizonPlayer3) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Seamless mod integration with modern vanilla including addons, resource packs
-                      and worlds</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlHorizonPlayer4) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Massive expansion of capabilities, from custom hand models to flexible
-                      animation handling</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlHorizonPlayer5) }}</span>
                   </div>
                 </div>
                 <div v-else class="tab-pane">
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Multiplayer implementation with an extensive synchronization API and
-                      dedicated Zote Core servers</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlHorizonDev1) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Integration with the Horizon platform, modpack bundling, and dedicated
-                      settings support</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlHorizonDev2) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Support for native C/C++ and Java modifications granting direct access to
-                      game engine classes</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlHorizonDev3) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Flexible Data-Driven system to combine mods with addons and resource
-                      packs</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlHorizonDev4) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Player management, item models, enchantments creation, and many
-                      <nuxt-link
-                        class="text-link"
-                        to="https://docs.inner-core.org/changelog"
-                        target="_blank"
-                        >other new APIs</nuxt-link
-                      >
+                    <CalendarIcon /><span>
+                      <IntlFormatted :message-id="messages.tlHorizonDev5">
+                        <template #changelog-link="{ children }">
+                          <nuxt-link
+                            class="text-link"
+                            to="https://docs.inner-core.org/changelog"
+                            target="_blank"
+                          >
+                            <component :is="() => children" />
+                          </nuxt-link>
+                        </template>
+                      </IntlFormatted>
                     </span>
                   </div>
                 </div>
@@ -228,64 +205,36 @@
               <div class="era-content">
                 <div v-if="showcaseTab === 'user'" class="tab-pane">
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Built-in mod browser to search, download, and auto-update mods directly
-                      inside the game</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlIcPlayer1) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Renders and blocks with complex detailed geometry and accurate physics</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlIcPlayer2) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Journeys into new dimensions and unexplored biomes with custom structures and
-                      mobs</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlIcPlayer3) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Colorful visual effects from thick pipe smoke to streams of magic
-                      particles</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlIcPlayer4) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Highly stable standalone launcher, free from third-party utilities, with
-                      custom core developments</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlIcPlayer5) }}</span>
                   </div>
                 </div>
                 <div v-else class="tab-pane">
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Mod browser integration for project publishing, version control, and
-                      dependency management</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlIcDev1) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Animation and block models for programmatic polygon shapes and conditional
-                      hitboxes</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlIcDev2) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Custom dimension generation with environmental parameter configuration</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlIcDev3) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Creation of custom particle types, controlling their emitters and physical
-                      motion vectors</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlIcDev4) }}</span>
                   </div>
                   <div class="feature-item">
-                    <CalendarIcon /><span
-                      >Migrating away from BlockLauncher environment to a stable launcher with own
-                      game instance</span
-                    >
+                    <CalendarIcon /><span>{{ formatMessage(messages.tlIcDev5) }}</span>
                   </div>
                 </div>
               </div>
@@ -303,58 +252,46 @@
                 <div v-if="showcaseTab === 'user'" class="tab-pane">
                   <div class="feature-item">
                     <CalendarIcon />
-                    <span
-                      >Interactive interfaces for electric machines, magic altars, and the
-                      player</span
-                    >
+                    <span>{{ formatMessage(messages.tlCePlayer1) }}</span>
                   </div>
                   <div class="feature-item">
                     <CalendarIcon />
-                    <span>Automated factories, wireless energy, and advanced sorting systems</span>
+                    <span>{{ formatMessage(messages.tlCePlayer2) }}</span>
                   </div>
                   <div class="feature-item">
                     <CalendarIcon />
-                    <span>Unique mobs and bosses with complex behavior and natural spawning</span>
+                    <span>{{ formatMessage(messages.tlCePlayer3) }}</span>
                   </div>
                   <div class="feature-item">
                     <CalendarIcon />
-                    <span>3D machine models with moving parts and informational holograms</span>
+                    <span>{{ formatMessage(messages.tlCePlayer4) }}</span>
                   </div>
                   <div class="feature-item">
                     <CalendarIcon />
-                    <span
-                      >Full preservation of resources and blocks when updating or replacing
-                      mods</span
-                    >
+                    <span>{{ formatMessage(messages.tlCePlayer5) }}</span>
                   </div>
                 </div>
 
                 <div v-else class="tab-pane">
                   <div class="feature-item">
                     <CalendarIcon />
-                    <span
-                      >Canvas-based window development featuring multiple elements and window
-                      types</span
-                    >
+                    <span>{{ formatMessage(messages.tlCeDev1) }}</span>
                   </div>
                   <div class="feature-item">
                     <CalendarIcon />
-                    <span>Functional blocks with containers, events, and interactivity</span>
+                    <span>{{ formatMessage(messages.tlCeDev2) }}</span>
                   </div>
                   <div class="feature-item">
                     <CalendarIcon />
-                    <span>Entity behavior design through state machines and spawn conditions</span>
+                    <span>{{ formatMessage(messages.tlCeDev3) }}</span>
                   </div>
                   <div class="feature-item">
                     <CalendarIcon />
-                    <span
-                      >Programmatic modeling of cubes and meshes with UV mapping and animation
-                      settings</span
-                    >
+                    <span>{{ formatMessage(messages.tlCeDev4) }}</span>
                   </div>
                   <div class="feature-item">
                     <CalendarIcon />
-                    <span>Static IDs utilization and advanced mod data saving</span>
+                    <span>{{ formatMessage(messages.tlCeDev5) }}</span>
                   </div>
                 </div>
               </div>
@@ -379,19 +316,89 @@ import ShowcaseScreenshotAlt1 from "~/assets/images/illustrations/icmods-showcas
 import ShowcaseScreenshot2 from "~/assets/images/illustrations/icmods-showcase-2.jpg?component";
 import ShowcaseScreenshot3 from "~/assets/images/illustrations/icmods-showcase-3.jpg?component";
 
+import { IntlFormatted } from "@vintl/vintl/components";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { homePageProjects } from "~/generated/state.json";
+
+const { formatMessage } = useVIntl();
+
+const messages = defineMessages({
+  heroTitlePrefix: { id: "landing.hero.title-prefix", defaultMessage: "Your pocket launcher with" },
+  heroSubtitle: { id: "landing.hero.subtitle", defaultMessage: "Discover, share and just have fun with your favourite modifications and something brand new." },
+  discoverMods: { id: "landing.hero.discover-mods", defaultMessage: "Discover mods" },
+  signUp: { id: "landing.hero.sign-up", defaultMessage: "Sign up" },
+  goToDashboard: { id: "landing.hero.go-to-dashboard", defaultMessage: "Go to dashboard" },
+  catExploration: { id: "landing.hero.category.exploration", defaultMessage: "endless exploration" },
+  catTech: { id: "landing.hero.category.tech", defaultMessage: "technology modpacks" },
+  catMagic: { id: "landing.hero.category.magic", defaultMessage: "mystical rituals" },
+  catConstruction: { id: "landing.hero.category.construction", defaultMessage: "construction tools" },
+  catMechanics: { id: "landing.hero.category.mechanics", defaultMessage: "gameplay mechanics" },
+  catWorlds: { id: "landing.hero.category.worlds", defaultMessage: "breathtaking worlds" },
+  evolvingTitle: { id: "landing.timeline.title", defaultMessage: "Evolving through the years" },
+  evolvingDesc: { id: "landing.timeline.description", defaultMessage: "Our Horizon launcher and Inner Core engine have been evolving for years, providing players and modders with powerful built-in framework functionality." },
+  tabPlayers: { id: "landing.timeline.tab.players", defaultMessage: "For Players" },
+  tabDevelopers: { id: "landing.timeline.tab.developers", defaultMessage: "For Developers" },
+  slide1TitlePrefix: { id: "landing.slides.modpacks.title-prefix", defaultMessage: "Build or Download" },
+  slide1TitleHighlight: { id: "landing.slides.modpacks.title-highlight", defaultMessage: "Modpacks" },
+  slide1Desc: { id: "landing.slides.modpacks.description", defaultMessage: "Experience the ultimate freedom in modding. Discover hundreds of community-made modpacks or create your own unique build from scratch." },
+  slide1Feat1: { id: "landing.slides.modpacks.feature-1", defaultMessage: "One-click installation via Horizon or files" },
+  slide1Feat2: { id: "landing.slides.modpacks.feature-2", defaultMessage: "Isolated environments for each pack" },
+  slide1Feat3: { id: "landing.slides.modpacks.feature-3", defaultMessage: "Custom configurations and scripts" },
+  slide2TitlePrefix: { id: "landing.slides.multiplayer.title-prefix", defaultMessage: "Play Together in" },
+  slide2TitleHighlight: { id: "landing.slides.multiplayer.title-highlight", defaultMessage: "Multiplayer" },
+  slide2Desc: { id: "landing.slides.multiplayer.description", defaultMessage: "Share your modded adventures with friends. Enjoy stable and fully synchronized gameplay on dedicated servers or local networks." },
+  slide2Feat1: { id: "landing.slides.multiplayer.feature-1", defaultMessage: "High-performance Network API" },
+  slide2Feat2: { id: "landing.slides.multiplayer.feature-2", defaultMessage: "Local & Dedicated server support" },
+  slide2Feat3: { id: "landing.slides.multiplayer.feature-3", defaultMessage: "Zero desync for custom machines and UIs" },
+  slide3TitlePrefix: { id: "landing.slides.support.title-prefix", defaultMessage: "Learn and Get" },
+  slide3TitleHighlight: { id: "landing.slides.support.title-highlight", defaultMessage: "Support" },
+  slide3Desc: { id: "landing.slides.support.description", defaultMessage: "Master the Inner Core API with our comprehensive documentation and join a vibrant community of developers and players." },
+  slide3Feat1: { id: "landing.slides.support.feature-1", defaultMessage: "Extensive API Documentation" },
+  slide3Feat2: { id: "landing.slides.support.feature-2", defaultMessage: "Active Community Forums" },
+  slide3Feat3: { id: "landing.slides.support.feature-3", defaultMessage: "Open-source examples & guides" },
+  tlHorizonPlayer1: { id: "landing.timeline.horizon.player.1", defaultMessage: "Play multiplayer with friends where all mods, complex factories, and inventories are synchronized" },
+  tlHorizonPlayer2: { id: "landing.timeline.horizon.player.2", defaultMessage: "Install and switch between dozens of unique modpacks with separate worlds and saves" },
+  tlHorizonPlayer3: { id: "landing.timeline.horizon.player.3", defaultMessage: "Heavyweight mods running at the game's core level to alter built-in mechanics" },
+  tlHorizonPlayer4: { id: "landing.timeline.horizon.player.4", defaultMessage: "Seamless mod integration with modern vanilla including addons, resource packs and worlds" },
+  tlHorizonPlayer5: { id: "landing.timeline.horizon.player.5", defaultMessage: "Massive expansion of capabilities, from custom hand models to flexible animation handling" },
+  tlHorizonDev1: { id: "landing.timeline.horizon.dev.1", defaultMessage: "Multiplayer implementation with an extensive synchronization API and dedicated Zote Core servers" },
+  tlHorizonDev2: { id: "landing.timeline.horizon.dev.2", defaultMessage: "Integration with the Horizon platform, modpack bundling, and dedicated settings support" },
+  tlHorizonDev3: { id: "landing.timeline.horizon.dev.3", defaultMessage: "Support for native C/C++ and Java modifications granting direct access to game engine classes" },
+  tlHorizonDev4: { id: "landing.timeline.horizon.dev.4", defaultMessage: "Flexible Data-Driven system to combine mods with addons and resource packs" },
+  tlHorizonDev5: { id: "landing.timeline.horizon.dev.5", defaultMessage: "Player management, item models, enchantments creation, and many <changelog-link>other new APIs</changelog-link>" },
+  tlIcPlayer1: { id: "landing.timeline.innercore.player.1", defaultMessage: "Built-in mod browser to search, download, and auto-update mods directly inside the game" },
+  tlIcPlayer2: { id: "landing.timeline.innercore.player.2", defaultMessage: "Renders and blocks with complex detailed geometry and accurate physics" },
+  tlIcPlayer3: { id: "landing.timeline.innercore.player.3", defaultMessage: "Journeys into new dimensions and unexplored biomes with custom structures and mobs" },
+  tlIcPlayer4: { id: "landing.timeline.innercore.player.4", defaultMessage: "Colorful visual effects from thick pipe smoke to streams of magic particles" },
+  tlIcPlayer5: { id: "landing.timeline.innercore.player.5", defaultMessage: "Highly stable standalone launcher, free from third-party utilities, with custom core developments" },
+  tlIcDev1: { id: "landing.timeline.innercore.dev.1", defaultMessage: "Mod browser integration for project publishing, version control, and dependency management" },
+  tlIcDev2: { id: "landing.timeline.innercore.dev.2", defaultMessage: "Animation and block models for programmatic polygon shapes and conditional hitboxes" },
+  tlIcDev3: { id: "landing.timeline.innercore.dev.3", defaultMessage: "Custom dimension generation with environmental parameter configuration" },
+  tlIcDev4: { id: "landing.timeline.innercore.dev.4", defaultMessage: "Creation of custom particle types, controlling their emitters and physical motion vectors" },
+  tlIcDev5: { id: "landing.timeline.innercore.dev.5", defaultMessage: "Migrating away from BlockLauncher environment to a stable launcher with own game instance" },
+  tlCePlayer1: { id: "landing.timeline.coreengine.player.1", defaultMessage: "Interactive interfaces for electric machines, magic altars, and the player" },
+  tlCePlayer2: { id: "landing.timeline.coreengine.player.2", defaultMessage: "Automated factories, wireless energy, and advanced sorting systems" },
+  tlCePlayer3: { id: "landing.timeline.coreengine.player.3", defaultMessage: "Unique mobs and bosses with complex behavior and natural spawning" },
+  tlCePlayer4: { id: "landing.timeline.coreengine.player.4", defaultMessage: "3D machine models with moving parts and informational holograms" },
+  tlCePlayer5: { id: "landing.timeline.coreengine.player.5", defaultMessage: "Full preservation of resources and blocks when updating or replacing mods" },
+  tlCeDev1: { id: "landing.timeline.coreengine.dev.1", defaultMessage: "Canvas-based window development featuring multiple elements and window types" },
+  tlCeDev2: { id: "landing.timeline.coreengine.dev.2", defaultMessage: "Functional blocks with containers, events, and interactivity" },
+  tlCeDev3: { id: "landing.timeline.coreengine.dev.3", defaultMessage: "Entity behavior design through state machines and spawn conditions" },
+  tlCeDev4: { id: "landing.timeline.coreengine.dev.4", defaultMessage: "Programmatic modeling of cubes and meshes with UV mapping and animation settings" },
+  tlCeDev5: { id: "landing.timeline.coreengine.dev.5", defaultMessage: "Static IDs utilization and advanced mod data saving" },
+});
 
 const showcaseTab = ref("user");
 
 const auth = await useAuth();
-const categories = [
-  "endless exploration",
-  "technology modpacks",
-  "mystical rituals",
-  "construction tools",
-  "gameplay mechanics",
-  "breathtaking worlds",
-];
+const categories = computed(() => [
+  formatMessage(messages.catExploration),
+  formatMessage(messages.catTech),
+  formatMessage(messages.catMagic),
+  formatMessage(messages.catConstruction),
+  formatMessage(messages.catMechanics),
+  formatMessage(messages.catWorlds),
+]);
 
 const newProjects = homePageProjects.slice(0, 40);
 const val = Math.ceil(newProjects.length / 3);
@@ -404,38 +411,41 @@ const rows = ref([
 const sectionRef = ref(null);
 const scrollProgress = ref(0);
 
-const slides = [
+const slides = computed(() => [
   {
-    title: 'Build or Download <br/><span class="feature">Modpacks</span>',
-    desc: "Experience the ultimate freedom in modding. Discover hundreds of community-made modpacks or create your own unique build from scratch.",
+    titlePrefix: formatMessage(messages.slide1TitlePrefix),
+    titleHighlight: formatMessage(messages.slide1TitleHighlight),
+    desc: formatMessage(messages.slide1Desc),
     img: [ShowcaseScreenshot1, ShowcaseScreenshotAlt1][Math.floor(Math.random() * 2)],
     features: [
-      "One-click installation via Horizon or files",
-      "Isolated environments for each pack",
-      "Custom configurations and scripts",
+      formatMessage(messages.slide1Feat1),
+      formatMessage(messages.slide1Feat2),
+      formatMessage(messages.slide1Feat3),
     ],
   },
   {
-    title: 'Play Together in <br/><span class="feature">Multiplayer</span>',
-    desc: "Share your modded adventures with friends. Enjoy stable and fully synchronized gameplay on dedicated servers or local networks.",
+    titlePrefix: formatMessage(messages.slide2TitlePrefix),
+    titleHighlight: formatMessage(messages.slide2TitleHighlight),
+    desc: formatMessage(messages.slide2Desc),
     img: ShowcaseScreenshot2,
     features: [
-      "High-performance Network API",
-      "Local & Dedicated server support",
-      "Zero desync for custom machines and UIs",
+      formatMessage(messages.slide2Feat1),
+      formatMessage(messages.slide2Feat2),
+      formatMessage(messages.slide2Feat3),
     ],
   },
   {
-    title: 'Learn and Get <br/><span class="feature">Support</span>',
-    desc: "Master the Inner Core API with our comprehensive documentation and join a vibrant community of developers and players.",
+    titlePrefix: formatMessage(messages.slide3TitlePrefix),
+    titleHighlight: formatMessage(messages.slide3TitleHighlight),
+    desc: formatMessage(messages.slide3Desc),
     img: ShowcaseScreenshot3,
     features: [
-      "Extensive API Documentation",
-      "Active Community Forums",
-      "Open-source examples & guides",
+      formatMessage(messages.slide3Feat1),
+      formatMessage(messages.slide3Feat2),
+      formatMessage(messages.slide3Feat3),
     ],
   },
-];
+]);
 
 const activeSlideIndex = computed(() => {
   if (scrollProgress.value < 0.25) return 0;
@@ -446,7 +456,7 @@ const activeSlideIndex = computed(() => {
 const getClipPath = (index) => {
   if (index === 0) return "none";
 
-  const step = 1 / (slides.length - 1);
+  const step = 1 / (slides.value.length - 1);
   const start = (index - 1) * step;
   const localProgress = Math.min(Math.max((scrollProgress.value - start) / step, 0), 1);
 
@@ -456,7 +466,7 @@ const getClipPath = (index) => {
 const getTransform = (index) => {
   if (index === 0) return `scale(1.1) translateY(${scrollProgress.value * 30}px)`;
 
-  const step = 1 / (slides.length - 1);
+  const step = 1 / (slides.value.length - 1);
   const start = (index - 1) * step;
   const localProgress = Math.min(Math.max((scrollProgress.value - start) / step, 0), 1);
 

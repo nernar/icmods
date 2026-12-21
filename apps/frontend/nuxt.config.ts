@@ -29,7 +29,7 @@ const favicons = {
  * Preferably only the locales that reach a certain threshold of complete
  * translations would be included in this array.
  */
-const enabledLocales: string[] = [];
+const enabledLocales: string[] = ["ru-RU"];
 
 /**
  * Overrides for the categories of the certain locales.
@@ -214,6 +214,26 @@ export default defineNuxtConfig({
       opts.locales ??= [];
 
       const isProduction = getDomain() === "https://inner-core.org";
+      const mergedLocalesDir = resolve(__dirname, "src/generated/locales");
+      await fs.mkdir(mergedLocalesDir, { recursive: true });
+
+      function extractMessages(raw: unknown): Record<string, string> {
+        if (!raw || typeof raw !== "object") return {};
+        const result: Record<string, string> = {};
+        for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+          if (typeof value === "string") {
+            result[key] = value;
+          } else if (value && typeof value === "object") {
+            const msg =
+              (value as { message?: unknown; defaultMessage?: unknown }).message ??
+              (value as { defaultMessage?: unknown }).defaultMessage;
+            if (typeof msg === "string") {
+              result[key] = msg;
+            }
+          }
+        }
+        return result;
+      }
 
       const resolveCompactNumberDataImport = await (async () => {
         const compactNumberLocales: string[] = [];
@@ -226,39 +246,48 @@ export default defineNuxtConfig({
           compactNumberLocales.push(tag);
         }
 
-        function resolveImport(tag: string) {
+        return function resolveImport(tag: string) {
           const matchedTag = matchLocale([tag], compactNumberLocales, "en-x-placeholder");
           return matchedTag === "en-x-placeholder"
             ? undefined
             : `@vintl/compact-number/locale-data/${matchedTag}`;
-        }
-
-        return resolveImport;
+        };
       })();
 
-      const resolveOmorphiaLocaleImport = await (async () => {
+      const resolveOmorphiaLocaleMessages = await (async () => {
         const omorphiaLocales: string[] = [];
-        const omorphiaLocaleSets = new Map<string, { files: { from: string }[] }>();
+        const omorphiaLocaleSets = new Map<string, Record<string, string>>();
+        const uiLocalesDir = resolve(__dirname, "../../packages/ui/src/locales");
 
-        for await (const localeDir of globIterate("node_modules/@icmods/ui/src/locales/*", {
-          posix: true,
-        })) {
-          const tag = basename(localeDir);
-          omorphiaLocales.push(tag);
-
-          const localeFiles: { from: string; format?: string }[] = [];
-
-          omorphiaLocaleSets.set(tag, { files: localeFiles });
-
-          for await (const localeFile of globIterate(`${localeDir}/*`, { posix: true })) {
-            localeFiles.push({
-              from: pathToFileURL(localeFile).toString(),
-              format: "default",
-            });
-          }
+        let entries: string[] = [];
+        try {
+          entries = await fs.readdir(uiLocalesDir);
+        } catch {
+          consola.warn(`[i18n] Could not read UI locales directory: ${uiLocalesDir}`);
         }
 
-        return function resolveLocaleImport(tag: string) {
+        for (const tag of entries) {
+          const localeDir = resolve(uiLocalesDir, tag);
+          const stat = await fs.stat(localeDir).catch(() => null);
+          if (!stat?.isDirectory()) continue;
+
+          omorphiaLocales.push(tag);
+          const messages: Record<string, string> = {};
+
+          for (const fileName of await fs.readdir(localeDir)) {
+            if (!fileName.endsWith(".json")) continue;
+            const localeFile = resolve(localeDir, fileName);
+            const fileStat = await fs.stat(localeFile).catch(() => null);
+            if (!fileStat?.isFile()) continue;
+
+            const raw = JSON.parse(await fs.readFile(localeFile, "utf8"));
+            Object.assign(messages, extractMessages(raw));
+          }
+
+          omorphiaLocaleSets.set(tag, messages);
+        }
+
+        return function resolveMessages(tag: string) {
           return omorphiaLocaleSets.get(matchLocale([tag], omorphiaLocales, "en-x-placeholder"));
         };
       })();
@@ -271,19 +300,21 @@ export default defineNuxtConfig({
           opts.locales.find((locale) => locale.tag === tag) ??
           opts.locales[opts.locales.push({ tag }) - 1]!;
 
-        const localeFiles = (locale.files ??= []);
+        const mergedMessages: Record<string, string> = {};
+        const uiMessages = resolveOmorphiaLocaleMessages(tag);
+        if (uiMessages != null) {
+          Object.assign(mergedMessages, uiMessages);
+        }
 
         for await (const localeFile of globIterate(`${localeDir}/*`, { posix: true })) {
           const fileName = basename(localeFile);
           if (fileName === "index.json") {
-            localeFiles.push({
-              from: `./${relative("./src", localeFile)}`,
-              format: "crowdin",
-            });
+            const raw = JSON.parse(await fs.readFile(localeFile, "utf8"));
+            Object.assign(mergedMessages, extractMessages(raw));
           } else if (fileName === "meta.json") {
-            const meta: Record<string, { message: string }> = await fs
-              .readFile(localeFile, "utf8")
-              .then((date) => JSON.parse(date));
+            const meta: Record<string, { message: string }> = JSON.parse(
+              await fs.readFile(localeFile, "utf8"),
+            );
             const localeMeta = (locale.meta ??= {});
             for (const key in meta) {
               const value = meta[key];
@@ -295,22 +326,35 @@ export default defineNuxtConfig({
           }
         }
 
+        const mergedFilePath = resolve(mergedLocalesDir, `${tag}.json`);
+        const crowdinMessages = Object.fromEntries(
+          Object.entries(mergedMessages).map(([id, message]) => [id, { message }]),
+        );
+        await fs.writeFile(mergedFilePath, JSON.stringify(crowdinMessages));
+
+        locale.files = [
+          {
+            from: `./generated/locales/${tag}.json`,
+            format: "crowdin",
+          },
+        ];
+
         const categoryOverride = localesCategoriesOverrides[tag];
         if (categoryOverride != null) {
           (locale.meta ??= {}).category = categoryOverride;
         }
 
-        const omorphiaLocaleData = resolveOmorphiaLocaleImport(tag);
-        if (omorphiaLocaleData != null) {
-          localeFiles.push(...omorphiaLocaleData.files);
-        }
-
         const cnDataImport = resolveCompactNumberDataImport(tag);
         if (cnDataImport != null) {
-          (locale.additionalImports ??= []).push({
-            from: cnDataImport,
-            resolve: false,
-          });
+          const additionalImports = (locale.additionalImports ??= []);
+          if (!additionalImports.some(
+            (item) => (typeof item === "string" ? item : item.from) === cnDataImport,
+          )) {
+            additionalImports.push({
+              from: cnDataImport,
+              resolve: false,
+            });
+          }
         }
       }
     },

@@ -1,4 +1,4 @@
-import { type Ref, type Component, computed, readonly, ref } from 'vue'
+import { type Ref, type Component, computed, ref } from 'vue'
 import { type LocationQueryRaw, type LocationQueryValue, useRoute } from 'vue-router'
 import { defineMessage, useVIntl } from '@vintl/vintl'
 import { formatCategory, formatCategoryHeader, sortByNameOrNumber } from '@icmods/utils'
@@ -95,15 +95,25 @@ export function useSearch(
   const query = ref('')
   const maxResults = ref(20)
 
-  const sortTypes: readonly SortType[] = readonly([
-    { display: 'Relevance', name: 'relevance' },
-    { display: 'Downloads', name: 'downloads' },
-    { display: 'Followers', name: 'follows' },
-    { display: 'Date published', name: 'newest' },
-    { display: 'Date updated', name: 'updated' },
+  const { formatMessage } = useVIntl()
+
+  const sortTypeMessages = {
+    relevance: defineMessage({ id: 'search.sort.relevance', defaultMessage: 'Relevance' }),
+    downloads: defineMessage({ id: 'search.sort.downloads', defaultMessage: 'Downloads' }),
+    follows: defineMessage({ id: 'search.sort.follows', defaultMessage: 'Followers' }),
+    newest: defineMessage({ id: 'search.sort.newest', defaultMessage: 'Date published' }),
+    updated: defineMessage({ id: 'search.sort.updated', defaultMessage: 'Date updated' }),
+  }
+
+  const sortTypes = computed<readonly SortType[]>(() => [
+    { display: formatMessage(sortTypeMessages.relevance), name: 'relevance' },
+    { display: formatMessage(sortTypeMessages.downloads), name: 'downloads' },
+    { display: formatMessage(sortTypeMessages.follows), name: 'follows' },
+    { display: formatMessage(sortTypeMessages.newest), name: 'newest' },
+    { display: formatMessage(sortTypeMessages.updated), name: 'updated' },
   ])
 
-  const currentSortType: Ref<SortType> = ref({ name: 'relevance', display: 'Relevance' })
+  const currentSortType: Ref<SortType> = ref({ ...sortTypes.value[0] })
 
   const route = useRoute()
   const currentPage = ref(1)
@@ -112,7 +122,23 @@ export function useSearch(
   const toggledGroups = ref<string[]>([])
   const overriddenProvidedFilterTypes = ref<string[]>([])
 
-  const { formatMessage } = useVIntl()
+  function getLocalizedCategoryHeader(header: string) {
+    return formatMessage(
+      defineMessage({
+        id: `search.category_header.${header?.toLowerCase() ?? 'categories'}`,
+        defaultMessage: formatCategoryHeader(header),
+      }),
+    )
+  }
+
+  function getLocalizedCategory(name: string) {
+    return formatMessage(
+      defineMessage({
+        id: `search.category.${name}`,
+        defaultMessage: formatCategory(name),
+      }),
+    )
+  }
 
   const filters = computed(() => {
     const categoryFilters: Record<string, FilterType> = {}
@@ -121,7 +147,7 @@ export function useSearch(
       if (!categoryFilters[filterTypeId]) {
         categoryFilters[filterTypeId] = {
           id: filterTypeId,
-          formatted_name: formatCategoryHeader(category.header),
+          formatted_name: getLocalizedCategoryHeader(category.header),
           supported_project_types:
             category.project_type === 'mod' ? ['mod'] : [category.project_type],
           display: 'all',
@@ -133,7 +159,7 @@ export function useSearch(
       }
       categoryFilters[filterTypeId].options.push({
         id: category.name,
-        formatted_name: formatCategory(category.name),
+        formatted_name: getLocalizedCategory(category.name),
         icon: category.icon,
         value: `categories:${category.name}`,
         method: category.header === 'resolutions' ? 'or' : 'and',
@@ -489,7 +515,7 @@ export function useSearch(
       }
     })
     loadQueryParam(['s'], (sort) => {
-      currentSortType.value = sortTypes.find((sortType) => sortType.name === sort) ?? sortTypes[0]
+      currentSortType.value = sortTypes.value.find((sortType) => sortType.name === sort) ?? sortTypes.value[0]
       readParams.add('s')
     })
     loadQueryParam(['m'], (count) => {

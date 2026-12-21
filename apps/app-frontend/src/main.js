@@ -6,19 +6,25 @@ import FloatingVue from 'floating-vue'
 import 'floating-vue/dist/style.css'
 import { createPlugin } from '@vintl/vintl/plugin'
 import * as Sentry from '@sentry/vue'
+import {
+  AVAILABLE_LOCALES,
+  getMessagesForLocale,
+  getSavedLocalePref,
+  resolveLocaleTag,
+} from '@/helpers/locale'
+
+const initialLocaleTag = resolveLocaleTag(getSavedLocalePref())
 
 const VIntlPlugin = createPlugin({
   controllerOpts: {
     defaultLocale: 'en-US',
-    locale: 'en-US',
-    locales: [
-      {
-        tag: 'en-US',
-        meta: {
-          displayName: 'American English',
-        },
+    locale: initialLocaleTag,
+    locales: AVAILABLE_LOCALES.map(({ tag, meta }) => ({ tag, meta })),
+    listen: {
+      localeload(event) {
+        event.addMessages(getMessagesForLocale(event.locale.tag))
       },
-    ],
+    },
   },
   globalMixin: true,
   injectInto: [],
@@ -26,7 +32,7 @@ const VIntlPlugin = createPlugin({
 
 const pinia = createPinia()
 
-let app = createApp(App)
+const app = createApp(App)
 
 Sentry.init({
   app,
@@ -48,5 +54,10 @@ app.use(FloatingVue, {
   },
 })
 app.use(VIntlPlugin)
+
+const controller = VIntlPlugin.getOrCreateController()
+controller.addMessages('en-US', getMessagesForLocale('en-US'))
+controller.addMessages('ru-RU', getMessagesForLocale('ru-RU'))
+document.documentElement.lang = initialLocaleTag.split('-')[0]
 
 app.mount('#app')

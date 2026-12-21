@@ -7,7 +7,7 @@
           {{ auth.user.username }}
         </h1>
         <NuxtLink class="goto-link" :to="`/user/${auth.user.username}`">
-          Visit your profile
+          {{ formatMessage(messages.visitProfile) }}
           <ChevronRightIcon class="featured-header-chevron" aria-hidden="true" />
         </NuxtLink>
       </div>
@@ -15,13 +15,13 @@
     <div class="dashboard-notifications">
       <section class="universal-card">
         <div class="header__row">
-          <h2 class="header__title text-2xl">Notifications</h2>
+          <h2 class="header__title text-2xl">{{ formatMessage(messages.notificationsTitle) }}</h2>
           <nuxt-link
             v-if="notifications.length > 0"
             class="goto-link"
             to="/dashboard/notifications"
           >
-            See all <ChevronRightIcon />
+            {{ formatMessage(messages.seeAll) }} <ChevronRightIcon />
           </nuxt-link>
         </div>
         <template v-if="notifications.length > 0">
@@ -41,14 +41,14 @@
             class="goto-link view-more-notifs mt-4"
             to="/dashboard/notifications"
           >
-            View {{ extraNotifs }} more notification{{ extraNotifs === 1 ? "" : "s" }}
+            {{ formatMessage(messages.viewMoreNotifications, { count: extraNotifs }) }}
             <ChevronRightIcon />
           </nuxt-link>
         </template>
         <div v-else class="universal-body">
-          <p>You have no unread notifications.</p>
+          <p>{{ formatMessage(messages.noUnreadNotifications) }}</p>
           <nuxt-link class="iconified-button !mt-4" to="/dashboard/notifications/history">
-            <HistoryIcon /> View notification history
+            <HistoryIcon /> {{ formatMessage(messages.viewNotificationHistory) }}
           </nuxt-link>
         </div>
       </section>
@@ -56,18 +56,14 @@
 
     <div class="dashboard-analytics">
       <section class="universal-card">
-        <h2>Analytics</h2>
+        <h2>{{ formatMessage(messages.analyticsTitle) }}</h2>
         <div class="grid-display">
           <div class="grid-display__item">
-            <div class="label">Total downloads</div>
+            <div class="label">{{ formatMessage(messages.totalDownloads) }}</div>
             <div class="value">
               {{ $formatNumber(projects.reduce((agg, x) => agg + x.downloads, 0)) }}
             </div>
-            <span
-              >from
-              {{ downloadsProjectCount }}
-              project{{ downloadsProjectCount === 1 ? "" : "s" }}</span
-            >
+            <span>{{ formatMessage(messages.fromProjects, { count: downloadsProjectCount }) }}</span>
             <!--          <NuxtLink class="goto-link" to="/dashboard/analytics"-->
             <!--            >View breakdown-->
             <!--            <ChevronRightIcon-->
@@ -76,17 +72,11 @@
             <!--          /></NuxtLink>-->
           </div>
           <div class="grid-display__item">
-            <div class="label">Total followers</div>
+            <div class="label">{{ formatMessage(messages.totalFollowers) }}</div>
             <div class="value">
               {{ $formatNumber(projects.reduce((agg, x) => agg + x.followers, 0)) }}
             </div>
-            <span>
-              <span
-                >from {{ followersProjectCount }} project{{
-                  followersProjectCount === 1 ? "" : "s"
-                }}</span
-              ></span
-            >
+            <span>{{ formatMessage(messages.fromProjects, { count: followersProjectCount }) }}</span>
           </div>
         </div>
       </section>
@@ -94,14 +84,64 @@
   </div>
 </template>
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import ChevronRightIcon from "~/assets/images/utils/chevron-right.svg?component";
 import HistoryIcon from "~/assets/images/utils/history.svg?component";
 import Avatar from "~/components/ui/Avatar.vue";
 import NotificationItem from "~/components/ui/NotificationItem.vue";
 import { fetchExtraNotificationData, groupNotifications } from "~/helpers/notifications.js";
 
+const { formatMessage } = useVIntl();
+
+const messages = defineMessages({
+  pageTitle: {
+    id: "dashboard.index.title",
+    defaultMessage: "Dashboard — Inner Core Mods",
+  },
+  visitProfile: {
+    id: "dashboard.index.visit-profile",
+    defaultMessage: "Visit your profile",
+  },
+  notificationsTitle: {
+    id: "dashboard.index.notifications.title",
+    defaultMessage: "Notifications",
+  },
+  seeAll: {
+    id: "dashboard.index.notifications.see-all",
+    defaultMessage: "See all",
+  },
+  viewMoreNotifications: {
+    id: "dashboard.index.notifications.view-more",
+    defaultMessage: "View {count, plural, one {# more notification} other {# more notifications}}",
+  },
+  noUnreadNotifications: {
+    id: "dashboard.index.notifications.empty",
+    defaultMessage: "You have no unread notifications.",
+  },
+  viewNotificationHistory: {
+    id: "dashboard.index.notifications.view-history",
+    defaultMessage: "View notification history",
+  },
+  analyticsTitle: {
+    id: "dashboard.index.analytics.title",
+    defaultMessage: "Analytics",
+  },
+  totalDownloads: {
+    id: "dashboard.index.analytics.total-downloads",
+    defaultMessage: "Total downloads",
+  },
+  totalFollowers: {
+    id: "dashboard.index.analytics.total-followers",
+    defaultMessage: "Total followers",
+  },
+  fromProjects: {
+    id: "dashboard.index.analytics.from-projects",
+    defaultMessage: "from {count, plural, one {# project} other {# projects}}",
+  },
+});
+
 useHead({
-  title: "Dashboard — Inner Core Mods",
+  title: () => formatMessage(messages.pageTitle),
 });
 
 const auth = await useAuth();

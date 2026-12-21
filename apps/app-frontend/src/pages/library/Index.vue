@@ -2,6 +2,7 @@
 import { onUnmounted, ref, shallowRef } from 'vue'
 import { list } from '@/helpers/profile.js'
 import { useRoute } from 'vue-router'
+import { defineMessages, useVIntl } from '@vintl/vintl'
 import { useBreadcrumbs } from '@/store/breadcrumbs.js'
 import { profile_listener } from '@/helpers/events.js'
 import { handleError } from '@/store/notifications.js'
@@ -14,10 +15,58 @@ import InstanceCreationModal from '@/components/ui/InstanceCreationModal.vue'
 import MascotMessage from '@/components/ui/MascotMessage.vue'
 import NavTabs from '@/components/ui/NavTabs.vue'
 
+const { formatMessage } = useVIntl()
+const messages = defineMessages({
+  modpacks: {
+    id: 'app.nav.modpacks',
+    defaultMessage: 'Modpacks',
+  },
+  installed: {
+    id: 'library.tab.installed',
+    defaultMessage: 'Installed',
+  },
+  downloaded: {
+    id: 'library.tab.downloaded',
+    defaultMessage: 'Downloaded',
+  },
+  custom: {
+    id: 'library.tab.custom',
+    defaultMessage: 'Custom',
+  },
+  discovery: {
+    id: 'library.tab.discovery',
+    defaultMessage: 'Discovery',
+  },
+  shared: {
+    id: 'library.tab.shared',
+    defaultMessage: 'Shared with me',
+  },
+  saved: {
+    id: 'library.tab.saved',
+    defaultMessage: 'Saved',
+  },
+  create: {
+    id: 'library.create',
+    defaultMessage: 'Create',
+  },
+  addFromFile: {
+    id: 'library.add-from-file',
+    defaultMessage: 'Add from file',
+  },
+  empty: {
+    id: 'library.empty',
+    defaultMessage: 'No modpacks found',
+  },
+  createNew: {
+    id: 'library.create-new',
+    defaultMessage: 'Create new modpack',
+  },
+})
+
 const route = useRoute()
 const breadcrumbs = useBreadcrumbs()
 
-breadcrumbs.setRootContext({ name: 'Modpacks', link: '/library' })
+breadcrumbs.setRootContext({ name: formatMessage(messages.modpacks), link: '/library' })
 
 const instances = shallowRef([])
 const loadingInstances = ref(true)
@@ -66,24 +115,24 @@ onUnmounted(() => {
 
 <template>
   <div class="p-6 flex flex-col gap-3">
-    <h1 class="m-0 text-2xl hidden">Modpacks</h1>
+    <h1 class="m-0 text-2xl hidden">{{ formatMessage(messages.modpacks) }}</h1>
     <div class="flex items-center justify-between flex-wrap gap-3">
       <NavTabs
         :links="[
-          { label: 'Installed', href: '/library' },
-          { label: 'Downloaded', href: '/library/downloaded' },
-          { label: 'Custom', href: '/library/custom' },
+          { label: formatMessage(messages.installed), href: '/library' },
+          { label: formatMessage(messages.downloaded), href: '/library/downloaded' },
+          { label: formatMessage(messages.custom), href: '/library/custom' },
           // { label: 'Archived', href: '/library/archived' },
-          { label: 'Discovery', href: '/library/discovery' },
-          { label: 'Shared with me', href: '/library/shared', shown: false },
-          { label: 'Saved', href: '/library/saved', shown: false },
+          { label: formatMessage(messages.discovery), href: '/library/discovery' },
+          { label: formatMessage(messages.shared), href: '/library/shared', shown: false },
+          { label: formatMessage(messages.saved), href: '/library/saved', shown: false },
         ]"
       />
       <div class="joined-buttons ml-auto">
         <ButtonStyled>
           <button @click="$refs.installationModal.show()">
             <PlusIcon />
-            Create
+            {{ formatMessage(messages.create) }}
           </button>
         </ButtonStyled>
         <ButtonStyled>
@@ -99,7 +148,7 @@ onUnmounted(() => {
             <DropdownIcon />
             <template #from_file>
               <FolderOpenIcon />
-              <span class="no-wrap"> Add from file </span>
+              <span class="no-wrap"> {{ formatMessage(messages.addFromFile) }} </span>
             </template>
           </OverflowMenu>
         </ButtonStyled>
@@ -120,10 +169,10 @@ onUnmounted(() => {
         <RouterView :instances="instances" />
       </Suspense>
     </template>
-    <MascotMessage v-else mood="clueless" message="No modpacks found">
+    <MascotMessage v-else mood="clueless" :message="formatMessage(messages.empty)">
       <Button color="primary" @click="$refs.installationModal.show()">
         <PlusIcon />
-        Create new modpack
+        {{ formatMessage(messages.createNew) }}
       </Button>
     </MascotMessage>
 

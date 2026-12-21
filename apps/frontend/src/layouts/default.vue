@@ -55,7 +55,7 @@
         {{ formatMessage(stagingBannerMessages.description) }}
       </div>
       <div class="site-banner__actions">
-        <Button transparent icon-only :action="hideStagingBanner" aria-label="Close banner"
+        <Button transparent icon-only :action="hideStagingBanner" :aria-label="formatMessage(layoutMessages.closeBanner)"
           ><XIcon aria-hidden="true"
         /></Button>
       </div>
@@ -64,7 +64,7 @@
       class="experimental-styles-within desktop-only relative z-[5] mx-auto grid max-w-[1280px] grid-cols-[1fr_auto] items-center gap-2 px-6 py-4 lg:grid-cols-[auto_1fr_auto]"
     >
       <div>
-        <NuxtLink to="/" aria-label="Inner Core Mods home page">
+        <NuxtLink to="/" :aria-label="formatMessage(layoutMessages.homePageAria)">
           <BrandTextLogo aria-hidden="true" class="h-7 w-auto text-contrast" />
         </NuxtLink>
       </div>
@@ -78,7 +78,7 @@
             route.name === 'search-mods' ? 'main-nav-primary' : 'main-nav-secondary'
           "
         >
-          <nuxt-link to="/mods"> <BoxIcon aria-hidden="true" /> Mods </nuxt-link>
+          <nuxt-link to="/mods"> <BoxIcon aria-hidden="true" /> {{ formatMessage(layoutMessages.navMods) }} </nuxt-link>
         </ButtonStyled>
         <ButtonStyled
           type="transparent"
@@ -87,7 +87,7 @@
             route.name === 'search-modpacks' ? 'main-nav-primary' : 'main-nav-secondary'
           "
         >
-          <nuxt-link to="/modpacks"> <PackageOpenIcon aria-hidden="true" /> Modpacks </nuxt-link>
+          <nuxt-link to="/modpacks"> <PackageOpenIcon aria-hidden="true" /> {{ formatMessage(layoutMessages.navModpacks) }} </nuxt-link>
         </ButtonStyled>
         <ButtonStyled
           type="transparent"
@@ -109,7 +109,7 @@
             href="https://gitlab.com/zhekasmirnov/horizon-cloud-config/-/raw/master/horizon/app-x64-release.apk?inline=false"
           >
             <DownloadIcon aria-hidden="true" />
-            <span class="hidden md:contents">Get Horizon</span>
+            <span class="hidden md:contents">{{ formatMessage(messages.getHorizon) }}</span>
             <span class="contents md:hidden">Horizon</span>
           </a>
         </ButtonStyled>
@@ -122,7 +122,7 @@
             position="bottom"
             direction="left"
             :dropdown-id="createPopoutId"
-            aria-label="Create new..."
+            :aria-label="formatMessage(layoutMessages.createNewAria)"
             :options="[
               {
                 id: 'new-project',
@@ -141,13 +141,13 @@
           >
             <PlusIcon aria-hidden="true" />
             <DropdownIcon aria-hidden="true" class="h-5 w-5 text-secondary" />
-            <template #new-project> <BoxIcon aria-hidden="true" /> New project </template>
+            <template #new-project> <BoxIcon aria-hidden="true" /> {{ formatMessage(layoutMessages.newProject) }} </template>
             <!-- <template #import-project> <BoxImportIcon /> Import project </template>-->
             <template #new-collection>
-              <CollectionIcon aria-hidden="true" /> New collection
+              <CollectionIcon aria-hidden="true" /> {{ formatMessage(layoutMessages.newCollection) }}
             </template>
             <template #new-organization>
-              <OrganizationIcon aria-hidden="true" /> New organization
+              <OrganizationIcon aria-hidden="true" /> {{ formatMessage(layoutMessages.newOrganization) }}
             </template>
           </OverflowMenu>
         </ButtonStyled>
@@ -159,24 +159,24 @@
         >
           <Avatar :src="auth.user.avatar_url" aria-hidden="true" circle />
           <DropdownIcon class="h-5 w-5 text-secondary" />
-          <template #profile> <UserIcon aria-hidden="true" /> Profile </template>
-          <template #notifications> <BellIcon aria-hidden="true" /> Notifications </template>
-          <template #saved> <BookmarkIcon aria-hidden="true" /> Saved projects </template>
-          <template #settings> <SettingsIcon aria-hidden="true" /> Settings </template>
-          <template #flags> <ReportIcon aria-hidden="true" /> Feature flags </template>
-          <template #projects> <BoxIcon aria-hidden="true" /> Projects </template>
+          <template #profile> <UserIcon aria-hidden="true" /> {{ formatMessage(layoutMessages.menuProfile) }} </template>
+          <template #notifications> <BellIcon aria-hidden="true" /> {{ formatMessage(commonMessages.notificationsLabel) }} </template>
+          <template #saved> <BookmarkIcon aria-hidden="true" /> {{ formatMessage(layoutMessages.menuSavedProjects) }} </template>
+          <template #settings> <SettingsIcon aria-hidden="true" /> {{ formatMessage(commonMessages.settingsLabel) }} </template>
+          <template #flags> <ReportIcon aria-hidden="true" /> {{ formatMessage(layoutMessages.menuFeatureFlags) }} </template>
+          <template #projects> <BoxIcon aria-hidden="true" /> {{ formatMessage(layoutMessages.menuProjects) }} </template>
           <template #organizations>
-            <OrganizationIcon aria-hidden="true" /> Organizations
+            <OrganizationIcon aria-hidden="true" /> {{ formatMessage(layoutMessages.menuOrganizations) }}
           </template>
-          <template #revenue> <CurrencyIcon aria-hidden="true" /> Revenue </template>
-          <template #analytics> <ChartIcon aria-hidden="true" /> Analytics </template>
-          <template #moderation> <ModerationIcon aria-hidden="true" /> Moderation </template>
-          <template #sign-out> <LogOutIcon aria-hidden="true" /> Sign out </template>
+          <template #revenue> <CurrencyIcon aria-hidden="true" /> {{ formatMessage(layoutMessages.menuRevenue) }} </template>
+          <template #analytics> <ChartIcon aria-hidden="true" /> {{ formatMessage(layoutMessages.menuAnalytics) }} </template>
+          <template #moderation> <ModerationIcon aria-hidden="true" /> {{ formatMessage(commonMessages.moderationLabel) }} </template>
+          <template #sign-out> <LogOutIcon aria-hidden="true" /> {{ formatMessage(commonMessages.signOutButton) }} </template>
         </OverflowMenu>
         <ButtonStyled v-else color="brand">
           <nuxt-link to="/auth/sign-in">
             <LogInIcon aria-hidden="true" />
-            Sign in
+            {{ formatMessage(commonMessages.signInButton) }}
           </nuxt-link>
         </ButtonStyled>
       </div>
@@ -251,7 +251,7 @@
             </NuxtLink>
             <NuxtLink v-if="flags.developerMode" class="iconified-button" to="/flags">
               <ReportIcon aria-hidden="true" />
-              Feature flags
+              {{ formatMessage(layoutMessages.menuFeatureFlags) }}
             </NuxtLink>
           </template>
           <NuxtLink class="iconified-button" to="/settings">
@@ -272,7 +272,7 @@
           to="/"
           class="tab button-animation"
           :title="formatMessage(navMenuMessages.home)"
-          aria-label="Home"
+          :aria-label="formatMessage(navMenuMessages.home)"
         >
           <HomeIcon aria-hidden="true" />
         </NuxtLink>
@@ -280,7 +280,7 @@
           class="tab button-animation"
           :class="{ 'router-link-exact-active': isBrowseMenuOpen }"
           :title="formatMessage(navMenuMessages.search)"
-          aria-label="Search"
+          :aria-label="formatMessage(navMenuMessages.search)"
           @click="toggleBrowseMenu()"
         >
           <template v-if="auth.user">
@@ -295,7 +295,7 @@
           <NuxtLink
             to="/dashboard/notifications"
             class="tab button-animation"
-            aria-label="Notifications"
+            :aria-label="formatMessage(commonMessages.notificationsLabel)"
             :class="{
               'no-active': isMobileMenuOpen || isBrowseMenuOpen,
             }"
@@ -312,7 +312,7 @@
           <NuxtLink
             to="/dashboard"
             class="tab button-animation"
-            aria-label="Dashboard"
+            :aria-label="formatMessage(commonMessages.dashboardLabel)"
             :title="formatMessage(commonMessages.dashboardLabel)"
           >
             <ChartIcon aria-hidden="true" />
@@ -321,7 +321,7 @@
         <button
           class="tab button-animation"
           :title="formatMessage(messages.toggleMenu)"
-          :aria-label="isMobileMenuOpen ? 'Close menu' : 'Open menu'"
+          :aria-label="formatMessage(isMobileMenuOpen ? layoutMessages.closeMenuAria : layoutMessages.openMenuAria)"
           @click="toggleMobileMenu()"
         >
           <template v-if="!auth.user">
@@ -348,7 +348,7 @@
       <slot id="main" />
     </main>
     <footer>
-      <div class="logo-info" role="region" aria-label="Inner Core Mods information">
+      <div class="logo-info" role="region" :aria-label="formatMessage(layoutMessages.footerInfoAria)">
         <BrandTextLogo
           aria-hidden="true"
           class="text-logo button-base mx-auto mb-4 lg:mx-0"
@@ -399,13 +399,13 @@
         </p>
         <p>© 2026 Horizon Team</p>
       </div>
-      <div class="links links-1" role="region" aria-label="Legal">
+      <div class="links links-1" role="region" :aria-label="formatMessage(footerMessages.companyTitle)">
         <h4 aria-hidden="true">{{ formatMessage(footerMessages.companyTitle) }}</h4>
         <nuxt-link to="/legal/terms"> {{ formatMessage(footerMessages.terms) }}</nuxt-link>
         <nuxt-link to="/legal/privacy"> {{ formatMessage(footerMessages.privacy) }}</nuxt-link>
         <nuxt-link to="/legal/rules"> {{ formatMessage(footerMessages.rules) }}</nuxt-link>
       </div>
-      <div class="links links-2" role="region" aria-label="Resources">
+      <div class="links links-2" role="region" :aria-label="formatMessage(footerMessages.resourcesTitle)">
         <h4 aria-hidden="true">{{ formatMessage(footerMessages.resourcesTitle) }}</h4>
         <a :target="$external()" href="https://vk.me/core_engine">
           {{ formatMessage(footerMessages.support) }}
@@ -414,7 +414,7 @@
           {{ formatMessage(footerMessages.docs) }}
         </a>
       </div>
-      <div class="links links-3" role="region" aria-label="Interact">
+      <div class="links links-3" role="region" :aria-label="formatMessage(footerMessages.interactTitle)">
         <h4 aria-hidden="true">{{ formatMessage(footerMessages.interactTitle) }}</h4>
         <a rel="noopener" :target="$external()" href="https://discord.gg/UbmjP8zeFz"> Discord </a>
         <a rel="noopener" :target="$external()" href="https://vk.com/core_engine"> VK </a>
@@ -556,6 +556,31 @@ const navMenuMessages = defineMessages({
     id: "layout.nav.search",
     defaultMessage: "Search",
   },
+});
+
+const layoutMessages = defineMessages({
+  closeBanner: { id: "layout.banner.close", defaultMessage: "Close banner" },
+  homePageAria: { id: "layout.nav.home-page.aria", defaultMessage: "Inner Core Mods home page" },
+  navMods: { id: "layout.nav.mods", defaultMessage: "Mods" },
+  navModpacks: { id: "layout.nav.modpacks", defaultMessage: "Modpacks" },
+  createNewAria: { id: "layout.menu.create-new.aria", defaultMessage: "Create new..." },
+  newProject: { id: "layout.menu.new-project", defaultMessage: "New project" },
+  newCollection: { id: "layout.menu.new-collection", defaultMessage: "New collection" },
+  newOrganization: { id: "layout.menu.new-organization", defaultMessage: "New organization" },
+  menuProfile: { id: "layout.menu.profile", defaultMessage: "Profile" },
+  menuSavedProjects: { id: "layout.menu.saved-projects", defaultMessage: "Saved projects" },
+  menuFeatureFlags: { id: "layout.menu.feature-flags", defaultMessage: "Feature flags" },
+  menuProjects: { id: "layout.menu.projects", defaultMessage: "Projects" },
+  menuOrganizations: { id: "layout.menu.organizations", defaultMessage: "Organizations" },
+  menuRevenue: { id: "layout.menu.revenue", defaultMessage: "Revenue" },
+  menuAnalytics: { id: "layout.menu.analytics", defaultMessage: "Analytics" },
+  openMenuAria: { id: "layout.menu.open.aria", defaultMessage: "Open menu" },
+  closeMenuAria: { id: "layout.menu.close.aria", defaultMessage: "Close menu" },
+  footerInfoAria: { id: "layout.footer.info.aria", defaultMessage: "Inner Core Mods information" },
+  devModeActivatedTitle: { id: "layout.dev-mode.activated.title", defaultMessage: "Developer mode activated" },
+  devModeActivatedText: { id: "layout.dev-mode.activated.text", defaultMessage: "Developer mode has been enabled" },
+  devModeDeactivatedTitle: { id: "layout.dev-mode.deactivated.title", defaultMessage: "Developer mode deactivated" },
+  devModeDeactivatedText: { id: "layout.dev-mode.deactivated.text", defaultMessage: "Developer mode has been disabled" },
 });
 
 const messages = defineMessages({
@@ -805,15 +830,15 @@ function developerModeIncrement() {
     if (flags.value.developerMode) {
       app.$notify({
         group: "main",
-        title: "Developer mode activated",
-        text: "Developer mode has been enabled",
+        title: formatMessage(layoutMessages.devModeActivatedTitle),
+        text: formatMessage(layoutMessages.devModeActivatedText),
         type: "success",
       });
     } else {
       app.$notify({
         group: "main",
-        title: "Developer mode deactivated",
-        text: "Developer mode has been disabled",
+        title: formatMessage(layoutMessages.devModeDeactivatedTitle),
+        text: formatMessage(layoutMessages.devModeDeactivatedText),
         type: "success",
       });
     }

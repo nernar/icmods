@@ -177,9 +177,10 @@
             />
             {{ $formatVersion(notif.extra_data.version.game_versions) }}
             <span
-              v-tooltip="
-                $dayjs(notif.extra_data.version.date_published).format('MMMM D, YYYY [at] h:mm A')
-              "
+              v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
+                date: new Date(notif.extra_data.version.date_published),
+                time: new Date(notif.extra_data.version.date_published),
+              })"
               class="date"
             >
               {{ fromNow(notif.extra_data.version.date_published) }}
@@ -194,7 +195,10 @@
     <span class="notification__date">
       <span v-if="notification.read" class="read-badge inline-flex"> <ReadIcon /> Read </span>
       <span
-        v-tooltip="$dayjs(notification.created).format('MMMM D, YYYY [at] h:mm A')"
+        v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
+          date: new Date(notification.created),
+          time: new Date(notification.created),
+        })"
         class="inline-flex"
       >
         <CalendarIcon class="mr-1" /> Received {{ fromNow(notification.created) }}
@@ -311,6 +315,7 @@
 </template>
 
 <script setup>
+import { commonMessages } from "@icmods/ui";
 import { renderString } from "@icmods/utils";
 import InvitationIcon from "~/assets/images/utils/user-plus.svg?component";
 import ModerationIcon from "~/assets/images/sidebar/admin.svg?component";

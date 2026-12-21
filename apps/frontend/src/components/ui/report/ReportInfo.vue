@@ -79,7 +79,10 @@
         <span>{{ report.reporterUser.username }}</span>
       </nuxt-link>
       <span>&nbsp;</span>
-      <span v-tooltip="$dayjs(report.created).format('MMMM D, YYYY [at] h:mm A')">{{
+      <span v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
+          date: new Date(report.created),
+          time: new Date(report.created),
+        })">{{
         fromNow(report.created)
       }}</span>
       <CopyCode v-if="flags.developerMode" :text="report.id" class="report-id" />
@@ -88,6 +91,7 @@
 </template>
 
 <script setup>
+import { commonMessages } from "@icmods/ui";
 import { renderHighlightedString } from "~/helpers/highlight.js";
 import Avatar from "~/components/ui/Avatar.vue";
 import Badge from "~/components/ui/Badge.vue";

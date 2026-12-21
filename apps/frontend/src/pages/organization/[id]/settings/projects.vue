@@ -1,18 +1,14 @@
 <template>
   <div class="normal-page__content">
-    <Modal ref="editLinksModal" header="Edit links">
+    <Modal ref="editLinksModal" :header="formatMessage(messages.editLinks)">
       <div class="universal-modal links-modal">
-        <p>
-          Any links you specify below will be overwritten on each of the selected projects. Any you
-          leave blank will be ignored. You can clear a link from all selected projects using the
-          trash can button.
-        </p>
+        <p>{{ formatMessage(messages.editLinksDescription) }}</p>
         <section class="links">
           <label
             for="issue-tracker-input"
-            title="A place for users to report bugs, issues, and concerns about your project."
+            :title="formatMessage(messages.issueTrackerTitle)"
           >
-            <span class="label__title">Issue tracker</span>
+            <span class="label__title">{{ formatMessage(messages.issueTracker) }}</span>
           </label>
           <div class="input-group shrink-first">
             <input
@@ -21,13 +17,15 @@
               :disabled="editLinks.issues.clear"
               type="url"
               :placeholder="
-                editLinks.issues.clear ? 'Existing link will be cleared' : 'Enter a valid URL'
+                editLinks.issues.clear
+                  ? formatMessage(messages.placeholderClearLink)
+                  : formatMessage(messages.placeholderValidUrl)
               "
               maxlength="2048"
             />
             <Button
-              v-tooltip="'Clear link'"
-              aria-label="Clear link"
+              v-tooltip="formatMessage(messages.clearLink)"
+              :aria-label="formatMessage(messages.clearLink)"
               class="square-button label-button"
               :data-active="editLinks.issues.clear"
               icon-only
@@ -38,9 +36,9 @@
           </div>
           <label
             for="source-code-input"
-            title="A page/repository containing the source code for your project"
+            :title="formatMessage(messages.sourceCodeTitle)"
           >
-            <span class="label__title">Source code</span>
+            <span class="label__title">{{ formatMessage(messages.sourceCode) }}</span>
           </label>
           <div class="input-group shrink-first">
             <input
@@ -50,12 +48,14 @@
               type="url"
               maxlength="2048"
               :placeholder="
-                editLinks.source.clear ? 'Existing link will be cleared' : 'Enter a valid URL'
+                editLinks.source.clear
+                  ? formatMessage(messages.placeholderClearLink)
+                  : formatMessage(messages.placeholderValidUrl)
               "
             />
             <Button
-              v-tooltip="'Clear link'"
-              aria-label="Clear link"
+              v-tooltip="formatMessage(messages.clearLink)"
+              :aria-label="formatMessage(messages.clearLink)"
               :data-active="editLinks.source.clear"
               icon-only
               @click="editLinks.source.clear = !editLinks.source.clear"
@@ -65,9 +65,9 @@
           </div>
           <label
             for="wiki-page-input"
-            title="A page containing information, documentation, and help for the project."
+            :title="formatMessage(messages.wikiPageTitle)"
           >
-            <span class="label__title">Wiki page</span>
+            <span class="label__title">{{ formatMessage(messages.wikiPage) }}</span>
           </label>
           <div class="input-group shrink-first">
             <input
@@ -77,12 +77,14 @@
               type="url"
               maxlength="2048"
               :placeholder="
-                editLinks.wiki.clear ? 'Existing link will be cleared' : 'Enter a valid URL'
+                editLinks.wiki.clear
+                  ? formatMessage(messages.placeholderClearLink)
+                  : formatMessage(messages.placeholderValidUrl)
               "
             />
             <Button
-              v-tooltip="'Clear link'"
-              aria-label="Clear link"
+              v-tooltip="formatMessage(messages.clearLink)"
+              :aria-label="formatMessage(messages.clearLink)"
               :data-active="editLinks.wiki.clear"
               icon-only
               @click="editLinks.wiki.clear = !editLinks.wiki.clear"
@@ -90,8 +92,11 @@
               <TrashIcon />
             </Button>
           </div>
-          <label for="discord-invite-input" title="An invitation link to your Discord server.">
-            <span class="label__title">Discord invite</span>
+          <label
+            for="discord-invite-input"
+            :title="formatMessage(messages.discordInviteTitle)"
+          >
+            <span class="label__title">{{ formatMessage(messages.discordInvite) }}</span>
           </label>
           <div class="input-group shrink-first">
             <input
@@ -102,13 +107,13 @@
               maxlength="2048"
               :placeholder="
                 editLinks.discord.clear
-                  ? 'Existing link will be cleared'
-                  : 'Enter a valid Discord invite URL'
+                  ? formatMessage(messages.placeholderClearLink)
+                  : formatMessage(messages.placeholderValidDiscordUrl)
               "
             />
             <Button
-              v-tooltip="'Clear link'"
-              aria-label="Clear link"
+              v-tooltip="formatMessage(messages.clearLink)"
+              :aria-label="formatMessage(messages.clearLink)"
               :data-active="editLinks.discord.clear"
               icon-only
               @click="editLinks.discord.clear = !editLinks.discord.clear"
@@ -117,12 +122,7 @@
             </Button>
           </div>
         </section>
-        <p>
-          Changes will be applied to
-          <strong>{{ selectedProjects.length }}</strong> project{{
-            selectedProjects.length > 1 ? "s" : ""
-          }}.
-        </p>
+        <p>{{ formatMessage(messages.changesAppliedTo, { count: selectedProjects.length }) }}</p>
         <ul>
           <li
             v-for="project in selectedProjects.slice(
@@ -134,32 +134,32 @@
             {{ project.name }}
           </li>
           <li v-if="!editLinks.showAffected && selectedProjects.length > 3">
-            <strong>and {{ selectedProjects.length - 3 }} more...</strong>
+            <strong>{{ formatMessage(messages.andMore, { count: selectedProjects.length - 3 }) }}</strong>
           </li>
         </ul>
         <Checkbox
           v-if="selectedProjects.length > 3"
           v-model="editLinks.showAffected"
-          :label="editLinks.showAffected ? 'Less' : 'More'"
-          description="Show all loaders"
+          :label="editLinks.showAffected ? formatMessage(messages.less) : formatMessage(messages.more)"
+          :description="formatMessage(messages.showAllLoaders)"
           :border="false"
           :collapsing-toggle-style="true"
         />
         <div class="push-right input-group">
           <Button @click="$refs.editLinksModal.hide()">
             <XIcon />
-            Cancel
+            {{ formatMessage(messages.cancel) }}
           </Button>
           <Button color="primary" @click="onBulkEditLinks">
             <SaveIcon />
-            Save changes
+            {{ formatMessage(messages.saveChanges) }}
           </Button>
         </div>
       </div>
     </Modal>
     <ModalCreation ref="modal_creation" :organization-id="organization.id" />
     <div class="universal-card">
-      <h2>Projects</h2>
+      <h2>{{ formatMessage(messages.title) }}</h2>
       <div class="input-group">
         <Button color="primary" @click="$refs.modal_creation.show()">
           <PlusIcon />
@@ -171,23 +171,24 @@
         />
       </div>
       <p v-if="sortedProjects.length < 1">
-        You don't have any projects yet. Click the green button above to begin.
+        {{ formatMessage(messages.emptyState) }}
       </p>
       <template v-else>
-        <p>You can edit multiple projects at once by selecting them below.</p>
+        <p>{{ formatMessage(messages.bulkEditHint) }}</p>
         <div class="input-group">
           <Button :disabled="selectedProjects.length === 0" @click="$refs.editLinksModal.show()">
             <EditIcon />
-            Edit links
+            {{ formatMessage(messages.editLinks) }}
           </Button>
           <div class="push-right">
             <div class="labeled-control-row">
-              Sort by
+              {{ formatMessage(messages.sortBy) }}
               <Multiselect
                 v-model="sortBy"
                 :searchable="false"
                 class="small-select"
                 :options="['Name', 'Status', 'Type']"
+                :custom-label="getSortLabel"
                 :close-on-select="true"
                 :show-labels="false"
                 :allow-empty="false"
@@ -196,7 +197,9 @@
                 "
               />
               <Button
-                v-tooltip="descending ? 'Descending' : 'Ascending'"
+                v-tooltip="
+                  descending ? formatMessage(messages.descending) : formatMessage(messages.ascending)
+                "
                 class="square-button"
                 icon-only
                 @click="updateDescending()"
@@ -219,11 +222,11 @@
                 "
               />
             </div>
-            <div class="table-cell">Icon</div>
-            <div class="table-cell">Name</div>
-            <div class="table-cell">ID</div>
-            <div class="table-cell">Type</div>
-            <div class="table-cell">Status</div>
+            <div class="table-cell">{{ formatMessage(messages.columnIcon) }}</div>
+            <div class="table-cell">{{ formatMessage(messages.columnName) }}</div>
+            <div class="table-cell">{{ formatMessage(messages.columnId) }}</div>
+            <div class="table-cell">{{ formatMessage(messages.columnType) }}</div>
+            <div class="table-cell">{{ formatMessage(messages.columnStatus) }}</div>
             <div class="table-cell" />
           </div>
           <div v-for="project in sortedProjects" :key="`project-${project.id}`" class="table-row">
@@ -243,7 +246,7 @@
                 <Avatar
                   :src="project.icon_url"
                   aria-hidden="true"
-                  :alt="'Icon for ' + project.name"
+                  :alt="formatMessage(messages.iconAlt, { title: project.name })"
                   no-shadow
                 />
               </nuxt-link>
@@ -253,7 +256,7 @@
               <span class="project-title">
                 <IssuesIcon
                   v-if="project.moderator_message"
-                  aria-label="Project has a message from the moderators. View the project to see more."
+                  :aria-label="formatMessage(messages.moderatorMessageAria)"
                 />
 
                 <nuxt-link
@@ -298,6 +301,7 @@
 </template>
 
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { Multiselect } from "vue-multiselect";
 import {
   BoxIcon,
@@ -317,6 +321,186 @@ import ModalCreation from "~/components/ui/ModalCreation.vue";
 import OrganizationProjectTransferModal from "~/components/ui/OrganizationProjectTransferModal.vue";
 
 const { formatMessage } = useVIntl();
+
+const messages = defineMessages({
+  title: {
+    id: "organization.settings.projects.title",
+    defaultMessage: "Projects",
+  },
+  editLinks: {
+    id: "organization.settings.projects.edit-links",
+    defaultMessage: "Edit links",
+  },
+  editLinksDescription: {
+    id: "organization.settings.projects.edit-links.description",
+    defaultMessage:
+      "Any links you specify below will be overwritten on each of the selected projects. Any you leave blank will be ignored. You can clear a link from all selected projects using the trash can button.",
+  },
+  issueTracker: {
+    id: "organization.settings.projects.links.issue-tracker",
+    defaultMessage: "Issue tracker",
+  },
+  issueTrackerTitle: {
+    id: "organization.settings.projects.links.issue-tracker-title",
+    defaultMessage: "A place for users to report bugs, issues, and concerns about your project.",
+  },
+  sourceCode: {
+    id: "organization.settings.projects.links.source-code",
+    defaultMessage: "Source code",
+  },
+  sourceCodeTitle: {
+    id: "organization.settings.projects.links.source-code-title",
+    defaultMessage: "A page/repository containing the source code for your project",
+  },
+  wikiPage: {
+    id: "organization.settings.projects.links.wiki-page",
+    defaultMessage: "Wiki page",
+  },
+  wikiPageTitle: {
+    id: "organization.settings.projects.links.wiki-page-title",
+    defaultMessage: "A page containing information, documentation, and help for the project.",
+  },
+  discordInvite: {
+    id: "organization.settings.projects.links.discord-invite",
+    defaultMessage: "Discord invite",
+  },
+  discordInviteTitle: {
+    id: "organization.settings.projects.links.discord-invite-title",
+    defaultMessage: "An invitation link to your Discord server.",
+  },
+  placeholderClearLink: {
+    id: "organization.settings.projects.links.placeholder-clear",
+    defaultMessage: "Existing link will be cleared",
+  },
+  placeholderValidUrl: {
+    id: "organization.settings.projects.links.placeholder-url",
+    defaultMessage: "Enter a valid URL",
+  },
+  placeholderValidDiscordUrl: {
+    id: "organization.settings.projects.links.placeholder-discord",
+    defaultMessage: "Enter a valid Discord invite URL",
+  },
+  clearLink: {
+    id: "organization.settings.projects.links.clear-link",
+    defaultMessage: "Clear link",
+  },
+  changesAppliedTo: {
+    id: "organization.settings.projects.links.applied-to",
+    defaultMessage:
+      "Changes will be applied to {count, plural, one {# project} other {# projects}}.",
+  },
+  andMore: {
+    id: "organization.settings.projects.links.and-more",
+    defaultMessage: "and {count} more...",
+  },
+  less: {
+    id: "organization.settings.projects.links.less",
+    defaultMessage: "Less",
+  },
+  more: {
+    id: "organization.settings.projects.links.more",
+    defaultMessage: "More",
+  },
+  showAllLoaders: {
+    id: "organization.settings.projects.links.show-all",
+    defaultMessage: "Show all loaders",
+  },
+  cancel: {
+    id: "organization.settings.projects.button.cancel",
+    defaultMessage: "Cancel",
+  },
+  saveChanges: {
+    id: "organization.settings.projects.button.save-changes",
+    defaultMessage: "Save changes",
+  },
+  emptyState: {
+    id: "organization.settings.projects.empty",
+    defaultMessage: "You don't have any projects yet. Click the green button above to begin.",
+  },
+  bulkEditHint: {
+    id: "organization.settings.projects.bulk-edit-hint",
+    defaultMessage: "You can edit multiple projects at once by selecting them below.",
+  },
+  sortBy: {
+    id: "organization.settings.projects.sort.label",
+    defaultMessage: "Sort by",
+  },
+  sortName: {
+    id: "organization.settings.projects.sort.name",
+    defaultMessage: "Name",
+  },
+  sortStatus: {
+    id: "organization.settings.projects.sort.status",
+    defaultMessage: "Status",
+  },
+  sortType: {
+    id: "organization.settings.projects.sort.type",
+    defaultMessage: "Type",
+  },
+  descending: {
+    id: "organization.settings.projects.sort.descending",
+    defaultMessage: "Descending",
+  },
+  ascending: {
+    id: "organization.settings.projects.sort.ascending",
+    defaultMessage: "Ascending",
+  },
+  columnIcon: {
+    id: "organization.settings.projects.table.icon",
+    defaultMessage: "Icon",
+  },
+  columnName: {
+    id: "organization.settings.projects.table.name",
+    defaultMessage: "Name",
+  },
+  columnId: {
+    id: "organization.settings.projects.table.id",
+    defaultMessage: "ID",
+  },
+  columnType: {
+    id: "organization.settings.projects.table.type",
+    defaultMessage: "Type",
+  },
+  columnStatus: {
+    id: "organization.settings.projects.table.status",
+    defaultMessage: "Status",
+  },
+  iconAlt: {
+    id: "organization.settings.projects.table.icon-alt",
+    defaultMessage: "Icon for {title}",
+  },
+  moderatorMessageAria: {
+    id: "organization.settings.projects.table.moderator-message",
+    defaultMessage: "Project has a message from the moderators. View the project to see more.",
+  },
+  successTitle: {
+    id: "organization.settings.projects.notify.success-title",
+    defaultMessage: "Success",
+  },
+  transferSuccess: {
+    id: "organization.settings.projects.notify.transfer-success",
+    defaultMessage: "Transferred selected projects to organization.",
+  },
+  bulkEditSuccess: {
+    id: "organization.settings.projects.notify.bulk-edit-success",
+    defaultMessage: "Bulk edited selected project's links.",
+  },
+  errorTitle: {
+    id: "organization.settings.projects.notify.error-title",
+    defaultMessage: "An error occurred",
+  },
+  unknownError: {
+    id: "organization.settings.projects.notify.unknown-error",
+    defaultMessage: "Unknown error",
+  },
+});
+
+const getSortLabel = (option) => {
+  if (option === "Name") return formatMessage(messages.sortName);
+  if (option === "Status") return formatMessage(messages.sortStatus);
+  if (option === "Type") return formatMessage(messages.sortType);
+  return option;
+};
 
 const { organization, projects, refresh } = inject("organizationContext");
 
@@ -375,15 +559,15 @@ const onProjectTransferSubmit = async (projects) => {
 
     addNotification({
       group: "main",
-      title: "Success",
-      text: "Transferred selected projects to organization.",
+      title: formatMessage(messages.successTitle),
+      text: formatMessage(messages.transferSuccess),
       type: "success",
     });
   } catch (err) {
     addNotification({
       group: "main",
-      title: "An error occurred",
-      text: err?.data?.description || err?.message || err || "Unknown error",
+      title: formatMessage(messages.errorTitle),
+      text: err?.data?.description || err?.message || err || formatMessage(messages.unknownError),
       type: "error",
     });
     console.error(err);
@@ -511,8 +695,8 @@ const onBulkEditLinks = useClientTry(async () => {
 
   addNotification({
     group: "main",
-    title: "Success",
-    text: "Bulk edited selected project's links.",
+    title: formatMessage(messages.successTitle),
+    text: formatMessage(messages.bulkEditSuccess),
     type: "success",
   });
 

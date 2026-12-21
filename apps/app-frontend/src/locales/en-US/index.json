@@ -1,4 +1,22 @@
 {
+  "add-content.from-file": {
+    "message": "Add from file"
+  },
+  "add-content.install": {
+    "message": "Install"
+  },
+  "app.nav.discover-mods": {
+    "message": "Discover mods"
+  },
+  "app.nav.logs": {
+    "message": "Logs"
+  },
+  "app.nav.modpacks": {
+    "message": "Modpacks"
+  },
+  "app.news.thumbnail-alt": {
+    "message": "News thumbnail"
+  },
   "app.settings.developer-mode-enabled": {
     "message": "Developer mode enabled."
   },
@@ -14,14 +32,446 @@
   "app.settings.tabs.java-installations": {
     "message": "Java installations"
   },
-  "app.settings.tabs.privacy": {
-    "message": "Privacy"
+  "app.settings.tabs.language": {
+    "message": "Language"
   },
   "app.settings.tabs.performance": {
     "message": "Performance"
   },
+  "app.settings.tabs.privacy": {
+    "message": "Privacy"
+  },
+  "app.settings.title": {
+    "message": "Settings"
+  },
+  "app.sidebar.filters": {
+    "message": "Filters"
+  },
+  "app.sidebar.filters-hint": {
+    "message": "Hey, click here to access search filters!"
+  },
+  "app.sidebar.news": {
+    "message": "News"
+  },
+  "app.sidebar.project-info": {
+    "message": "Project info"
+  },
+  "app.update.install": {
+    "message": "Install update"
+  },
+  "app.warning": {
+    "message": "Warning"
+  },
+  "browse.filter.hide-installed-content": {
+    "message": "Hide installed content"
+  },
+  "browse.filter.hide-installed-modpacks": {
+    "message": "Hide installed modpacks"
+  },
+  "browse.install-content-title": {
+    "message": "Install content to modpack"
+  },
+  "browse.instance-locked.back": {
+    "message": "Back to modpack"
+  },
+  "browse.instance-locked.message": {
+    "message": "This modpack is locked. Unlink it in settings to install additional mods."
+  },
+  "browse.load-failed": {
+    "message": "Failed to load search results."
+  },
+  "browse.offline": {
+    "message": "You are currently offline. Connect to the internet to browse Inner Core Mods!"
+  },
+  "browse.search.modpacks.placeholder": {
+    "message": "Search modpacks..."
+  },
+  "browse.search.mods.placeholder": {
+    "message": "Search mods..."
+  },
+  "browse.sort-by": {
+    "message": "Sort by"
+  },
+  "browse.tab.mods": {
+    "message": "Mods"
+  },
+  "common.coming-soon": {
+    "message": "Coming soon"
+  },
+  "common.copied": {
+    "message": "Copied"
+  },
+  "common.copy": {
+    "message": "Copy"
+  },
+  "common.copy-link": {
+    "message": "Copy link"
+  },
+  "common.copy-path": {
+    "message": "Copy path"
+  },
+  "common.edit": {
+    "message": "Edit"
+  },
+  "common.loading": {
+    "message": "Loading..."
+  },
+  "common.more-options": {
+    "message": "More options"
+  },
+  "common.open-folder": {
+    "message": "Open folder"
+  },
+  "common.open-in-browser": {
+    "message": "Open in browser"
+  },
+  "common.refresh": {
+    "message": "Refresh"
+  },
+  "common.retry": {
+    "message": "Retry"
+  },
+  "common.share": {
+    "message": "Share"
+  },
+  "common.unknown": {
+    "message": "Unknown"
+  },
+  "friends.action.accept": {
+    "message": "Accept"
+  },
+  "friends.action.add-friend": {
+    "message": "Add friend"
+  },
+  "friends.action.cancel": {
+    "message": "Cancel"
+  },
+  "friends.action.ignore": {
+    "message": "Ignore"
+  },
+  "friends.action.remove": {
+    "message": "Remove"
+  },
+  "friends.action.remove-friend": {
+    "message": "Remove friend"
+  },
+  "friends.add.header": {
+    "message": "Add a friend"
+  },
+  "friends.add.link": {
+    "message": "Add friends"
+  },
+  "friends.add.prompt": {
+    "message": "to share what you're playing!"
+  },
+  "friends.add.username.description": {
+    "message": "You can add friends with their Inner Core Mods username."
+  },
+  "friends.add.username.label": {
+    "message": "Username"
+  },
+  "friends.add.username.placeholder": {
+    "message": "Enter username..."
+  },
+  "friends.empty.hint": {
+    "message": "Add friends to share what you're playing!"
+  },
+  "friends.manage.header": {
+    "message": "Manage friends"
+  },
+  "friends.more-options": {
+    "message": "More options"
+  },
+  "friends.requests.empty": {
+    "message": "You have no pending friend requests :C"
+  },
+  "friends.requests.header": {
+    "message": "View friend requests"
+  },
+  "friends.requests.received": {
+    "message": "{username} sent you a friend request"
+  },
+  "friends.requests.sent": {
+    "message": "You sent {username} a friend request"
+  },
+  "friends.search.placeholder": {
+    "message": "Search friends..."
+  },
+  "friends.sign-in.link": {
+    "message": "Sign in"
+  },
+  "friends.sign-in.prompt": {
+    "message": "to add friends!"
+  },
+  "friends.title": {
+    "message": "Friends"
+  },
+  "grid-display.action.add-content": {
+    "message": "Add content"
+  },
+  "grid-display.action.copy-path": {
+    "message": "Copy path"
+  },
+  "grid-display.action.delete": {
+    "message": "Delete"
+  },
+  "grid-display.action.duplicate": {
+    "message": "Duplicate modpack"
+  },
+  "grid-display.action.play": {
+    "message": "Play"
+  },
+  "grid-display.action.stop": {
+    "message": "Stop"
+  },
+  "grid-display.delete.confirm-description": {
+    "message": "If you proceed, all data for your modpack will be removed. You will not be able to recover it."
+  },
+  "grid-display.delete.confirm-title": {
+    "message": "Are you sure you want to delete this modpack?"
+  },
+  "grid-display.group.by-category": {
+    "message": "Group by category"
+  },
+  "grid-display.group.ungroup": {
+    "message": "Ungroup"
+  },
+  "grid-display.search.placeholder": {
+    "message": "Search"
+  },
+  "grid-display.sort.name": {
+    "message": "Sort Dropdown"
+  },
+  "grid-display.sort.option.date-created": {
+    "message": "Date created"
+  },
+  "grid-display.sort.option.date-modified": {
+    "message": "Date modified"
+  },
+  "grid-display.sort.option.last-played": {
+    "message": "Last played"
+  },
+  "grid-display.sort.option.name": {
+    "message": "Name"
+  },
+  "grid-display.sort.placeholder": {
+    "message": "Select..."
+  },
+  "instance.action.add-content": {
+    "message": "Add content"
+  },
+  "instance.action.copy-links": {
+    "message": "Copy links"
+  },
+  "instance.action.copy-names": {
+    "message": "Copy names"
+  },
+  "instance.action.copy-slugs": {
+    "message": "Copy slugs"
+  },
+  "instance.action.create-server": {
+    "message": "Create a server"
+  },
+  "instance.action.disable-selected": {
+    "message": "Disable selected"
+  },
+  "instance.action.enable-selected": {
+    "message": "Enable selected"
+  },
+  "instance.action.export-modpack": {
+    "message": "Export modpack"
+  },
+  "instance.action.hide-show-unselected": {
+    "message": "Show/Hide unselected"
+  },
+  "instance.action.play": {
+    "message": "Play"
+  },
+  "instance.action.repair": {
+    "message": "Repair"
+  },
+  "instance.action.select-updatable": {
+    "message": "Select Updatable"
+  },
+  "instance.action.share-modpack": {
+    "message": "Share modpack"
+  },
+  "instance.action.stop": {
+    "message": "Stop"
+  },
+  "instance.action.toggle-selected": {
+    "message": "Toggle selected"
+  },
+  "instance.action.update-all": {
+    "message": "Update all"
+  },
+  "instance.action.update-selected": {
+    "message": "Update selected"
+  },
+  "instance.back-to-modpacks": {
+    "message": "Back to Modpacks"
+  },
+  "instance.by-author": {
+    "message": "by {author}"
+  },
+  "instance.card.alt": {
+    "message": "Mod card"
+  },
+  "instance.card.by-author": {
+    "message": "by {author}"
+  },
+  "instance.card.installing": {
+    "message": "Installing..."
+  },
+  "instance.card.loading": {
+    "message": "Modpack is loading..."
+  },
+  "instance.card.play": {
+    "message": "Play"
+  },
+  "instance.card.played": {
+    "message": "Played {time}"
+  },
+  "instance.card.repair": {
+    "message": "Repair"
+  },
+  "instance.card.stop": {
+    "message": "Stop"
+  },
+  "instance.config.reset-all": {
+    "message": "Reset all"
+  },
+  "instance.config.reset-to-default": {
+    "message": "Reset to default"
+  },
+  "instance.config.resetting": {
+    "message": "Resetting..."
+  },
+  "instance.filter.disabled": {
+    "message": "Disabled"
+  },
+  "instance.filter.enabled": {
+    "message": "Enabled"
+  },
   "instance.filter.updates-available": {
     "message": "Updates available"
+  },
+  "instance.indicator.back-to-modpack": {
+    "message": "Back to modpack"
+  },
+  "instance.logs.action.clear": {
+    "message": "Clear"
+  },
+  "instance.logs.action.delete": {
+    "message": "Delete"
+  },
+  "instance.logs.date": {
+    "message": "Log date"
+  },
+  "instance.logs.filter.placeholder": {
+    "message": "Type to filter logs..."
+  },
+  "instance.logs.live-log": {
+    "message": "Live Log"
+  },
+  "instance.logs.share.header": {
+    "message": "Share Log"
+  },
+  "instance.logs.share.text": {
+    "message": "Check out this log from a modpack on Inner Core"
+  },
+  "instance.logs.share.title": {
+    "message": "Modpack Log"
+  },
+  "instance.mods.action.configure": {
+    "message": "Configure"
+  },
+  "instance.mods.action.disable": {
+    "message": "Disable"
+  },
+  "instance.mods.action.enable": {
+    "message": "Enable"
+  },
+  "instance.mods.action.remove": {
+    "message": "Remove"
+  },
+  "instance.mods.action.update": {
+    "message": "Update"
+  },
+  "instance.mods.action.update-pack": {
+    "message": "Update pack"
+  },
+  "instance.mods.empty": {
+    "message": "You haven't added any content to this modpack yet."
+  },
+  "instance.mods.no-settings": {
+    "message": "No settings available"
+  },
+  "instance.mods.notif.removed-many.text": {
+    "message": "Removed {count, plural, one {# project} other {# projects}} from {instance}."
+  },
+  "instance.mods.notif.removed-many.title": {
+    "message": "Projects removed"
+  },
+  "instance.mods.notif.removed-one.text": {
+    "message": "{name} has been removed from {instance}."
+  },
+  "instance.mods.notif.removed-one.title": {
+    "message": "Project removed"
+  },
+  "instance.mods.notif.updated-many.text": {
+    "message": "Updated {count, plural, one {# project} other {# projects}} in {instance}."
+  },
+  "instance.mods.notif.updated-many.title": {
+    "message": "Projects updated"
+  },
+  "instance.mods.notif.updated-one.text": {
+    "message": "{name} has been updated."
+  },
+  "instance.mods.notif.updated-one.title": {
+    "message": "Project updated"
+  },
+  "instance.mods.remove.bulk.description": {
+    "message": "Selected projects and their mod files will be removed from this modpack."
+  },
+  "instance.mods.remove.bulk.title": {
+    "message": "Remove {count} selected projects?"
+  },
+  "instance.mods.remove.default-name": {
+    "message": "this project"
+  },
+  "instance.mods.remove.single.description": {
+    "message": "This project will be removed from this modpack. Its configuration files will remain unless manually deleted."
+  },
+  "instance.mods.remove.single.title": {
+    "message": "Remove {name}?"
+  },
+  "instance.mods.search.placeholder": {
+    "message": "Search {count, plural, one {# mod} other {# mods}}..."
+  },
+  "instance.mods.share.links": {
+    "message": "Project links"
+  },
+  "instance.mods.share.markdown": {
+    "message": "Markdown links"
+  },
+  "instance.mods.share.names": {
+    "message": "Project names"
+  },
+  "instance.mods.share.text": {
+    "message": "Check out the projects I'm using in my modpack!"
+  },
+  "instance.mods.share.title": {
+    "message": "Sharing modpack content"
+  },
+  "instance.not-found": {
+    "message": "Modpack not found."
+  },
+  "instance.project.tab.config": {
+    "message": "Config"
+  },
+  "instance.project.tab.edit-instance": {
+    "message": "Edit Instance"
   },
   "instance.settings.tabs.general": {
     "message": "General"
@@ -31,6 +481,15 @@
   },
   "instance.settings.tabs.general.delete.button": {
     "message": "Delete instance"
+  },
+  "instance.settings.tabs.general.delete.confirm.description": {
+    "message": "If you proceed, all data for your modpack will be permanently erased, including your worlds. You will not be able to recover it."
+  },
+  "instance.settings.tabs.general.delete.confirm.proceed": {
+    "message": "Delete"
+  },
+  "instance.settings.tabs.general.delete.confirm.title": {
+    "message": "Are you sure you want to delete this modpack?"
   },
   "instance.settings.tabs.general.delete.description": {
     "message": "Permanently deletes an instance from your device, including your worlds, configs, and all installed content. Be careful, as once you delete a instance there is no way to recover it."
@@ -239,6 +698,9 @@
   "instance.settings.tabs.installation.unknown-version": {
     "message": "(unknown version)"
   },
+  "instance.settings.tabs.installation.unknown-version-plain": {
+    "message": "Unknown version"
+  },
   "instance.settings.tabs.installation.unlink.button": {
     "message": "Unlink instance"
   },
@@ -305,6 +767,483 @@
   "instance.settings.title": {
     "message": "Settings"
   },
+  "instance.settings.tooltip": {
+    "message": "Modpack settings"
+  },
+  "instance.tab.content": {
+    "message": "Content"
+  },
+  "library.add-from-file": {
+    "message": "Add from file"
+  },
+  "library.create": {
+    "message": "Create"
+  },
+  "library.create-new": {
+    "message": "Create new modpack"
+  },
+  "library.empty": {
+    "message": "No modpacks found"
+  },
+  "library.tab.custom": {
+    "message": "Custom"
+  },
+  "library.tab.discovery": {
+    "message": "Discovery"
+  },
+  "library.tab.downloaded": {
+    "message": "Downloaded"
+  },
+  "library.tab.installed": {
+    "message": "Installed"
+  },
+  "library.tab.saved": {
+    "message": "Saved"
+  },
+  "library.tab.shared": {
+    "message": "Shared with me"
+  },
+  "modal.error.close": {
+    "message": "Close"
+  },
+  "modal.error.debug-info": {
+    "message": "Debug information"
+  },
+  "modal.error.directory.cancel": {
+    "message": "Cancel directory change"
+  },
+  "modal.error.directory.generic.body": {
+    "message": "The Inner Core Mod Browser is unable to migrate to the new directory you selected. Please contact support for help or cancel the directory change."
+  },
+  "modal.error.directory.read-only.body": {
+    "message": "It looks like the Inner Core Mod Browser is unable to write to the directory you selected. Please adjust the permissions of the directory and try again or cancel the directory change."
+  },
+  "modal.error.directory.read-only.title": {
+    "message": "Change directory permissions"
+  },
+  "modal.error.directory.retry": {
+    "message": "Retry directory change"
+  },
+  "modal.error.directory.space.body": {
+    "message": "It looks like there is not enough space on the disk containing the directory you selected. Please free up some space and try again or cancel the directory change."
+  },
+  "modal.error.directory.space.title": {
+    "message": "Not enough space"
+  },
+  "modal.error.get-support": {
+    "message": "Get support"
+  },
+  "modal.error.minecraft-auth.hosts.prefix": {
+    "message": "The Inner Core Mod Browser tried to connect to Microsoft / Xbox / Minecraft services, but the remote server rejected the connection. This may indicate that these services are blocked by the hosts file. Please visit"
+  },
+  "modal.error.minecraft-auth.hosts.suffix": {
+    "message": "for steps on how to fix the issue."
+  },
+  "modal.error.minecraft-auth.network.prefix": {
+    "message": "It looks like there were issues with the Inner Core Mod Browser connecting to Microsoft's servers. This is often the result of a poor connection, so we recommend trying again to see if it works. If issues continue to persist, follow the steps in"
+  },
+  "modal.error.minecraft-auth.network.suffix": {
+    "message": "to troubleshoot."
+  },
+  "modal.error.network-issues.title": {
+    "message": "Network issues"
+  },
+  "modal.error.no-loader.body1": {
+    "message": "The Inner Core Mod Browser failed to find the loader version for this modpack."
+  },
+  "modal.error.no-loader.body2": {
+    "message": "To resolve this, you need to repair the modpack. Click the button below to do so."
+  },
+  "modal.error.no-loader.repair": {
+    "message": "Repair modpack"
+  },
+  "modal.error.state-init.body": {
+    "message": "Inner Core Mod Browser failed to load correctly. This may be because of a corrupted file, or because the app is missing crucial files."
+  },
+  "modal.error.state-init.hint": {
+    "message": "You may be able to fix it through one of the following ways:"
+  },
+  "modal.error.state-init.step1": {
+    "message": "Ensuring you are connected to the internet, then try restarting the app."
+  },
+  "modal.error.state-init.step2": {
+    "message": "Redownloading the app."
+  },
+  "modal.error.support-article": {
+    "message": "our support article"
+  },
+  "modal.error.support-footer.link": {
+    "message": "our support page"
+  },
+  "modal.error.support-footer.prefix": {
+    "message": "If nothing is working and you need help, visit"
+  },
+  "modal.error.support-footer.suffix": {
+    "message": "and start a chat using the widget in the bottom right and we will be more than happy to assist! Make sure to provide the following debug information to the agent:"
+  },
+  "modal.error.title.directory-move": {
+    "message": "Could not change app directory"
+  },
+  "modal.error.title.minecraft-auth": {
+    "message": "Unable to sign in to Minecraft"
+  },
+  "modal.error.title.no-loader": {
+    "message": "No loader selected"
+  },
+  "modal.error.title.state-init": {
+    "message": "Error initializing Inner Core Mod Browser"
+  },
+  "modal.error.title.unknown": {
+    "message": "An error occurred"
+  },
+  "modal.export.cancel": {
+    "message": "Cancel"
+  },
+  "modal.export.description.label": {
+    "message": "Description"
+  },
+  "modal.export.description.placeholder": {
+    "message": "Enter modpack description..."
+  },
+  "modal.export.header": {
+    "message": "Export modpack"
+  },
+  "modal.export.name.label": {
+    "message": "Modpack Name"
+  },
+  "modal.export.name.placeholder": {
+    "message": "Modpack name"
+  },
+  "modal.export.select-files": {
+    "message": "Select files and folders to include in pack"
+  },
+  "modal.export.submit": {
+    "message": "Export"
+  },
+  "modal.export.success.text": {
+    "message": "{name} has been exported successfully."
+  },
+  "modal.export.success.title": {
+    "message": "Modpack exported"
+  },
+  "modal.export.version.label": {
+    "message": "Version number"
+  },
+  "modal.incompatibility.body.project": {
+    "message": "This project is not compatible with the modpack you're trying to install it on. Are you sure you want to continue? Dependencies will not be installed."
+  },
+  "modal.incompatibility.body.version": {
+    "message": "This version is not compatible with the modpack you're trying to install it on. Are you sure you want to continue? Dependencies will not be installed."
+  },
+  "modal.incompatibility.cancel": {
+    "message": "Cancel"
+  },
+  "modal.incompatibility.header": {
+    "message": "Incompatibility warning"
+  },
+  "modal.incompatibility.install": {
+    "message": "Install"
+  },
+  "modal.incompatibility.installing": {
+    "message": "Installing"
+  },
+  "modal.incompatibility.select-version": {
+    "message": "Select version"
+  },
+  "modal.install-confirm.body": {
+    "message": "You already have this modpack installed. Are you sure you want to install it again?"
+  },
+  "modal.install-confirm.cancel": {
+    "message": "Cancel"
+  },
+  "modal.install-confirm.header": {
+    "message": "Are you sure?"
+  },
+  "modal.install-confirm.install": {
+    "message": "Install"
+  },
+  "modal.install-confirm.installing": {
+    "message": "Installing"
+  },
+  "modal.instance-creation.cancel": {
+    "message": "Cancel"
+  },
+  "modal.instance-creation.create": {
+    "message": "Create"
+  },
+  "modal.instance-creation.creating": {
+    "message": "Creating..."
+  },
+  "modal.instance-creation.header": {
+    "message": "Create modpack"
+  },
+  "modal.instance-creation.name-placeholder": {
+    "message": "Name"
+  },
+  "modal.instance-creation.remove-icon": {
+    "message": "Remove icon"
+  },
+  "modal.instance-creation.select-icon": {
+    "message": "Select icon"
+  },
+  "modal.mod-install.cancel": {
+    "message": "Cancel"
+  },
+  "modal.mod-install.create": {
+    "message": "Create"
+  },
+  "modal.mod-install.create-new-modpack": {
+    "message": "Create new modpack"
+  },
+  "modal.mod-install.creating": {
+    "message": "Creating..."
+  },
+  "modal.mod-install.header": {
+    "message": "Install project to modpack"
+  },
+  "modal.mod-install.hide-new-modpack": {
+    "message": "Hide new modpack"
+  },
+  "modal.mod-install.install": {
+    "message": "Install"
+  },
+  "modal.mod-install.installed": {
+    "message": "Installed"
+  },
+  "modal.mod-install.installing": {
+    "message": "Installing..."
+  },
+  "modal.mod-install.locked-tooltip": {
+    "message": "Unpair or unlock a modpack to add mods."
+  },
+  "modal.mod-install.name-placeholder": {
+    "message": "Name"
+  },
+  "modal.mod-install.no-compatible": {
+    "message": "No compatible modpacks found. Create a new modpack below to install this project."
+  },
+  "modal.mod-install.no-compatible-version": {
+    "message": "No compatible version found"
+  },
+  "modal.mod-install.remove-icon": {
+    "message": "Remove icon"
+  },
+  "modal.mod-install.search-placeholder": {
+    "message": "Search for a modpack"
+  },
+  "modal.mod-install.select-icon": {
+    "message": "Select icon"
+  },
+  "modal.modpack-version.column.name": {
+    "message": "Name"
+  },
+  "modal.modpack-version.column.supports": {
+    "message": "Supports"
+  },
+  "modal.modpack-version.header": {
+    "message": "Change modpack version"
+  },
+  "modal.modpack-version.updated.text": {
+    "message": "{name} version has been updated."
+  },
+  "modal.modpack-version.updated.title": {
+    "message": "Modpack updated"
+  },
+  "modal.url-confirm.header": {
+    "message": "Install {title}"
+  },
+  "modal.url-confirm.install": {
+    "message": "Install"
+  },
+  "modal.url-confirm.installing.prefix": {
+    "message": "Installing"
+  },
+  "modal.url-confirm.installing.suffix": {
+    "message": "from Inner Core Mods"
+  },
+  "project.action.follow": {
+    "message": "Follow"
+  },
+  "project.action.report": {
+    "message": "Report"
+  },
+  "project.action.save": {
+    "message": "Save"
+  },
+  "project.gallery.image-alt": {
+    "message": "Gallery image"
+  },
+  "project.install.action": {
+    "message": "Install"
+  },
+  "project.install.already-installed": {
+    "message": "This project is already installed"
+  },
+  "project.install.incompatible": {
+    "message": "Incompatible"
+  },
+  "project.install.incompatible-arch": {
+    "message": "Not compatible with your current processor architecture"
+  },
+  "project.install.installed": {
+    "message": "Installed"
+  },
+  "project.install.installing": {
+    "message": "Installing..."
+  },
+  "project.load-failed": {
+    "message": "Failed to load project data."
+  },
+  "project.tab.description": {
+    "message": "Description"
+  },
+  "project.tab.gallery": {
+    "message": "Gallery"
+  },
+  "project.tab.versions": {
+    "message": "Versions"
+  },
+  "project.version.author": {
+    "message": "Author"
+  },
+  "project.version.changelog": {
+    "message": "Changelog"
+  },
+  "project.version.dependencies": {
+    "message": "Dependencies"
+  },
+  "project.version.dependency-overrides": {
+    "message": "Added via overrides"
+  },
+  "project.version.dependency-version-type": {
+    "message": "Version {version} is {type}"
+  },
+  "project.version.downloads": {
+    "message": "Downloads"
+  },
+  "project.version.files": {
+    "message": "Files"
+  },
+  "project.version.game-versions": {
+    "message": "Game Versions"
+  },
+  "project.version.id": {
+    "message": "Version ID"
+  },
+  "project.version.metadata": {
+    "message": "Metadata"
+  },
+  "project.version.number": {
+    "message": "Version Number"
+  },
+  "project.version.primary-file": {
+    "message": "Primary"
+  },
+  "project.version.publication-date": {
+    "message": "Publication Date"
+  },
+  "project.version.release-channel": {
+    "message": "Release Channel"
+  },
+  "project.versions.add-to-another": {
+    "message": "Add to another modpack"
+  },
+  "project.warning.low-quality": {
+    "message": "This project is marked as low quality and is accessible by direct link only."
+  },
+  "project.warning.native-blocked": {
+    "message": "This mod contains native libraries and is not designed for your current pack architecture ({version})."
+  },
+  "project.warning.unsupported": {
+    "message": "This mod has not been updated for {version} in a long time and may work incorrectly."
+  },
+  "row-display.action.add-content": {
+    "message": "Add content"
+  },
+  "row-display.action.copy-link": {
+    "message": "Copy link"
+  },
+  "row-display.action.copy-path": {
+    "message": "Copy path"
+  },
+  "row-display.action.delete": {
+    "message": "Delete"
+  },
+  "row-display.action.duplicate": {
+    "message": "Duplicate modpack"
+  },
+  "row-display.action.install": {
+    "message": "Install"
+  },
+  "row-display.action.open-folder": {
+    "message": "Open folder"
+  },
+  "row-display.action.open-in-browser": {
+    "message": "Open in browser"
+  },
+  "row-display.action.play": {
+    "message": "Play"
+  },
+  "row-display.action.stop": {
+    "message": "Stop"
+  },
+  "row-display.action.view-modpack": {
+    "message": "View modpack"
+  },
+  "row-display.delete.confirm-description": {
+    "message": "If you proceed, all data for your modpack will be removed. You will not be able to recover it."
+  },
+  "row-display.delete.confirm-title": {
+    "message": "Are you sure you want to delete this modpack?"
+  },
+  "running-app-bar.downloading-java": {
+    "message": "Downloading Java {version}"
+  },
+  "running-app-bar.stop-modpack": {
+    "message": "Stop modpack"
+  },
+  "running-app-bar.view-logs": {
+    "message": "View logs"
+  },
+  "search-card.add": {
+    "message": "Add"
+  },
+  "search-card.blocked-native": {
+    "message": "Not compatible with your processor architecture"
+  },
+  "search-card.by-author": {
+    "message": "by {author}"
+  },
+  "search-card.env.client": {
+    "message": "Client"
+  },
+  "search-card.env.client-and-server": {
+    "message": "Client and server"
+  },
+  "search-card.env.client-or-server": {
+    "message": "Client or server"
+  },
+  "search-card.env.server": {
+    "message": "Server"
+  },
+  "search-card.env.unsupported": {
+    "message": "Unsupported"
+  },
+  "search-card.exclusive": {
+    "message": "Exclusive"
+  },
+  "search-card.incompatible": {
+    "message": "Incompatible"
+  },
+  "search-card.install": {
+    "message": "Install"
+  },
+  "search-card.installed": {
+    "message": "Installed"
+  },
+  "search-card.installing": {
+    "message": "Installing"
+  },
   "search.filter.locked.instance": {
     "message": "Provided by the instance"
   },
@@ -316,5 +1255,134 @@
   },
   "search.filter.locked.instance.sync": {
     "message": "Sync with instance"
+  },
+  "settings.appearance.advanced-rendering.description": {
+    "message": "Enables advanced rendering such as blur effects that may cause performance issues without hardware-accelerated rendering."
+  },
+  "settings.appearance.advanced-rendering.title": {
+    "message": "Advanced rendering"
+  },
+  "settings.appearance.color-theme.description": {
+    "message": "Select your preferred color theme for Inner Core Mod Browser."
+  },
+  "settings.appearance.color-theme.title": {
+    "message": "Color theme"
+  },
+  "settings.appearance.festive.description": {
+    "message": "Show light falling snowflake dots in the background."
+  },
+  "settings.appearance.festive.title": {
+    "message": "Festive decorations"
+  },
+  "settings.appearance.fullscreen.description": {
+    "message": "Hide the system status bar and navigation bar."
+  },
+  "settings.appearance.fullscreen.title": {
+    "message": "Fullscreen mode"
+  },
+  "settings.appearance.nav-bar.bottom": {
+    "message": "Bottom"
+  },
+  "settings.appearance.nav-bar.description": {
+    "message": "Choose whether navigation stays on top or moves to the bottom."
+  },
+  "settings.appearance.nav-bar.title": {
+    "message": "Navigation bar"
+  },
+  "settings.appearance.nav-bar.top": {
+    "message": "Top"
+  },
+  "settings.appearance.toggle-sidebar.description": {
+    "message": "Enables the ability to toggle the sidebar."
+  },
+  "settings.appearance.toggle-sidebar.title": {
+    "message": "Toggle sidebar"
+  },
+  "settings.appearance.ui-scale.description": {
+    "message": "Adjust interface size (75%, 100%, or 125%)."
+  },
+  "settings.appearance.ui-scale.large": {
+    "message": "Larger"
+  },
+  "settings.appearance.ui-scale.normal": {
+    "message": "Default"
+  },
+  "settings.appearance.ui-scale.small": {
+    "message": "Smaller"
+  },
+  "settings.appearance.ui-scale.title": {
+    "message": "UI scale"
+  },
+  "settings.feature-flags.page-path": {
+    "message": "Page path"
+  },
+  "settings.feature-flags.project-background": {
+    "message": "Project background"
+  },
+  "settings.language.categories.auto": {
+    "message": "Automatic"
+  },
+  "settings.language.categories.default": {
+    "message": "Standard languages"
+  },
+  "settings.language.description": {
+    "message": "Choose your preferred language for the app."
+  },
+  "settings.language.languages.automatic": {
+    "message": "Sync with the system language"
+  },
+  "settings.language.languages.language-label-applying": {
+    "message": "{label}. Applying..."
+  },
+  "settings.language.languages.language-label-error": {
+    "message": "{label}. Error"
+  },
+  "settings.language.languages.load-failed": {
+    "message": "Cannot load this language. Try again in a bit."
+  },
+  "settings.language.languages.search-field.description": {
+    "message": "Submit to focus the first search result"
+  },
+  "settings.language.languages.search-field.placeholder": {
+    "message": "Search for a language..."
+  },
+  "settings.language.languages.search-results-announcement": {
+    "message": "{matches, plural, =0 {No languages match} one {# language matches} other {# languages match}} your search."
+  },
+  "settings.language.languages.search.no-results": {
+    "message": "No languages match your search."
+  },
+  "settings.privacy.telemetry.description": {
+    "message": "Inner Core Mods collects anonymized analytics and usage data to improve our user experience and customize your experience. By disabling this option, you opt out and your data will no longer be collected."
+  },
+  "settings.privacy.telemetry.title": {
+    "message": "Telemetry"
+  },
+  "settings.resource-management.app-cache.description": {
+    "message": "The Inner Core Mod Browser stores a cache of data to speed up loading. This can be purged to force the app to reload data. This may slow down the app temporarily."
+  },
+  "settings.resource-management.app-cache.title": {
+    "message": "App cache"
+  },
+  "settings.resource-management.max-downloads.description": {
+    "message": "The maximum amount of files the launcher can download at the same time. Set this to a lower value if you have a poor internet connection. (app restart required to take effect)"
+  },
+  "settings.resource-management.max-downloads.title": {
+    "message": "Maximum concurrent downloads"
+  },
+  "settings.resource-management.max-writes.description": {
+    "message": "The maximum amount of files the launcher can write to the disk at once. Set this to a lower value if you are frequently getting I/O errors. (app restart required to take effect)"
+  },
+  "settings.resource-management.max-writes.title": {
+    "message": "Maximum concurrent writes"
+  },
+  "settings.resource-management.purge-cache.button": {
+    "message": "Purge cache"
+  },
+  "settings.resource-management.purge-cache.confirm-description": {
+    "message": "If you proceed, your entire cache will be purged. This may slow down the app temporarily."
+  },
+  "settings.resource-management.purge-cache.confirm-title": {
+    "message": "Are you sure you want to purge the cache?"
   }
 }

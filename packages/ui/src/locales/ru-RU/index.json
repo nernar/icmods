@@ -1,0 +1,899 @@
+{
+  "button.cancel": {
+    "defaultMessage": "Отмена"
+  },
+  "button.continue": {
+    "defaultMessage": "Продолжить"
+  },
+  "button.copy-id": {
+    "defaultMessage": "Копировать ID"
+  },
+  "button.create-a-project": {
+    "defaultMessage": "Создать проект"
+  },
+  "button.edit": {
+    "defaultMessage": "Редактировать"
+  },
+  "button.report": {
+    "defaultMessage": "Пожаловаться"
+  },
+  "button.save": {
+    "defaultMessage": "Сохранить"
+  },
+  "button.save-changes": {
+    "defaultMessage": "Сохранить изменения"
+  },
+  "button.sign-in": {
+    "defaultMessage": "Войти"
+  },
+  "button.sign-out": {
+    "defaultMessage": "Выйти"
+  },
+  "button.upload-image": {
+    "defaultMessage": "Загрузить изображение"
+  },
+  "collection.label.private": {
+    "defaultMessage": "Приватная"
+  },
+  "input.view.gallery": {
+    "defaultMessage": "Галерея"
+  },
+  "input.view.grid": {
+    "defaultMessage": "Сетка"
+  },
+  "input.view.list": {
+    "defaultMessage": "Список"
+  },
+  "label.changes-saved": {
+    "defaultMessage": "Изменения сохранены"
+  },
+  "label.collections": {
+    "defaultMessage": "Коллекции"
+  },
+  "label.created-ago": {
+    "defaultMessage": "Создано {ago}"
+  },
+  "label.dashboard": {
+    "defaultMessage": "Панель управления"
+  },
+  "label.delete": {
+    "defaultMessage": "Удалить"
+  },
+  "label.description": {
+    "defaultMessage": "Описание"
+  },
+  "label.error": {
+    "defaultMessage": "Ошибка"
+  },
+  "label.followed-projects": {
+    "defaultMessage": "Отслеживаемые проекты"
+  },
+  "label.moderation": {
+    "defaultMessage": "Модерация"
+  },
+  "label.notifications": {
+    "defaultMessage": "Уведомления"
+  },
+  "label.password": {
+    "defaultMessage": "Пароль"
+  },
+  "label.public": {
+    "defaultMessage": "Публичный"
+  },
+  "label.rejected": {
+    "defaultMessage": "Отклонен"
+  },
+  "label.scopes": {
+    "defaultMessage": "Права доступа"
+  },
+  "label.settings": {
+    "defaultMessage": "Настройки"
+  },
+  "label.title": {
+    "defaultMessage": "Название"
+  },
+  "label.unlisted": {
+    "defaultMessage": "По ссылке"
+  },
+  "label.visibility": {
+    "defaultMessage": "Видимость"
+  },
+  "label.visit-your-profile": {
+    "defaultMessage": "Открыть профиль"
+  },
+  "notification.error.title": {
+    "defaultMessage": "Произошла ошибка"
+  },
+  "omorphia.component.badge.label.accepted": {
+    "defaultMessage": "Принят"
+  },
+  "omorphia.component.badge.label.approved": {
+    "defaultMessage": "Одобрен"
+  },
+  "omorphia.component.badge.label.archived": {
+    "defaultMessage": "В архиве"
+  },
+  "omorphia.component.badge.label.closed": {
+    "defaultMessage": "Закрыто"
+  },
+  "omorphia.component.badge.label.creator": {
+    "defaultMessage": "Автор"
+  },
+  "omorphia.component.badge.label.draft": {
+    "defaultMessage": "Черновик"
+  },
+  "omorphia.component.badge.label.failed": {
+    "defaultMessage": "Ошибка"
+  },
+  "omorphia.component.badge.label.listed": {
+    "defaultMessage": "Опубликован"
+  },
+  "omorphia.component.badge.label.low-quality": {
+    "defaultMessage": "Низкое качество"
+  },
+  "omorphia.component.badge.label.moderator": {
+    "defaultMessage": "Модератор"
+  },
+  "omorphia.component.badge.label.horizon-team": {
+    "defaultMessage": "Команда Horizon"
+  },
+  "omorphia.component.badge.label.pending": {
+    "defaultMessage": "Ожидание"
+  },
+  "omorphia.component.badge.label.private": {
+    "defaultMessage": "Приватный"
+  },
+  "omorphia.component.badge.label.processed": {
+    "defaultMessage": "Обработано"
+  },
+  "omorphia.component.badge.label.rejected": {
+    "defaultMessage": "Отклонен"
+  },
+  "omorphia.component.badge.label.returned": {
+    "defaultMessage": "Возвращено"
+  },
+  "omorphia.component.badge.label.scheduled": {
+    "defaultMessage": "Запланирован"
+  },
+  "omorphia.component.badge.label.under-review": {
+    "defaultMessage": "На проверке"
+  },
+  "omorphia.component.badge.label.unlisted": {
+    "defaultMessage": "По ссылке"
+  },
+  "omorphia.component.badge.label.withheld": {
+    "defaultMessage": "Скрыт модерацией"
+  },
+  "omorphia.component.confirm_modal.type_here": {
+    "defaultMessage": "Введите здесь..."
+  },
+  "omorphia.component.confirm_modal.verify_below": {
+    "defaultMessage": "ниже:"
+  },
+  "omorphia.component.confirm_modal.verify_prefix": {
+    "defaultMessage": "Для подтверждения введите"
+  },
+  "omorphia.component.content_list_item.by": {
+    "defaultMessage": "от {name}"
+  },
+  "omorphia.component.content_list_panel.name": {
+    "defaultMessage": "Название"
+  },
+  "omorphia.component.copy.action.copy": {
+    "defaultMessage": "Скопировать код"
+  },
+  "omorphia.component.environment-indicator.label.client": {
+    "defaultMessage": "Клиент"
+  },
+  "omorphia.component.environment-indicator.label.client-and-server": {
+    "defaultMessage": "Клиент и сервер"
+  },
+  "omorphia.component.environment-indicator.label.client-or-server": {
+    "defaultMessage": "Клиент или сервер"
+  },
+  "omorphia.component.environment-indicator.label.server": {
+    "defaultMessage": "Сервер"
+  },
+  "omorphia.component.environment-indicator.label.type": {
+    "defaultMessage": "{type}"
+  },
+  "omorphia.component.environment-indicator.label.unsupported": {
+    "defaultMessage": "Не поддерживается"
+  },
+  "omorphia.component.loading_indicator.loading": {
+    "defaultMessage": "Загрузка"
+  },
+  "omorphia.component.many_select.search.placeholder": {
+    "defaultMessage": "Поиск..."
+  },
+  "omorphia.component.markdown_editor.action.bold": {
+    "defaultMessage": "Жирный"
+  },
+  "omorphia.component.markdown_editor.action.bulleted_list": {
+    "defaultMessage": "Маркированный список"
+  },
+  "omorphia.component.markdown_editor.action.code": {
+    "defaultMessage": "Код"
+  },
+  "omorphia.component.markdown_editor.action.heading_1": {
+    "defaultMessage": "Заголовок 1"
+  },
+  "omorphia.component.markdown_editor.action.heading_2": {
+    "defaultMessage": "Заголовок 2"
+  },
+  "omorphia.component.markdown_editor.action.heading_3": {
+    "defaultMessage": "Заголовок 3"
+  },
+  "omorphia.component.markdown_editor.action.image": {
+    "defaultMessage": "Изображение"
+  },
+  "omorphia.component.markdown_editor.action.italic": {
+    "defaultMessage": "Курсив"
+  },
+  "omorphia.component.markdown_editor.action.link": {
+    "defaultMessage": "Ссылка"
+  },
+  "omorphia.component.markdown_editor.action.ordered_list": {
+    "defaultMessage": "Нумерованный список"
+  },
+  "omorphia.component.markdown_editor.action.quote": {
+    "defaultMessage": "Цитата"
+  },
+  "omorphia.component.markdown_editor.action.spoiler": {
+    "defaultMessage": "Спойлер"
+  },
+  "omorphia.component.markdown_editor.action.strikethrough": {
+    "defaultMessage": "Зачеркнутый"
+  },
+  "omorphia.component.markdown_editor.action.video": {
+    "defaultMessage": "Видео"
+  },
+  "omorphia.component.markdown_editor.button.insert": {
+    "defaultMessage": "Вставить"
+  },
+  "omorphia.component.markdown_editor.error.blocked_domain": {
+    "defaultMessage": "Недопустимый URL. Этот домен запрещен."
+  },
+  "omorphia.component.markdown_editor.error.invalid_url": {
+    "defaultMessage": "Недопустимый URL. Убедитесь, что адрес указан верно."
+  },
+  "omorphia.component.markdown_editor.error.unsupported_protocol": {
+    "defaultMessage": "Неподдерживаемый протокол. Используйте http или https."
+  },
+  "omorphia.component.markdown_editor.image_alt.default": {
+    "defaultMessage": "Замените это описанием"
+  },
+  "omorphia.component.markdown_editor.image_modal.alt_description": {
+    "defaultMessage": "Подробно опишите изображение, как если бы объясняли его тому, кто его не видит."
+  },
+  "omorphia.component.markdown_editor.image_modal.alt_label": {
+    "defaultMessage": "Описание (alt-текст)"
+  },
+  "omorphia.component.markdown_editor.image_modal.alt_placeholder": {
+    "defaultMessage": "Опишите изображение..."
+  },
+  "omorphia.component.markdown_editor.image_modal.title": {
+    "defaultMessage": "Вставить изображение"
+  },
+  "omorphia.component.markdown_editor.image_modal.upload_prompt": {
+    "defaultMessage": "Перетащите файл для загрузки или нажмите для выбора"
+  },
+  "omorphia.component.markdown_editor.image_modal.url_placeholder": {
+    "defaultMessage": "Введите URL изображения..."
+  },
+  "omorphia.component.markdown_editor.info.markdown_formatting": {
+    "defaultMessage": "форматирование Markdown"
+  },
+  "omorphia.component.markdown_editor.info.supports_prefix": {
+    "defaultMessage": "Этот редактор поддерживает"
+  },
+  "omorphia.component.markdown_editor.label.preview": {
+    "defaultMessage": "Предпросмотр"
+  },
+  "omorphia.component.markdown_editor.label.url": {
+    "defaultMessage": "URL"
+  },
+  "omorphia.component.markdown_editor.link_modal.label": {
+    "defaultMessage": "Подпись"
+  },
+  "omorphia.component.markdown_editor.link_modal.label_placeholder": {
+    "defaultMessage": "Введите подпись..."
+  },
+  "omorphia.component.markdown_editor.link_modal.title": {
+    "defaultMessage": "Вставить ссылку"
+  },
+  "omorphia.component.markdown_editor.link_modal.url_placeholder": {
+    "defaultMessage": "Введите URL ссылки..."
+  },
+  "omorphia.component.markdown_editor.max_length": {
+    "defaultMessage": "Макс. длина:"
+  },
+  "omorphia.component.markdown_editor.placeholder": {
+    "defaultMessage": "Напишите что-нибудь..."
+  },
+  "omorphia.component.markdown_editor.unlimited": {
+    "defaultMessage": "Без ограничений"
+  },
+  "omorphia.component.markdown_editor.video_modal.description": {
+    "defaultMessage": "Введите корректную ссылку на видео YouTube."
+  },
+  "omorphia.component.markdown_editor.video_modal.label": {
+    "defaultMessage": "URL видео YouTube"
+  },
+  "omorphia.component.markdown_editor.video_modal.placeholder": {
+    "defaultMessage": "Введите URL видео YouTube"
+  },
+  "omorphia.component.markdown_editor.video_modal.title": {
+    "defaultMessage": "Вставить видео YouTube"
+  },
+  "omorphia.component.modal.close": {
+    "defaultMessage": "Закрыть"
+  },
+  "omorphia.component.new_project_card.downloads": {
+    "defaultMessage": "скачиваний"
+  },
+  "omorphia.component.new_project_card.followers": {
+    "defaultMessage": "подписчиков"
+  },
+  "omorphia.component.pagination.next_page": {
+    "defaultMessage": "Следующая страница"
+  },
+  "omorphia.component.pagination.previous_page": {
+    "defaultMessage": "Предыдущая страница"
+  },
+  "omorphia.component.project_card.by": {
+    "defaultMessage": "от"
+  },
+  "omorphia.component.project_card.download": {
+    "defaultMessage": "{count, plural, one {скачивание} few {скачивания} many {скачиваний} other {скачиваний}}"
+  },
+  "omorphia.component.project_card.follower": {
+    "defaultMessage": "{count, plural, one {подписчик} few {подписчика} many {подписчиков} other {подписчиков}}"
+  },
+  "omorphia.component.project_card.gallery_image": {
+    "defaultMessage": "Изображение галереи"
+  },
+  "omorphia.component.project_card.published": {
+    "defaultMessage": "Опубликован"
+  },
+  "omorphia.component.project_card.updated": {
+    "defaultMessage": "Обновлен"
+  },
+  "omorphia.component.purchase_modal.add_payment_method": {
+    "defaultMessage": "Добавить способ оплаты"
+  },
+  "omorphia.component.purchase_modal.button.back": {
+    "defaultMessage": "Назад"
+  },
+  "omorphia.component.purchase_modal.button.select": {
+    "defaultMessage": "Выбрать"
+  },
+  "omorphia.component.purchase_modal.button.subscribe": {
+    "defaultMessage": "Подписаться"
+  },
+  "omorphia.component.purchase_modal.choose_billing_interval": {
+    "defaultMessage": "Выберите период оплаты"
+  },
+  "omorphia.component.purchase_modal.final_price_note": {
+    "defaultMessage": "Итоговая цена и валюта будут зависеть от выбранного способа оплаты."
+  },
+  "omorphia.component.purchase_modal.pay_with": {
+    "defaultMessage": "Способ оплаты"
+  },
+  "omorphia.component.purchase_modal.payment_method_card_display": {
+    "defaultMessage": "{card_brand} заканчивается на {last_four}"
+  },
+  "omorphia.component.purchase_modal.payment_method_placeholder": {
+    "defaultMessage": "Способ оплаты"
+  },
+  "omorphia.component.purchase_modal.payment_method_type.amazon_pay": {
+    "defaultMessage": "Amazon Pay"
+  },
+  "omorphia.component.purchase_modal.payment_method_type.amex": {
+    "defaultMessage": "American Express"
+  },
+  "omorphia.component.purchase_modal.payment_method_type.cashapp": {
+    "defaultMessage": "Cash App"
+  },
+  "omorphia.component.purchase_modal.payment_method_type.diners": {
+    "defaultMessage": "Diners Club"
+  },
+  "omorphia.component.purchase_modal.payment_method_type.discover": {
+    "defaultMessage": "Discover"
+  },
+  "omorphia.component.purchase_modal.payment_method_type.eftpos": {
+    "defaultMessage": "EFTPOS"
+  },
+  "omorphia.component.purchase_modal.payment_method_type.jcb": {
+    "defaultMessage": "JCB"
+  },
+  "omorphia.component.purchase_modal.payment_method_type.mastercard": {
+    "defaultMessage": "MasterCard"
+  },
+  "omorphia.component.purchase_modal.payment_method_type.paypal": {
+    "defaultMessage": "PayPal"
+  },
+  "omorphia.component.purchase_modal.payment_method_type.unionpay": {
+    "defaultMessage": "UnionPay"
+  },
+  "omorphia.component.purchase_modal.payment_method_type.unknown": {
+    "defaultMessage": "Неизвестный способ оплаты"
+  },
+  "omorphia.component.purchase_modal.payment_method_type.visa": {
+    "defaultMessage": "Visa"
+  },
+  "omorphia.component.purchase_modal.purchase_details": {
+    "defaultMessage": "Детали покупки"
+  },
+  "omorphia.component.purchase_modal.purchase_product": {
+    "defaultMessage": "Покупка товара"
+  },
+  "omorphia.component.purchase_modal.recurring_cancel_note": {
+    "defaultMessage": "Вы можете отменить подписку в любой момент на странице настроек."
+  },
+  "omorphia.component.purchase_modal.recurring_charge_note": {
+    "defaultMessage": "С вас будет списано {price} / {interval} плюс применимые налоги начиная с сегодняшнего дня до отмены подписки."
+  },
+  "omorphia.component.purchase_modal.recurring_disclaimer": {
+    "defaultMessage": "Нажимая «Подписаться», вы оформляете регулярную подписку."
+  },
+  "omorphia.component.purchase_modal.save_percent": {
+    "defaultMessage": "СКИДКА {percent}%"
+  },
+  "omorphia.component.purchase_modal.step.payment": {
+    "defaultMessage": "Оплата"
+  },
+  "omorphia.component.purchase_modal.step.plan_selection": {
+    "defaultMessage": "Выбор плана"
+  },
+  "omorphia.component.purchase_modal.step.review": {
+    "defaultMessage": "Проверка"
+  },
+  "omorphia.component.purchase_modal.subscribe_plus": {
+    "defaultMessage": "Подпишитесь на Inner Core Plus!"
+  },
+  "omorphia.component.purchase_modal.tax": {
+    "defaultMessage": "Налог"
+  },
+  "omorphia.component.purchase_modal.todays_total": {
+    "defaultMessage": "Итого к оплате сегодня"
+  },
+  "omorphia.component.purchase_modal.total": {
+    "defaultMessage": "Итого"
+  },
+  "omorphia.component.share_modal.copy_qr_code": {
+    "defaultMessage": "Скопировать QR-код"
+  },
+  "omorphia.component.share_modal.copy_text": {
+    "defaultMessage": "Скопировать текст"
+  },
+  "project-type.all": {
+    "defaultMessage": "Все"
+  },
+  "project.about.compatibility.ai_usage": {
+    "defaultMessage": "Использование ИИ"
+  },
+  "project.about.compatibility.ai_usage.ai_driven": {
+    "defaultMessage": "Разработано с помощью ИИ"
+  },
+  "project.about.compatibility.ai_usage.ai_driven.tooltip": {
+    "defaultMessage": "При разработке этого проекта использовались инструменты ИИ."
+  },
+  "project.about.compatibility.ai_usage.vibecode": {
+    "defaultMessage": "Создано с помощью ИИ"
+  },
+  "project.about.compatibility.ai_usage.vibecode.tooltip": {
+    "defaultMessage": "Этот проект в основном создан с помощью генерации кода ИИ."
+  },
+  "project.about.compatibility.environment.client_side": {
+    "defaultMessage": "Клиентский"
+  },
+  "project.about.compatibility.environment.server_side": {
+    "defaultMessage": "Серверный"
+  },
+  "project.about.compatibility.environment.singleplayer": {
+    "defaultMessage": "Одиночная игра"
+  },
+  "project.about.compatibility.environments": {
+    "defaultMessage": "Поддерживаемые среды"
+  },
+  "project.about.compatibility.game.innercore": {
+    "defaultMessage": "Inner Core"
+  },
+  "project.about.compatibility.platforms": {
+    "defaultMessage": "Платформы"
+  },
+  "project.about.compatibility.title": {
+    "defaultMessage": "Совместимость"
+  },
+  "project.about.creators.organization": {
+    "defaultMessage": "Организация"
+  },
+  "project.about.creators.owner": {
+    "defaultMessage": "Владелец проекта"
+  },
+  "project.about.creators.title": {
+    "defaultMessage": "Авторы"
+  },
+  "project.about.details.ai_usage.ai_driven": {
+    "defaultMessage": "Разработано с помощью ИИ"
+  },
+  "project.about.details.ai_usage.ai_driven.tooltip": {
+    "defaultMessage": "При разработке этого проекта использовались инструменты ИИ."
+  },
+  "project.about.details.ai_usage.vibecode": {
+    "defaultMessage": "Создано с помощью ИИ"
+  },
+  "project.about.details.ai_usage.vibecode.tooltip": {
+    "defaultMessage": "Этот проект в основном создан с помощью генерации кода ИИ."
+  },
+  "project.about.details.created": {
+    "defaultMessage": "Создан {date}"
+  },
+  "project.about.details.licensed": {
+    "defaultMessage": "Лицензия {license}"
+  },
+  "project.about.details.published": {
+    "defaultMessage": "Опубликован {date}"
+  },
+  "project.about.details.submitted": {
+    "defaultMessage": "Отправлен {date}"
+  },
+  "project.about.details.title": {
+    "defaultMessage": "Детали"
+  },
+  "project.about.details.updated": {
+    "defaultMessage": "Обновлен {date}"
+  },
+  "project.about.links.discord": {
+    "defaultMessage": "Сервер Discord"
+  },
+  "project.about.links.donate.bmac": {
+    "defaultMessage": "Buy Me a Coffee"
+  },
+  "project.about.links.donate.generic": {
+    "defaultMessage": "Поддержать"
+  },
+  "project.about.links.donate.github": {
+    "defaultMessage": "Спонсировать на GitHub"
+  },
+  "project.about.links.donate.kofi": {
+    "defaultMessage": "Поддержать на Ko-fi"
+  },
+  "project.about.links.donate.patreon": {
+    "defaultMessage": "Поддержать на Patreon"
+  },
+  "project.about.links.donate.paypal": {
+    "defaultMessage": "Поддержать через PayPal"
+  },
+  "project.about.links.issues": {
+    "defaultMessage": "Сообщить об ошибке"
+  },
+  "project.about.links.source": {
+    "defaultMessage": "Исходный код"
+  },
+  "project.about.links.title": {
+    "defaultMessage": "Ссылки"
+  },
+  "project.about.links.wiki": {
+    "defaultMessage": "Открыть вики"
+  },
+  "project.versions.channel.alpha": {
+    "defaultMessage": "Альфа"
+  },
+  "project.versions.channel.alpha.symbol": {
+    "defaultMessage": "А"
+  },
+  "project.versions.channel.beta": {
+    "defaultMessage": "Бета"
+  },
+  "project.versions.channel.beta.symbol": {
+    "defaultMessage": "Б"
+  },
+  "project.versions.channel.release": {
+    "defaultMessage": "Релиз"
+  },
+  "project.versions.channel.release.symbol": {
+    "defaultMessage": "Р"
+  },
+  "project.versions.column.compatibility": {
+    "defaultMessage": "Совместимость"
+  },
+  "project.versions.column.downloads": {
+    "defaultMessage": "Скачивания"
+  },
+  "project.versions.column.game_version": {
+    "defaultMessage": "Версия игры"
+  },
+  "project.versions.column.name": {
+    "defaultMessage": "Название"
+  },
+  "project.versions.column.published": {
+    "defaultMessage": "Опубликовано"
+  },
+  "project.versions.column.stats": {
+    "defaultMessage": "Статистика"
+  },
+  "project.versions.filter.channels": {
+    "defaultMessage": "Каналы"
+  },
+  "project.versions.filter.game_versions": {
+    "defaultMessage": "Версии игры"
+  },
+  "project.versions.filter.platform": {
+    "defaultMessage": "Платформа"
+  },
+  "project.versions.summary.download": {
+    "defaultMessage": "Скачать"
+  },
+  "project.versions.summary.open_project_page": {
+    "defaultMessage": "Открыть страницу проекта"
+  },
+  "project.versions.tooltip.toggle_filter": {
+    "defaultMessage": "Переключить фильтр для {value}"
+  },
+  "project.visibility.archived": {
+    "defaultMessage": "В архиве"
+  },
+  "project.visibility.draft": {
+    "defaultMessage": "Черновик"
+  },
+  "project.visibility.low-quality": {
+    "defaultMessage": "Низкое качество"
+  },
+  "project.visibility.private": {
+    "defaultMessage": "Приватный"
+  },
+  "project.visibility.public": {
+    "defaultMessage": "Публичный"
+  },
+  "project.visibility.rejected": {
+    "defaultMessage": "Отклонен"
+  },
+  "project.visibility.scheduled": {
+    "defaultMessage": "Запланирован"
+  },
+  "project.visibility.under-review": {
+    "defaultMessage": "На проверке"
+  },
+  "project.visibility.unknown": {
+    "defaultMessage": "Неизвестно"
+  },
+  "project.visibility.unlisted": {
+    "defaultMessage": "По ссылке"
+  },
+  "project.visibility.unlisted-by-staff": {
+    "defaultMessage": "Скрыт модерацией"
+  },
+  "search.filter.clear_all": {
+    "defaultMessage": "Сбросить все фильтры"
+  },
+  "search.filter.clear_search": {
+    "defaultMessage": "Очистить поиск"
+  },
+  "search.filter.locked.default": {
+    "defaultMessage": "Фильтр заблокирован"
+  },
+  "search.filter.locked.default.description": {
+    "defaultMessage": "Разблокировка этого фильтра может позволить установить несовместимый контент."
+  },
+  "search.filter.locked.default.sync": {
+    "defaultMessage": "Синхронизировать фильтр"
+  },
+  "search.filter.locked.default.title": {
+    "defaultMessage": "{type} заблокирован"
+  },
+  "search.filter.locked.default.unlock": {
+    "defaultMessage": "Разблокировать фильтр"
+  },
+  "search.filter.search_placeholder": {
+    "defaultMessage": "Поиск..."
+  },
+  "search.filter.show_fewer": {
+    "defaultMessage": "Показать меньше"
+  },
+  "search.filter.show_more": {
+    "defaultMessage": "Показать больше"
+  },
+  "search.filter_type.environment": {
+    "defaultMessage": "Среда"
+  },
+  "search.filter_type.environment.client": {
+    "defaultMessage": "Клиент"
+  },
+  "search.filter_type.environment.server": {
+    "defaultMessage": "Сервер"
+  },
+  "search.filter_type.game_version": {
+    "defaultMessage": "Версия игры"
+  },
+  "search.filter_type.game_version.all_versions": {
+    "defaultMessage": "Показать все версии"
+  },
+  "search.filter_type.license": {
+    "defaultMessage": "Лицензия"
+  },
+  "search.filter_type.exclusivity": {
+    "defaultMessage": "Эксклюзивность"
+  },
+  "search.filter_type.exclusivity.exclusive": {
+    "defaultMessage": "Эксклюзив"
+  },
+  "search.filter_type.license.open_source": {
+    "defaultMessage": "Открытый исходный код"
+  },
+  "search.filter_type.misc": {
+    "defaultMessage": "Прочее"
+  },
+  "search.filter_type.misc.outdated": {
+    "defaultMessage": "Устаревшие проекты"
+  },
+  "search.filter_type.mod_loader": {
+    "defaultMessage": "Загрузчик"
+  },
+  "search.filter_type.modpack_loader": {
+    "defaultMessage": "Загрузчик"
+  },
+  "search.filter_type.project_id": {
+    "defaultMessage": "ID проекта"
+  },
+  "search.filter_type.shader_loader": {
+    "defaultMessage": "Загрузчик"
+  },
+  "settings.account.title": {
+    "defaultMessage": "Аккаунт и безопасность"
+  },
+  "settings.appearance.title": {
+    "defaultMessage": "Внешний вид"
+  },
+  "settings.applications.title": {
+    "defaultMessage": "Ваши приложения"
+  },
+  "settings.authorized-apps.title": {
+    "defaultMessage": "Авторизованные приложения"
+  },
+  "settings.billing.title": {
+    "defaultMessage": "Биллинг и подписки"
+  },
+  "settings.display.theme.dark": {
+    "defaultMessage": "Темная"
+  },
+  "settings.display.theme.description": {
+    "defaultMessage": "Выберите предпочитаемую цветовую тему для Inner Core Mods на этом устройстве."
+  },
+  "settings.display.theme.light": {
+    "defaultMessage": "Светлая"
+  },
+  "settings.display.theme.oled": {
+    "defaultMessage": "OLED"
+  },
+  "settings.display.theme.preferred-dark-theme": {
+    "defaultMessage": "Предпочитаемая темная тема"
+  },
+  "settings.display.theme.preferred-light-theme": {
+    "defaultMessage": "Предпочитаемая светлая тема"
+  },
+  "settings.display.theme.retro": {
+    "defaultMessage": "Ретро"
+  },
+  "settings.display.theme.system": {
+    "defaultMessage": "Как в системе"
+  },
+  "settings.display.theme.title": {
+    "defaultMessage": "Цветовая тема"
+  },
+  "settings.language.title": {
+    "defaultMessage": "Язык"
+  },
+  "settings.pats.title": {
+    "defaultMessage": "Персональные токены доступа"
+  },
+  "settings.profile.title": {
+    "defaultMessage": "Публичный профиль"
+  },
+  "settings.sessions.title": {
+    "defaultMessage": "Сессии"
+  },
+  "tooltip.date": {
+    "defaultMessage": "{date, date, long}"
+  },
+  "tooltip.date-at-time": {
+    "defaultMessage": "{date, date, long} в {time, time, short}"
+  },
+  "search.sort.relevance": {
+    "defaultMessage": "Релевантность"
+  },
+  "search.sort.downloads": {
+    "defaultMessage": "Загрузки"
+  },
+  "search.sort.follows": {
+    "defaultMessage": "Подписчики"
+  },
+  "search.sort.newest": {
+    "defaultMessage": "Дата публикации"
+  },
+  "search.sort.updated": {
+    "defaultMessage": "Дата обновления"
+  },
+  "search.category_header.categories": {
+    "defaultMessage": "Категории"
+  },
+  "search.category_header.resolutions": {
+    "defaultMessage": "Разрешения"
+  },
+  "search.category.adventure": {
+    "defaultMessage": "Приключения"
+  },
+  "search.category.challenging": {
+    "defaultMessage": "Сложные"
+  },
+  "search.category.combat": {
+    "defaultMessage": "Бой"
+  },
+  "search.category.cursed": {
+    "defaultMessage": "Проклятые"
+  },
+  "search.category.decoration": {
+    "defaultMessage": "Декор"
+  },
+  "search.category.economy": {
+    "defaultMessage": "Экономика"
+  },
+  "search.category.equipment": {
+    "defaultMessage": "Снаряжение"
+  },
+  "search.category.food": {
+    "defaultMessage": "Еда"
+  },
+  "search.category.game-mechanics": {
+    "defaultMessage": "Игровые механики"
+  },
+  "search.category.kitchen-sink": {
+    "defaultMessage": "Все подряд"
+  },
+  "search.category.library": {
+    "defaultMessage": "Библиотека"
+  },
+  "search.category.lightweight": {
+    "defaultMessage": "Легкие"
+  },
+  "search.category.magic": {
+    "defaultMessage": "Магия"
+  },
+  "search.category.management": {
+    "defaultMessage": "Управление"
+  },
+  "search.category.minigame": {
+    "defaultMessage": "Мини-игры"
+  },
+  "search.category.mobs": {
+    "defaultMessage": "Мобы"
+  },
+  "search.category.multiplayer": {
+    "defaultMessage": "Мультиплеер"
+  },
+  "search.category.optimization": {
+    "defaultMessage": "Оптимизация"
+  },
+  "search.category.quests": {
+    "defaultMessage": "Квесты"
+  },
+  "search.category.social": {
+    "defaultMessage": "Социальные"
+  },
+  "search.category.storage": {
+    "defaultMessage": "Хранение"
+  },
+  "search.category.technology": {
+    "defaultMessage": "Технологии"
+  },
+  "search.category.transportation": {
+    "defaultMessage": "Транспорт"
+  },
+  "search.category.utility": {
+    "defaultMessage": "Утилиты"
+  },
+  "search.category.worldgen": {
+    "defaultMessage": "Генерация мира"
+  }
+}

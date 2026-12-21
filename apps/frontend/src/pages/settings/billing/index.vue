@@ -47,13 +47,13 @@
             </span>
             <template v-if="midasCharge">
               <span class="text-sm text-secondary">
-                Since {{ $dayjs(midasSubscription.created).format("MMMM D, YYYY") }}
+                Since {{ formatMessage(commonMessages.dateTooltip, { date: new Date(midasSubscription.created) }) }}
               </span>
               <span v-if="midasCharge.status === 'open'" class="text-sm text-secondary">
-                Renews {{ $dayjs(midasCharge.due).format("MMMM D, YYYY") }}
+                Renews {{ formatMessage(commonMessages.dateTooltip, { date: new Date(midasCharge.due) }) }}
               </span>
               <span v-else-if="midasCharge.status === 'cancelled'" class="text-sm text-secondary">
-                Expires {{ $dayjs(midasCharge.due).format("MMMM D, YYYY") }}
+                Expires {{ formatMessage(commonMessages.dateTooltip, { date: new Date(midasCharge.due) }) }}
               </span>
             </template>
 
@@ -306,6 +306,7 @@
 
 <script setup>
 import {
+  commonMessages,
   ConfirmModal,
   NewModal,
   OverflowMenu,
@@ -313,7 +314,6 @@ import {
   PurchaseModal,
   ButtonStyled,
   CopyCode,
-  commonMessages,
 } from "@icmods/ui";
 import {
   PlusIcon,

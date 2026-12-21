@@ -3,6 +3,20 @@ import { Toggle } from '@icmods/ui'
 import { useTheming } from '@/store/state'
 import { ref, watch } from 'vue'
 import { get, set } from '@/helpers/settings'
+import { useVIntl, defineMessages } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const flagMessages = defineMessages({
+  project_background: {
+    id: 'settings.feature-flags.project-background',
+    defaultMessage: 'Project background',
+  },
+  page_path: {
+    id: 'settings.feature-flags.page-path',
+    defaultMessage: 'Page path',
+  },
+})
 
 const themeStore = useTheming()
 
@@ -10,7 +24,7 @@ const settings = ref(await get())
 if (!settings.value.feature_flags) {
   settings.value.feature_flags = {}
 }
-const options = ref(['project_background', 'page_path'])
+const options = ref(['project_background', 'page_path'] as const)
 
 function getStoreValue(key: string) {
   return themeStore.featureFlags[key] ?? false
@@ -33,8 +47,8 @@ watch(
 <template>
   <div v-for="option in options" :key="option" class="mt-4 flex items-center justify-between">
     <div>
-      <h2 class="m-0 text-lg font-extrabold text-contrast capitalize">
-        {{ option }}
+      <h2 class="m-0 text-lg font-extrabold text-contrast">
+        {{ flagMessages[option] ? formatMessage(flagMessages[option]) : option }}
       </h2>
     </div>
 

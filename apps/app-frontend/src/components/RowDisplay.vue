@@ -16,6 +16,7 @@ import {
 import ConfirmModalWrapper from '@/components/ui/modal/ConfirmModalWrapper.vue'
 import Instance from '@/components/ui/Instance.vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useVIntl, defineMessages } from '@vintl/vintl'
 import ContextMenu from '@/components/ui/ContextMenu.vue'
 import ProjectCard from '@/components/ui/ProjectCard.vue'
 import { get_by_profile_path } from '@/helpers/process.js'
@@ -27,6 +28,64 @@ import { trackEvent } from '@/helpers/analytics'
 import { handleSevereError } from '@/store/error.js'
 import { install as installVersion } from '@/store/install.js'
 import { getInstanceSlug } from '@/helpers/utils.js'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  deleteConfirmTitle: {
+    id: 'row-display.delete.confirm-title',
+    defaultMessage: 'Are you sure you want to delete this modpack?',
+  },
+  deleteConfirmDescription: {
+    id: 'row-display.delete.confirm-description',
+    defaultMessage:
+      'If you proceed, all data for your modpack will be removed. You will not be able to recover it.',
+  },
+  deleteLabel: {
+    id: 'row-display.action.delete',
+    defaultMessage: 'Delete',
+  },
+  play: {
+    id: 'row-display.action.play',
+    defaultMessage: 'Play',
+  },
+  stop: {
+    id: 'row-display.action.stop',
+    defaultMessage: 'Stop',
+  },
+  addContent: {
+    id: 'row-display.action.add-content',
+    defaultMessage: 'Add content',
+  },
+  viewModpack: {
+    id: 'row-display.action.view-modpack',
+    defaultMessage: 'View modpack',
+  },
+  openFolder: {
+    id: 'row-display.action.open-folder',
+    defaultMessage: 'Open folder',
+  },
+  duplicate: {
+    id: 'row-display.action.duplicate',
+    defaultMessage: 'Duplicate modpack',
+  },
+  copyPath: {
+    id: 'row-display.action.copy-path',
+    defaultMessage: 'Copy path',
+  },
+  install: {
+    id: 'row-display.action.install',
+    defaultMessage: 'Install',
+  },
+  openInBrowser: {
+    id: 'row-display.action.open-in-browser',
+    defaultMessage: 'Open in browser',
+  },
+  copyLink: {
+    id: 'row-display.action.copy-link',
+    defaultMessage: 'Copy link',
+  },
+})
 
 const router = useRouter()
 
@@ -222,10 +281,10 @@ onUnmounted(() => {
 <template>
   <ConfirmModalWrapper
     ref="deleteConfirmModal"
-    title="Are you sure you want to delete this modpack?"
-    description="If you proceed, all data for your modpack will be removed. You will not be able to recover it."
+    :title="formatMessage(messages.deleteConfirmTitle)"
+    :description="formatMessage(messages.deleteConfirmDescription)"
     :has-to-type="false"
-    proceed-label="Delete"
+    :proceed-label="formatMessage(messages.deleteLabel)"
     @proceed="deleteProfile"
   />
   <div ref="rowContainer" class="flex flex-col gap-4">
@@ -271,17 +330,19 @@ onUnmounted(() => {
     </div>
   </div>
   <ContextMenu ref="instanceOptions" @option-clicked="handleOptionsClick">
-    <template #play> <PlayIcon /> Play </template>
-    <template #stop> <StopCircleIcon /> Stop </template>
-    <template #add_content> <PlusIcon /> Add content </template>
-    <template #edit> <EyeIcon /> View modpack </template>
-    <template #delete> <TrashIcon /> Delete </template>
-    <template #open_folder> <FolderOpenIcon /> Open folder </template>
-    <template #duplicate> <CopyIcon /> Duplicate modpack</template>
-    <template #copy_path> <ClipboardCopyIcon /> Copy path </template>
-    <template #install> <DownloadIcon /> Install </template>
-    <template #open_link> <GlobeIcon /> Open in browser <ExternalIcon /> </template>
-    <template #copy_link> <ClipboardCopyIcon /> Copy link </template>
+    <template #play> <PlayIcon /> {{ formatMessage(messages.play) }} </template>
+    <template #stop> <StopCircleIcon /> {{ formatMessage(messages.stop) }} </template>
+    <template #add_content> <PlusIcon /> {{ formatMessage(messages.addContent) }} </template>
+    <template #edit> <EyeIcon /> {{ formatMessage(messages.viewModpack) }} </template>
+    <template #delete> <TrashIcon /> {{ formatMessage(messages.deleteLabel) }} </template>
+    <template #open_folder> <FolderOpenIcon /> {{ formatMessage(messages.openFolder) }} </template>
+    <template #duplicate> <CopyIcon /> {{ formatMessage(messages.duplicate) }}</template>
+    <template #copy_path> <ClipboardCopyIcon /> {{ formatMessage(messages.copyPath) }} </template>
+    <template #install> <DownloadIcon /> {{ formatMessage(messages.install) }} </template>
+    <template #open_link>
+      <GlobeIcon /> {{ formatMessage(messages.openInBrowser) }} <ExternalIcon />
+    </template>
+    <template #copy_link> <ClipboardCopyIcon /> {{ formatMessage(messages.copyLink) }} </template>
   </ContextMenu>
 </template>
 <style lang="scss" scoped>

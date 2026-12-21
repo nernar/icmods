@@ -1,6 +1,81 @@
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { Button, FileInput, Avatar, ConfirmModal } from "@icmods/ui";
 import { UploadIcon, SaveIcon, TrashIcon } from "@icmods/assets";
+
+const { formatMessage } = useVIntl();
+
+const messages = defineMessages({
+  infoTitle: {
+    id: "organization.settings.index.info-title",
+    defaultMessage: "Organization information",
+  },
+  iconLabel: {
+    id: "organization.settings.index.icon",
+    defaultMessage: "Icon",
+  },
+  uploadIcon: {
+    id: "organization.settings.index.upload-icon",
+    defaultMessage: "Upload icon",
+  },
+  removeIcon: {
+    id: "organization.settings.index.remove-icon",
+    defaultMessage: "Remove icon",
+  },
+  nameLabel: {
+    id: "organization.settings.index.name",
+    defaultMessage: "Name",
+  },
+  urlLabel: {
+    id: "organization.settings.index.url",
+    defaultMessage: "URL",
+  },
+  summaryLabel: {
+    id: "organization.settings.index.summary",
+    defaultMessage: "Summary",
+  },
+  saveChanges: {
+    id: "organization.settings.index.save-changes",
+    defaultMessage: "Save changes",
+  },
+  deleteTitle: {
+    id: "organization.settings.index.delete-title",
+    defaultMessage: "Delete organization",
+  },
+  deleteDescription: {
+    id: "organization.settings.index.delete-description",
+    defaultMessage:
+      "Deleting your organization will transfer all of its projects to the organization owner. This action cannot be undone.",
+  },
+  deleteModalTitle: {
+    id: "organization.settings.index.delete-modal.title",
+    defaultMessage: "Are you sure you want to delete {name}?",
+  },
+  deleteModalDescription: {
+    id: "organization.settings.index.delete-modal.description",
+    defaultMessage: "This will delete this organization forever (like *forever* ever).",
+  },
+  deleteModalProceed: {
+    id: "organization.settings.index.delete-modal.proceed",
+    defaultMessage: "Delete",
+  },
+  updatedTitle: {
+    id: "organization.settings.index.notify.updated-title",
+    defaultMessage: "Organization updated",
+  },
+  updatedText: {
+    id: "organization.settings.index.notify.updated-text",
+    defaultMessage: "Your organization has been updated.",
+  },
+  deletedTitle: {
+    id: "organization.settings.index.notify.deleted-title",
+    defaultMessage: "Organization deleted",
+  },
+  deletedText: {
+    id: "organization.settings.index.notify.deleted-text",
+    defaultMessage: "Your organization has been deleted.",
+  },
+});
 
 const {
   organization,
@@ -75,8 +150,8 @@ const onSaveChanges = useClientTry(async () => {
 
   addNotification({
     group: "main",
-    title: "Organization updated",
-    text: "Your organization has been updated.",
+    title: formatMessage(messages.updatedTitle),
+    text: formatMessage(messages.updatedText),
     type: "success",
   });
 });
@@ -89,8 +164,8 @@ const onDeleteOrganization = useClientTry(async () => {
 
   addNotification({
     group: "main",
-    title: "Organization deleted",
-    text: "Your organization has been deleted.",
+    title: formatMessage(messages.deletedTitle),
+    text: formatMessage(messages.deletedText),
     type: "success",
   });
 
@@ -102,21 +177,21 @@ const onDeleteOrganization = useClientTry(async () => {
   <div class="normal-page__content">
     <ConfirmModal
       ref="modal_deletion"
-      :title="`Are you sure you want to delete ${organization.name}?`"
-      description="This will delete this organization forever (like *forever* ever)."
+      :title="formatMessage(messages.deleteModalTitle, { name: organization.name })"
+      :description="formatMessage(messages.deleteModalDescription)"
       :has-to-type="true"
-      proceed-label="Delete"
+      :proceed-label="formatMessage(messages.deleteModalProceed)"
       :confirmation-text="organization.name"
       @proceed="onDeleteOrganization"
     />
     <div class="universal-card">
       <div class="label">
         <h3>
-          <span class="label__title size-card-header">Organization information</span>
+          <span class="label__title size-card-header">{{ formatMessage(messages.infoTitle) }}</span>
         </h3>
       </div>
       <label for="project-icon">
-        <span class="label__title">Icon</span>
+        <span class="label__title">{{ formatMessage(messages.iconLabel) }}</span>
       </label>
       <div class="input-group">
         <Avatar
@@ -132,7 +207,7 @@ const onDeleteOrganization = useClientTry(async () => {
             :show-icon="true"
             accept="image/png,image/jpeg,image/gif,image/webp"
             class="btn"
-            prompt="Upload icon"
+            :prompt="formatMessage(messages.uploadIcon)"
             :disabled="!hasPermission"
             @change="showPreviewImage"
           >
@@ -144,13 +219,13 @@ const onDeleteOrganization = useClientTry(async () => {
             @click="markIconForDeletion"
           >
             <TrashIcon />
-            Remove icon
+            {{ formatMessage(messages.removeIcon) }}
           </Button>
         </div>
       </div>
 
       <label for="project-name">
-        <span class="label__title">Name</span>
+        <span class="label__title">{{ formatMessage(messages.nameLabel) }}</span>
       </label>
       <input
         id="project-name"
@@ -161,7 +236,7 @@ const onDeleteOrganization = useClientTry(async () => {
       />
 
       <label for="project-slug">
-        <span class="label__title">URL</span>
+        <span class="label__title">{{ formatMessage(messages.urlLabel) }}</span>
       </label>
       <div class="text-input-wrapper">
         <div class="text-input-wrapper__before">https://inner-core.org/organization/</div>
@@ -176,7 +251,7 @@ const onDeleteOrganization = useClientTry(async () => {
       </div>
 
       <label for="project-summary">
-        <span class="label__title">Summary</span>
+        <span class="label__title">{{ formatMessage(messages.summaryLabel) }}</span>
       </label>
       <div class="textarea-wrapper summary-input">
         <textarea
@@ -189,23 +264,22 @@ const onDeleteOrganization = useClientTry(async () => {
       <div class="button-group">
         <Button color="primary" :disabled="!hasChanges" @click="onSaveChanges">
           <SaveIcon />
-          Save changes
+          {{ formatMessage(messages.saveChanges) }}
         </Button>
       </div>
     </div>
     <div class="universal-card">
       <div class="label">
         <h3>
-          <span class="label__title size-card-header">Delete organization</span>
+          <span class="label__title size-card-header">{{
+            formatMessage(messages.deleteTitle)
+          }}</span>
         </h3>
       </div>
-      <p>
-        Deleting your organization will transfer all of its projects to the organization owner. This
-        action cannot be undone.
-      </p>
+      <p>{{ formatMessage(messages.deleteDescription) }}</p>
       <Button color="danger" @click="() => $refs.modal_deletion.show()">
         <TrashIcon />
-        Delete organization
+        {{ formatMessage(messages.deleteTitle) }}
       </Button>
     </div>
   </div>

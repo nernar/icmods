@@ -3,13 +3,13 @@
     <ButtonStyled v-if="page > 1" circular type="transparent">
       <a
         v-if="linkFunction"
-        aria-label="Previous Page"
+        :aria-label="formatMessage(messages.previousPage)"
         :href="linkFunction(page - 1)"
         @click.prevent="switchPage(page - 1)"
       >
         <ChevronLeftIcon />
       </a>
-      <button v-else aria-label="Previous Page" @click="switchPage(page - 1)">
+      <button v-else :aria-label="formatMessage(messages.previousPage)" @click="switchPage(page - 1)">
         <ChevronLeftIcon />
       </button>
     </ButtonStyled>
@@ -45,13 +45,13 @@
     <ButtonStyled v-if="page !== pages[pages.length - 1]" circular type="transparent">
       <a
         v-if="linkFunction"
-        aria-label="Next Page"
+        :aria-label="formatMessage(messages.nextPage)"
         :href="linkFunction(page + 1)"
         @click.prevent="switchPage(page + 1)"
       >
         <ChevronRightIcon />
       </a>
-      <button v-else aria-label="Next Page" @click="switchPage(page + 1)">
+      <button v-else :aria-label="formatMessage(messages.nextPage)" @click="switchPage(page + 1)">
         <ChevronRightIcon />
       </button>
     </ButtonStyled>
@@ -59,6 +59,20 @@
 </template>
 <script setup lang="ts">
 import { computed } from 'vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  previousPage: {
+    id: 'omorphia.component.pagination.previous_page',
+    defaultMessage: 'Previous page',
+  },
+  nextPage: {
+    id: 'omorphia.component.pagination.next_page',
+    defaultMessage: 'Next page',
+  },
+})
 import { GapIcon, ChevronLeftIcon, ChevronRightIcon } from '@icmods/assets'
 import ButtonStyled from './ButtonStyled.vue'
 

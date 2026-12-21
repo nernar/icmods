@@ -6,13 +6,13 @@
     <div class="normal-page__sidebar">
       <aside class="universal-card">
         <Breadcrumbs
-          current-title="Settings"
+          :current-title="formatMessage(extraMessages.settings)"
           :link-stack="[
             {
               href: organization
                 ? `/organization/${organization.slug}/settings/projects`
                 : `/dashboard/projects`,
-              label: 'Projects',
+              label: formatMessage(extraMessages.projects),
             },
             {
               href: `/${project.project_type}/${project.slug ? project.slug : project.id}`,
@@ -35,11 +35,11 @@
             <Badge :type="project.status" />
           </div>
         </div>
-        <h2>Project settings</h2>
+        <h2>{{ formatMessage(extraMessages.projectSettings) }}</h2>
         <NavStack>
           <NavStackItem
             :link="`/${project.project_type}/${project.slug ? project.slug : project.id}/settings`"
-            label="General"
+            :label="formatMessage(extraMessages.general)"
           >
             <SettingsIcon aria-hidden="true" />
           </NavStackItem>
@@ -47,7 +47,7 @@
             :link="`/${project.project_type}/${
               project.slug ? project.slug : project.id
             }/settings/tags`"
-            label="Tags"
+            :label="formatMessage(extraMessages.tags)"
           >
             <TagsIcon aria-hidden="true" />
           </NavStackItem>
@@ -55,7 +55,7 @@
             :link="`/${project.project_type}/${
               project.slug ? project.slug : project.id
             }/settings/description`"
-            label="Description"
+            :label="formatMessage(messages.descriptionTab)"
           >
             <DescriptionIcon aria-hidden="true" />
           </NavStackItem>
@@ -63,7 +63,7 @@
             :link="`/${project.project_type}/${
               project.slug ? project.slug : project.id
             }/settings/license`"
-            label="License"
+            :label="formatMessage(extraMessages.license)"
           >
             <CopyrightIcon aria-hidden="true" />
           </NavStackItem>
@@ -71,7 +71,7 @@
             :link="`/${project.project_type}/${
               project.slug ? project.slug : project.id
             }/settings/links`"
-            label="Links"
+            :label="formatMessage(extraMessages.links)"
           >
             <LinksIcon aria-hidden="true" />
           </NavStackItem>
@@ -79,31 +79,31 @@
             :link="`/${project.project_type}/${
               project.slug ? project.slug : project.id
             }/settings/members`"
-            label="Members"
+            :label="formatMessage(extraMessages.members)"
           >
             <UsersIcon aria-hidden="true" />
           </NavStackItem>
-          <h3>View</h3>
+          <h3>{{ formatMessage(extraMessages.view) }}</h3>
           <NavStackItem
             :link="`/${project.project_type}/${
               project.slug ? project.slug : project.id
             }/settings/analytics`"
-            label="Analytics"
+            :label="formatMessage(extraMessages.analytics)"
             chevron
           >
             <ChartIcon aria-hidden="true" />
           </NavStackItem>
-          <h3>Upload</h3>
+          <h3>{{ formatMessage(extraMessages.upload) }}</h3>
           <NavStackItem
             :link="`/${project.project_type}/${project.slug ? project.slug : project.id}/gallery`"
-            label="Gallery"
+            :label="formatMessage(messages.galleryTab)"
             chevron
           >
             <GalleryIcon aria-hidden="true" />
           </NavStackItem>
           <NavStackItem
             :link="`/${project.project_type}/${project.slug ? project.slug : project.id}/versions`"
-            label="Versions"
+            :label="formatMessage(messages.versionsTab)"
             chevron
           >
             <VersionIcon aria-hidden="true" />
@@ -149,20 +149,20 @@
     <NewModal ref="settingsModal">
       <template #title>
         <Avatar :src="project.icon_url" :alt="project.title" class="icon" size="32px" />
-        <span class="text-lg font-extrabold text-contrast"> Settings </span>
+        <span class="text-lg font-extrabold text-contrast"> {{ formatMessage(extraMessages.settings) }} </span>
       </template>
     </NewModal>
-    <NewModal ref="modalLicense" :header="project.license.name ? project.license.name : 'License'">
+    <NewModal ref="modalLicense" :header="project.license.name ? project.license.name : formatMessage(extraMessages.license)">
       <template #title>
         <Avatar :src="project.icon_url" :alt="project.title" class="icon" size="32px" no-shadow />
         <span class="text-lg font-extrabold text-contrast">
-          {{ project.license.name ? project.license.name : "License" }}
+          {{ project.license.name ? project.license.name : formatMessage(extraMessages.license) }}
         </span>
       </template>
       <div
         class="markdown-body"
         v-html="
-          renderString(licenseText).isEmpty ? 'Loading license text...' : renderString(licenseText)
+          renderString(licenseText).isEmpty ? formatMessage(extraMessages.loadingLicense) : renderString(licenseText)
         "
       />
     </NewModal>
@@ -200,7 +200,7 @@
       <template #title>
         <Avatar :src="project.icon_url" :alt="project.title" class="icon" size="32px" />
         <div class="truncate text-lg font-extrabold text-contrast">
-          Download {{ project.title }}
+          {{ formatMessage(extraMessages.downloadTitle, { title: project.title }) }}
         </div>
       </template>
       <template #default>
@@ -214,7 +214,7 @@
                   @click="() => installWithApp()"
                 >
                   <HorizonIcon aria-hidden="true" />
-                  Install with Horizon
+                  {{ formatMessage(extraMessages.installWithHorizon) }}
                   <ExternalIcon aria-hidden="true" />
                 </a>
               </ButtonStyled>
@@ -224,14 +224,14 @@
                   :target="$external()"
                   href="https://gitlab.com/zhekasmirnov/horizon-cloud-config/-/raw/master/horizon/app-x64-release.apk?inline=false"
                 >
-                  Don't have Horizon?
+                  {{ formatMessage(extraMessages.dontHaveHorizon) }}
                 </a>
               </Accordion>
             </div>
 
             <div class="flex items-center gap-4 px-4">
               <div class="flex h-[2px] w-full rounded-2xl bg-button-bg"></div>
-              <span class="flex-shrink-0 text-sm font-semibold text-secondary"> or </span>
+              <span class="flex-shrink-0 text-sm font-semibold text-secondary"> {{ formatMessage(extraMessages.or) }} </span>
               <div class="flex h-[2px] w-full rounded-2xl bg-button-bg"></div>
             </div>
           </div>
@@ -440,7 +440,7 @@
               >
                 <button @click="(event) => downloadModal.show(event)">
                   <DownloadIcon aria-hidden="true" />
-                  Download
+                  {{ formatMessage(extraMessages.download) }}
                 </button>
               </ButtonStyled>
             </div>
@@ -451,7 +451,7 @@
                 :color="route.name === 'type-id-version-version' ? `standard` : `brand`"
               >
                 <button
-                  aria-label="Download"
+                  :aria-label="formatMessage(extraMessages.download)"
                   class="flex sm:hidden"
                   @click="(event) => downloadModal.show(event)"
                 >
@@ -469,13 +469,13 @@
               >
                 <button
                   v-if="auth.user"
-                  v-tooltip="following ? `Unfollow` : `Follow`"
-                  :aria-label="following ? `Unfollow` : `Follow`"
+                  v-tooltip="formatMessage(following ? extraMessages.unfollow : extraMessages.follow)"
+                  :aria-label="formatMessage(following ? extraMessages.unfollow : extraMessages.follow)"
                   @click="userFollowProject(project)"
                 >
                   <HeartIcon :fill="following ? 'currentColor' : 'none'" aria-hidden="true" />
                 </button>
-                <nuxt-link v-else v-tooltip="'Follow'" to="/auth/sign-in" aria-label="Follow">
+                <nuxt-link v-else v-tooltip="formatMessage(extraMessages.follow)" to="/auth/sign-in" :aria-label="formatMessage(extraMessages.follow)">
                   <HeartIcon aria-hidden="true" />
                 </nuxt-link>
               </ButtonStyled>
@@ -483,10 +483,10 @@
                 <PopoutMenu
                   v-if="auth.user"
                   :tooltip="
-                    collections.some((x) => x.projects.includes(project.id)) ? 'Saved' : 'Save'
+                    collections.some((x) => x.projects.includes(project.id)) ? formatMessage(extraMessages.saved) : formatMessage(extraMessages.save)
                   "
                   from="top-right"
-                  aria-label="Save"
+                  :aria-label="formatMessage(extraMessages.save)"
                   :dropdown-id="`${baseId}-save`"
                 >
                   <BookmarkIcon
@@ -501,7 +501,7 @@
                     <input
                       v-model="displayCollectionsSearch"
                       type="text"
-                      placeholder="Search collections..."
+                      :placeholder="formatMessage(extraMessages.searchCollectionsPlaceholder)"
                       class="search-input menu-search"
                     />
                     <div v-if="collections.length > 0" class="collections-list text-primary">
@@ -518,18 +518,18 @@
                       </Checkbox>
                     </div>
                     <div v-else class="menu-text">
-                      <p class="popout-text">No collections found.</p>
+                      <p class="popout-text">{{ formatMessage(extraMessages.noCollectionsFound) }}</p>
                     </div>
                     <button
                       class="btn collection-button"
                       @click="(event) => $refs.modal_collection.show(event)"
                     >
                       <PlusIcon aria-hidden="true" />
-                      Create new collection
+                      {{ formatMessage(extraMessages.createNewCollection) }}
                     </button>
                   </template>
                 </PopoutMenu>
-                <nuxt-link v-else v-tooltip="'Save'" to="/auth/sign-in" aria-label="Save">
+                <nuxt-link v-else v-tooltip="formatMessage(extraMessages.save)" to="/auth/sign-in" :aria-label="formatMessage(extraMessages.save)">
                   <BookmarkIcon aria-hidden="true" />
                 </nuxt-link>
               </ButtonStyled>
@@ -543,7 +543,7 @@
                   >
                     <HeartIcon aria-hidden="true" />
                   </button>
-                  <nuxt-link v-else v-tooltip="'Follow'" to="/auth/sign-in" aria-label="Follow">
+                  <nuxt-link v-else v-tooltip="formatMessage(extraMessages.follow)" to="/auth/sign-in" :aria-label="formatMessage(extraMessages.follow)">
                     <HeartIcon aria-hidden="true" />
                   </nuxt-link>
                 </ButtonStyled>
@@ -556,7 +556,7 @@
             </ClientOnly>
             <ButtonStyled v-if="auth.user && currentMember" size="large" circular>
               <nuxt-link
-                v-tooltip="'Settings'"
+                v-tooltip="formatMessage(extraMessages.settings)"
                 :to="`/${project.project_type}/${project.slug ? project.slug : project.id}/settings`"
               >
                 <SettingsIcon aria-hidden="true" />
@@ -564,7 +564,7 @@
             </ButtonStyled>
             <ButtonStyled size="large" circular type="transparent">
               <OverflowMenu
-                :tooltip="'More options'"
+                :tooltip="formatMessage(extraMessages.moreOptions)"
                 :options="[
                   {
                     id: 'analytics',
@@ -603,25 +603,25 @@
                   },
                   { id: 'copy-id', action: () => copyId() },
                 ]"
-                aria-label="More options"
+                :aria-label="formatMessage(extraMessages.moreOptions)"
                 :dropdown-id="`${baseId}-more-options`"
               >
                 <MoreVerticalIcon aria-hidden="true" />
                 <template #analytics>
                   <ChartIcon aria-hidden="true" />
-                  Analytics
+                  {{ formatMessage(extraMessages.analytics) }}
                 </template>
                 <template #moderation-checklist>
                   <ScaleIcon aria-hidden="true" />
-                  Review project
+                  {{ formatMessage(extraMessages.reviewProject) }}
                 </template>
                 <template #report>
                   <ReportIcon aria-hidden="true" />
-                  Report
+                  {{ formatMessage(extraMessages.report) }}
                 </template>
                 <template #copy-id>
                   <ClipboardCopyIcon aria-hidden="true" />
-                  Copy ID
+                  {{ formatMessage(extraMessages.copyId) }}
                 </template>
               </OverflowMenu>
             </ButtonStyled>
@@ -643,12 +643,12 @@
           :tags="tags"
         />
         <MessageBanner v-if="project.status === 'low_quality'" message-type="warning" class="mb-4">
-          {{ project.title }} is marked as low quality and is accessible by direct link only. It is
-          hidden from search results and the homepage carousel.
+          {{ formatMessage(extraMessages.lowQualityBanner, { title: project.title }) }}
+
         </MessageBanner>
         <MessageBanner v-if="project.status === 'archived'" message-type="warning" class="mb-4">
-          {{ project.title }} has been archived. {{ project.title }} will not receive any further
-          updates unless the author decides to unarchive the project.
+          {{ formatMessage(extraMessages.archivedBanner, { title: project.title }) }}
+
         </MessageBanner>
       </div>
       <div class="normal-page__sidebar">
@@ -690,7 +690,7 @@
             <div class="details-list__item">
               <BookTextIcon aria-hidden="true" />
               <div>
-                Licensed
+                {{ formatMessage(extraMessages.licensedLabel) }}
                 <a
                   v-if="project.license.url"
                   class="text-link hover:underline"
@@ -727,7 +727,10 @@
             </div>
             <div
               v-if="project.approved"
-              v-tooltip="$dayjs(project.approved).format('MMMM D, YYYY [at] h:mm A')"
+              v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
+                date: new Date(project.approved),
+                time: new Date(project.approved),
+              })"
               class="details-list__item"
             >
               <CalendarIcon aria-hidden="true" />
@@ -737,7 +740,10 @@
             </div>
             <div
               v-else
-              v-tooltip="$dayjs(project.published).format('MMMM D, YYYY [at] h:mm A')"
+              v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
+                date: new Date(project.published),
+                time: new Date(project.published),
+              })"
               class="details-list__item"
             >
               <CalendarIcon aria-hidden="true" />
@@ -747,7 +753,10 @@
             </div>
             <div
               v-if="project.status === 'processing' && project.queued"
-              v-tooltip="$dayjs(project.queued).format('MMMM D, YYYY [at] h:mm A')"
+              v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
+                date: new Date(project.queued),
+                time: new Date(project.queued),
+              })"
               class="details-list__item"
             >
               <ScaleIcon aria-hidden="true" />
@@ -757,7 +766,10 @@
             </div>
             <div
               v-if="versions.length > 0 && project.updated"
-              v-tooltip="$dayjs(project.updated).format('MMMM D, YYYY [at] h:mm A')"
+              v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
+                date: new Date(project.updated),
+                time: new Date(project.updated),
+              })"
               class="details-list__item"
             >
               <VersionIcon aria-hidden="true" />
@@ -826,6 +838,7 @@ import {
   WrenchIcon,
 } from "@icmods/assets";
 import {
+  commonMessages,
   Avatar,
   ButtonStyled,
   Checkbox,
@@ -925,6 +938,46 @@ const platformAccordion = ref();
 const getHorizonAccordion = ref();
 
 const formatRelativeTime = useRelativeTime();
+
+const extraMessages = defineMessages({
+  settings: { id: "project.nav.settings", defaultMessage: "Settings" },
+  projects: { id: "project.nav.projects", defaultMessage: "Projects" },
+  projectSettings: { id: "project.settings.title", defaultMessage: "Project settings" },
+  general: { id: "project.settings.general", defaultMessage: "General" },
+  tags: { id: "project.settings.tags", defaultMessage: "Tags" },
+  license: { id: "project.settings.license", defaultMessage: "License" },
+  links: { id: "project.settings.links", defaultMessage: "Links" },
+  members: { id: "project.settings.members", defaultMessage: "Members" },
+  view: { id: "project.settings.view", defaultMessage: "View" },
+  analytics: { id: "project.settings.analytics", defaultMessage: "Analytics" },
+  upload: { id: "project.settings.upload", defaultMessage: "Upload" },
+  loadingLicense: { id: "project.license.loading", defaultMessage: "Loading license text..." },
+  downloadTitle: { id: "project.download-modal.title", defaultMessage: "Download {title}" },
+  installWithHorizon: { id: "project.download-modal.install-horizon", defaultMessage: "Install with Horizon" },
+  dontHaveHorizon: { id: "project.download-modal.no-horizon", defaultMessage: "Don't have Horizon?" },
+  or: { id: "project.download-modal.or", defaultMessage: "or" },
+  download: { id: "project.action.download", defaultMessage: "Download" },
+  follow: { id: "project.action.follow", defaultMessage: "Follow" },
+  unfollow: { id: "project.action.unfollow", defaultMessage: "Unfollow" },
+  save: { id: "project.action.save", defaultMessage: "Save" },
+  saved: { id: "project.action.saved", defaultMessage: "Saved" },
+  searchCollectionsPlaceholder: { id: "project.collections.search-placeholder", defaultMessage: "Search collections..." },
+  noCollectionsFound: { id: "project.collections.empty", defaultMessage: "No collections found." },
+  createNewCollection: { id: "project.collections.create-new", defaultMessage: "Create new collection" },
+  moreOptions: { id: "project.action.more-options", defaultMessage: "More options" },
+  reviewProject: { id: "project.action.review", defaultMessage: "Review project" },
+  report: { id: "project.action.report", defaultMessage: "Report" },
+  copyId: { id: "project.action.copy-id", defaultMessage: "Copy ID" },
+  lowQualityBanner: { id: "project.banner.low-quality", defaultMessage: "{title} is marked as low quality and is accessible by direct link only. It is hidden from search results and the homepage carousel." },
+  archivedBanner: { id: "project.banner.archived", defaultMessage: "{title} has been archived. {title} will not receive any further updates unless the author decides to unarchive the project." },
+  licensedLabel: { id: "project.about.details.licensed-label", defaultMessage: "Licensed" },
+  commentsTab: { id: "project.comments.title", defaultMessage: "Comments" },
+  changelogTab: { id: "project.changelog.title", defaultMessage: "Changelog" },
+  projectUpdatedTitle: { id: "project.notification.updated.title", defaultMessage: "Project updated" },
+  projectUpdatedText: { id: "project.notification.updated.text", defaultMessage: "Your project has been updated." },
+  iconUpdatedTitle: { id: "project.notification.icon-updated.title", defaultMessage: "Project icon updated" },
+  iconUpdatedText: { id: "project.notification.icon-updated.text", defaultMessage: "Your project's icon has been updated." },
+});
 
 const detailsMessages = defineMessages({
   title: {
@@ -1381,8 +1434,8 @@ async function patchProject(resData, quiet = false) {
     if (!quiet) {
       data.$notify({
         group: "main",
-        title: "Project updated",
-        text: "Your project has been updated.",
+        title: formatMessage(extraMessages.projectUpdatedTitle),
+        text: formatMessage(extraMessages.projectUpdatedText),
         type: "success",
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1420,8 +1473,8 @@ async function patchIcon(icon) {
     result = true;
     data.$notify({
       group: "main",
-      title: "Project icon updated",
-      text: "Your project's icon has been updated.",
+      title: formatMessage(extraMessages.iconUpdatedTitle),
+      text: formatMessage(extraMessages.iconUpdatedText),
       type: "success",
     });
   } catch (err) {
@@ -1501,12 +1554,12 @@ const navLinks = computed(() => {
       shown: project.value.gallery.length > 0 || !!currentMember.value,
     },
     {
-      label: "Comments",
+      label: formatMessage(extraMessages.commentsTab),
       href: `${projectUrl}/comments`,
       shown: isApproved(project.value),
     },
     {
-      label: "Changelog",
+      label: formatMessage(extraMessages.changelogTab),
       href: `${projectUrl}/changelog`,
       shown: versions.value.length > 0,
     },

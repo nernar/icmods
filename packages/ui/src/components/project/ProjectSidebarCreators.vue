@@ -14,7 +14,7 @@
               {{ organization.name }}
             </span>
             <span class="text-secondary text-sm font-medium flex items-center gap-1"
-              ><OrganizationIcon /> Organization</span
+              ><OrganizationIcon /> {{ formatMessage(messages.organization) }}</span
             >
           </div>
         </AutoLink>
@@ -106,6 +106,10 @@ const sortedMembers = computed(() => {
 })
 
 const messages = defineMessages({
+  organization: {
+    id: 'project.about.creators.organization',
+    defaultMessage: 'Organization',
+  },
   title: {
     id: 'project.about.creators.title',
     defaultMessage: 'Creators',

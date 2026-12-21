@@ -2,18 +2,17 @@
   <div class="universal-card">
     <ConfirmModal
       ref="modal_confirm"
-      title="Are you sure you want to revoke this application?"
-      description="This will revoke the application's access to your account. You can always re-authorize it later."
-      proceed-label="Revoke"
+      :title="formatMessage(revokeModalMessages.title)"
+      :description="formatMessage(revokeModalMessages.description)"
+      :proceed-label="formatMessage(messages.revoke)"
       @proceed="revokeApp(revokingId)"
     />
     <h2 class="text-2xl">{{ formatMessage(commonSettingsMessages.authorizedApps) }}</h2>
     <p>
-      When you authorize an application with your Inner Core account, you grant it access to your
-      account. You can manage and review access to your account here at any time.
+      {{ formatMessage(messages.description) }}
     </p>
     <div v-if="appInfoLookup.length === 0" class="universal-card recessed">
-      You have not authorized any applications.
+      {{ formatMessage(messages.empty) }}
     </div>
     <div
       v-for="authorization in appInfoLookup"
@@ -29,10 +28,13 @@
                 {{ authorization.app.name }}
               </h2>
               <div>
-                by
-                <nuxt-link class="text-link" :to="'/user/' + authorization.owner.id">{{
-                  authorization.owner.username
-                }}</nuxt-link>
+                <IntlFormatted :message-id="messages.byAuthor">
+                  <template #author>
+                    <nuxt-link class="text-link" :to="'/user/' + authorization.owner.id">{{
+                      authorization.owner.username
+                    }}</nuxt-link>
+                  </template>
+                </IntlFormatted>
                 <template v-if="authorization.app.url">
                   <span> ⋅ </span>
                   <nuxt-link class="text-link" :to="authorization.app.url">
@@ -46,13 +48,13 @@
         <div>
           <template v-if="authorization.app.description">
             <label for="app-description">
-              <span class="label__title"> About this app </span>
+              <span class="label__title"> {{ formatMessage(messages.aboutApp) }} </span>
             </label>
             <div id="app-description">{{ authorization.app.description }}</div>
           </template>
 
           <label for="app-scope-list">
-            <span class="label__title">Scopes</span>
+            <span class="label__title">{{ formatMessage(commonMessages.scopesLabel) }}</span>
           </label>
           <div class="scope-list">
             <div
@@ -81,18 +83,58 @@
           "
         >
           <TrashIcon />
-          Revoke
+          {{ formatMessage(messages.revoke) }}
         </Button>
       </div>
     </div>
   </div>
 </template>
 <script setup>
-import { Button, ConfirmModal, Avatar, commonSettingsMessages } from "@icmods/ui";
+import { Button, ConfirmModal, Avatar, commonMessages, commonSettingsMessages } from "@icmods/ui";
 import { TrashIcon, CheckIcon } from "@icmods/assets";
 import { useScopes } from "~/composables/auth/scopes.ts";
 
 const { formatMessage } = useVIntl();
+
+const revokeModalMessages = defineMessages({
+  title: {
+    id: "settings.authorizations.modal.revoke.title",
+    defaultMessage: "Are you sure you want to revoke this application?",
+  },
+  description: {
+    id: "settings.authorizations.modal.revoke.description",
+    defaultMessage:
+      "This will revoke the application's access to your account. You can always re-authorize it later.",
+  },
+});
+
+const messages = defineMessages({
+  pageTitle: {
+    id: "settings.authorizations.page-title",
+    defaultMessage: "Authorizations",
+  },
+  description: {
+    id: "settings.authorizations.description",
+    defaultMessage:
+      "When you authorize an application with your Inner Core account, you grant it access to your account. You can manage and review access to your account here at any time.",
+  },
+  empty: {
+    id: "settings.authorizations.empty",
+    defaultMessage: "You have not authorized any applications.",
+  },
+  byAuthor: {
+    id: "settings.authorizations.by-author",
+    defaultMessage: "by {author}",
+  },
+  aboutApp: {
+    id: "settings.authorizations.about-app",
+    defaultMessage: "About this app",
+  },
+  revoke: {
+    id: "settings.authorizations.action.revoke",
+    defaultMessage: "Revoke",
+  },
+});
 
 const { scopesToDefinitions } = useScopes();
 
@@ -103,7 +145,7 @@ definePageMeta({
 });
 
 useHead({
-  title: "Authorizations — Inner Core Mods",
+  title: () => `${formatMessage(messages.pageTitle)} — Inner Core Mods`,
 });
 
 const { data: usersApps, refresh } = await useAsyncData("userAuthorizations", () =>
@@ -165,7 +207,7 @@ async function revokeApp(id) {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(commonMessages.errorNotificationTitle),
       text: err.data ? err.data.description : err,
       type: "error",
     });

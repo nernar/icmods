@@ -161,6 +161,21 @@
   "omorphia.component.badge.label.withheld": {
     "defaultMessage": "Withheld"
   },
+  "omorphia.component.confirm_modal.type_here": {
+    "defaultMessage": "Type here..."
+  },
+  "omorphia.component.confirm_modal.verify_below": {
+    "defaultMessage": "below:"
+  },
+  "omorphia.component.confirm_modal.verify_prefix": {
+    "defaultMessage": "To verify, type"
+  },
+  "omorphia.component.content_list_item.by": {
+    "defaultMessage": "by {name}"
+  },
+  "omorphia.component.content_list_panel.name": {
+    "defaultMessage": "Name"
+  },
   "omorphia.component.copy.action.copy": {
     "defaultMessage": "Copy code to clipboard"
   },
@@ -182,8 +197,191 @@
   "omorphia.component.environment-indicator.label.unsupported": {
     "defaultMessage": "Unsupported"
   },
+  "omorphia.component.loading_indicator.loading": {
+    "defaultMessage": "Loading"
+  },
+  "omorphia.component.many_select.search.placeholder": {
+    "defaultMessage": "Search..."
+  },
+  "omorphia.component.markdown_editor.action.bold": {
+    "defaultMessage": "Bold"
+  },
+  "omorphia.component.markdown_editor.action.bulleted_list": {
+    "defaultMessage": "Bulleted list"
+  },
+  "omorphia.component.markdown_editor.action.code": {
+    "defaultMessage": "Code"
+  },
+  "omorphia.component.markdown_editor.action.heading_1": {
+    "defaultMessage": "Heading 1"
+  },
+  "omorphia.component.markdown_editor.action.heading_2": {
+    "defaultMessage": "Heading 2"
+  },
+  "omorphia.component.markdown_editor.action.heading_3": {
+    "defaultMessage": "Heading 3"
+  },
+  "omorphia.component.markdown_editor.action.image": {
+    "defaultMessage": "Image"
+  },
+  "omorphia.component.markdown_editor.action.italic": {
+    "defaultMessage": "Italic"
+  },
+  "omorphia.component.markdown_editor.action.link": {
+    "defaultMessage": "Link"
+  },
+  "omorphia.component.markdown_editor.action.ordered_list": {
+    "defaultMessage": "Ordered list"
+  },
+  "omorphia.component.markdown_editor.action.quote": {
+    "defaultMessage": "Quote"
+  },
+  "omorphia.component.markdown_editor.action.spoiler": {
+    "defaultMessage": "Spoiler"
+  },
+  "omorphia.component.markdown_editor.action.strikethrough": {
+    "defaultMessage": "Strikethrough"
+  },
+  "omorphia.component.markdown_editor.action.video": {
+    "defaultMessage": "Video"
+  },
+  "omorphia.component.markdown_editor.button.insert": {
+    "defaultMessage": "Insert"
+  },
+  "omorphia.component.markdown_editor.error.blocked_domain": {
+    "defaultMessage": "Invalid URL. This domain is not allowed."
+  },
+  "omorphia.component.markdown_editor.error.invalid_url": {
+    "defaultMessage": "Invalid URL. Make sure the URL is well-formed."
+  },
+  "omorphia.component.markdown_editor.error.unsupported_protocol": {
+    "defaultMessage": "Unsupported protocol. Use http or https."
+  },
+  "omorphia.component.markdown_editor.image_alt.default": {
+    "defaultMessage": "Replace this with a description"
+  },
+  "omorphia.component.markdown_editor.image_modal.alt_description": {
+    "defaultMessage": "Describe the image completely as you would to someone who could not see the image."
+  },
+  "omorphia.component.markdown_editor.image_modal.alt_label": {
+    "defaultMessage": "Description (alt text)"
+  },
+  "omorphia.component.markdown_editor.image_modal.alt_placeholder": {
+    "defaultMessage": "Describe the image..."
+  },
+  "omorphia.component.markdown_editor.image_modal.title": {
+    "defaultMessage": "Insert image"
+  },
+  "omorphia.component.markdown_editor.image_modal.upload_prompt": {
+    "defaultMessage": "Drag and drop to upload or click to select file"
+  },
+  "omorphia.component.markdown_editor.image_modal.url_placeholder": {
+    "defaultMessage": "Enter the image URL..."
+  },
+  "omorphia.component.markdown_editor.info.markdown_formatting": {
+    "defaultMessage": "Markdown formatting"
+  },
+  "omorphia.component.markdown_editor.info.supports_prefix": {
+    "defaultMessage": "This editor supports"
+  },
+  "omorphia.component.markdown_editor.label.preview": {
+    "defaultMessage": "Preview"
+  },
+  "omorphia.component.markdown_editor.label.url": {
+    "defaultMessage": "URL"
+  },
+  "omorphia.component.markdown_editor.link_modal.label": {
+    "defaultMessage": "Label"
+  },
+  "omorphia.component.markdown_editor.link_modal.label_placeholder": {
+    "defaultMessage": "Enter label..."
+  },
+  "omorphia.component.markdown_editor.link_modal.title": {
+    "defaultMessage": "Insert link"
+  },
+  "omorphia.component.markdown_editor.link_modal.url_placeholder": {
+    "defaultMessage": "Enter the link's URL..."
+  },
+  "omorphia.component.markdown_editor.max_length": {
+    "defaultMessage": "Max length:"
+  },
+  "omorphia.component.markdown_editor.placeholder": {
+    "defaultMessage": "Write something..."
+  },
+  "omorphia.component.markdown_editor.unlimited": {
+    "defaultMessage": "Unlimited"
+  },
+  "omorphia.component.markdown_editor.video_modal.description": {
+    "defaultMessage": "Enter a valid link to a YouTube video."
+  },
+  "omorphia.component.markdown_editor.video_modal.label": {
+    "defaultMessage": "YouTube video URL"
+  },
+  "omorphia.component.markdown_editor.video_modal.placeholder": {
+    "defaultMessage": "Enter YouTube video URL"
+  },
+  "omorphia.component.markdown_editor.video_modal.title": {
+    "defaultMessage": "Insert YouTube video"
+  },
+  "omorphia.component.modal.close": {
+    "defaultMessage": "Close"
+  },
+  "omorphia.component.new_project_card.downloads": {
+    "defaultMessage": "downloads"
+  },
+  "omorphia.component.new_project_card.followers": {
+    "defaultMessage": "followers"
+  },
+  "omorphia.component.pagination.next_page": {
+    "defaultMessage": "Next page"
+  },
+  "omorphia.component.pagination.previous_page": {
+    "defaultMessage": "Previous page"
+  },
+  "omorphia.component.project_card.by": {
+    "defaultMessage": "by"
+  },
+  "omorphia.component.project_card.download": {
+    "defaultMessage": "{count, plural, one {download} other {downloads}}"
+  },
+  "omorphia.component.project_card.follower": {
+    "defaultMessage": "{count, plural, one {follower} other {followers}}"
+  },
+  "omorphia.component.project_card.gallery_image": {
+    "defaultMessage": "Gallery image"
+  },
+  "omorphia.component.project_card.published": {
+    "defaultMessage": "Published"
+  },
+  "omorphia.component.project_card.updated": {
+    "defaultMessage": "Updated"
+  },
+  "omorphia.component.purchase_modal.add_payment_method": {
+    "defaultMessage": "Add payment method"
+  },
+  "omorphia.component.purchase_modal.button.back": {
+    "defaultMessage": "Back"
+  },
+  "omorphia.component.purchase_modal.button.select": {
+    "defaultMessage": "Select"
+  },
+  "omorphia.component.purchase_modal.button.subscribe": {
+    "defaultMessage": "Subscribe"
+  },
+  "omorphia.component.purchase_modal.choose_billing_interval": {
+    "defaultMessage": "Choose billing interval"
+  },
+  "omorphia.component.purchase_modal.final_price_note": {
+    "defaultMessage": "Final price and currency will be based on your selected payment method."
+  },
+  "omorphia.component.purchase_modal.pay_with": {
+    "defaultMessage": "Pay for it with"
+  },
   "omorphia.component.purchase_modal.payment_method_card_display": {
     "defaultMessage": "{card_brand} ending in {last_four}"
+  },
+  "omorphia.component.purchase_modal.payment_method_placeholder": {
+    "defaultMessage": "Payment method"
   },
   "omorphia.component.purchase_modal.payment_method_type.amazon_pay": {
     "defaultMessage": "Amazon Pay"
@@ -221,6 +419,51 @@
   "omorphia.component.purchase_modal.payment_method_type.visa": {
     "defaultMessage": "Visa"
   },
+  "omorphia.component.purchase_modal.purchase_details": {
+    "defaultMessage": "Purchase details"
+  },
+  "omorphia.component.purchase_modal.purchase_product": {
+    "defaultMessage": "Purchase product"
+  },
+  "omorphia.component.purchase_modal.recurring_cancel_note": {
+    "defaultMessage": "You can cancel anytime from your settings page."
+  },
+  "omorphia.component.purchase_modal.recurring_charge_note": {
+    "defaultMessage": "You'll be charged {price} / {interval} plus applicable taxes starting today, until you cancel."
+  },
+  "omorphia.component.purchase_modal.recurring_disclaimer": {
+    "defaultMessage": "By clicking \"Subscribe\", you are purchasing a recurring subscription."
+  },
+  "omorphia.component.purchase_modal.save_percent": {
+    "defaultMessage": "SAVE {percent}%"
+  },
+  "omorphia.component.purchase_modal.step.payment": {
+    "defaultMessage": "Payment"
+  },
+  "omorphia.component.purchase_modal.step.plan_selection": {
+    "defaultMessage": "Plan selection"
+  },
+  "omorphia.component.purchase_modal.step.review": {
+    "defaultMessage": "Review"
+  },
+  "omorphia.component.purchase_modal.subscribe_plus": {
+    "defaultMessage": "Subscribe to Inner Core Plus!"
+  },
+  "omorphia.component.purchase_modal.tax": {
+    "defaultMessage": "Tax"
+  },
+  "omorphia.component.purchase_modal.todays_total": {
+    "defaultMessage": "Today's total"
+  },
+  "omorphia.component.purchase_modal.total": {
+    "defaultMessage": "Total"
+  },
+  "omorphia.component.share_modal.copy_qr_code": {
+    "defaultMessage": "Copy QR code"
+  },
+  "omorphia.component.share_modal.copy_text": {
+    "defaultMessage": "Copy Text"
+  },
   "project-type.all": {
     "defaultMessage": "All"
   },
@@ -239,6 +482,15 @@
   "project.about.compatibility.ai_usage.vibecode.tooltip": {
     "defaultMessage": "This project was primarily created using AI code generation."
   },
+  "project.about.compatibility.environment.client_side": {
+    "defaultMessage": "Client-side"
+  },
+  "project.about.compatibility.environment.server_side": {
+    "defaultMessage": "Server-side"
+  },
+  "project.about.compatibility.environment.singleplayer": {
+    "defaultMessage": "Singleplayer"
+  },
   "project.about.compatibility.environments": {
     "defaultMessage": "Supported environments"
   },
@@ -250,6 +502,9 @@
   },
   "project.about.compatibility.title": {
     "defaultMessage": "Compatibility"
+  },
+  "project.about.creators.organization": {
+    "defaultMessage": "Organization"
   },
   "project.about.creators.owner": {
     "defaultMessage": "Project owner"
@@ -308,14 +563,59 @@
   "project.about.links.wiki": {
     "defaultMessage": "Visit wiki"
   },
+  "project.versions.channel.alpha": {
+    "defaultMessage": "Alpha"
+  },
   "project.versions.channel.alpha.symbol": {
     "defaultMessage": "A"
+  },
+  "project.versions.channel.beta": {
+    "defaultMessage": "Beta"
   },
   "project.versions.channel.beta.symbol": {
     "defaultMessage": "B"
   },
+  "project.versions.channel.release": {
+    "defaultMessage": "Release"
+  },
   "project.versions.channel.release.symbol": {
     "defaultMessage": "R"
+  },
+  "project.versions.column.compatibility": {
+    "defaultMessage": "Compatibility"
+  },
+  "project.versions.column.downloads": {
+    "defaultMessage": "Downloads"
+  },
+  "project.versions.column.game_version": {
+    "defaultMessage": "Game version"
+  },
+  "project.versions.column.name": {
+    "defaultMessage": "Name"
+  },
+  "project.versions.column.published": {
+    "defaultMessage": "Published"
+  },
+  "project.versions.column.stats": {
+    "defaultMessage": "Stats"
+  },
+  "project.versions.filter.channels": {
+    "defaultMessage": "Channels"
+  },
+  "project.versions.filter.game_versions": {
+    "defaultMessage": "Game versions"
+  },
+  "project.versions.filter.platform": {
+    "defaultMessage": "Platform"
+  },
+  "project.versions.summary.download": {
+    "defaultMessage": "Download"
+  },
+  "project.versions.summary.open_project_page": {
+    "defaultMessage": "Open project page"
+  },
+  "project.versions.tooltip.toggle_filter": {
+    "defaultMessage": "Toggle filter for {value}"
   },
   "project.visibility.archived": {
     "defaultMessage": "Archived"
@@ -350,6 +650,12 @@
   "project.visibility.unlisted-by-staff": {
     "defaultMessage": "Unlisted by staff"
   },
+  "search.filter.clear_all": {
+    "defaultMessage": "Clear all filters"
+  },
+  "search.filter.clear_search": {
+    "defaultMessage": "Clear search"
+  },
   "search.filter.locked.default": {
     "defaultMessage": "Filter locked"
   },
@@ -364,6 +670,15 @@
   },
   "search.filter.locked.default.unlock": {
     "defaultMessage": "Unlock filter"
+  },
+  "search.filter.search_placeholder": {
+    "defaultMessage": "Search..."
+  },
+  "search.filter.show_fewer": {
+    "defaultMessage": "Show fewer"
+  },
+  "search.filter.show_more": {
+    "defaultMessage": "Show more"
   },
   "search.filter_type.environment": {
     "defaultMessage": "Environment"
@@ -464,7 +779,106 @@
   "settings.sessions.title": {
     "defaultMessage": "Sessions"
   },
+  "tooltip.date": {
+    "defaultMessage": "{date, date, long}"
+  },
   "tooltip.date-at-time": {
     "defaultMessage": "{date, date, long} at {time, time, short}"
+  },
+  "search.sort.relevance": {
+    "defaultMessage": "Relevance"
+  },
+  "search.sort.downloads": {
+    "defaultMessage": "Downloads"
+  },
+  "search.sort.follows": {
+    "defaultMessage": "Followers"
+  },
+  "search.sort.newest": {
+    "defaultMessage": "Date published"
+  },
+  "search.sort.updated": {
+    "defaultMessage": "Date updated"
+  },
+  "search.category_header.categories": {
+    "defaultMessage": "Categories"
+  },
+  "search.category_header.resolutions": {
+    "defaultMessage": "Resolutions"
+  },
+  "search.category.adventure": {
+    "defaultMessage": "Adventure"
+  },
+  "search.category.challenging": {
+    "defaultMessage": "Challenging"
+  },
+  "search.category.combat": {
+    "defaultMessage": "Combat"
+  },
+  "search.category.cursed": {
+    "defaultMessage": "Cursed"
+  },
+  "search.category.decoration": {
+    "defaultMessage": "Decoration"
+  },
+  "search.category.economy": {
+    "defaultMessage": "Economy"
+  },
+  "search.category.equipment": {
+    "defaultMessage": "Equipment"
+  },
+  "search.category.food": {
+    "defaultMessage": "Food"
+  },
+  "search.category.game-mechanics": {
+    "defaultMessage": "Game Mechanics"
+  },
+  "search.category.kitchen-sink": {
+    "defaultMessage": "Kitchen Sink"
+  },
+  "search.category.library": {
+    "defaultMessage": "Library"
+  },
+  "search.category.lightweight": {
+    "defaultMessage": "Lightweight"
+  },
+  "search.category.magic": {
+    "defaultMessage": "Magic"
+  },
+  "search.category.management": {
+    "defaultMessage": "Management"
+  },
+  "search.category.minigame": {
+    "defaultMessage": "Minigame"
+  },
+  "search.category.mobs": {
+    "defaultMessage": "Mobs"
+  },
+  "search.category.multiplayer": {
+    "defaultMessage": "Multiplayer"
+  },
+  "search.category.optimization": {
+    "defaultMessage": "Optimization"
+  },
+  "search.category.quests": {
+    "defaultMessage": "Quests"
+  },
+  "search.category.social": {
+    "defaultMessage": "Social"
+  },
+  "search.category.storage": {
+    "defaultMessage": "Storage"
+  },
+  "search.category.technology": {
+    "defaultMessage": "Technology"
+  },
+  "search.category.transportation": {
+    "defaultMessage": "Transportation"
+  },
+  "search.category.utility": {
+    "defaultMessage": "Utility"
+  },
+  "search.category.worldgen": {
+    "defaultMessage": "World Generation"
   }
 }

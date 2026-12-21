@@ -44,7 +44,7 @@
           "
         >
           <ClientIcon aria-hidden="true" />
-          Client-side
+          {{ formatMessage(messages.clientSide) }}
         </TagItem>
         <TagItem
           v-if="
@@ -53,11 +53,11 @@
           "
         >
           <ServerIcon aria-hidden="true" />
-          Server-side
+          {{ formatMessage(messages.serverSide) }}
         </TagItem>
         <TagItem v-if="false">
           <UserIcon aria-hidden="true" />
-          Singleplayer
+          {{ formatMessage(messages.singleplayer) }}
         </TagItem>
         <TagItem
           v-if="
@@ -68,7 +68,7 @@
           "
         >
           <MonitorSmartphoneIcon aria-hidden="true" />
-          Client and server
+          {{ formatMessage(messages.clientAndServer) }}
         </TagItem>
       </div>
     </section>
@@ -119,6 +119,22 @@ const messages = defineMessages({
   environments: {
     id: 'project.about.compatibility.environments',
     defaultMessage: 'Supported environments',
+  },
+  clientSide: {
+    id: 'project.about.compatibility.environment.client_side',
+    defaultMessage: 'Client-side',
+  },
+  serverSide: {
+    id: 'project.about.compatibility.environment.server_side',
+    defaultMessage: 'Server-side',
+  },
+  singleplayer: {
+    id: 'project.about.compatibility.environment.singleplayer',
+    defaultMessage: 'Singleplayer',
+  },
+  clientAndServer: {
+    id: 'omorphia.component.environment-indicator.label.client-and-server',
+    defaultMessage: 'Client and server',
   },
 })
 </script>

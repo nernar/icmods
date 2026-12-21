@@ -8,7 +8,7 @@
         @change="updateFilters"
       >
         <FilterIcon class="h-5 w-5 text-secondary" />
-        Platform
+        {{ formatMessage(messages.platform) }}
         <template #option="{ option }">
           {{ formatCategory(option) }}
         </template>
@@ -20,7 +20,7 @@
         @change="updateFilters"
       >
         <FilterIcon class="h-5 w-5 text-secondary" />
-        Game versions
+        {{ formatMessage(messages.gameVersions) }}
       </ManySelect>
       <ManySelect
         v-model="selectedChannels"
@@ -29,9 +29,9 @@
         @change="updateFilters"
       >
         <FilterIcon class="h-5 w-5 text-secondary" />
-        Channels
+        {{ formatMessage(messages.channels) }}
         <template #option="{ option }">
-          {{ option === 'release' ? 'Release' : option === 'beta' ? 'Beta' : 'Alpha' }}
+          {{ option === 'release' ? formatMessage(messages.release) : option === 'beta' ? formatMessage(messages.beta) : formatMessage(messages.alpha) }}
         </template>
       </ManySelect>
     </div>
@@ -42,7 +42,7 @@
         :action="clearFilters"
       >
         <XCircleIcon />
-        Clear all filters
+        {{ formatMessage(messages.clearAllFilters) }}
       </TagItem>
       <TagItem
         v-for="channel in selectedChannels"
@@ -81,6 +81,40 @@ import { type Version, formatCategory, type GameVersionTag } from '@icmods/utils
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import TagItem from '../base/TagItem.vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  platform: {
+    id: 'project.versions.filter.platform',
+    defaultMessage: 'Platform',
+  },
+  gameVersions: {
+    id: 'project.versions.filter.game_versions',
+    defaultMessage: 'Game versions',
+  },
+  channels: {
+    id: 'project.versions.filter.channels',
+    defaultMessage: 'Channels',
+  },
+  release: {
+    id: 'project.versions.channel.release',
+    defaultMessage: 'Release',
+  },
+  beta: {
+    id: 'project.versions.channel.beta',
+    defaultMessage: 'Beta',
+  },
+  alpha: {
+    id: 'project.versions.channel.alpha',
+    defaultMessage: 'Alpha',
+  },
+  clearAllFilters: {
+    id: 'search.filter.clear_all',
+    defaultMessage: 'Clear all filters',
+  },
+})
 
 const props = defineProps<{
   versions: Version[]

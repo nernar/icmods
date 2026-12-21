@@ -1,5 +1,15 @@
 <script setup lang="ts" generic="T">
 import { ref, computed } from 'vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  name: {
+    id: 'omorphia.component.content_list_panel.name',
+    defaultMessage: 'Name',
+  },
+})
 import type { Ref } from 'vue'
 import Checkbox from '../base/Checkbox.vue'
 import ContentListItem from './ContentListItem.vue'
@@ -59,7 +69,7 @@ const paginatedItems = computed(() =>
       />
       <slot name="headers">
         <div class="flex items-center gap-2 cursor-pointer" @click="updateSort('Name')">
-          Name
+          {{ formatMessage(messages.name) }}
           <DropdownIcon
             v-if="sortColumn === 'Name'"
             class="transition-all transform"

@@ -1,13 +1,15 @@
 <template>
   <div>
     <section id="messages" class="universal-card">
-      <h2>Comments</h2>
+      <h2>{{ formatMessage(messages.commentsTitle) }}</h2>
       <p>
-        All comments are published publicly and visible to everyone who visits this page, access to
-        your account may be restricted for violating
-        <nuxt-link to="/legal/rules" class="text-link" target="_blank">content rules</nuxt-link>.
-        Remember also that comments are not place for bug reports, you can submit them via Issues
-        project link or contact author via socials.
+        <IntlFormatted :message-id="messages.commentsDisclaimer">
+          <template #rules-link="{ children }">
+            <nuxt-link to="/legal/rules" class="text-link" target="_blank">
+              <component :is="() => children" />
+            </nuxt-link>
+          </template>
+        </IntlFormatted>
       </p>
       <!-- Kept heading buttons in case user wanted to write on why this mod is worth downloading -->
       <ConversationThread
@@ -24,7 +26,23 @@
   </div>
 </template>
 <script setup>
+import { IntlFormatted } from "@vintl/vintl/components";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import ConversationThread from "~/components/ui/thread/ConversationThread.vue";
+
+const { formatMessage } = useVIntl();
+
+const messages = defineMessages({
+  commentsTitle: {
+    id: "project.comments.title",
+    defaultMessage: "Comments",
+  },
+  commentsDisclaimer: {
+    id: "project.comments.disclaimer",
+    defaultMessage:
+      "All comments are published publicly and visible to everyone who visits this page, access to your account may be restricted for violating <rules-link>content rules</rules-link>. Remember also that comments are not place for bug reports, you can submit them via Issues project link or contact author via socials.",
+  },
+});
 
 const props = defineProps({
   project: {

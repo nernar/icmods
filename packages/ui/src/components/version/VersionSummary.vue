@@ -13,14 +13,14 @@
     </div>
     <ButtonStyled color="brand">
       <a :href="downloadUrl" class="min-w-0" @click="emit('onDownload')">
-        <DownloadIcon aria-hidden="true" /> Download
+        <DownloadIcon aria-hidden="true" /> {{ formatMessage(messages.download) }}
       </a>
     </ButtonStyled>
     <ButtonStyled circular>
       <nuxt-link
         :to="`/project/${props.version.project_id}/version/${props.version.id}`"
         class="min-w-0"
-        aria-label="Open project page"
+        :aria-label="formatMessage(messages.openProjectPage)"
         @click="emit('onNavigate')"
       >
         <ExternalIcon aria-hidden="true" />
@@ -33,6 +33,20 @@
 import { ButtonStyled, VersionChannelIndicator } from '../index'
 import { DownloadIcon, ExternalIcon } from '@icmods/assets'
 import { computed } from 'vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  download: {
+    id: 'project.versions.summary.download',
+    defaultMessage: 'Download',
+  },
+  openProjectPage: {
+    id: 'project.versions.summary.open_project_page',
+    defaultMessage: 'Open project page',
+  },
+})
 
 const props = defineProps<{
   version: Version

@@ -4,6 +4,7 @@
 dist
 tmp
 /out-tsc
+.agents/shell
 
 # dependencies
 node_modules

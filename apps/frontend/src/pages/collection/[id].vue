@@ -35,7 +35,7 @@
                       accept="image/png,image/jpeg,image/gif,image/webp"
                       class="btn btn-transparent upload"
                       style="white-space: nowrap"
-                      aria-label="Upload icon"
+                      :aria-label="formatMessage(messages.uploadIconButton)"
                       @change="showPreviewImage"
                     >
                       <UploadIcon aria-hidden="true" />

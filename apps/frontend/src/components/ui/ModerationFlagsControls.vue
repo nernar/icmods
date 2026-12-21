@@ -9,7 +9,11 @@
         @click="patchFlag({ is_exclusive: !project.is_exclusive })"
       >
         <CrownIcon aria-hidden="true" />
-        {{ project.is_exclusive ? "Remove exclusive" : "Mark exclusive" }}
+        {{
+          project.is_exclusive
+            ? formatMessage(messages.removeExclusive)
+            : formatMessage(messages.markExclusive)
+        }}
       </button>
       <button
         type="button"
@@ -19,11 +23,15 @@
         @click="patchFlag({ has_native_libs: !project.has_native_libs })"
       >
         <CodeIcon aria-hidden="true" />
-        {{ project.has_native_libs ? "Remove native libs" : "Mark native libs" }}
+        {{
+          project.has_native_libs
+            ? formatMessage(messages.removeNativeLibs)
+            : formatMessage(messages.markNativeLibs)
+        }}
       </button>
     </div>
     <div class="ai-usage-group">
-      <label class="ai-label">AI usage</label>
+      <label class="ai-label">{{ formatMessage(messages.aiUsageLabel) }}</label>
       <div class="ai-buttons">
         <button
           v-for="option in aiOptions"
@@ -31,8 +39,10 @@
           type="button"
           class="btn btn-sm"
           :class="{
-            'btn-primary': (project.ai_usage ?? 'none') === option.value && option.value !== 'dumpcode',
-            'btn-danger': (project.ai_usage ?? 'none') === option.value && option.value === 'dumpcode',
+            'btn-primary':
+              (project.ai_usage ?? 'none') === option.value && option.value !== 'dumpcode',
+            'btn-danger':
+              (project.ai_usage ?? 'none') === option.value && option.value === 'dumpcode',
           }"
           :disabled="saving"
           @click="patchFlag({ ai_usage: option.value })"
@@ -41,14 +51,64 @@
         </button>
       </div>
       <p v-if="project.ai_usage === 'dumpcode'" class="dumpcode-hint">
-        Dumpcode sets project status to low quality (direct link only, hidden from search &amp; carousel).
+        {{ formatMessage(messages.dumpcodeHint) }}
       </p>
     </div>
   </div>
 </template>
 
 <script setup>
+import { useVIntl, defineMessages } from "@vintl/vintl";
 import { CrownIcon, CodeIcon } from "@icmods/assets";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  removeExclusive: {
+    id: "moderation.flags.remove-exclusive",
+    defaultMessage: "Remove exclusive",
+  },
+  markExclusive: {
+    id: "moderation.flags.mark-exclusive",
+    defaultMessage: "Mark exclusive",
+  },
+  removeNativeLibs: {
+    id: "moderation.flags.remove-native-libs",
+    defaultMessage: "Remove native libs",
+  },
+  markNativeLibs: {
+    id: "moderation.flags.mark-native-libs",
+    defaultMessage: "Mark native libs",
+  },
+  aiUsageLabel: {
+    id: "moderation.flags.ai-usage-label",
+    defaultMessage: "AI usage",
+  },
+  aiNone: {
+    id: "moderation.flags.ai-none",
+    defaultMessage: "None",
+  },
+  aiDriven: {
+    id: "moderation.flags.ai-driven",
+    defaultMessage: "AI-Driven",
+  },
+  aiVibecode: {
+    id: "moderation.flags.ai-vibecode",
+    defaultMessage: "Vibecode",
+  },
+  aiDumpcode: {
+    id: "moderation.flags.ai-dumpcode",
+    defaultMessage: "Dumpcode",
+  },
+  dumpcodeHint: {
+    id: "moderation.flags.dumpcode-hint",
+    defaultMessage:
+      "Dumpcode sets project status to low quality (direct link only, hidden from search & carousel).",
+  },
+  errorTitle: {
+    id: "moderation.flags.error-title",
+    defaultMessage: "An error occurred",
+  },
+});
 
 const props = defineProps({
   project: {
@@ -61,12 +121,12 @@ const props = defineProps({
   },
 });
 
-const aiOptions = [
-  { value: "none", label: "None" },
-  { value: "ai-driven", label: "AI-Driven" },
-  { value: "vibecode", label: "Vibecode" },
-  { value: "dumpcode", label: "Dumpcode" },
-];
+const aiOptions = computed(() => [
+  { value: "none", label: formatMessage(messages.aiNone) },
+  { value: "ai-driven", label: formatMessage(messages.aiDriven) },
+  { value: "vibecode", label: formatMessage(messages.aiVibecode) },
+  { value: "dumpcode", label: formatMessage(messages.aiDumpcode) },
+]);
 
 const saving = ref(false);
 const app = useNuxtApp();
@@ -109,7 +169,7 @@ async function patchFlag(body) {
   } catch (err) {
     app.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(messages.errorTitle),
       text: err.data ? err.data.description : String(err),
       type: "error",
     });

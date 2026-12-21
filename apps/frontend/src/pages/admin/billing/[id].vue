@@ -77,7 +77,7 @@
           </template>
         </span>
         <div class="mb-4 mt-2 flex items-center gap-1">
-          {{ subscription.status }} ⋅ {{ $dayjs(subscription.created).format("YYYY-MM-DD") }}
+          {{ subscription.status }} ⋅ {{ formatMessage(commonMessages.dateTooltip, { date: new Date(subscription.created) }) }}
           <template v-if="subscription.metadata?.id"> ⋅ {{ subscription.metadata.id }}</template>
         </div>
         <div
@@ -94,7 +94,7 @@
               ⋅
               {{ charge.type }}
               ⋅
-              {{ $dayjs(charge.due).format("YYYY-MM-DD") }}
+              {{ formatMessage(commonMessages.dateTooltip, { date: new Date(charge.due) }) }}
               ⋅
               <span>{{ formatPrice(vintl.locale, charge.amount, charge.currency_code) }}</span>
               <template v-if="subscription.interval"> ⋅ {{ subscription.interval }} </template>
@@ -113,7 +113,7 @@
   </div>
 </template>
 <script setup>
-import { Badge, NewModal, ButtonStyled, DropdownSelect, Toggle } from "@icmods/ui";
+import { commonMessages, Badge, NewModal, ButtonStyled, DropdownSelect, Toggle } from "@icmods/ui";
 import { formatPrice } from "@icmods/utils";
 import { CheckIcon, XIcon } from "@icmods/assets";
 import { products } from "~/generated/state.json";

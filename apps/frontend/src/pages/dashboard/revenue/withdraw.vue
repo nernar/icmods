@@ -1,18 +1,18 @@
 <template>
   <section class="universal-card">
     <Breadcrumbs
-      current-title="Withdraw"
-      :link-stack="[{ href: '/dashboard/revenue', label: 'Revenue' }]"
+      :current-title="formatMessage(messages.title)"
+      :link-stack="[{ href: '/dashboard/revenue', label: formatMessage(messages.revenueLabel) }]"
     />
 
-    <h2>Withdraw</h2>
+    <h2>{{ formatMessage(messages.title) }}</h2>
 
-    <h3>Region</h3>
+    <h3>{{ formatMessage(messages.regionTitle) }}</h3>
     <Multiselect
       id="country-multiselect"
       v-model="country"
       class="country-multiselect"
-      placeholder="Select country..."
+      :placeholder="formatMessage(messages.selectCountryPlaceholder)"
       track-by="id"
       label="name"
       :options="countries"
@@ -22,16 +22,16 @@
       :allow-empty="false"
     />
 
-    <h3>Withdraw method</h3>
+    <h3>{{ formatMessage(messages.withdrawMethodTitle) }}</h3>
 
     <div class="iconified-input">
-      <label class="hidden" for="search">Search</label>
+      <label class="hidden" for="search">{{ formatMessage(messages.searchLabel) }}</label>
       <SearchIcon aria-hidden="true" />
       <input
         id="search"
         v-model="search"
         name="search"
-        placeholder="Search options..."
+        :placeholder="formatMessage(messages.searchOptionsPlaceholder)"
         autocomplete="off"
       />
     </div>
@@ -88,12 +88,15 @@
       </div>
     </div>
 
-    <h3>Amount</h3>
+    <h3>{{ formatMessage(messages.amountTitle) }}</h3>
     <p>
-      You are initiating a transfer of your revenue from Inner Core Creator Monetization Program.
-      How much of your
-      <strong>{{ $formatMoney(userBalance.available) }}</strong> balance would you like to transfer
-      transfer to {{ selectedMethod.name }}?
+      {{
+        formatMessage(messages.amountDescriptionPrefix)
+      }}
+      <strong>{{ $formatMoney(userBalance.available) }}</strong>
+      {{
+        formatMessage(messages.amountDescriptionSuffix, { method: selectedMethod.name })
+      }}
     </p>
     <div class="confirmation-input">
       <template v-if="selectedMethod.interval.fixed">
@@ -106,7 +109,7 @@
       <template v-else-if="minWithdrawAmount == maxWithdrawAmount">
         <div>
           <p>
-            This method has a fixed transfer amount of
+            {{ formatMessage(messages.fixedAmountPrefix) }}
             <strong>{{ $formatMoney(minWithdrawAmount) }}</strong
             >.
           </p>
@@ -115,8 +118,9 @@
       <template v-else>
         <div>
           <p>
-            This method has a minimum transfer amount of
-            <strong>{{ $formatMoney(minWithdrawAmount) }}</strong> and a maximum transfer amount of
+            {{ formatMessage(messages.minAmountPrefix) }}
+            <strong>{{ $formatMoney(minWithdrawAmount) }}</strong>
+            {{ formatMessage(messages.maxAmountMiddle) }}
             <strong>{{ $formatMoney(maxWithdrawAmount) }}</strong
             >.
           </p>
@@ -126,10 +130,12 @@
             type="text"
             pattern="^\d*(\.\d{0,2})?$"
             autocomplete="off"
-            placeholder="Amount to transfer..."
+            :placeholder="formatMessage(messages.amountPlaceholder)"
           />
           <p>
-            You have entered <strong>{{ $formatMoney(parsedAmount) }}</strong> to transfer.
+            {{ formatMessage(messages.enteredAmountPrefix) }}
+            <strong>{{ $formatMoney(parsedAmount) }}</strong>
+            {{ formatMessage(messages.enteredAmountSuffix) }}
           </p>
         </div>
       </template>
@@ -137,24 +143,39 @@
 
     <div class="confirm-text">
       <template v-if="knownErrors.length === 0 && amount">
-        <Checkbox v-if="fees > 0" v-model="agreedFees" description="Consent to fee">
-          I acknowledge that an estimated
-          {{ $formatMoney(fees) }} will be deducted from the amount I receive to cover
-          {{ $formatWallet(selectedMethod.type) }} processing fees.
+        <Checkbox
+          v-if="fees > 0"
+          v-model="agreedFees"
+          :description="formatMessage(messages.consentToFeeDescription)"
+        >
+          {{
+            formatMessage(messages.consentToFeeText, {
+              fees: $formatMoney(fees),
+              wallet: $formatWallet(selectedMethod.type),
+            })
+          }}
         </Checkbox>
-        <Checkbox v-model="agreedTransfer" description="Confirm transfer">
+        <Checkbox
+          v-model="agreedTransfer"
+          :description="formatMessage(messages.confirmTransferDescription)"
+        >
           <template v-if="selectedMethod.type === 'tremendous'">
-            I confirm that I am initiating a transfer and I will receive further instructions on how
-            to redeem this payment via email to: {{ withdrawAccount }}
+            {{ formatMessage(messages.confirmTransferTremendous, { account: withdrawAccount }) }}
           </template>
           <template v-else>
-            I confirm that I am initiating a transfer to the following
-            {{ $formatWallet(selectedMethod.type) }} account: {{ withdrawAccount }}
+            {{
+              formatMessage(messages.confirmTransferOther, {
+                wallet: $formatWallet(selectedMethod.type),
+                account: withdrawAccount,
+              })
+            }}
           </template>
         </Checkbox>
         <Checkbox v-model="agreedTerms" class="rewards-checkbox">
-          I agree to the
-          <nuxt-link to="/legal/cmp" class="text-link">Rewards Program Terms</nuxt-link>
+          {{ formatMessage(messages.agreeTermsPrefix) }}
+          <nuxt-link to="/legal/cmp" class="text-link">{{
+            formatMessage(messages.rewardsProgramTerms)
+          }}</nuxt-link>
         </Checkbox>
       </template>
       <template v-else>
@@ -166,7 +187,7 @@
     <div class="button-group">
       <nuxt-link to="/dashboard/revenue" class="iconified-button">
         <XIcon />
-        Cancel
+        {{ formatMessage(messages.cancelButton) }}
       </nuxt-link>
       <button
         :disabled="
@@ -180,13 +201,14 @@
         @click="withdraw"
       >
         <TransferIcon />
-        Withdraw
+        {{ formatMessage(messages.withdrawButton) }}
       </button>
     </div>
   </section>
 </template>
 
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { Multiselect } from "vue-multiselect";
 import {
   PayPalIcon,
@@ -199,6 +221,160 @@ import {
 import { Chips, Checkbox, Breadcrumbs } from "@icmods/ui";
 import { all } from "iso-3166-1";
 import VenmoIcon from "~/assets/images/external/venmo.svg?component";
+
+const { formatMessage } = useVIntl();
+
+const messages = defineMessages({
+  title: {
+    id: "dashboard.withdraw.title",
+    defaultMessage: "Withdraw",
+  },
+  revenueLabel: {
+    id: "dashboard.withdraw.breadcrumb.revenue",
+    defaultMessage: "Revenue",
+  },
+  regionTitle: {
+    id: "dashboard.withdraw.region.title",
+    defaultMessage: "Region",
+  },
+  selectCountryPlaceholder: {
+    id: "dashboard.withdraw.region.placeholder",
+    defaultMessage: "Select country...",
+  },
+  withdrawMethodTitle: {
+    id: "dashboard.withdraw.method.title",
+    defaultMessage: "Withdraw method",
+  },
+  searchLabel: {
+    id: "dashboard.withdraw.search.label",
+    defaultMessage: "Search",
+  },
+  searchOptionsPlaceholder: {
+    id: "dashboard.withdraw.search.placeholder",
+    defaultMessage: "Search options...",
+  },
+  amountTitle: {
+    id: "dashboard.withdraw.amount.title",
+    defaultMessage: "Amount",
+  },
+  amountDescriptionPrefix: {
+    id: "dashboard.withdraw.amount.description-prefix",
+    defaultMessage:
+      "You are initiating a transfer of your revenue from Inner Core Creator Monetization Program. How much of your",
+  },
+  amountDescriptionSuffix: {
+    id: "dashboard.withdraw.amount.description-suffix",
+    defaultMessage: "balance would you like to transfer to {method}?",
+  },
+  fixedAmountPrefix: {
+    id: "dashboard.withdraw.amount.fixed-prefix",
+    defaultMessage: "This method has a fixed transfer amount of",
+  },
+  minAmountPrefix: {
+    id: "dashboard.withdraw.amount.min-prefix",
+    defaultMessage: "This method has a minimum transfer amount of",
+  },
+  maxAmountMiddle: {
+    id: "dashboard.withdraw.amount.max-middle",
+    defaultMessage: "and a maximum transfer amount of",
+  },
+  amountPlaceholder: {
+    id: "dashboard.withdraw.amount.placeholder",
+    defaultMessage: "Amount to transfer...",
+  },
+  enteredAmountPrefix: {
+    id: "dashboard.withdraw.amount.entered-prefix",
+    defaultMessage: "You have entered",
+  },
+  enteredAmountSuffix: {
+    id: "dashboard.withdraw.amount.entered-suffix",
+    defaultMessage: "to transfer.",
+  },
+  consentToFeeDescription: {
+    id: "dashboard.withdraw.consent.fee.description",
+    defaultMessage: "Consent to fee",
+  },
+  consentToFeeText: {
+    id: "dashboard.withdraw.consent.fee.text",
+    defaultMessage:
+      "I acknowledge that an estimated {fees} will be deducted from the amount I receive to cover {wallet} processing fees.",
+  },
+  confirmTransferDescription: {
+    id: "dashboard.withdraw.consent.transfer.description",
+    defaultMessage: "Confirm transfer",
+  },
+  confirmTransferTremendous: {
+    id: "dashboard.withdraw.consent.transfer.tremendous",
+    defaultMessage:
+      "I confirm that I am initiating a transfer and I will receive further instructions on how to redeem this payment via email to: {account}",
+  },
+  confirmTransferOther: {
+    id: "dashboard.withdraw.consent.transfer.other",
+    defaultMessage:
+      "I confirm that I am initiating a transfer to the following {wallet} account: {account}",
+  },
+  agreeTermsPrefix: {
+    id: "dashboard.withdraw.consent.terms.prefix",
+    defaultMessage: "I agree to the",
+  },
+  rewardsProgramTerms: {
+    id: "dashboard.withdraw.consent.terms.rewards-program",
+    defaultMessage: "Rewards Program Terms",
+  },
+  cancelButton: {
+    id: "dashboard.withdraw.button.cancel",
+    defaultMessage: "Cancel",
+  },
+  withdrawButton: {
+    id: "dashboard.withdraw.button.withdraw",
+    defaultMessage: "Withdraw",
+  },
+  errorLinkPaypal: {
+    id: "dashboard.withdraw.error.link-paypal",
+    defaultMessage: "Please link your PayPal account in the dashboard to proceed.",
+  },
+  errorSetVenmo: {
+    id: "dashboard.withdraw.error.set-venmo",
+    defaultMessage: "Please set your Venmo handle in the dashboard to proceed.",
+  },
+  errorSetEmail: {
+    id: "dashboard.withdraw.error.set-email",
+    defaultMessage: "Please set your email address in your account settings to proceed.",
+  },
+  errorVerifyEmail: {
+    id: "dashboard.withdraw.error.verify-email",
+    defaultMessage: "Please verify your email address to proceed.",
+  },
+  errorInvalidAmount: {
+    id: "dashboard.withdraw.error.invalid-amount",
+    defaultMessage: "{amount} is not a valid amount",
+  },
+  errorMaxAmount: {
+    id: "dashboard.withdraw.error.max-amount",
+    defaultMessage: "The amount must be no more than {amount}",
+  },
+  errorMinAmount: {
+    id: "dashboard.withdraw.error.min-amount",
+    defaultMessage: "The amount must be at least {amount}",
+  },
+  successTitle: {
+    id: "dashboard.withdraw.success.title",
+    defaultMessage: "Withdrawal complete",
+  },
+  successTremendousText: {
+    id: "dashboard.withdraw.success.tremendous",
+    defaultMessage:
+      "An email has been sent to your account with further instructions on how to redeem your payout!",
+  },
+  successOtherText: {
+    id: "dashboard.withdraw.success.other",
+    defaultMessage: "Payment has been sent to your {wallet} account!",
+  },
+  errorTitle: {
+    id: "dashboard.withdraw.error.title",
+    defaultMessage: "An error occurred",
+  },
+});
 
 const auth = await useAuth();
 const data = useNuxtApp();
@@ -285,31 +461,35 @@ const withdrawAccount = computed(() => {
 const knownErrors = computed(() => {
   const errors = [];
   if (selectedMethod.value.type === "paypal" && !auth.value.user.payout_data.paypal_address) {
-    errors.push("Please link your PayPal account in the dashboard to proceed.");
+    errors.push(formatMessage(messages.errorLinkPaypal));
   }
   if (selectedMethod.value.type === "venmo" && !auth.value.user.payout_data.venmo_handle) {
-    errors.push("Please set your Venmo handle in the dashboard to proceed.");
+    errors.push(formatMessage(messages.errorSetVenmo));
   }
   if (selectedMethod.value.type === "tremendous") {
     if (!auth.value.user.email) {
-      errors.push("Please set your email address in your account settings to proceed.");
+      errors.push(formatMessage(messages.errorSetEmail));
     }
     if (!auth.value.user.email_verified) {
-      errors.push("Please verify your email address to proceed.");
+      errors.push(formatMessage(messages.errorVerifyEmail));
     }
   }
 
   if (!parsedAmount.value && amount.value.length > 0) {
-    errors.push(`${amount.value} is not a valid amount`);
+    errors.push(formatMessage(messages.errorInvalidAmount, { amount: amount.value }));
   } else if (
     parsedAmount.value > userBalance.value.available ||
     parsedAmount.value > maxWithdrawAmount.value
   ) {
     const maxAmount = Math.min(userBalance.value.available, maxWithdrawAmount.value);
-    errors.push(`The amount must be no more than ${data.$formatMoney(maxAmount)}`);
+    errors.push(
+      formatMessage(messages.errorMaxAmount, { amount: data.$formatMoney(maxAmount) }),
+    );
   } else if (parsedAmount.value <= fees.value || parsedAmount.value < minWithdrawAmount.value) {
     const minAmount = Math.max(fees.value + 0.01, minWithdrawAmount.value);
-    errors.push(`The amount must be at least ${data.$formatMoney(minAmount)}`);
+    errors.push(
+      formatMessage(messages.errorMinAmount, { amount: data.$formatMoney(minAmount) }),
+    );
   }
 
   return errors;
@@ -356,19 +536,19 @@ async function withdraw() {
     await navigateTo("/dashboard/revenue");
     data.$notify({
       group: "main",
-      title: "Withdrawal complete",
+      title: formatMessage(messages.successTitle),
       text:
         selectedMethod.value.type === "tremendous"
-          ? "An email has been sent to your account with further instructions on how to redeem your payout!"
-          : `Payment has been sent to your ${data.$formatWallet(
-              selectedMethod.value.type,
-            )} account!`,
+          ? formatMessage(messages.successTremendousText)
+          : formatMessage(messages.successOtherText, {
+              wallet: data.$formatWallet(selectedMethod.value.type),
+            }),
       type: "success",
     });
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(messages.errorTitle),
       text: err.data.description,
       type: "error",
     });

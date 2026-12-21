@@ -3,16 +3,18 @@
     <section class="universal-card">
       <div class="label">
         <h3>
-          <span class="label__title size-card-header">Tags</span>
+          <span class="label__title size-card-header">{{ formatMessage(messages.title) }}</span>
         </h3>
       </div>
       <p>
-        Accurate tagging is important to help people find your
-        {{ $formatProjectType(project.project_type).toLowerCase() }}. Make sure to select all tags
-        that apply.
+        {{
+          formatMessage(messages.description, {
+            type: $formatProjectType(project.project_type).toLowerCase(),
+          })
+        }}
       </p>
       <p v-if="project.versions.length === 0" class="known-errors">
-        Please upload a version first in order to select tags!
+        {{ formatMessage(messages.uploadVersionFirst) }}
       </p>
       <template v-else>
         <template v-for="header in Object.keys(categoryLists)" :key="`categories-${header}`">
@@ -22,22 +24,32 @@
             </h4>
             <span class="label__description">
               <template v-if="header === 'categories'">
-                Select all categories that reflect the themes or function of your
-                {{ $formatProjectType(project.project_type).toLowerCase() }}.
+                {{
+                  formatMessage(messages.categoriesDesc, {
+                    type: $formatProjectType(project.project_type).toLowerCase(),
+                  })
+                }}
               </template>
               <template v-else-if="header === 'features'">
-                Select all of the features that your
-                {{ $formatProjectType(project.project_type).toLowerCase() }} makes use of.
+                {{
+                  formatMessage(messages.featuresDesc, {
+                    type: $formatProjectType(project.project_type).toLowerCase(),
+                  })
+                }}
               </template>
               <template v-else-if="header === 'resolutions'">
-                Select the resolution(s) of textures in your
-                {{ $formatProjectType(project.project_type).toLowerCase() }}.
+                {{
+                  formatMessage(messages.resolutionsDesc, {
+                    type: $formatProjectType(project.project_type).toLowerCase(),
+                  })
+                }}
               </template>
               <template v-else-if="header === 'performance impact'">
-                Select the realistic performance impact of your
-                {{ $formatProjectType(project.project_type).toLowerCase() }}. Select multiple if the
-                {{ $formatProjectType(project.project_type).toLowerCase() }} is configurable to
-                different levels of performance impact.
+                {{
+                  formatMessage(messages.performanceImpactDesc, {
+                    type: $formatProjectType(project.project_type).toLowerCase(),
+                  })
+                }}
               </template>
             </span>
           </div>
@@ -64,15 +76,14 @@
         </template>
         <div class="label">
           <h4>
-            <span class="label__title"><StarIcon /> Featured tags</span>
+            <span class="label__title"><StarIcon /> {{ formatMessage(messages.featuredTags) }}</span>
           </h4>
           <span class="label__description">
-            You can feature up to 3 of your most relevant tags. Other tags may be promoted to
-            featured if you do not select all 3.
+            {{ formatMessage(messages.featuredTagsDesc) }}
           </span>
         </div>
         <p v-if="selectedTags.length < 1">
-          Select at least one category in order to feature a category.
+          {{ formatMessage(messages.selectOneCategory) }}
         </p>
         <div class="category-list input-div">
           <Checkbox
@@ -105,7 +116,7 @@
           @click="saveChanges()"
         >
           <SaveIcon />
-          Save changes
+          {{ formatMessage(messages.saveChanges) }}
         </button>
       </div>
     </section>
@@ -113,9 +124,68 @@
 </template>
 
 <script>
+import { useVIntl, defineMessages } from "@vintl/vintl";
 import Checkbox from "~/components/ui/Checkbox.vue";
 import StarIcon from "~/assets/images/utils/star.svg?component";
 import SaveIcon from "~/assets/images/utils/save.svg?component";
+
+const messages = defineMessages({
+  title: {
+    id: "project.settings.tags.title",
+    defaultMessage: "Tags",
+  },
+  description: {
+    id: "project.settings.tags.description",
+    defaultMessage:
+      "Accurate tagging is important to help people find your {type}. Make sure to select all tags that apply.",
+  },
+  uploadVersionFirst: {
+    id: "project.settings.tags.upload-version-first",
+    defaultMessage: "Please upload a version first in order to select tags!",
+  },
+  categoriesDesc: {
+    id: "project.settings.tags.categories-desc",
+    defaultMessage: "Select all categories that reflect the themes or function of your {type}.",
+  },
+  featuresDesc: {
+    id: "project.settings.tags.features-desc",
+    defaultMessage: "Select all of the features that your {type} makes use of.",
+  },
+  resolutionsDesc: {
+    id: "project.settings.tags.resolutions-desc",
+    defaultMessage: "Select the resolution(s) of textures in your {type}.",
+  },
+  performanceImpactDesc: {
+    id: "project.settings.tags.performance-impact-desc",
+    defaultMessage:
+      "Select the realistic performance impact of your {type}. Select multiple if the {type} is configurable to different levels of performance impact.",
+  },
+  featuredTags: {
+    id: "project.settings.tags.featured",
+    defaultMessage: "Featured tags",
+  },
+  featuredTagsDesc: {
+    id: "project.settings.tags.featured-desc",
+    defaultMessage:
+      "You can feature up to 3 of your most relevant tags. Other tags may be promoted to featured if you do not select all 3.",
+  },
+  selectOneCategory: {
+    id: "project.settings.tags.select-one-category",
+    defaultMessage: "Select at least one category in order to feature a category.",
+  },
+  saveChanges: {
+    id: "project.settings.save-changes",
+    defaultMessage: "Save changes",
+  },
+  errorTitle: {
+    id: "project.settings.error.title",
+    defaultMessage: "An error occurred",
+  },
+  patchFnNotFound: {
+    id: "project.settings.error.patch-fn-not-found",
+    defaultMessage: "Patch project function not found",
+  },
+});
 
 export default defineNuxtComponent({
   components: {
@@ -148,13 +218,20 @@ export default defineNuxtComponent({
         return () => {
           this.$notify({
             group: "main",
-            title: "An error occurred",
-            text: "Patch project function not found",
+            title: this.formatMessage(messages.errorTitle),
+            text: this.formatMessage(messages.patchFnNotFound),
             type: "error",
           });
         };
       },
     },
+  },
+  setup() {
+    const { formatMessage } = useVIntl();
+    return {
+      formatMessage,
+      messages,
+    };
   },
   data() {
     return {

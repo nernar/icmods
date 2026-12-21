@@ -1,34 +1,28 @@
 <template>
   <div>
     <section class="universal-card">
-      <h2>External links</h2>
+      <h2>{{ formatMessage(messages.title) }}</h2>
       <div class="adjacent-input">
-        <label
-          id="project-issue-tracker"
-          title="A place for users to report bugs, issues, and concerns about your project."
-        >
-          <span class="label__title">Issue tracker</span>
+        <label id="project-issue-tracker" :title="formatMessage(messages.issueTrackerDesc)">
+          <span class="label__title">{{ formatMessage(messages.issueTracker) }}</span>
           <span class="label__description">
-            A place for users to report bugs, issues, and concerns about your project.
+            {{ formatMessage(messages.issueTrackerDesc) }}
           </span>
         </label>
         <input
           id="project-issue-tracker"
           v-model="issuesUrl"
           type="url"
-          placeholder="Enter a valid URL"
+          :placeholder="formatMessage(messages.urlPlaceholder)"
           maxlength="2048"
           :disabled="!hasPermission"
         />
       </div>
       <div class="adjacent-input">
-        <label
-          id="project-source-code"
-          title="A page/repository containing the source code for your project"
-        >
-          <span class="label__title">Source code</span>
+        <label id="project-source-code" :title="formatMessage(messages.sourceCodeDesc)">
+          <span class="label__title">{{ formatMessage(messages.sourceCode) }}</span>
           <span class="label__description">
-            A page/repository containing the source code for your project
+            {{ formatMessage(messages.sourceCodeDesc) }}
           </span>
         </label>
         <input
@@ -36,18 +30,15 @@
           v-model="sourceUrl"
           type="url"
           maxlength="2048"
-          placeholder="Enter a valid URL"
+          :placeholder="formatMessage(messages.urlPlaceholder)"
           :disabled="!hasPermission"
         />
       </div>
       <div class="adjacent-input">
-        <label
-          id="project-wiki-page"
-          title="A page containing information, documentation, and help for the project."
-        >
-          <span class="label__title">Wiki page</span>
+        <label id="project-wiki-page" :title="formatMessage(messages.wikiPageDesc)">
+          <span class="label__title">{{ formatMessage(messages.wikiPage) }}</span>
           <span class="label__description">
-            A page containing information, documentation, and help for the project.
+            {{ formatMessage(messages.wikiPageDesc) }}
           </span>
         </label>
         <input
@@ -55,28 +46,28 @@
           v-model="wikiUrl"
           type="url"
           maxlength="2048"
-          placeholder="Enter a valid URL"
+          :placeholder="formatMessage(messages.urlPlaceholder)"
           :disabled="!hasPermission"
         />
       </div>
       <div class="adjacent-input">
-        <label id="project-discord-invite" title="An invitation link to your Discord server.">
-          <span class="label__title">Discord invite</span>
-          <span class="label__description"> An invitation link to your Discord server. </span>
+        <label id="project-discord-invite" :title="formatMessage(messages.discordInviteDesc)">
+          <span class="label__title">{{ formatMessage(messages.discordInvite) }}</span>
+          <span class="label__description"> {{ formatMessage(messages.discordInviteDesc) }} </span>
         </label>
         <input
           id="project-discord-invite"
           v-model="discordUrl"
           type="url"
           maxlength="2048"
-          placeholder="Enter a valid URL"
+          :placeholder="formatMessage(messages.urlPlaceholder)"
           :disabled="!hasPermission"
         />
       </div>
       <span class="label">
-        <span class="label__title">Donation links</span>
+        <span class="label__title">{{ formatMessage(messages.donationLinks) }}</span>
         <span class="label__description">
-          Add donation links for users to support you directly.
+          {{ formatMessage(messages.donationLinksDesc) }}
         </span>
       </span>
 
@@ -89,18 +80,18 @@
           v-model="donationLink.url"
           type="url"
           maxlength="2048"
-          placeholder="Enter a valid URL"
+          :placeholder="formatMessage(messages.urlPlaceholder)"
           :disabled="!hasPermission"
           @input="updateDonationLinks"
         />
         <DropdownSelect
           v-model="donationLink.id"
-          name="Donation platform selector"
+          :name="formatMessage(messages.donationPlatformSelector)"
           :options="tags.donationPlatforms.map((x) => x.short)"
           :display-name="
             (option) => tags.donationPlatforms.find((platform) => platform.short === option)?.name
           "
-          placeholder="Select platform"
+          :placeholder="formatMessage(messages.selectPlatform)"
           render-up
           class="platform-selector"
           @update:model-value="updateDonationLinks"
@@ -114,7 +105,7 @@
           @click="saveChanges()"
         >
           <SaveIcon />
-          Save changes
+          {{ formatMessage(messages.saveChanges) }}
         </button>
       </div>
     </section>
@@ -122,8 +113,73 @@
 </template>
 
 <script setup>
+import { useVIntl, defineMessages } from "@vintl/vintl";
 import { DropdownSelect } from "@icmods/ui";
 import SaveIcon from "~/assets/images/utils/save.svg?component";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  title: {
+    id: "project.settings.links.title",
+    defaultMessage: "External links",
+  },
+  issueTracker: {
+    id: "project.settings.links.issue-tracker",
+    defaultMessage: "Issue tracker",
+  },
+  issueTrackerDesc: {
+    id: "project.settings.links.issue-tracker-desc",
+    defaultMessage: "A place for users to report bugs, issues, and concerns about your project.",
+  },
+  sourceCode: {
+    id: "project.settings.links.source-code",
+    defaultMessage: "Source code",
+  },
+  sourceCodeDesc: {
+    id: "project.settings.links.source-code-desc",
+    defaultMessage: "A page/repository containing the source code for your project",
+  },
+  wikiPage: {
+    id: "project.settings.links.wiki-page",
+    defaultMessage: "Wiki page",
+  },
+  wikiPageDesc: {
+    id: "project.settings.links.wiki-page-desc",
+    defaultMessage: "A page containing information, documentation, and help for the project.",
+  },
+  discordInvite: {
+    id: "project.settings.links.discord-invite",
+    defaultMessage: "Discord invite",
+  },
+  discordInviteDesc: {
+    id: "project.settings.links.discord-invite-desc",
+    defaultMessage: "An invitation link to your Discord server.",
+  },
+  donationLinks: {
+    id: "project.settings.links.donation-links",
+    defaultMessage: "Donation links",
+  },
+  donationLinksDesc: {
+    id: "project.settings.links.donation-links-desc",
+    defaultMessage: "Add donation links for users to support you directly.",
+  },
+  urlPlaceholder: {
+    id: "project.settings.links.url-placeholder",
+    defaultMessage: "Enter a valid URL",
+  },
+  donationPlatformSelector: {
+    id: "project.settings.links.donation-platform-selector",
+    defaultMessage: "Donation platform selector",
+  },
+  selectPlatform: {
+    id: "project.settings.links.select-platform",
+    defaultMessage: "Select platform",
+  },
+  saveChanges: {
+    id: "project.settings.save-changes",
+    defaultMessage: "Save changes",
+  },
+});
 
 const tags = useTags();
 

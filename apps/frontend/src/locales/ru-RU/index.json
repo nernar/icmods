@@ -1,4 +1,7 @@
 {
+  "admin.billing.error.not-found": {
+    "message": "Пользователь не найден"
+  },
   "amogus": {
     "message": "Амогус наш Бог и спаситель."
   },
@@ -36,7 +39,7 @@
     "message": "Отправить письмо для восстановления"
   },
   "auth.reset-password.method-choice.description": {
-    "message": "Введите адрес своей электронной почты, чтобы получить ссылку для восстановления доступа к учётной записи."
+    "message": "Введите адрес своей электронной почты, чтобы получить ссылку для восстановления доступа к учетной записи."
   },
   "auth.reset-password.method-choice.email-username.label": {
     "message": "Электронная почта или имя пользователя"
@@ -45,13 +48,13 @@
     "message": "Электронная почта"
   },
   "auth.reset-password.notification.email-sent.text": {
-    "message": "На вашу электронную почту было отправлено письмо с инструкциями, если ранее вы добавляли её к своей учётной записи."
+    "message": "На вашу электронную почту было отправлено письмо с инструкциями, если ранее вы добавляли ее к своей учетной записи."
   },
   "auth.reset-password.notification.email-sent.title": {
     "message": "Письмо отправлено"
   },
   "auth.reset-password.notification.password-reset.text": {
-    "message": "Теперь вы можете войти в свою учётную запись, используя новый пароль."
+    "message": "Теперь вы можете войти в свою учетную запись, используя новый пароль."
   },
   "auth.reset-password.notification.password-reset.title": {
     "message": "Пароль успешно сброшен"
@@ -63,7 +66,7 @@
     "message": "Подтвердите пароль"
   },
   "auth.reset-password.post-challenge.description": {
-    "message": "Введите новый пароль ниже, чтобы получить доступ к учётной записи."
+    "message": "Введите новый пароль ниже, чтобы получить доступ к учетной записи."
   },
   "auth.reset-password.title": {
     "message": "Сброс пароля"
@@ -99,7 +102,7 @@
     "message": "Или используя пароль"
   },
   "auth.sign-up.action.create-account": {
-    "message": "Создать учётную запись"
+    "message": "Создать учетную запись"
   },
   "auth.sign-up.confirm-password.label": {
     "message": "Подтвердите пароль"
@@ -111,7 +114,7 @@
     "message": "Имя пользователя"
   },
   "auth.sign-up.legal-dislaimer": {
-    "message": "Создавая учётную запись, вы принимаете наши <terms-link>условия</terms-link> и <privacy-policy-link>политику конфиденциальности</privacy-policy-link>."
+    "message": "Создавая учетную запись, вы принимаете наши <terms-link>условия</terms-link> и <privacy-policy-link>политику конфиденциальности</privacy-policy-link>."
   },
   "auth.sign-up.notification.password-mismatch.text": {
     "message": "Пароли не совпадают!"
@@ -129,46 +132,43 @@
     "message": "Регистрация"
   },
   "auth.sign-up.title.create-account": {
-    "message": "Или создайте учётную запись самостоятельно"
+    "message": "Или создайте учетную запись самостоятельно"
   },
   "auth.sign-up.title.sign-up-with": {
     "message": "Зарегистрируйтесь через"
   },
   "auth.verify-email.action.account-settings": {
-    "message": "Настройки учётной записи"
+    "message": "Настройки учетной записи"
   },
   "auth.verify-email.action.sign-in": {
     "message": "Войти"
   },
   "auth.verify-email.already-verified.description": {
-    "message": "Адрес вашей электронной почты уже подтверждён."
+    "message": "Адрес вашей электронной почты уже подтвержден."
   },
   "auth.verify-email.already-verified.title": {
-    "message": "Адрес уже подтверждён"
+    "message": "Адрес уже подтвержден"
   },
   "auth.verify-email.failed-verification.action": {
-    "message": "Отправить письмо ещё раз"
+    "message": "Отправить письмо еще раз"
   },
   "auth.verify-email.failed-verification.description": {
-    "message": "Не удалось подтвердить электронную почту. Войдите в панель управления и попробуйте запросить письмо с подтверждением ещё раз."
+    "message": "Не удалось подтвердить электронную почту. Войдите в панель управления и попробуйте запросить письмо с подтверждением еще раз."
   },
   "auth.verify-email.failed-verification.description.logged-in": {
-    "message": "Не удалось подтвердить электронную почту. Попробуйте запросить письмо с подтверждением ещё раз при помощи кнопки ниже."
+    "message": "Не удалось подтвердить электронную почту. Попробуйте запросить письмо с подтверждением еще раз при помощи кнопки ниже."
   },
   "auth.verify-email.failed-verification.title": {
     "message": "Не удалось подтвердить электронную почту"
   },
   "auth.verify-email.post-verification.description": {
-    "message": "Адрес электронной почты успешно подтверждён!"
+    "message": "Адрес электронной почты успешно подтвержден!"
   },
   "auth.verify-email.post-verification.title": {
     "message": "Подтверждение электронной почты"
   },
   "auth.verify-email.title": {
     "message": "Подтверждение электронной почты"
-  },
-  "layout.footer.based-on-modrinth": {
-    "message": "Основано на <github-link>Modrinth</github-link>."
   },
   "auth.welcome.checkbox.subscribe": {
     "message": "Подписаться на получение новостей Inner Core Mods"
@@ -177,13 +177,67 @@
     "message": "Благодарим за создание учетной записи. Теперь вы можете следить за проектами и создавать свои, получать уведомления о любимых проектах и многое другое!"
   },
   "auth.welcome.label.tos": {
-    "message": "Создавая учётную запись, вы соглашаетесь с нашими <terms-link>условиями</terms-link> и <privacy-policy-link>политикой конфиденциальности</privacy-policy-link>."
+    "message": "Создавая учетную запись, вы соглашаетесь с нашими <terms-link>условиями</terms-link> и <privacy-policy-link>политикой конфиденциальности</privacy-policy-link>."
   },
   "auth.welcome.long-title": {
     "message": "Добро пожаловать на Inner Core Mods!"
   },
   "auth.welcome.title": {
     "message": "Добро пожаловать"
+  },
+  "badge.role.admin": {
+    "message": "Команда Horizon"
+  },
+  "badge.role.creator": {
+    "message": "Автор"
+  },
+  "badge.role.moderator": {
+    "message": "Модератор"
+  },
+  "badge.role.plus": {
+    "message": "Inner Core Plus"
+  },
+  "badge.status.accepted": {
+    "message": "Принят"
+  },
+  "badge.status.approved": {
+    "message": "Одобрен"
+  },
+  "badge.status.archived": {
+    "message": "В архиве"
+  },
+  "badge.status.closed": {
+    "message": "Закрыт"
+  },
+  "badge.status.draft": {
+    "message": "Черновик"
+  },
+  "badge.status.low-quality": {
+    "message": "Низкое качество"
+  },
+  "badge.status.pending": {
+    "message": "Ожидание"
+  },
+  "badge.status.private": {
+    "message": "Приватный"
+  },
+  "badge.status.public": {
+    "message": "Публичный"
+  },
+  "badge.status.rejected": {
+    "message": "Отклонен"
+  },
+  "badge.status.scheduled": {
+    "message": "Запланирован"
+  },
+  "badge.status.success": {
+    "message": "Успешно"
+  },
+  "badge.status.under-review": {
+    "message": "На проверке"
+  },
+  "badge.status.unlisted": {
+    "message": "По ссылке"
   },
   "button.cancel": {
     "message": "Отмена"
@@ -272,8 +326,14 @@
   "collection.title": {
     "message": "Коллекция «{name}»"
   },
+  "dashboard.analytics.title": {
+    "message": "Аналитика — Inner Core Mods"
+  },
   "dashboard.collections.button.create-new": {
     "message": "Создать"
+  },
+  "dashboard.collections.label.clear-search": {
+    "message": "Очистить поиск"
   },
   "dashboard.collections.label.projects-count": {
     "message": "{count, plural, one {{count} проект} few {{count} проекта} many {{count} проектов} other {{count} проекта}}"
@@ -283,6 +343,396 @@
   },
   "dashboard.collections.long-title": {
     "message": "Ваши коллекции"
+  },
+  "dashboard.index.analytics.from-projects": {
+    "message": "из {count, plural, one {# проекта} few {# проектов} many {# проектов} other {# проекта}}"
+  },
+  "dashboard.index.analytics.title": {
+    "message": "Аналитика"
+  },
+  "dashboard.index.analytics.total-downloads": {
+    "message": "Всего скачиваний"
+  },
+  "dashboard.index.analytics.total-followers": {
+    "message": "Всего подписчиков"
+  },
+  "dashboard.index.notifications.empty": {
+    "message": "У вас нет непрочитанных уведомлений."
+  },
+  "dashboard.index.notifications.see-all": {
+    "message": "Посмотреть все"
+  },
+  "dashboard.index.notifications.title": {
+    "message": "Уведомления"
+  },
+  "dashboard.index.notifications.view-history": {
+    "message": "История уведомлений"
+  },
+  "dashboard.index.notifications.view-more": {
+    "message": "Показать еще {count, plural, one {# уведомление} few {# уведомления} many {# уведомлений} other {# уведомления}}"
+  },
+  "dashboard.index.title": {
+    "message": "Панель управления — Inner Core Mods"
+  },
+  "dashboard.index.visit-profile": {
+    "message": "Перейти в профиль"
+  },
+  "dashboard.notifications.breadcrumb.history": {
+    "message": "История"
+  },
+  "dashboard.notifications.button.mark-all-read": {
+    "message": "Отметить все как прочитанные"
+  },
+  "dashboard.notifications.button.view-history": {
+    "message": "История"
+  },
+  "dashboard.notifications.empty": {
+    "message": "У вас нет непрочитанных уведомлений."
+  },
+  "dashboard.notifications.error.loading": {
+    "message": "Ошибка загрузки уведомлений:"
+  },
+  "dashboard.notifications.filter.all": {
+    "message": "Все"
+  },
+  "dashboard.notifications.history.title": {
+    "message": "История уведомлений"
+  },
+  "dashboard.notifications.loading": {
+    "message": "Загрузка уведомлений..."
+  },
+  "dashboard.notifications.page-title": {
+    "message": "Уведомления — Inner Core Mods"
+  },
+  "dashboard.notifications.title": {
+    "message": "Уведомления"
+  },
+  "dashboard.organizations.button.create": {
+    "message": "Создать организацию"
+  },
+  "dashboard.organizations.empty": {
+    "message": "Создайте организацию!"
+  },
+  "dashboard.organizations.error.fetch": {
+    "message": "Не удалось загрузить организации"
+  },
+  "dashboard.organizations.label.members-count": {
+    "message": "{count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}"
+  },
+  "dashboard.organizations.title": {
+    "message": "Организации"
+  },
+  "dashboard.projects.bulk-edit-hint": {
+    "message": "Вы можете редактировать несколько проектов сразу, выбрав их ниже."
+  },
+  "dashboard.projects.button.cancel": {
+    "message": "Отмена"
+  },
+  "dashboard.projects.button.save-changes": {
+    "message": "Сохранить изменения"
+  },
+  "dashboard.projects.edit-links": {
+    "message": "Редактировать ссылки"
+  },
+  "dashboard.projects.edit-links.description": {
+    "message": "Все указанные ниже ссылки будут перезаписаны во всех выбранных проектах. Пустые поля будут проигнорированы. Вы можете удалить ссылку из всех выбранных проектов с помощью кнопки корзины."
+  },
+  "dashboard.projects.empty": {
+    "message": "У вас пока нет проектов. Нажмите кнопку выше, чтобы начать."
+  },
+  "dashboard.projects.links.and-more": {
+    "message": "и еще {count}..."
+  },
+  "dashboard.projects.links.applied-to": {
+    "message": "Изменения будут применены к {count, plural, one {# проекту} few {# проектам} many {# проектам} other {# проекта}}."
+  },
+  "dashboard.projects.links.clear-link": {
+    "message": "Очистить ссылку"
+  },
+  "dashboard.projects.links.discord-invite": {
+    "message": "Приглашение в Discord"
+  },
+  "dashboard.projects.links.discord-invite-title": {
+    "message": "Ссылка-приглашение на ваш сервер Discord."
+  },
+  "dashboard.projects.links.issue-tracker": {
+    "message": "Трекер ошибок"
+  },
+  "dashboard.projects.links.issue-tracker-title": {
+    "message": "Место, где пользователи могут сообщать об ошибках и проблемах в вашем проекте."
+  },
+  "dashboard.projects.links.less": {
+    "message": "Меньше"
+  },
+  "dashboard.projects.links.more": {
+    "message": "Больше"
+  },
+  "dashboard.projects.links.placeholder-clear": {
+    "message": "Существующая ссылка будет удалена"
+  },
+  "dashboard.projects.links.placeholder-discord": {
+    "message": "Введите корректную ссылку-приглашение Discord"
+  },
+  "dashboard.projects.links.placeholder-url": {
+    "message": "Введите корректный URL"
+  },
+  "dashboard.projects.links.show-all": {
+    "message": "Показать все загрузчики"
+  },
+  "dashboard.projects.links.source-code": {
+    "message": "Исходный код"
+  },
+  "dashboard.projects.links.source-code-title": {
+    "message": "Страница или репозиторий с исходным кодом вашего проекта"
+  },
+  "dashboard.projects.links.wiki-page": {
+    "message": "Вики-страница"
+  },
+  "dashboard.projects.links.wiki-page-title": {
+    "message": "Страница с информацией, документацией и справкой по проекту."
+  },
+  "dashboard.projects.notify.bulk-edit-success": {
+    "message": "Ссылки выбранных проектов обновлены."
+  },
+  "dashboard.projects.notify.error-title": {
+    "message": "Произошла ошибка"
+  },
+  "dashboard.projects.notify.success-title": {
+    "message": "Успешно"
+  },
+  "dashboard.projects.page-title": {
+    "message": "Проекты — Inner Core Mods"
+  },
+  "dashboard.projects.sort.ascending": {
+    "message": "По возрастанию"
+  },
+  "dashboard.projects.sort.descending": {
+    "message": "По убыванию"
+  },
+  "dashboard.projects.sort.label": {
+    "message": "Сортировать по"
+  },
+  "dashboard.projects.sort.name": {
+    "message": "Названию"
+  },
+  "dashboard.projects.sort.status": {
+    "message": "Статусу"
+  },
+  "dashboard.projects.sort.type": {
+    "message": "Типу"
+  },
+  "dashboard.projects.table.icon": {
+    "message": "Иконка"
+  },
+  "dashboard.projects.table.icon-alt": {
+    "message": "Иконка для {title}"
+  },
+  "dashboard.projects.table.id": {
+    "message": "ID"
+  },
+  "dashboard.projects.table.moderator-message": {
+    "message": "У проекта есть сообщение от модераторов. Откройте проект, чтобы узнать подробнее."
+  },
+  "dashboard.projects.table.name": {
+    "message": "Название"
+  },
+  "dashboard.projects.table.status": {
+    "message": "Статус"
+  },
+  "dashboard.projects.table.type": {
+    "message": "Тип"
+  },
+  "dashboard.projects.title": {
+    "message": "Проекты"
+  },
+  "dashboard.report.breadcrumb.active-reports": {
+    "message": "Активные жалобы"
+  },
+  "dashboard.report.page-title": {
+    "message": "Жалоба {id} — Inner Core Mods"
+  },
+  "dashboard.reports.page-title": {
+    "message": "Активные жалобы — Inner Core Mods"
+  },
+  "dashboard.reports.title": {
+    "message": "Жалобы"
+  },
+  "dashboard.revenue.balance.available-middle": {
+    "message": "для вывода."
+  },
+  "dashboard.revenue.balance.available-prefix": {
+    "message": "Вам доступно"
+  },
+  "dashboard.revenue.balance.below-min-middle": {
+    "message": ", что меньше минимальной суммы вывода (${min})."
+  },
+  "dashboard.revenue.balance.below-min-prefix": {
+    "message": "Вы заработали"
+  },
+  "dashboard.revenue.balance.pending-link": {
+    "message": "ожидания"
+  },
+  "dashboard.revenue.balance.pending-middle": {
+    "message": "вашего баланса находятся в статусе"
+  },
+  "dashboard.revenue.button.save-information": {
+    "message": "Сохранить информацию"
+  },
+  "dashboard.revenue.button.transfer-history": {
+    "message": "История переводов"
+  },
+  "dashboard.revenue.button.withdraw": {
+    "message": "Вывести"
+  },
+  "dashboard.revenue.error.title": {
+    "message": "Произошла ошибка"
+  },
+  "dashboard.revenue.link.here": {
+    "message": "здесь"
+  },
+  "dashboard.revenue.payout-methods.title": {
+    "message": "Способы выплат"
+  },
+  "dashboard.revenue.paypal.connect-description": {
+    "message": "Подключите аккаунт PayPal, чтобы выводить средства на баланс PayPal."
+  },
+  "dashboard.revenue.paypal.connected": {
+    "message": "Ваш аккаунт PayPal ({country}) сейчас подключен с почтой {email}"
+  },
+  "dashboard.revenue.paypal.disconnect": {
+    "message": "Отключить аккаунт"
+  },
+  "dashboard.revenue.paypal.sign-in": {
+    "message": "Войти через PayPal"
+  },
+  "dashboard.revenue.terms.more-info": {
+    "message": "Подробнее о работе системы вознаграждений можно узнать на нашей странице информации"
+  },
+  "dashboard.revenue.terms.prefix": {
+    "message": "Загружая проекты на Inner Core Mods и выводя средства со своего аккаунта, вы соглашаетесь с"
+  },
+  "dashboard.revenue.terms.rewards-program": {
+    "message": "Условиями программы вознаграждений"
+  },
+  "dashboard.revenue.title": {
+    "message": "Доход"
+  },
+  "dashboard.revenue.tremendous.description": {
+    "message": "Выплаты Tremendous отправляются на ваш email Inner Core. Чтобы изменить или указать email, перейдите"
+  },
+  "dashboard.revenue.venmo.description": {
+    "message": "Укажите имя пользователя Venmo ниже, чтобы выводить средства на баланс Venmo."
+  },
+  "dashboard.revenue.venmo.label": {
+    "message": "Адрес Venmo"
+  },
+  "dashboard.withdraw.amount.description-prefix": {
+    "message": "Вы инициируете перевод дохода по программе монетизации авторов Inner Core. Какую сумму из вашего баланса"
+  },
+  "dashboard.withdraw.amount.description-suffix": {
+    "message": "вы хотите перевести на {method}?"
+  },
+  "dashboard.withdraw.amount.entered-prefix": {
+    "message": "Вы указали"
+  },
+  "dashboard.withdraw.amount.entered-suffix": {
+    "message": "для перевода."
+  },
+  "dashboard.withdraw.amount.fixed-prefix": {
+    "message": "Для этого способа установлена фиксированная сумма перевода:"
+  },
+  "dashboard.withdraw.amount.max-middle": {
+    "message": "а максимальная сумма перевода составляет"
+  },
+  "dashboard.withdraw.amount.min-prefix": {
+    "message": "Для этого способа минимальная сумма перевода составляет"
+  },
+  "dashboard.withdraw.amount.placeholder": {
+    "message": "Сумма перевода..."
+  },
+  "dashboard.withdraw.amount.title": {
+    "message": "Сумма"
+  },
+  "dashboard.withdraw.breadcrumb.revenue": {
+    "message": "Доход"
+  },
+  "dashboard.withdraw.button.cancel": {
+    "message": "Отмена"
+  },
+  "dashboard.withdraw.button.withdraw": {
+    "message": "Вывести"
+  },
+  "dashboard.withdraw.consent.fee.description": {
+    "message": "Согласие с комиссией"
+  },
+  "dashboard.withdraw.consent.fee.text": {
+    "message": "Я подтверждаю, что приблизительно {fees} будет удержано из суммы к получению для покрытия комиссии {wallet}."
+  },
+  "dashboard.withdraw.consent.terms.prefix": {
+    "message": "Я соглашаюсь с"
+  },
+  "dashboard.withdraw.consent.terms.rewards-program": {
+    "message": "Условиями программы вознаграждений"
+  },
+  "dashboard.withdraw.consent.transfer.description": {
+    "message": "Подтверждение перевода"
+  },
+  "dashboard.withdraw.consent.transfer.other": {
+    "message": "Я подтверждаю, что инициирую перевод на следующий аккаунт {wallet}: {account}"
+  },
+  "dashboard.withdraw.consent.transfer.tremendous": {
+    "message": "Я подтверждаю, что инициирую перевод, и получу дальнейшие инструкции по получению выплаты на email: {account}"
+  },
+  "dashboard.withdraw.error.invalid-amount": {
+    "message": "{amount} не является корректной суммой"
+  },
+  "dashboard.withdraw.error.link-paypal": {
+    "message": "Привяжите аккаунт PayPal в панели управления, чтобы продолжить."
+  },
+  "dashboard.withdraw.error.max-amount": {
+    "message": "Сумма не должна превышать {amount}"
+  },
+  "dashboard.withdraw.error.min-amount": {
+    "message": "Сумма должна быть не менее {amount}"
+  },
+  "dashboard.withdraw.error.set-email": {
+    "message": "Укажите адрес электронной почты в настройках аккаунта, чтобы продолжить."
+  },
+  "dashboard.withdraw.error.set-venmo": {
+    "message": "Укажите имя пользователя Venmo в панели управления, чтобы продолжить."
+  },
+  "dashboard.withdraw.error.title": {
+    "message": "Произошла ошибка"
+  },
+  "dashboard.withdraw.error.verify-email": {
+    "message": "Подтвердите адрес электронной почты, чтобы продолжить."
+  },
+  "dashboard.withdraw.method.title": {
+    "message": "Способ вывода"
+  },
+  "dashboard.withdraw.region.placeholder": {
+    "message": "Выберите страну..."
+  },
+  "dashboard.withdraw.region.title": {
+    "message": "Регион"
+  },
+  "dashboard.withdraw.search.label": {
+    "message": "Поиск"
+  },
+  "dashboard.withdraw.search.placeholder": {
+    "message": "Поиск вариантов..."
+  },
+  "dashboard.withdraw.success.other": {
+    "message": "Платеж отправлен на ваш аккаунт {wallet}!"
+  },
+  "dashboard.withdraw.success.title": {
+    "message": "Вывод выполнен"
+  },
+  "dashboard.withdraw.success.tremendous": {
+    "message": "На вашу почту отправлено письмо с дальнейшими инструкциями по получению выплаты!"
+  },
+  "dashboard.withdraw.title": {
+    "message": "Вывод средств"
   },
   "input.view.gallery": {
     "message": "Галерея"
@@ -330,7 +780,7 @@
     "message": "Опубликован"
   },
   "label.rejected": {
-    "message": "Отклонён"
+    "message": "Отклонен"
   },
   "label.scopes": {
     "message": "Разрешения"
@@ -350,6 +800,87 @@
   "label.visit-your-profile": {
     "message": "Открыть профиль"
   },
+  "landing.hero.category.construction": {
+    "message": "инструментов строительства"
+  },
+  "landing.hero.category.exploration": {
+    "message": "бесконечных приключений"
+  },
+  "landing.hero.category.magic": {
+    "message": "мистических ритуалов"
+  },
+  "landing.hero.category.mechanics": {
+    "message": "игровых механик"
+  },
+  "landing.hero.category.tech": {
+    "message": "технических сборок"
+  },
+  "landing.hero.category.worlds": {
+    "message": "захватывающих миров"
+  },
+  "landing.hero.discover-mods": {
+    "message": "Найти моды"
+  },
+  "landing.hero.go-to-dashboard": {
+    "message": "В панель управления"
+  },
+  "landing.hero.sign-up": {
+    "message": "Регистрация"
+  },
+  "landing.hero.subtitle": {
+    "message": "Находи, делись и просто наслаждайся любимыми модификациями и чем-то совершенно новым."
+  },
+  "landing.hero.title-prefix": {
+    "message": "Твой карманный лаунчер для"
+  },
+  "landing.slides.modpacks.description": {
+    "message": "Ощути полную свободу в моддинге. Открывай сотни сборок от сообщества или создай собственную уникальную сборку с нуля."
+  },
+  "landing.slides.modpacks.feature-1": {
+    "message": "Установка в один клик через Horizon или файлы"
+  },
+  "landing.slides.modpacks.feature-2": {
+    "message": "Изолированная среда для каждой сборки"
+  },
+  "landing.slides.modpacks.feature-3": {
+    "message": "Пользовательские конфигурации и скрипты"
+  },
+  "landing.slides.multiplayer.description": {
+    "message": "Делись приключениями с модами с друзьями. Наслаждайся стабильной и полностью синхронизированной игрой на выделенных серверах или в локальной сети."
+  },
+  "landing.slides.multiplayer.feature-1": {
+    "message": "Высокопроизводительный Network API"
+  },
+  "landing.slides.multiplayer.feature-2": {
+    "message": "Поддержка локальных и выделенных серверов"
+  },
+  "landing.slides.multiplayer.feature-3": {
+    "message": "Без рассинхронизации механизмов и интерфейсов"
+  },
+  "landing.slides.support.description": {
+    "message": "Освой Inner Core API с нашей подробной документацией и присоединяйся к активному сообществу разработчиков и игроков."
+  },
+  "landing.slides.support.feature-1": {
+    "message": "Подробная документация API"
+  },
+  "landing.slides.support.feature-2": {
+    "message": "Активные сообщества и форумы"
+  },
+  "landing.slides.support.feature-3": {
+    "message": "Открытые примеры и руководства"
+  },
+  "landing.timeline.description": {
+    "message": "Наш лаунчер Horizon и движок Inner Core развиваются уже много лет, предоставляя игрокам и моддерам мощный встроенный функционал."
+  },
+  "landing.timeline.tab.developers": {
+    "message": "Для разработчиков"
+  },
+  "landing.timeline.tab.players": {
+    "message": "Для игроков"
+  },
+  "landing.timeline.title": {
+    "message": "Развиваемся сквозь годы"
+  },
   "layout.action.change-theme": {
     "message": "Изменить тему"
   },
@@ -360,10 +891,13 @@
     "message": "Аватар"
   },
   "layout.banner.add-email.button": {
-    "message": "Открыть настройки учётной записи"
+    "message": "Открыть настройки учетной записи"
   },
   "layout.banner.add-email.title": {
     "message": "В целях безопасности требуется указать ваш электронный адрес."
+  },
+  "layout.banner.close": {
+    "message": "Закрыть баннер"
   },
   "layout.banner.staging.description": {
     "message": "Страница тестирования – это копия основного сайта Inner Core Mods. Она нужна в целях тестирования и поиска ошибок в более новых по сравнению с обычной версиях бэкенда или фронтэнда Inner Core Mods."
@@ -371,11 +905,32 @@
   "layout.banner.staging.title": {
     "message": "Вы находитесь на странице тестирования Inner Core Mods."
   },
+  "layout.banner.subscription-payment-failed.button": {
+    "message": "Обновить платежные данные"
+  },
+  "layout.banner.subscription-payment-failed.title": {
+    "message": "Не удалось продлить подписку. Обновите способ оплаты, чтобы сохранить доступ."
+  },
   "layout.banner.verify-email.action": {
-    "message": "Отправить письмо ещё раз"
+    "message": "Отправить письмо еще раз"
   },
   "layout.banner.verify-email.title": {
     "message": "В целях безопасности нужно подтвердить адрес вашей электронной почты."
+  },
+  "layout.dev-mode.activated.text": {
+    "message": "Режим разработчика успешно активирован"
+  },
+  "layout.dev-mode.activated.title": {
+    "message": "Режим разработчика включен"
+  },
+  "layout.dev-mode.deactivated.text": {
+    "message": "Режим разработчика отключен"
+  },
+  "layout.dev-mode.deactivated.title": {
+    "message": "Режим разработчика выключен"
+  },
+  "layout.footer.based-on-modrinth": {
+    "message": "Основано на <github-link>Modrinth</github-link>."
   },
   "layout.footer.company.careers": {
     "message": "Вакансии"
@@ -391,6 +946,9 @@
   },
   "layout.footer.company.title": {
     "message": "Компания"
+  },
+  "layout.footer.info.aria": {
+    "message": "Информация об Inner Core Mods"
   },
   "layout.footer.interact.title": {
     "message": "Сообщество"
@@ -419,6 +977,45 @@
   "layout.menu-toggle.action": {
     "message": "Меню"
   },
+  "layout.menu.analytics": {
+    "message": "Аналитика"
+  },
+  "layout.menu.close.aria": {
+    "message": "Закрыть меню"
+  },
+  "layout.menu.create-new.aria": {
+    "message": "Создать..."
+  },
+  "layout.menu.feature-flags": {
+    "message": "Флаги функций"
+  },
+  "layout.menu.new-collection": {
+    "message": "Новая коллекция"
+  },
+  "layout.menu.new-organization": {
+    "message": "Новая организация"
+  },
+  "layout.menu.new-project": {
+    "message": "Новый проект"
+  },
+  "layout.menu.open.aria": {
+    "message": "Открыть меню"
+  },
+  "layout.menu.organizations": {
+    "message": "Организации"
+  },
+  "layout.menu.profile": {
+    "message": "Профиль"
+  },
+  "layout.menu.projects": {
+    "message": "Проекты"
+  },
+  "layout.menu.revenue": {
+    "message": "Доход"
+  },
+  "layout.menu.saved-projects": {
+    "message": "Сохраненные проекты"
+  },
   "layout.meta.description": {
     "message": "Скачивайте моды и сборки модов для Inner Core. Узнавайте про новые и публикуйте свои проекты на Inner Core Mods благодаря удобному современному интерфейсу и API."
   },
@@ -428,17 +1025,593 @@
   "layout.nav.home": {
     "message": "Главная"
   },
+  "layout.nav.home-page.aria": {
+    "message": "Главная страница Inner Core Mods"
+  },
+  "layout.nav.modpacks": {
+    "message": "Сборки"
+  },
+  "layout.nav.mods": {
+    "message": "Моды"
+  },
   "layout.nav.search": {
     "message": "Поиск"
+  },
+  "moderation.checklist.all-permission-checks-complete": {
+    "message": "Все проверки разрешений завершены!"
+  },
+  "moderation.checklist.all-permissions-obtained": {
+    "message": "Все разрешения получены. Этот шаг можно пропустить!"
+  },
+  "moderation.checklist.approval-type-flame-prefix": {
+    "message": "Какой тип разрешения у {title}"
+  },
+  "moderation.checklist.approval-type-question": {
+    "message": "Какой тип разрешения у {name}?"
+  },
+  "moderation.checklist.approval.no": {
+    "message": "Нет"
+  },
+  "moderation.checklist.approval.permanent-no": {
+    "message": "Окончательно нет"
+  },
+  "moderation.checklist.approval.unidentified": {
+    "message": "Неопознано"
+  },
+  "moderation.checklist.approval.with-attribution": {
+    "message": "С указанием авторства"
+  },
+  "moderation.checklist.approval.with-attribution-and-source": {
+    "message": "С указанием авторства и источника"
+  },
+  "moderation.checklist.approval.yes": {
+    "message": "Да"
+  },
+  "moderation.checklist.approve": {
+    "message": "Одобрить"
+  },
+  "moderation.checklist.done-text": {
+    "message": "Модерация этого проекта завершена! Осталось: {count}."
+  },
+  "moderation.checklist.error-title": {
+    "message": "Произошла ошибка"
+  },
+  "moderation.checklist.examples-to-reject": {
+    "message": "Примеры для отклонения:"
+  },
+  "moderation.checklist.exceptions": {
+    "message": "Исключения:"
+  },
+  "moderation.checklist.exit": {
+    "message": "Выйти"
+  },
+  "moderation.checklist.generate-message": {
+    "message": "Сгенерировать сообщение"
+  },
+  "moderation.checklist.generated-message-intro": {
+    "message": "Введите сообщение модерации здесь. Не забудьте проверить вкладку модерации, чтобы ответить на вопросы автора!"
+  },
+  "moderation.checklist.link-label": {
+    "message": "Ссылка"
+  },
+  "moderation.checklist.link-placeholder": {
+    "message": "Введите ссылку на проект..."
+  },
+  "moderation.checklist.loading-data": {
+    "message": "Загрузка данных..."
+  },
+  "moderation.checklist.message-placeholder": {
+    "message": "Введите сообщение модерации"
+  },
+  "moderation.checklist.modpack-permissions": {
+    "message": "Разрешения сборки"
+  },
+  "moderation.checklist.next": {
+    "message": "Далее"
+  },
+  "moderation.checklist.next-project": {
+    "message": "Следующий проект"
+  },
+  "moderation.checklist.previous": {
+    "message": "Назад"
+  },
+  "moderation.checklist.proof-label": {
+    "message": "Подтверждение"
+  },
+  "moderation.checklist.proof-placeholder": {
+    "message": "Укажите подтверждение статуса..."
+  },
+  "moderation.checklist.provide-attribution": {
+    "message": "Указано ли авторство для {name}?"
+  },
+  "moderation.checklist.provide-id-and-permission": {
+    "message": "Предоставляет ли проект идентификацию и разрешение для {name}?"
+  },
+  "moderation.checklist.provide-proof-permission": {
+    "message": "Предоставляет ли проект подтверждение разрешения для {name}?"
+  },
+  "moderation.checklist.reject": {
+    "message": "Отклонить"
+  },
+  "moderation.checklist.rules-guidance": {
+    "message": "Руководство по правилам:"
+  },
+  "moderation.checklist.skip": {
+    "message": "Пропустить"
+  },
+  "moderation.checklist.step-categories-label": {
+    "message": "Категории:"
+  },
+  "moderation.checklist.step-client-side-label": {
+    "message": "Клиентская сторона:"
+  },
+  "moderation.checklist.step-discord-label": {
+    "message": "Discord:"
+  },
+  "moderation.checklist.step-issues-label": {
+    "message": "Ошибки:"
+  },
+  "moderation.checklist.step-server-side-label": {
+    "message": "Серверная сторона:"
+  },
+  "moderation.checklist.step-slug-label": {
+    "message": "Слаг:"
+  },
+  "moderation.checklist.step-source-label": {
+    "message": "Исходный код:"
+  },
+  "moderation.checklist.step-summary-label": {
+    "message": "Краткое описание:"
+  },
+  "moderation.checklist.step-title-label": {
+    "message": "Название:"
+  },
+  "moderation.checklist.step-wiki-label": {
+    "message": "Вики:"
+  },
+  "moderation.checklist.title": {
+    "message": "Чек-лист модерации"
+  },
+  "moderation.checklist.title-label": {
+    "message": "Название"
+  },
+  "moderation.checklist.title-placeholder": {
+    "message": "Введите название проекта..."
+  },
+  "moderation.checklist.withhold": {
+    "message": "Скрыть"
+  },
+  "moderation.flags.ai-driven": {
+    "message": "AI-Driven"
+  },
+  "moderation.flags.ai-dumpcode": {
+    "message": "Dumpcode"
+  },
+  "moderation.flags.ai-none": {
+    "message": "Нет"
+  },
+  "moderation.flags.ai-usage-label": {
+    "message": "Использование ИИ"
+  },
+  "moderation.flags.ai-vibecode": {
+    "message": "Vibecode"
+  },
+  "moderation.flags.dumpcode-hint": {
+    "message": "Dumpcode переводит проект в статус низкого качества (только по прямой ссылке, скрыт из поиска и карусели)."
+  },
+  "moderation.flags.error-title": {
+    "message": "Произошла ошибка"
+  },
+  "moderation.flags.mark-exclusive": {
+    "message": "Отметить эксклюзив"
+  },
+  "moderation.flags.mark-native-libs": {
+    "message": "Отметить нативные библиотеки"
+  },
+  "moderation.flags.remove-exclusive": {
+    "message": "Убрать эксклюзив"
+  },
+  "moderation.flags.remove-native-libs": {
+    "message": "Убрать нативные библиотеки"
   },
   "notification.error.title": {
     "message": "Произошла ошибка"
   },
+  "organization.breadcrumb.organizations": {
+    "message": "Организации"
+  },
+  "organization.button.manage": {
+    "message": "Управление"
+  },
+  "organization.button.manage-projects": {
+    "message": "Управление проектами"
+  },
+  "organization.button.more-options": {
+    "message": "Еще действия"
+  },
+  "organization.empty.create-one": {
+    "message": "создать один"
+  },
+  "organization.empty.no-projects": {
+    "message": "У этой организации пока нет проектов."
+  },
+  "organization.empty.would-you-like": {
+    "message": "Хотите"
+  },
+  "organization.error.not-found": {
+    "message": "Организация не найдена"
+  },
+  "organization.invite.accept": {
+    "message": "Принять"
+  },
+  "organization.invite.decline": {
+    "message": "Отклонить"
+  },
+  "organization.invite.description": {
+    "message": "Вас пригласили присоединиться к организации {name}."
+  },
+  "organization.invite.title": {
+    "message": "Приглашение в {name}"
+  },
+  "organization.label": {
+    "message": "Организация"
+  },
+  "organization.member.default-role": {
+    "message": "Участник"
+  },
+  "organization.member.owner-tooltip": {
+    "message": "Владелец организации"
+  },
+  "organization.members.count": {
+    "message": "{count, plural, one {{count} участник} few {{count} участника} many {{count} участников} other {{count} участника}}"
+  },
+  "organization.nav.analytics": {
+    "message": "Аналитика"
+  },
+  "organization.nav.members": {
+    "message": "Участники"
+  },
+  "organization.nav.overview": {
+    "message": "Обзор"
+  },
+  "organization.nav.projects": {
+    "message": "Проекты"
+  },
+  "organization.seo.description": {
+    "message": "{description} — Смотрите организацию {name} на Inner Core Mods"
+  },
+  "organization.seo.title": {
+    "message": "{name} — Организация"
+  },
+  "organization.settings": {
+    "message": "Настройки"
+  },
+  "organization.settings.analytics.description": {
+    "message": "На этой странице отображается аналитика проектов вашей организации. Вы можете посмотреть количество скачиваний, просмотров страниц и доход по всем проектам, а также общую статистику по странам."
+  },
+  "organization.settings.analytics.title": {
+    "message": "Аналитика"
+  },
+  "organization.settings.index.delete-description": {
+    "message": "При удалении организации все ее проекты будут переданы владельцу организации. Это действие нельзя отменить."
+  },
+  "organization.settings.index.delete-modal.description": {
+    "message": "Это навсегда удалит данную организацию (совсем *навсегда*)."
+  },
+  "organization.settings.index.delete-modal.proceed": {
+    "message": "Удалить"
+  },
+  "organization.settings.index.delete-modal.title": {
+    "message": "Вы уверены, что хотите удалить {name}?"
+  },
+  "organization.settings.index.delete-title": {
+    "message": "Удалить организацию"
+  },
+  "organization.settings.index.icon": {
+    "message": "Иконка"
+  },
+  "organization.settings.index.info-title": {
+    "message": "Информация об организации"
+  },
+  "organization.settings.index.name": {
+    "message": "Название"
+  },
+  "organization.settings.index.notify.deleted-text": {
+    "message": "Ваша организация была удалена."
+  },
+  "organization.settings.index.notify.deleted-title": {
+    "message": "Организация удалена"
+  },
+  "organization.settings.index.notify.updated-text": {
+    "message": "Ваша организация была обновлена."
+  },
+  "organization.settings.index.notify.updated-title": {
+    "message": "Организация обновлена"
+  },
+  "organization.settings.index.remove-icon": {
+    "message": "Удалить иконку"
+  },
+  "organization.settings.index.save-changes": {
+    "message": "Сохранить изменения"
+  },
+  "organization.settings.index.summary": {
+    "message": "Описание"
+  },
+  "organization.settings.index.upload-icon": {
+    "message": "Загрузить иконку"
+  },
+  "organization.settings.index.url": {
+    "message": "URL"
+  },
+  "organization.settings.members.button.invite": {
+    "message": "Пригласить"
+  },
+  "organization.settings.members.button.remove": {
+    "message": "Удалить участника"
+  },
+  "organization.settings.members.button.save-changes": {
+    "message": "Сохранить изменения"
+  },
+  "organization.settings.members.button.transfer-ownership": {
+    "message": "Передать права владельца"
+  },
+  "organization.settings.members.invite.description": {
+    "message": "Введите имя пользователя Inner Core человека, которого вы хотите пригласить в организацию."
+  },
+  "organization.settings.members.invite.title": {
+    "message": "Пригласить участника"
+  },
+  "organization.settings.members.leave.button": {
+    "message": "Покинуть организацию"
+  },
+  "organization.settings.members.leave.description": {
+    "message": "Удалить себя из списка участников этой организации."
+  },
+  "organization.settings.members.leave.title": {
+    "message": "Покинуть организацию"
+  },
+  "organization.settings.members.monetization-weight.description": {
+    "message": "Определяет долю дохода от проектов организации, получаемую этим участником относительно других участников."
+  },
+  "organization.settings.members.monetization-weight.label": {
+    "message": "Доля монетизации"
+  },
+  "organization.settings.members.notify.invited-text": {
+    "message": "{username} приглашен в организацию."
+  },
+  "organization.settings.members.notify.invited-title": {
+    "message": "Участник приглашен"
+  },
+  "organization.settings.members.notify.removed-text": {
+    "message": "{username} удален из организации."
+  },
+  "organization.settings.members.notify.removed-title": {
+    "message": "Участник удален"
+  },
+  "organization.settings.members.notify.transferred-text": {
+    "message": "Права владельца {name} успешно переданы."
+  },
+  "organization.settings.members.notify.transferred-title": {
+    "message": "Права владельца переданы"
+  },
+  "organization.settings.members.notify.updated-text": {
+    "message": "Данные участника {username} обновлены."
+  },
+  "organization.settings.members.notify.updated-title": {
+    "message": "Участник обновлен"
+  },
+  "organization.settings.members.organization-permissions": {
+    "message": "Права в организации"
+  },
+  "organization.settings.members.owner-tooltip": {
+    "message": "Владелец организации"
+  },
+  "organization.settings.members.project-permissions": {
+    "message": "Права на проекты"
+  },
+  "organization.settings.members.role.description": {
+    "message": "Название роли этого участника в организации."
+  },
+  "organization.settings.members.role.label": {
+    "message": "Роль"
+  },
+  "organization.settings.members.title": {
+    "message": "Управление участниками"
+  },
+  "organization.settings.members.username.label": {
+    "message": "Имя пользователя"
+  },
+  "organization.settings.members.username.placeholder": {
+    "message": "Имя пользователя"
+  },
+  "organization.settings.projects.bulk-edit-hint": {
+    "message": "Вы можете редактировать несколько проектов сразу, выбрав их ниже."
+  },
+  "organization.settings.projects.button.cancel": {
+    "message": "Отмена"
+  },
+  "organization.settings.projects.button.save-changes": {
+    "message": "Сохранить изменения"
+  },
+  "organization.settings.projects.edit-links": {
+    "message": "Редактировать ссылки"
+  },
+  "organization.settings.projects.edit-links.description": {
+    "message": "Все указанные ниже ссылки будут перезаписаны во всех выбранных проектах. Пустые поля будут проигнорированы. Вы можете удалить ссылку из всех выбранных проектов с помощью кнопки корзины."
+  },
+  "organization.settings.projects.empty": {
+    "message": "У вас пока нет проектов. Нажмите кнопку выше, чтобы начать."
+  },
+  "organization.settings.projects.links.and-more": {
+    "message": "и еще {count}..."
+  },
+  "organization.settings.projects.links.applied-to": {
+    "message": "Изменения будут применены к {count, plural, one {# проекту} few {# проектам} many {# проектам} other {# проекта}}."
+  },
+  "organization.settings.projects.links.clear-link": {
+    "message": "Очистить ссылку"
+  },
+  "organization.settings.projects.links.discord-invite": {
+    "message": "Приглашение в Discord"
+  },
+  "organization.settings.projects.links.discord-invite-title": {
+    "message": "Ссылка-приглашение на ваш сервер Discord."
+  },
+  "organization.settings.projects.links.issue-tracker": {
+    "message": "Трекер ошибок"
+  },
+  "organization.settings.projects.links.issue-tracker-title": {
+    "message": "Место, где пользователи могут сообщать об ошибках и проблемах в вашем проекте."
+  },
+  "organization.settings.projects.links.less": {
+    "message": "Меньше"
+  },
+  "organization.settings.projects.links.more": {
+    "message": "Больше"
+  },
+  "organization.settings.projects.links.placeholder-clear": {
+    "message": "Существующая ссылка будет удалена"
+  },
+  "organization.settings.projects.links.placeholder-discord": {
+    "message": "Введите корректную ссылку-приглашение Discord"
+  },
+  "organization.settings.projects.links.placeholder-url": {
+    "message": "Введите корректный URL"
+  },
+  "organization.settings.projects.links.show-all": {
+    "message": "Показать все загрузчики"
+  },
+  "organization.settings.projects.links.source-code": {
+    "message": "Исходный код"
+  },
+  "organization.settings.projects.links.source-code-title": {
+    "message": "Страница или репозиторий с исходным кодом вашего проекта"
+  },
+  "organization.settings.projects.links.wiki-page": {
+    "message": "Вики-страница"
+  },
+  "organization.settings.projects.links.wiki-page-title": {
+    "message": "Страница с информацией, документацией и справкой по проекту."
+  },
+  "organization.settings.projects.notify.bulk-edit-success": {
+    "message": "Ссылки выбранных проектов обновлены."
+  },
+  "organization.settings.projects.notify.error-title": {
+    "message": "Произошла ошибка"
+  },
+  "organization.settings.projects.notify.success-title": {
+    "message": "Успешно"
+  },
+  "organization.settings.projects.notify.transfer-success": {
+    "message": "Выбранные проекты перенесены в организацию."
+  },
+  "organization.settings.projects.notify.unknown-error": {
+    "message": "Неизвестная ошибка"
+  },
+  "organization.settings.projects.sort.ascending": {
+    "message": "По возрастанию"
+  },
+  "organization.settings.projects.sort.descending": {
+    "message": "По убыванию"
+  },
+  "organization.settings.projects.sort.label": {
+    "message": "Сортировать по"
+  },
+  "organization.settings.projects.sort.name": {
+    "message": "Названию"
+  },
+  "organization.settings.projects.sort.status": {
+    "message": "Статусу"
+  },
+  "organization.settings.projects.sort.type": {
+    "message": "Типу"
+  },
+  "organization.settings.projects.table.icon": {
+    "message": "Иконка"
+  },
+  "organization.settings.projects.table.icon-alt": {
+    "message": "Иконка для {title}"
+  },
+  "organization.settings.projects.table.id": {
+    "message": "ID"
+  },
+  "organization.settings.projects.table.moderator-message": {
+    "message": "У проекта есть сообщение от модераторов. Откройте проект, чтобы узнать подробнее."
+  },
+  "organization.settings.projects.table.name": {
+    "message": "Название"
+  },
+  "organization.settings.projects.table.status": {
+    "message": "Статус"
+  },
+  "organization.settings.projects.table.type": {
+    "message": "Тип"
+  },
+  "organization.settings.projects.title": {
+    "message": "Проекты"
+  },
+  "organization.settings.title": {
+    "message": "Настройки организации"
+  },
+  "organization.stats.downloads-word": {
+    "message": "скачиваний"
+  },
+  "organization.stats.members-word": {
+    "message": "участников"
+  },
+  "organization.stats.projects-word": {
+    "message": "проектов"
+  },
+  "profile.bio.default-creator": {
+    "message": "Автор на Inner Core Mods."
+  },
+  "profile.bio.default-user": {
+    "message": "Пользователь Inner Core Mods."
+  },
+  "profile.button.billing": {
+    "message": "Управление биллингом"
+  },
+  "profile.button.info": {
+    "message": "Информация о пользователе"
+  },
   "profile.button.manage-projects": {
     "message": "Управление проектами"
   },
+  "profile.button.more-options": {
+    "message": "Еще действия"
+  },
   "profile.button.report": {
     "message": "Жалоба"
+  },
+  "profile.common.no": {
+    "message": "Нет"
+  },
+  "profile.common.yes": {
+    "message": "Да"
+  },
+  "profile.details-modal.auth-providers": {
+    "message": "Способы входа"
+  },
+  "profile.details-modal.email": {
+    "message": "Эл. почта"
+  },
+  "profile.details-modal.email-not-verified": {
+    "message": "Почта не подтверждена"
+  },
+  "profile.details-modal.email-verified": {
+    "message": "Почта подтверждена"
+  },
+  "profile.details-modal.has-password": {
+    "message": "Есть пароль"
+  },
+  "profile.details-modal.has-totp": {
+    "message": "Есть 2FA (TOTP)"
+  },
+  "profile.details-modal.payment-methods": {
+    "message": "Способы оплаты"
+  },
+  "profile.details-modal.title": {
+    "message": "Информация о пользователе"
   },
   "profile.error.not-found": {
     "message": "Пользователь не найден"
@@ -446,17 +1619,26 @@
   "profile.joined-at": {
     "message": "Присоединился {ago}"
   },
+  "profile.label.badges": {
+    "message": "Значки"
+  },
+  "profile.label.collection": {
+    "message": "Коллекция"
+  },
+  "profile.label.details": {
+    "message": "Подробности"
+  },
   "profile.label.no-collections": {
     "message": "У этого пользователя нет коллекций."
   },
   "profile.label.no-collections-auth": {
-    "message": "У вас ещё нет коллекций.\nХотите <create-link>создать новую</create-link>?"
+    "message": "У вас еще нет коллекций.\nХотите <create-link>создать новую</create-link>?"
   },
   "profile.label.no-projects": {
     "message": "У этого пользователя нет проектов."
   },
   "profile.label.no-projects-auth": {
-    "message": "У вас ещё нет проектов.\nХотите <create-link>создать новый</create-link>?"
+    "message": "У вас еще нет проектов.\nХотите <create-link>создать новый</create-link>?"
   },
   "profile.label.organizations": {
     "message": "Организации"
@@ -467,29 +1649,47 @@
   "profile.meta.description-with-bio": {
     "message": "{bio} — Скачивайте проекты {username} на Inner Core Mods"
   },
+  "profile.organization.icon-alt": {
+    "message": "Иконка {name}"
+  },
   "profile.stats.downloads": {
     "message": "{count, plural, one {<stat>{count}</stat> скачивание} few {<stat>{count}</stat> скачивания} many {<stat>{count}</stat> скачиваний} other {<stat>{count}</stat> скачиваний}}"
+  },
+  "profile.stats.downloads-word": {
+    "message": "скачиваний"
+  },
+  "profile.stats.joined-word": {
+    "message": "С нами"
+  },
+  "profile.stats.projects": {
+    "message": "{count, plural, one {<stat>{count}</stat> проект} few {<stat>{count}</stat> проекта} other {<stat>{count}</stat> проектов}}"
   },
   "profile.stats.projects-followers": {
     "message": "{count, plural, one {<stat>{count}</stat> подписчик} few {<stat>{count}</stat> подписчика} many {<stat>{count}</stat> подписчиков} other {<stat>{count}</stat> подписчика}} у проектов"
   },
+  "profile.stats.projects-word": {
+    "message": "проектов"
+  },
   "profile.user-id": {
     "message": "ID: {id}"
   },
+  "project-type.Behavior.plural": {
+    "message": "Наборы поведения"
+  },
   "project-type.all": {
     "message": "Все"
-  },
-  "project-type.collection.plural": {
-    "message": "Коллекции"
-  },
-  "project-type.collection.singular": {
-    "message": "Коллекция"
   },
   "project-type.behaviorpack.plural": {
     "message": "Пакеты поведения"
   },
   "project-type.behaviorpack.singular": {
     "message": "Пакет поведения"
+  },
+  "project-type.collection.plural": {
+    "message": "Коллекции"
+  },
+  "project-type.collection.singular": {
+    "message": "Коллекция"
   },
   "project-type.mod.plural": {
     "message": "Моды"
@@ -503,17 +1703,950 @@
   "project-type.modpack.singular": {
     "message": "Модпак"
   },
+  "project-type.project.plural": {
+    "message": "Проекты"
+  },
+  "project-type.project.singular": {
+    "message": "Проект"
+  },
   "project-type.server.plural": {
     "message": "Сервера"
   },
   "project-type.server.singular": {
     "message": "Сервер"
   },
-  "project-type.project.plural": {
+  "project.about.details.created": {
+    "message": "Создан {date}"
+  },
+  "project.about.details.licensed": {
+    "message": "Лицензия {license}"
+  },
+  "project.about.details.licensed-label": {
+    "message": "Лицензия"
+  },
+  "project.about.details.published": {
+    "message": "Опубликован {date}"
+  },
+  "project.about.details.submitted": {
+    "message": "Отправлен {date}"
+  },
+  "project.about.details.title": {
+    "message": "Детали"
+  },
+  "project.about.details.updated": {
+    "message": "Обновлен {date}"
+  },
+  "project.action.copy-id": {
+    "message": "Копировать ID"
+  },
+  "project.action.download": {
+    "message": "Скачать"
+  },
+  "project.action.follow": {
+    "message": "Подписаться"
+  },
+  "project.action.more-options": {
+    "message": "Еще действия"
+  },
+  "project.action.report": {
+    "message": "Пожаловаться"
+  },
+  "project.action.review": {
+    "message": "Проверить проект"
+  },
+  "project.action.save": {
+    "message": "Сохранить"
+  },
+  "project.action.saved": {
+    "message": "Сохранено"
+  },
+  "project.action.unfollow": {
+    "message": "Отписаться"
+  },
+  "project.banner.archived": {
+    "message": "{title} помещен в архив и не будет получать обновления, пока автор не разархивирует его."
+  },
+  "project.banner.low-quality": {
+    "message": "{title} отмечен как проект низкого качества и доступен только по прямой ссылке. Он скрыт из поиска и карусели на главной."
+  },
+  "project.changelog.title": {
+    "message": "Список изменений"
+  },
+  "project.collections.create-new": {
+    "message": "Создать коллекцию"
+  },
+  "project.collections.empty": {
+    "message": "Коллекции не найдены."
+  },
+  "project.collections.search-placeholder": {
+    "message": "Поиск коллекций..."
+  },
+  "project.comments.title": {
+    "message": "Комментарии"
+  },
+  "project.description.title": {
+    "message": "Описание"
+  },
+  "project.download-modal.install-horizon": {
+    "message": "Установить в Horizon"
+  },
+  "project.download-modal.no-horizon": {
+    "message": "Нет Horizon?"
+  },
+  "project.download-modal.or": {
+    "message": "или"
+  },
+  "project.download-modal.title": {
+    "message": "Скачать {title}"
+  },
+  "project.gallery.delete-modal.confirm": {
+    "message": "Удалить"
+  },
+  "project.gallery.delete-modal.description": {
+    "message": "Это удалит изображение навсегда (действительно навсегда)."
+  },
+  "project.gallery.delete-modal.title": {
+    "message": "Вы уверены, что хотите удалить это изображение?"
+  },
+  "project.gallery.item.date-created": {
+    "message": "Дата добавления"
+  },
+  "project.gallery.item.edit": {
+    "message": "Редактировать"
+  },
+  "project.gallery.item.remove": {
+    "message": "Удалить"
+  },
+  "project.gallery.modal.add-button": {
+    "message": "Добавить изображение"
+  },
+  "project.gallery.modal.cancel": {
+    "message": "Отмена"
+  },
+  "project.gallery.modal.current-image": {
+    "message": "Текущее изображение"
+  },
+  "project.gallery.modal.description.label": {
+    "message": "Описание"
+  },
+  "project.gallery.modal.description.placeholder": {
+    "message": "Введите описание..."
+  },
+  "project.gallery.modal.edit-title": {
+    "message": "Редактировать элемент галереи"
+  },
+  "project.gallery.modal.feature-button": {
+    "message": "Сделать обложкой"
+  },
+  "project.gallery.modal.featured.description": {
+    "message": "Обложка отображается в поиске и карточке проекта. Только одно изображение может быть выбрано обложкой."
+  },
+  "project.gallery.modal.featured.label": {
+    "message": "Обложка"
+  },
+  "project.gallery.modal.order.label": {
+    "message": "Порядковый номер"
+  },
+  "project.gallery.modal.order.placeholder": {
+    "message": "Введите порядковый номер..."
+  },
+  "project.gallery.modal.replace": {
+    "message": "Заменить"
+  },
+  "project.gallery.modal.replace-aria": {
+    "message": "Заменить изображение"
+  },
+  "project.gallery.modal.save-button": {
+    "message": "Сохранить изменения"
+  },
+  "project.gallery.modal.title.label": {
+    "message": "Название"
+  },
+  "project.gallery.modal.title.placeholder": {
+    "message": "Введите название..."
+  },
+  "project.gallery.modal.unfeature-button": {
+    "message": "Убрать из обложки"
+  },
+  "project.gallery.modal.upload-title": {
+    "message": "Загрузить изображение в галерею"
+  },
+  "project.gallery.seo.description": {
+    "message": "Посмотрите {count} изображений проекта {title} на Inner Core Mods."
+  },
+  "project.gallery.seo.title": {
+    "message": "{title} — Галерея"
+  },
+  "project.gallery.title": {
+    "message": "Галерея"
+  },
+  "project.gallery.upload.button": {
+    "message": "Загрузить изображение"
+  },
+  "project.gallery.upload.hint": {
+    "message": "Нажмите для выбора изображения или перетащите его на страницу"
+  },
+  "project.license.loading": {
+    "message": "Загрузка текста лицензии..."
+  },
+  "project.moderation.approved-prefix": {
+    "message": "Ваш проект одобрен модераторами, и вы можете свободно изменять его видимость в"
+  },
+  "project.moderation.content-rules-link": {
+    "message": "правилам контента"
+  },
+  "project.moderation.error.title": {
+    "message": "Произошла ошибка"
+  },
+  "project.moderation.labels.title": {
+    "message": "Метки модерации"
+  },
+  "project.moderation.low-quality-desc": {
+    "message": "Этот проект помечен как низкокачественный и доступен только по прямой ссылке. Он скрыт из результатов поиска и карусели на главной."
+  },
+  "project.moderation.messages.intro": {
+    "message": "Это приватная ветка переписки с модераторами Inner Core Mods. Они могут написать вам о проблемах с проектом. Эта ветка проверяется только при отправке проекта на модерацию. По дополнительным вопросам обращайтесь в"
+  },
+  "project.moderation.messages.support-link": {
+    "message": "поддержку Inner Core Mods"
+  },
+  "project.moderation.messages.title": {
+    "message": "Сообщения"
+  },
+  "project.moderation.project-settings-link": {
+    "message": "настройках проекта"
+  },
+  "project.moderation.rejected-prefix": {
+    "message": "Ваш проект в данный момент не соответствует"
+  },
+  "project.moderation.rejected-suffix": {
+    "message": "Inner Core Mods, и модераторы попросили внести изменения перед одобрением. Прочитайте сообщения ниже и исправьте замечания перед повторной отправкой."
+  },
+  "project.moderation.rejected-warning": {
+    "message": "Повторная отправка без учета замечаний модераторов может привести к блокировке аккаунта."
+  },
+  "project.moderation.status.title": {
+    "message": "Статус проекта"
+  },
+  "project.moderation.title": {
+    "message": "Модерация"
+  },
+  "project.moderation.under-review.delay-prefix": {
+    "message": "Если проверка занимает более 48 часов, ознакомьтесь с нашей"
+  },
+  "project.moderation.under-review.delay-suffix": {
+    "message": "о возможных задержках модерации."
+  },
+  "project.moderation.under-review.intro": {
+    "message": "Команда модераторов контента Inner Core Mods тщательно проверяет все отправленные проекты. Обычно новый проект проверяется в течение 24–48 часов. Более крупные проекты, особенно сборки, могут потребовать больше времени. В праздничные дни возможны задержки в зависимости от доступности модераторов. Если у них появятся вопросы или замечания, они оставят сообщение ниже."
+  },
+  "project.moderation.under-review.review-times-link": {
+    "message": "статьей поддержки о сроках проверки"
+  },
+  "project.moderation.visibility.accessible-by-link": {
+    "message": "Доступен по прямой ссылке"
+  },
+  "project.moderation.visibility.listed-in-search": {
+    "message": "Отображается в результатах поиска"
+  },
+  "project.moderation.visibility.listed-on-profiles": {
+    "message": "Отображается в профилях участников"
+  },
+  "project.moderation.visibility.not-accessible-by-link": {
+    "message": "Недоступен по прямой ссылке"
+  },
+  "project.moderation.visibility.not-listed-in-search": {
+    "message": "Не отображается в результатах поиска"
+  },
+  "project.moderation.visibility.not-listed-on-profiles": {
+    "message": "Не отображается в профилях участников"
+  },
+  "project.moderation.visibility.title": {
+    "message": "Текущая видимость"
+  },
+  "project.nav.projects": {
     "message": "Проекты"
   },
-  "project-type.project.singular": {
-    "message": "Проект"
+  "project.nav.settings": {
+    "message": "Настройки"
+  },
+  "project.notification.icon-updated.text": {
+    "message": "Иконка вашего проекта успешно обновлена."
+  },
+  "project.notification.icon-updated.title": {
+    "message": "Иконка проекта обновлена"
+  },
+  "project.notification.updated.text": {
+    "message": "Ваш проект успешно обновлен."
+  },
+  "project.notification.updated.title": {
+    "message": "Проект обновлен"
+  },
+  "project.settings.analytics": {
+    "message": "Аналитика"
+  },
+  "project.settings.analytics.description": {
+    "message": "На этой странице показана аналитика вашего проекта {title}. Вы можете видеть количество загрузок, просмотров страницы и заработанный доход, а также общие загрузки и просмотры для {title} по странам."
+  },
+  "project.settings.analytics.title": {
+    "message": "Аналитика"
+  },
+  "project.settings.description.content-rules": {
+    "message": "Правил контента"
+  },
+  "project.settings.description.intro": {
+    "message": "Здесь вы можете написать подробное описание вашего мода."
+  },
+  "project.settings.description.rules-prefix": {
+    "message": "Описание должно четко и честно описывать назначение и функции проекта. Полные требования смотрите в разделе 2.1"
+  },
+  "project.settings.description.rules-suffix": {
+    "message": "."
+  },
+  "project.settings.description.title": {
+    "message": "Описание"
+  },
+  "project.settings.error.patch-fn-not-found": {
+    "message": "Функция обновления проекта не найдена"
+  },
+  "project.settings.error.title": {
+    "message": "Произошла ошибка"
+  },
+  "project.settings.general": {
+    "message": "Основные"
+  },
+  "project.settings.general.ai-assisted-desc": {
+    "message": "Отметьте этот проект, если при его разработке используются инструменты ИИ (AI-Driven)."
+  },
+  "project.settings.general.ai-assisted-label": {
+    "message": "Разработка с помощью ИИ"
+  },
+  "project.settings.general.ai-label-current": {
+    "message": "Текущая метка модератора: {label}. Выключение сбросит ее."
+  },
+  "project.settings.general.ai-label-locked": {
+    "message": "Эта метка установлена модератором ({label}) и не может быть изменена здесь."
+  },
+  "project.settings.general.client-side-desc": {
+    "message": "Выберите в зависимости от того, есть ли у {type} функциональность на клиентской стороне. То, что мод работает в одиночной игре, не означает, что у него есть клиентская часть."
+  },
+  "project.settings.general.client-side-label": {
+    "message": "Клиентская сторона"
+  },
+  "project.settings.general.delete-button": {
+    "message": "Удалить проект"
+  },
+  "project.settings.general.delete-confirm-desc": {
+    "message": "Если вы продолжите, все версии и связанные данные будут удалены с наших серверов. Это может нарушить работу других проектов, будьте осторожны."
+  },
+  "project.settings.general.delete-confirm-title": {
+    "message": "Вы уверены, что хотите удалить этот проект?"
+  },
+  "project.settings.general.delete-desc": {
+    "message": "Удаляет ваш проект с серверов и из поиска Inner Core Mods. Нажатие удалит ваш проект, будьте предельно осторожны!"
+  },
+  "project.settings.general.delete-proceed": {
+    "message": "Удалить"
+  },
+  "project.settings.general.delete-title": {
+    "message": "Удалить проект"
+  },
+  "project.settings.general.deleted-text": {
+    "message": "Ваш проект был удален."
+  },
+  "project.settings.general.deleted-title": {
+    "message": "Проект удален"
+  },
+  "project.settings.general.icon-label": {
+    "message": "Иконка"
+  },
+  "project.settings.general.icon-removed-text": {
+    "message": "Иконка вашего проекта была удалена."
+  },
+  "project.settings.general.icon-removed-title": {
+    "message": "Иконка проекта удалена"
+  },
+  "project.settings.general.info-title": {
+    "message": "Информация о проекте"
+  },
+  "project.settings.general.name-label": {
+    "message": "Название"
+  },
+  "project.settings.general.only-members-tooltip": {
+    "message": "Только участники смогут просматривать проект."
+  },
+  "project.settings.general.remove-icon": {
+    "message": "Удалить иконку"
+  },
+  "project.settings.general.select-one": {
+    "message": "Выберите вариант"
+  },
+  "project.settings.general.server-side-desc": {
+    "message": "Выберите в зависимости от того, есть ли у {type} функциональность на логическом сервере. Помните, что одиночная игра включает встроенный сервер."
+  },
+  "project.settings.general.server-side-label": {
+    "message": "Серверная сторона"
+  },
+  "project.settings.general.summary-label": {
+    "message": "Краткое описание"
+  },
+  "project.settings.general.upload-icon": {
+    "message": "Загрузить иконку"
+  },
+  "project.settings.general.url-label": {
+    "message": "URL"
+  },
+  "project.settings.general.visibility-desc": {
+    "message": "Публичные и архивные проекты видны в поиске. Проекты не в списке опубликованы, но скрыты из поиска и профилей пользователей. Приватные проекты доступны только участникам проекта."
+  },
+  "project.settings.general.visibility-if-approved": {
+    "message": "Если одобрено модераторами:"
+  },
+  "project.settings.general.visibility-label": {
+    "message": "Видимость"
+  },
+  "project.settings.general.visible-in-search": {
+    "message": "Виден в поиске"
+  },
+  "project.settings.general.visible-on-profile": {
+    "message": "Виден в профиле"
+  },
+  "project.settings.general.visible-via-url": {
+    "message": "Доступен по ссылке"
+  },
+  "project.settings.general.will-be-visible-in-search": {
+    "message": "Будет виден в поиске"
+  },
+  "project.settings.general.will-be-visible-on-profile": {
+    "message": "Будет виден в профиле"
+  },
+  "project.settings.general.will-be-visible-via-url": {
+    "message": "Будет доступен по ссылке"
+  },
+  "project.settings.license": {
+    "message": "Лицензия"
+  },
+  "project.settings.license.allow-later": {
+    "message": "Разрешить более поздние редакции этой лицензии"
+  },
+  "project.settings.license.description": {
+    "message": "Очень важно выбрать подходящую лицензию для вашего {type}. Вы можете выбрать ее из списка или указать свою. Также можно указать ссылку на текст лицензии; иначе будет отображен ее стандартный текст."
+  },
+  "project.settings.license.guide-link": {
+    "message": "руководство по лицензиям"
+  },
+  "project.settings.license.guide-prefix": {
+    "message": "Нужна помощь? Смотрите наше"
+  },
+  "project.settings.license.guide-suffix": {
+    "message": "для подробностей."
+  },
+  "project.settings.license.name-placeholder": {
+    "message": "Название лицензии"
+  },
+  "project.settings.license.no-spdx": {
+    "message": "У лицензии нет идентификатора SPDX"
+  },
+  "project.settings.license.select-placeholder": {
+    "message": "Выберите лицензию..."
+  },
+  "project.settings.license.spdx-link": {
+    "message": "идентификатор лицензии SPDX"
+  },
+  "project.settings.license.spdx-placeholder": {
+    "message": "Идентификатор SPDX"
+  },
+  "project.settings.license.spdx-prefix": {
+    "message": "Введите корректный"
+  },
+  "project.settings.license.spdx-suffix": {
+    "message": "в указанном поле. Если у вашей лицензии нет идентификатора SPDX (например, если вы создали ее сами или она специфична для Minecraft), отметьте флажок и введите название лицензии."
+  },
+  "project.settings.license.title": {
+    "message": "Лицензия"
+  },
+  "project.settings.license.url-placeholder": {
+    "message": "URL лицензии (необязательно)"
+  },
+  "project.settings.links": {
+    "message": "Ссылки"
+  },
+  "project.settings.links.discord-invite": {
+    "message": "Приглашение в Discord"
+  },
+  "project.settings.links.discord-invite-desc": {
+    "message": "Ссылка-приглашение на ваш сервер Discord."
+  },
+  "project.settings.links.donation-links": {
+    "message": "Ссылки для поддержки"
+  },
+  "project.settings.links.donation-links-desc": {
+    "message": "Добавьте ссылки, чтобы пользователи могли поддержать вас напрямую."
+  },
+  "project.settings.links.donation-platform-selector": {
+    "message": "Выбор платформы для поддержки"
+  },
+  "project.settings.links.issue-tracker": {
+    "message": "Трекер ошибок"
+  },
+  "project.settings.links.issue-tracker-desc": {
+    "message": "Место, где пользователи могут сообщать об ошибках и проблемах проекта."
+  },
+  "project.settings.links.select-platform": {
+    "message": "Выберите платформу"
+  },
+  "project.settings.links.source-code": {
+    "message": "Исходный код"
+  },
+  "project.settings.links.source-code-desc": {
+    "message": "Страница или репозиторий с исходным кодом вашего проекта"
+  },
+  "project.settings.links.title": {
+    "message": "Внешние ссылки"
+  },
+  "project.settings.links.url-placeholder": {
+    "message": "Введите корректный URL"
+  },
+  "project.settings.links.wiki-page": {
+    "message": "Страница вики"
+  },
+  "project.settings.links.wiki-page-desc": {
+    "message": "Страница с информацией, документацией и помощью по проекту."
+  },
+  "project.settings.members": {
+    "message": "Участники"
+  },
+  "project.settings.members.invite-button": {
+    "message": "Пригласить"
+  },
+  "project.settings.members.invite-desc": {
+    "message": "Введите имя пользователя Inner Core, которого хотите пригласить в проект."
+  },
+  "project.settings.members.invite-title": {
+    "message": "Пригласить участника"
+  },
+  "project.settings.members.leave-desc": {
+    "message": "Удалить себя из участников этого проекта."
+  },
+  "project.settings.members.leave-owner-tooltip": {
+    "message": "Вы не можете покинуть проект, если являетесь владельцем!"
+  },
+  "project.settings.members.leave-title": {
+    "message": "Покинуть проект"
+  },
+  "project.settings.members.managed-by-org": {
+    "message": "Этот проект управляется организацией {name}. Права участников по умолчанию задаются в"
+  },
+  "project.settings.members.member-count": {
+    "message": "{count, plural, one {# участник} few {# участника} many {# участников} other {# участников}}"
+  },
+  "project.settings.members.monetization-weight-desc": {
+    "message": "Определяет долю дохода проекта для этого участника относительно весов остальных участников."
+  },
+  "project.settings.members.monetization-weight-label": {
+    "message": "Вес монетизации"
+  },
+  "project.settings.members.not-managed-by-org": {
+    "message": "Этот проект не управляется организацией. Если вы состоите в организации, вы можете передать управление ей."
+  },
+  "project.settings.members.org-override-hint": {
+    "message": "Вы можете переопределить их ниже."
+  },
+  "project.settings.members.org-owner": {
+    "message": "Владелец организации"
+  },
+  "project.settings.members.org-settings-link": {
+    "message": "настройках организации"
+  },
+  "project.settings.members.organization-title": {
+    "message": "Организация"
+  },
+  "project.settings.members.override-values-desc": {
+    "message": "Переопределить значения организации по умолчанию и назначить этому пользователю собственные права, роль и вес монетизации."
+  },
+  "project.settings.members.override-values-label": {
+    "message": "Переопределить значения"
+  },
+  "project.settings.members.perm.delete-project": {
+    "message": "Удаление проекта"
+  },
+  "project.settings.members.perm.delete-version": {
+    "message": "Удаление версий"
+  },
+  "project.settings.members.perm.edit-body": {
+    "message": "Изменение описания"
+  },
+  "project.settings.members.perm.edit-details": {
+    "message": "Изменение деталей"
+  },
+  "project.settings.members.perm.edit-member": {
+    "message": "Редактирование участников"
+  },
+  "project.settings.members.perm.manage-invites": {
+    "message": "Управление приглашениями"
+  },
+  "project.settings.members.perm.remove-member": {
+    "message": "Удаление участников"
+  },
+  "project.settings.members.perm.upload-version": {
+    "message": "Загрузка версий"
+  },
+  "project.settings.members.perm.view-analytics": {
+    "message": "Просмотр аналитики"
+  },
+  "project.settings.members.perm.view-revenue": {
+    "message": "Просмотр дохода"
+  },
+  "project.settings.members.permissions-label": {
+    "message": "Права доступа"
+  },
+  "project.settings.members.project-owner": {
+    "message": "Владелец проекта"
+  },
+  "project.settings.members.remove-from-org": {
+    "message": "Убрать из организации"
+  },
+  "project.settings.members.remove-member-button": {
+    "message": "Удалить участника"
+  },
+  "project.settings.members.remove-org-desc": {
+    "message": "Если вы продолжите, этот проект больше не будет управляться организацией."
+  },
+  "project.settings.members.remove-org-proceed": {
+    "message": "Убрать"
+  },
+  "project.settings.members.remove-org-title": {
+    "message": "Вы уверены, что хотите убрать этот проект из организации?"
+  },
+  "project.settings.members.removed-text": {
+    "message": "Ваш проект был убран из организации."
+  },
+  "project.settings.members.removed-title": {
+    "message": "Проект убран"
+  },
+  "project.settings.members.role-desc": {
+    "message": "Название роли этого участника в проекте."
+  },
+  "project.settings.members.role-label": {
+    "message": "Роль"
+  },
+  "project.settings.members.title": {
+    "message": "Управление участниками"
+  },
+  "project.settings.members.transfer-management": {
+    "message": "Передать управление"
+  },
+  "project.settings.members.transfer-ownership": {
+    "message": "Передать владение"
+  },
+  "project.settings.members.transferred-text": {
+    "message": "Ваш проект был передан организации."
+  },
+  "project.settings.members.transferred-title": {
+    "message": "Проект передан"
+  },
+  "project.settings.members.unknown-error": {
+    "message": "Неизвестная ошибка"
+  },
+  "project.settings.members.updated-text": {
+    "message": "Данные участников вашего проекта обновлены."
+  },
+  "project.settings.members.updated-title": {
+    "message": "Участники обновлены"
+  },
+  "project.settings.members.username-placeholder": {
+    "message": "Имя пользователя"
+  },
+  "project.settings.save-changes": {
+    "message": "Сохранить изменения"
+  },
+  "project.settings.tags": {
+    "message": "Теги"
+  },
+  "project.settings.tags.categories-desc": {
+    "message": "Выберите все категории, отражающие тематику или функции вашего {type}."
+  },
+  "project.settings.tags.description": {
+    "message": "Точные теги помогают пользователям найти ваш {type}. Выберите все подходящие теги."
+  },
+  "project.settings.tags.featured": {
+    "message": "Избранные теги"
+  },
+  "project.settings.tags.featured-desc": {
+    "message": "Вы можете выделить до 3 наиболее подходящих тегов. Другие теги могут быть добавлены автоматически, если выбрано меньше 3."
+  },
+  "project.settings.tags.features-desc": {
+    "message": "Выберите все возможности, которые использует ваш {type}."
+  },
+  "project.settings.tags.performance-impact-desc": {
+    "message": "Укажите реальное влияние вашего {type} на производительность. Можно выбрать несколько, если оно настраивается."
+  },
+  "project.settings.tags.resolutions-desc": {
+    "message": "Выберите разрешение текстур вашего {type}."
+  },
+  "project.settings.tags.select-one-category": {
+    "message": "Выберите хотя бы одну категорию, чтобы сделать ее избранной."
+  },
+  "project.settings.tags.title": {
+    "message": "Теги"
+  },
+  "project.settings.tags.upload-version-first": {
+    "message": "Сначала загрузите версию, чтобы выбрать теги!"
+  },
+  "project.settings.title": {
+    "message": "Настройки проекта"
+  },
+  "project.settings.upload": {
+    "message": "Загрузка"
+  },
+  "project.settings.view": {
+    "message": "Просмотр"
+  },
+  "project.stats.downloads-label": {
+    "message": "{count, plural, one {загрузка} few {загрузки} other {загрузок}}"
+  },
+  "project.stats.followers-label": {
+    "message": "{count, plural, one {подписчик} few {подписчика} other {подписчиков}}"
+  },
+  "project.version.action.cancel": {
+    "message": "Отмена"
+  },
+  "project.version.action.create": {
+    "message": "Создать"
+  },
+  "project.version.action.delete": {
+    "message": "Удалить"
+  },
+  "project.version.action.discard": {
+    "message": "Отменить изменения"
+  },
+  "project.version.action.download": {
+    "message": "Скачать"
+  },
+  "project.version.action.edit": {
+    "message": "Редактировать"
+  },
+  "project.version.action.feature": {
+    "message": "Закрепить версию"
+  },
+  "project.version.action.report": {
+    "message": "Пожаловаться"
+  },
+  "project.version.action.save": {
+    "message": "Сохранить"
+  },
+  "project.version.action.unfeature": {
+    "message": "Открепить версию"
+  },
+  "project.version.all-versions": {
+    "message": "Все версии"
+  },
+  "project.version.auto-featured": {
+    "message": "Авто-рекомендуемая"
+  },
+  "project.version.back-to-versions": {
+    "message": "Назад к версиям"
+  },
+  "project.version.changelog.empty": {
+    "message": "Список изменений не указан."
+  },
+  "project.version.changelog.title": {
+    "message": "Список изменений"
+  },
+  "project.version.delete-modal.description": {
+    "message": "Это удалит версию навсегда (действительно навсегда)."
+  },
+  "project.version.delete-modal.title": {
+    "message": "Вы уверены, что хотите удалить эту версию?"
+  },
+  "project.version.dependencies.add": {
+    "message": "Добавить зависимость"
+  },
+  "project.version.dependencies.overrides": {
+    "message": "Добавлено через overrides"
+  },
+  "project.version.dependencies.title": {
+    "message": "Зависимости"
+  },
+  "project.version.dependencies.unknown-project": {
+    "message": "Неизвестный проект"
+  },
+  "project.version.error.file-required": {
+    "message": "Необходимо загрузить файл версии."
+  },
+  "project.version.error.game-versions-required": {
+    "message": "Необходимо выбрать поддерживаемые версии Minecraft."
+  },
+  "project.version.error.loaders-required": {
+    "message": "Необходимо выбрать поддерживаемые загрузчики модов."
+  },
+  "project.version.error.number-required": {
+    "message": "Необходимо указать номер версии."
+  },
+  "project.version.featured": {
+    "message": "Рекомендуемая"
+  },
+  "project.version.files.additional-default-hint": {
+    "message": "Для дополнительных файлов, например исходного кода или документации."
+  },
+  "project.version.files.additional-rp-hint": {
+    "message": "Для дополнительных файлов, например обязательных/необязательных ресурс-паков"
+  },
+  "project.version.files.drop-or-click": {
+    "message": "Перетащите для загрузки или нажмите для выбора"
+  },
+  "project.version.files.optional-rp": {
+    "message": "Необязательный набор ресурсов"
+  },
+  "project.version.files.primary": {
+    "message": "Основной"
+  },
+  "project.version.files.remove": {
+    "message": "Удалить"
+  },
+  "project.version.files.replace": {
+    "message": "Заменить"
+  },
+  "project.version.files.required-rp": {
+    "message": "Обязательный набор ресурсов"
+  },
+  "project.version.files.select-type": {
+    "message": "Выберите тип файла"
+  },
+  "project.version.files.title": {
+    "message": "Файлы"
+  },
+  "project.version.files.upload-additional": {
+    "message": "Загрузить дополнительные файлы"
+  },
+  "project.version.files.upload-additional-aria": {
+    "message": "Загрузить дополнительный файл"
+  },
+  "project.version.metadata.archivist": {
+    "message": "Архивариус"
+  },
+  "project.version.metadata.choose-versions": {
+    "message": "Выберите версии..."
+  },
+  "project.version.metadata.downloads": {
+    "message": "Скачивания"
+  },
+  "project.version.metadata.game-versions": {
+    "message": "Версии игры"
+  },
+  "project.version.metadata.publication-date": {
+    "message": "Дата публикации"
+  },
+  "project.version.metadata.publisher": {
+    "message": "Издатель"
+  },
+  "project.version.metadata.release-channel": {
+    "message": "Канал релиза"
+  },
+  "project.version.metadata.select-one": {
+    "message": "Выберите"
+  },
+  "project.version.metadata.title": {
+    "message": "Метаданные"
+  },
+  "project.version.metadata.version-id": {
+    "message": "ID версии"
+  },
+  "project.version.metadata.version-number": {
+    "message": "Номер версии"
+  },
+  "project.version.title.placeholder": {
+    "message": "Введите название версии..."
+  },
+  "project.versions.action.copy-link": {
+    "message": "Копировать ссылку"
+  },
+  "project.versions.action.delete": {
+    "message": "Удалить"
+  },
+  "project.versions.action.download": {
+    "message": "Скачать"
+  },
+  "project.versions.action.edit": {
+    "message": "Редактировать"
+  },
+  "project.versions.action.more-options": {
+    "message": "Еще действия"
+  },
+  "project.versions.action.open-new-tab": {
+    "message": "Открыть в новой вкладке"
+  },
+  "project.versions.action.report": {
+    "message": "Пожаловаться"
+  },
+  "project.versions.action.share": {
+    "message": "Поделиться"
+  },
+  "project.versions.error.incompatible-type": {
+    "message": "Несовместимый тип проекта."
+  },
+  "project.versions.error.invalid-structure.default": {
+    "message": "Отсутствует обязательный файл метаданных (mod.info или modpack.json)."
+  },
+  "project.versions.error.invalid-structure.title": {
+    "message": "Некорректная структура файла"
+  },
+  "project.versions.title": {
+    "message": "Версии"
+  },
+  "project.versions.upload.button": {
+    "message": "Загрузить версию"
+  },
+  "project.versions.upload.hint": {
+    "message": "Нажмите для выбора файла или перетащите его на страницу"
+  },
+  "revenue.transfers.breadcrumb.revenue": {
+    "message": "Доход"
+  },
+  "revenue.transfers.button.cancel": {
+    "message": "Отменить платеж"
+  },
+  "revenue.transfers.description": {
+    "message": "Здесь отображаются все ваши выводы средств с баланса Inner Core Mods:"
+  },
+  "revenue.transfers.error.title": {
+    "message": "Произошла ошибка"
+  },
+  "revenue.transfers.filter.all-years": {
+    "message": "Все годы"
+  },
+  "revenue.transfers.filter.any-method": {
+    "message": "Любой способ"
+  },
+  "revenue.transfers.filter.method-name": {
+    "message": "Фильтр по способу"
+  },
+  "revenue.transfers.filter.year-name": {
+    "message": "Фильтр по году"
+  },
+  "revenue.transfers.label.fee": {
+    "message": "Комиссия {amount}"
+  },
+  "revenue.transfers.page-title": {
+    "message": "История переводов — Inner Core Mods"
+  },
+  "revenue.transfers.status.cancelled": {
+    "message": "Отменен"
+  },
+  "revenue.transfers.status.cancelling": {
+    "message": "Отменяется"
+  },
+  "revenue.transfers.status.failed": {
+    "message": "Ошибка"
+  },
+  "revenue.transfers.status.in-transit": {
+    "message": "В обработке"
+  },
+  "revenue.transfers.status.success": {
+    "message": "Успешно"
+  },
+  "revenue.transfers.title": {
+    "message": "История переводов"
   },
   "revenue.transfers.total": {
     "message": "Общая сумма вывода: {amount}."
@@ -720,10 +2853,10 @@
     "message": "Запись данных авторизации"
   },
   "scopes.userDelete.description": {
-    "message": "Возможность удаления вашей учётной записи"
+    "message": "Возможность удаления вашей учетной записи"
   },
   "scopes.userDelete.label": {
-    "message": "Удаление учётной записи"
+    "message": "Удаление учетной записи"
   },
   "scopes.userRead.description": {
     "message": "Доступ к публичной информации вашего профиля"
@@ -767,17 +2900,425 @@
   "scopes.versionWrite.label": {
     "message": "Запись версий"
   },
+  "search.filters.button": {
+    "message": "Фильтровать..."
+  },
+  "search.filters.title": {
+    "message": "Фильтры"
+  },
+  "search.input.placeholder": {
+    "message": "Поиск..."
+  },
+  "search.max-results.name": {
+    "message": "Максимум результатов"
+  },
+  "search.page.title": {
+    "message": "Поиск ({type}) — Inner Core Mods"
+  },
+  "search.results.aria": {
+    "message": "Результаты поиска"
+  },
+  "search.results.empty": {
+    "message": "По вашему запросу ничего не найдено!"
+  },
+  "search.seo.description": {
+    "message": "Ищите и просматривайте сотни проектов Inner Core ({type}) на Inner Core Mods с мгновенным и точным поиском."
+  },
+  "search.seo.title": {
+    "message": "Поиск: {type}"
+  },
+  "search.seo.title-with-query": {
+    "message": "Поиск: {type} | {query}"
+  },
+  "search.sort.label": {
+    "message": "Сортировка:"
+  },
+  "search.sort.name": {
+    "message": "Сортировка"
+  },
+  "search.view-mode.tooltip": {
+    "message": "Вид: {mode}"
+  },
+  "search.view.label": {
+    "message": "Показать:"
+  },
+  "settings.account.2fa.action.back": {
+    "message": "Назад"
+  },
+  "settings.account.2fa.action.complete-setup": {
+    "message": "Завершить настройку"
+  },
+  "settings.account.2fa.action.remove": {
+    "message": "Удалить 2FA"
+  },
+  "settings.account.2fa.action.setup": {
+    "message": "Настроить 2FA"
+  },
+  "settings.account.2fa.backup-codes.description": {
+    "message": "Скачайте и сохраните эти резервные коды в надежном месте. Вы сможете использовать их вместо кода 2FA, если потеряете доступ к устройству! Берегите эти коды так же, как пароль."
+  },
+  "settings.account.2fa.backup-codes.once": {
+    "message": "Резервные коды можно использовать только один раз."
+  },
+  "settings.account.2fa.code.placeholder": {
+    "message": "Введите код..."
+  },
+  "settings.account.2fa.description": {
+    "message": "Добавьте дополнительный уровень защиты для вашего аккаунта при входе."
+  },
+  "settings.account.2fa.enter-code.description": {
+    "message": "Пожалуйста, введите код 2FA, чтобы продолжить."
+  },
+  "settings.account.2fa.enter-code.label": {
+    "message": "Введите код двухфакторной аутентификации"
+  },
+  "settings.account.2fa.error.incorrect-code": {
+    "message": "Введенный код неверен!"
+  },
+  "settings.account.2fa.label": {
+    "message": "Двухфакторная аутентификация"
+  },
+  "settings.account.2fa.modal.remove.header": {
+    "message": "Удалить двухфакторную аутентификацию"
+  },
+  "settings.account.2fa.modal.setup.header": {
+    "message": "Настроить двухфакторную аутентификацию"
+  },
+  "settings.account.2fa.setup.intro": {
+    "message": "Двухфакторная аутентификация защищает ваш аккаунт, требуя доступ ко второму устройству при входе."
+  },
+  "settings.account.2fa.setup.manual-secret": {
+    "message": "Если QR-код не сканируется, вы можете ввести секретный ключ вручную:"
+  },
+  "settings.account.2fa.setup.scan": {
+    "message": "Отсканируйте QR-код с помощью <authy-link>Authy</authy-link>, <ms-auth-link>Microsoft Authenticator</ms-auth-link> или любого другого приложения 2FA, чтобы начать."
+  },
+  "settings.account.2fa.verify-code.description": {
+    "message": "Введите одноразовый код из приложения-аутентификатора для подтверждения доступа."
+  },
+  "settings.account.2fa.verify-code.label": {
+    "message": "Подтвердите код"
+  },
+  "settings.account.data-export.action.download": {
+    "message": "Скачать экспорт"
+  },
+  "settings.account.data-export.action.generate": {
+    "message": "Сформировать экспорт"
+  },
+  "settings.account.data-export.action.generating": {
+    "message": "Формирование экспорта..."
+  },
+  "settings.account.data-export.description": {
+    "message": "Запросите копию всех личных данных, загруженных вами на Inner Core Mods. Это может занять несколько минут."
+  },
+  "settings.account.data-export.title": {
+    "message": "Экспорт данных"
+  },
+  "settings.account.delete.action": {
+    "message": "Удалить аккаунт"
+  },
+  "settings.account.delete.description": {
+    "message": "После удаления аккаунта вернуть его будет невозможно. Все связанные данные, кроме проектов, будут удалены с наших серверов."
+  },
+  "settings.account.delete.modal.action": {
+    "message": "Удалить этот аккаунт"
+  },
+  "settings.account.delete.modal.description": {
+    "message": "Это **немедленно удалит все ваши пользовательские данные и подписки**. Ваши проекты удалены не будут. Удаление аккаунта необратимо.\n\nЕсли вам нужна помощь с аккаунтом, обратитесь в поддержку в [Inner Core Discord](https://discord.gg/UbmjP8zeFz)."
+  },
+  "settings.account.delete.modal.title": {
+    "message": "Вы уверены, что хотите удалить свой аккаунт?"
+  },
+  "settings.account.delete.title": {
+    "message": "Удалить аккаунт"
+  },
+  "settings.account.email.action.add": {
+    "message": "Добавить почту"
+  },
+  "settings.account.email.action.change": {
+    "message": "Изменить почту"
+  },
+  "settings.account.email.action.save": {
+    "message": "Сохранить почту"
+  },
+  "settings.account.email.description": {
+    "message": "Изменяет адрес электронной почты, привязанный к вашему аккаунту."
+  },
+  "settings.account.email.label": {
+    "message": "Электронная почта"
+  },
+  "settings.account.email.modal.address.label": {
+    "message": "Адрес электронной почты"
+  },
+  "settings.account.email.modal.address.placeholder": {
+    "message": "Введите адрес электронной почты..."
+  },
+  "settings.account.email.modal.description": {
+    "message": "Данные вашего аккаунта не отображаются публично."
+  },
+  "settings.account.page-title": {
+    "message": "Настройки аккаунта"
+  },
+  "settings.account.password.action.add": {
+    "message": "Добавить пароль"
+  },
+  "settings.account.password.action.change": {
+    "message": "Изменить пароль"
+  },
+  "settings.account.password.action.remove": {
+    "message": "Удалить пароль"
+  },
+  "settings.account.password.action.save": {
+    "message": "Сохранить пароль"
+  },
+  "settings.account.password.confirm-new.label": {
+    "message": "Подтвердите новый пароль"
+  },
+  "settings.account.password.confirm.description": {
+    "message": "Пожалуйста, введите свой пароль, чтобы продолжить."
+  },
+  "settings.account.password.confirm.label": {
+    "message": "Подтвердите пароль"
+  },
+  "settings.account.password.description.change": {
+    "message": "Измените пароль для входа в ваш аккаунт."
+  },
+  "settings.account.password.description.change-or-remove": {
+    "message": "Измените или удалите пароль для входа в ваш аккаунт."
+  },
+  "settings.account.password.description.set": {
+    "message": "Установите постоянный пароль для входа в ваш аккаунт."
+  },
+  "settings.account.password.error.mismatch": {
+    "message": "Введенные пароли не совпадают!"
+  },
+  "settings.account.password.new.label": {
+    "message": "Новый пароль"
+  },
+  "settings.account.password.old.label": {
+    "message": "Старый пароль"
+  },
+  "settings.account.providers.action.add": {
+    "message": "Добавить"
+  },
+  "settings.account.providers.action.close": {
+    "message": "Закрыть"
+  },
+  "settings.account.providers.action.manage": {
+    "message": "Управлять провайдерами"
+  },
+  "settings.account.providers.action.remove": {
+    "message": "Удалить"
+  },
+  "settings.account.providers.description": {
+    "message": "Добавьте или удалите способы входа в аккаунт, включая GitHub, GitLab, Microsoft, Discord, Steam и Google."
+  },
+  "settings.account.providers.label": {
+    "message": "Управление провайдерами аутентификации"
+  },
+  "settings.account.providers.modal.header": {
+    "message": "Провайдеры аутентификации"
+  },
+  "settings.account.providers.table.actions": {
+    "message": "Действия"
+  },
+  "settings.account.providers.table.provider": {
+    "message": "Провайдер"
+  },
+  "settings.account.security.title": {
+    "message": "Безопасность аккаунта"
+  },
   "settings.account.title": {
     "message": "Данные и безопасность"
   },
   "settings.appearance.title": {
     "message": "Внешний вид"
   },
+  "settings.applications.action.new": {
+    "message": "Новое приложение"
+  },
+  "settings.applications.card.about": {
+    "message": "Информация"
+  },
+  "settings.applications.card.client-id": {
+    "message": "Client ID"
+  },
+  "settings.applications.card.client-secret": {
+    "message": "Client Secret"
+  },
+  "settings.applications.card.created-on": {
+    "message": "Создано {date}"
+  },
+  "settings.applications.card.secret-disclaimer": {
+    "message": "Сохраните секретный ключ сейчас — после ухода со страницы он будет скрыт!"
+  },
+  "settings.applications.description": {
+    "message": "Приложения можно использовать для авторизации пользователей Inner Core в ваших продуктах. Подробнее смотрите в <doc-link>документации API Inner Core Mods</doc-link>."
+  },
+  "settings.applications.modal.delete.action": {
+    "message": "Удалить приложение"
+  },
+  "settings.applications.modal.delete.description": {
+    "message": "Это навсегда удалит приложение и отзовет все токены доступа. (навсегда!)"
+  },
+  "settings.applications.modal.delete.title": {
+    "message": "Вы уверены, что хотите удалить это приложение?"
+  },
+  "settings.applications.modal.info.action.create": {
+    "message": "Создать приложение"
+  },
+  "settings.applications.modal.info.description.placeholder": {
+    "message": "Введите описание приложения..."
+  },
+  "settings.applications.modal.info.icon.label": {
+    "message": "Иконка"
+  },
+  "settings.applications.modal.info.icon.upload": {
+    "message": "Загрузить иконку"
+  },
+  "settings.applications.modal.info.name.label": {
+    "message": "Название"
+  },
+  "settings.applications.modal.info.name.placeholder": {
+    "message": "Введите название приложения..."
+  },
+  "settings.applications.modal.info.redirect-uris.add": {
+    "message": "Добавить URI перенаправления"
+  },
+  "settings.applications.modal.info.redirect-uris.add-more": {
+    "message": "Добавить еще"
+  },
+  "settings.applications.modal.info.redirect-uris.label": {
+    "message": "URI перенаправления"
+  },
+  "settings.applications.modal.info.title": {
+    "message": "Информация о приложении"
+  },
+  "settings.applications.modal.info.url.label": {
+    "message": "URL"
+  },
+  "settings.applications.notification.icon-updated.text": {
+    "message": "Иконка вашего приложения была обновлена."
+  },
+  "settings.applications.notification.icon-updated.title": {
+    "message": "Иконка обновлена"
+  },
+  "settings.applications.page-title": {
+    "message": "Приложения"
+  },
   "settings.applications.title": {
     "message": "Ваши приложения"
   },
+  "settings.authorizations.about-app": {
+    "message": "О приложении"
+  },
+  "settings.authorizations.action.revoke": {
+    "message": "Отозвать"
+  },
+  "settings.authorizations.by-author": {
+    "message": "от {author}"
+  },
+  "settings.authorizations.description": {
+    "message": "Авторизуя приложение с помощью аккаунта Inner Core, вы предоставляете ему доступ к своему аккаунту. Здесь вы можете в любое время просматривать и управлять доступом."
+  },
+  "settings.authorizations.empty": {
+    "message": "Вы еще не авторизовали ни одного приложения."
+  },
+  "settings.authorizations.modal.revoke.description": {
+    "message": "Это отзовет доступ приложения к вашему аккаунту. Вы всегда сможете авторизовать его снова позже."
+  },
+  "settings.authorizations.modal.revoke.title": {
+    "message": "Вы уверены, что хотите отозвать доступ у этого приложения?"
+  },
+  "settings.authorizations.page-title": {
+    "message": "Авторизации"
+  },
   "settings.authorized-apps.title": {
     "message": "Авторизованные приложения"
+  },
+  "settings.billing.modal.cancel.action": {
+    "message": "Отменить подписку"
+  },
+  "settings.billing.modal.cancel.description": {
+    "message": "Подписка будет отменена. Привилегии сохранятся до конца текущего расчетного периода."
+  },
+  "settings.billing.modal.cancel.title": {
+    "message": "Вы уверены, что хотите отменить подписку?"
+  },
+  "settings.billing.modal.delete.action": {
+    "message": "Удалить способ оплаты"
+  },
+  "settings.billing.modal.delete.description": {
+    "message": "Этот способ оплаты будет удален навсегда."
+  },
+  "settings.billing.modal.delete.title": {
+    "message": "Вы уверены, что хотите удалить этот способ оплаты?"
+  },
+  "settings.billing.payment_method.action.add": {
+    "message": "Добавить способ оплаты"
+  },
+  "settings.billing.payment_method.action.history": {
+    "message": "История списаний"
+  },
+  "settings.billing.payment_method.action.primary": {
+    "message": "Сделать основным"
+  },
+  "settings.billing.payment_method.card_display": {
+    "message": "{card_brand} заканчивается на {last_four}"
+  },
+  "settings.billing.payment_method.card_expiry": {
+    "message": "Действует до {month}/{year}"
+  },
+  "settings.billing.payment_method.none": {
+    "message": "Вы еще не добавили ни одного способа оплаты."
+  },
+  "settings.billing.payment_method.primary": {
+    "message": "Основной"
+  },
+  "settings.billing.payment_method.title": {
+    "message": "Способы оплаты"
+  },
+  "settings.billing.payment_method_type.amazon_pay": {
+    "message": "Amazon Pay"
+  },
+  "settings.billing.payment_method_type.amex": {
+    "message": "American Express"
+  },
+  "settings.billing.payment_method_type.cashapp": {
+    "message": "Cash App"
+  },
+  "settings.billing.payment_method_type.diners": {
+    "message": "Diners Club"
+  },
+  "settings.billing.payment_method_type.discover": {
+    "message": "Discover"
+  },
+  "settings.billing.payment_method_type.eftpos": {
+    "message": "EFTPOS"
+  },
+  "settings.billing.payment_method_type.jcb": {
+    "message": "JCB"
+  },
+  "settings.billing.payment_method_type.mastercard": {
+    "message": "MasterCard"
+  },
+  "settings.billing.payment_method_type.paypal": {
+    "message": "PayPal"
+  },
+  "settings.billing.payment_method_type.unionpay": {
+    "message": "UnionPay"
+  },
+  "settings.billing.payment_method_type.unknown": {
+    "message": "Неизвестный способ оплаты"
+  },
+  "settings.billing.payment_method_type.visa": {
+    "message": "Visa"
+  },
+  "settings.billing.subscription.description": {
+    "message": "Управление подписками Inner Core Mods."
+  },
+  "settings.billing.subscription.title": {
+    "message": "Подписки"
   },
   "settings.display.banner.developer-mode.button": {
     "message": "Отключить режим разработчика"
@@ -790,6 +3331,12 @@
   },
   "settings.display.flags.title": {
     "message": "Переключение функций"
+  },
+  "settings.display.notification.developer-mode-deactivated.text": {
+    "message": "Режим разработчика был выключен"
+  },
+  "settings.display.notification.developer-mode-deactivated.title": {
+    "message": "Режим разработчика отключен"
   },
   "settings.display.project-list-layouts.description": {
     "message": "Выберите предпочитаемый макет для каждой страницы с проектами на этом устройстве."
@@ -809,6 +3356,18 @@
   "settings.display.project-list-layouts.user": {
     "message": "Проекты в профиле"
   },
+  "settings.display.project-list-layouts.view.gallery": {
+    "message": "Галерея"
+  },
+  "settings.display.project-list-layouts.view.grid": {
+    "message": "Сетка"
+  },
+  "settings.display.project-list-layouts.view.rows": {
+    "message": "Строки"
+  },
+  "settings.display.project-list.layouts.collection": {
+    "message": "Коллекция"
+  },
   "settings.display.sidebar.advanced-rendering.description": {
     "message": "Включить продвинутые эффекты наподобие размытия фона, которые могут понизить производительность на устройствах без аппаратного ускорения графики."
   },
@@ -821,11 +3380,29 @@
   "settings.display.sidebar.external-links-new-tab.title": {
     "message": "Открывать внешние ссылки в новой вкладке"
   },
+  "settings.display.sidebar.festive-decorations.description": {
+    "message": "Показывать легкий снегопад на фоне по всему сайту."
+  },
+  "settings.display.sidebar.festive-decorations.title": {
+    "message": "Праздничное оформление"
+  },
   "settings.display.sidebar.hide-app-promos.description": {
-    "message": "Убрать кнопку «Скачть Horizon» с поисковых страниц. Ссылку на раздел с Horizon всё ещё можно найти на главной странице или в нижней части интерфейса."
+    "message": "Убрать кнопку «Скачть Horizon» с поисковых страниц. Ссылку на раздел с Horizon все еще можно найти на главной странице или в нижней части интерфейса."
   },
   "settings.display.sidebar.hide-app-promos.title": {
     "message": "Скрыть кнопки загрузки Horizon"
+  },
+  "settings.display.sidebar.left-aligned-content-sidebar.title": {
+    "message": "Боковая панель слева на страницах контента"
+  },
+  "settings.display.sidebar.right-aligned-content-sidebar.description": {
+    "message": "Размещает боковую панель слева от содержимого страницы."
+  },
+  "settings.display.sidebar.right-aligned-filters-sidebar.description": {
+    "message": "Размещает панель фильтров справа от результатов поиска."
+  },
+  "settings.display.sidebar.right-aligned-filters-sidebar.title": {
+    "message": "Панель фильтров справа на страницах поиска"
   },
   "settings.display.sidebar.right-aligned-project-sidebar.description": {
     "message": "Помещает боковую панель с информацией о проекте справа от содержимого страницы."
@@ -840,7 +3417,7 @@
     "message": "Отображать боковую панель поиска справа"
   },
   "settings.display.theme.dark": {
-    "message": "Тёмная"
+    "message": "Темная"
   },
   "settings.display.theme.description": {
     "message": "Выберите предпочитаемую тему Inner Core Mods на этом устройстве."
@@ -852,7 +3429,7 @@
     "message": "OLED"
   },
   "settings.display.theme.preferred-dark-theme": {
-    "message": "Предпочитаемая тёмная тема"
+    "message": "Предпочитаемая темная тема"
   },
   "settings.display.theme.preferred-light-theme": {
     "message": "Предпочитаемая светлая тема"
@@ -865,6 +3442,9 @@
   },
   "settings.display.theme.title": {
     "message": "Тема"
+  },
+  "settings.display.title": {
+    "message": "Настройки отображения"
   },
   "settings.language.categories.auto": {
     "message": "Автоматически"
@@ -882,7 +3462,7 @@
     "message": "Результаты поиска"
   },
   "settings.language.description": {
-    "message": "Выберите предпочитаемый язык сайта. Переводы создаются добровольцами <crowdin-link>на Crowdin</crowdin-link>."
+    "message": "Выберите предпочитаемый язык сайта."
   },
   "settings.language.languages.automatic": {
     "message": "Как в системе"
@@ -903,7 +3483,7 @@
     "message": "Поиск языка..."
   },
   "settings.language.languages.search-results-announcement": {
-    "message": "По вашему запросу {matches, plural, =0 {не нашлось ни одного языка} one {нашёлся # язык} few {нашлось # языка} many {нашлось # языков} other {нашлось # языка}}."
+    "message": "По вашему запросу {matches, plural, =0 {не нашлось ни одного языка} one {нашелся # язык} few {нашлось # языка} many {нашлось # языков} other {нашлось # языка}}."
   },
   "settings.language.languages.search.no-results": {
     "message": "По вашему запросу не нашлось ни одного языка."
@@ -936,7 +3516,7 @@
     "message": "Удалить токен"
   },
   "settings.pats.modal.delete.description": {
-    "message": "Токен будет удалён навсегда (буквально навсегда)."
+    "message": "Токен будет удален навсегда (буквально навсегда)."
   },
   "settings.pats.modal.delete.title": {
     "message": "Вы действительно хотите удалить этот токен?"
@@ -954,7 +3534,7 @@
     "message": "Отозвать токен"
   },
   "settings.pats.token.expired-ago": {
-    "message": "Истёк {ago}"
+    "message": "Истек {ago}"
   },
   "settings.pats.token.expires-in": {
     "message": "Срок действия: {inTime}"
@@ -973,6 +3553,9 @@
   },
   "settings.profile.description": {
     "message": "Информация в вашем профиле доступна публично на Inner Core Mods и через <docs-link>Inner Core Mods API</docs-link>."
+  },
+  "settings.profile.page-title": {
+    "message": "Настройки профиля"
   },
   "settings.profile.profile-info": {
     "message": "Информация в профиле"
@@ -1002,7 +3585,7 @@
     "message": "Текущая сессия"
   },
   "settings.sessions.description": {
-    "message": "Ниже представлены все устройства, с которых осуществлён вход в вашу учётную запись Inner Core. Вы можете управлять сеансом каждого из них по отдельности.\n\nЕсли среди них присутствует незнакомое устройство, незамедлительно завершите его сеанс и смените пароль своей учётной записи."
+    "message": "Ниже представлены все устройства, с которых осуществлен вход в вашу учетную запись Inner Core. Вы можете управлять сеансом каждого из них по отдельности.\n\nЕсли среди них присутствует незнакомое устройство, незамедлительно завершите его сеанс и смените пароль своей учетной записи."
   },
   "settings.sessions.last-accessed-ago": {
     "message": "Активность: {ago}"
@@ -1016,7 +3599,313 @@
   "settings.sessions.unknown-platform": {
     "message": "Неизвестная платформа"
   },
+  "thread.conversation.add-private-note": {
+    "message": "Добавить приватную заметку"
+  },
+  "thread.conversation.approve": {
+    "message": "Одобрить"
+  },
+  "thread.conversation.approve-with-reply": {
+    "message": "Одобрить с ответом"
+  },
+  "thread.conversation.close-thread": {
+    "message": "Закрыть ветку"
+  },
+  "thread.conversation.close-with-reply": {
+    "message": "Закрыть с ответом"
+  },
+  "thread.conversation.closed": {
+    "message": "Эта ветка закрыта, отправка новых сообщений невозможна."
+  },
+  "thread.conversation.confirm-addressed": {
+    "message": "Я подтверждаю, что должным образом учел замечания модераторов."
+  },
+  "thread.conversation.confirm-addressed-desc": {
+    "message": "Подтвердить, что я учел сообщения от модераторов"
+  },
+  "thread.conversation.error-closing": {
+    "message": "Ошибка при закрытии жалобы"
+  },
+  "thread.conversation.error-reopening": {
+    "message": "Ошибка при повторном открытии жалобы"
+  },
+  "thread.conversation.error-sending": {
+    "message": "Ошибка при отправке сообщения"
+  },
+  "thread.conversation.make-sure-addressed": {
+    "message": "Убедитесь, что вы учли все замечания команды модерации."
+  },
+  "thread.conversation.placeholder-comment": {
+    "message": "Опубликовать комментарий..."
+  },
+  "thread.conversation.placeholder-reply": {
+    "message": "Ответить в ветке..."
+  },
+  "thread.conversation.placeholder-send": {
+    "message": "Отправить сообщение..."
+  },
+  "thread.conversation.publish": {
+    "message": "Опубликовать"
+  },
+  "thread.conversation.reject": {
+    "message": "Отклонить"
+  },
+  "thread.conversation.reject-with-reply": {
+    "message": "Отклонить с ответом"
+  },
+  "thread.conversation.reopen": {
+    "message": "Открыть ветку снова"
+  },
+  "thread.conversation.repeated-warning": {
+    "message": "Повторная отправка без учета замечаний модераторов может привести к блокировке аккаунта."
+  },
+  "thread.conversation.reply": {
+    "message": "Ответить"
+  },
+  "thread.conversation.resubmit-header": {
+    "message": "Отправить повторно на проверку"
+  },
+  "thread.conversation.resubmit-with-reply": {
+    "message": "Отправить повторно с ответом"
+  },
+  "thread.conversation.send": {
+    "message": "Отправить"
+  },
+  "thread.conversation.sign-in-link": {
+    "message": "Войдите"
+  },
+  "thread.conversation.sign-in-prompt": {
+    "message": "Хотите поделиться впечатлениями или поддержать разработчика?"
+  },
+  "thread.conversation.sign-in-suffix": {
+    "message": "чтобы оставить комментарий."
+  },
+  "thread.conversation.submit-header": {
+    "message": "Отправить на проверку"
+  },
+  "thread.conversation.submitting-intro": {
+    "message": "Вы отправляете {title} на повторную проверку модераторам."
+  },
+  "thread.conversation.thread-id": {
+    "message": "ID ветки:"
+  },
+  "thread.conversation.withhold": {
+    "message": "Скрыть"
+  },
+  "thread.conversation.withhold-with-reply": {
+    "message": "Скрыть с ответом"
+  },
+  "thread.message.changed-status-prefix": {
+    "message": "изменил статус проекта с"
+  },
+  "thread.message.changed-status-to": {
+    "message": "на"
+  },
+  "thread.message.closed-thread": {
+    "message": "закрыл ветку."
+  },
+  "thread.message.delete": {
+    "message": "Удалить"
+  },
+  "thread.message.deleted": {
+    "message": "отправил сообщение, которое было удалено."
+  },
+  "thread.message.horizon-team": {
+    "message": "Команда Horizon"
+  },
+  "thread.message.moderator": {
+    "message": "Модератор"
+  },
+  "thread.message.only-moderators": {
+    "message": "Видно только модераторам"
+  },
+  "thread.message.reopened-thread": {
+    "message": "снова открыл ветку."
+  },
+  "thread.message.reporter": {
+    "message": "Автор жалобы"
+  },
+  "thread.message.sent-image": {
+    "message": "отправил изображение."
+  },
+  "thread.message.sent-message": {
+    "message": "отправил сообщение."
+  },
+  "thread.message.submitted-for-review": {
+    "message": "отправил проект на проверку."
+  },
+  "tooltip.date": {
+    "message": "{date, date, long}"
+  },
   "tooltip.date-at-time": {
     "message": "{date, date, long} в {time, time, short}"
+  },
+  "legal.sidebar.title": {
+    "message": "Правовая информация"
+  },
+  "legal.sidebar.terms": {
+    "message": "Условия использования"
+  },
+  "legal.sidebar.rules": {
+    "message": "Правила контента"
+  },
+  "legal.sidebar.privacy": {
+    "message": "Конфиденциальность"
+  },
+  "legal.sidebar.privacy-policy": {
+    "message": "Политика конфиденциальности"
+  },
+  "project.comments.disclaimer": {
+    "message": "Все комментарии публикуются открыто и видны каждому посетителю этой страницы; доступ к аккаунту может быть ограничен за нарушение <rules-link>правил контента</rules-link>. Также помните, что комментарии не предназначены для баг-репортов — отправляйте их через ссылку Issues проекта или свяжитесь с автором через соцсети."
+  },
+  "landing.slides.modpacks.title-prefix": {
+    "message": "Собирайте или скачивайте"
+  },
+  "landing.slides.modpacks.title-highlight": {
+    "message": "модпаки"
+  },
+  "landing.slides.multiplayer.title-prefix": {
+    "message": "Играйте вместе в"
+  },
+  "landing.slides.multiplayer.title-highlight": {
+    "message": "мультиплеере"
+  },
+  "landing.slides.support.title-prefix": {
+    "message": "Учитесь и получайте"
+  },
+  "landing.slides.support.title-highlight": {
+    "message": "поддержку"
+  },
+  "landing.timeline.horizon.player.1": {
+    "message": "Играйте с друзьями в мультиплеере, где все моды, сложные фабрики и инвентари синхронизированы"
+  },
+  "landing.timeline.horizon.player.2": {
+    "message": "Устанавливайте и переключайтесь между десятками уникальных модпаков с отдельными мирами и сохранениями"
+  },
+  "landing.timeline.horizon.player.3": {
+    "message": "Крупные моды, работающие на уровне ядра игры и меняющие встроенные механики"
+  },
+  "landing.timeline.horizon.player.4": {
+    "message": "Бесшовная интеграция модов с современной ванильной версией, включая аддоны, ресурс-паки и миры"
+  },
+  "landing.timeline.horizon.player.5": {
+    "message": "Масштабное расширение возможностей — от кастомных моделей рук до гибкой работы с анимациями"
+  },
+  "landing.timeline.horizon.dev.1": {
+    "message": "Реализация мультиплеера с развитым API синхронизации и выделенными серверами Zote Core"
+  },
+  "landing.timeline.horizon.dev.2": {
+    "message": "Интеграция с платформой Horizon, сборка модпаков и поддержка отдельных настроек"
+  },
+  "landing.timeline.horizon.dev.3": {
+    "message": "Поддержка нативных C/C++ и Java модификаций с прямым доступом к классам игрового движка"
+  },
+  "landing.timeline.horizon.dev.4": {
+    "message": "Гибкая Data-Driven система для объединения модов с аддонами и ресурс-паками"
+  },
+  "landing.timeline.horizon.dev.5": {
+    "message": "Управление игроком, модели предметов, создание зачарований и многие <changelog-link>другие новые API</changelog-link>"
+  },
+  "landing.timeline.innercore.player.1": {
+    "message": "Встроенный браузер модов для поиска, загрузки и автообновления прямо внутри игры"
+  },
+  "landing.timeline.innercore.player.2": {
+    "message": "Рендеры и блоки со сложной детализированной геометрией и точной физикой"
+  },
+  "landing.timeline.innercore.player.3": {
+    "message": "Путешествия в новые измерения и неизведанные биомы с собственными структурами и мобами"
+  },
+  "landing.timeline.innercore.player.4": {
+    "message": "Красочные визуальные эффекты — от густого дыма из труб до потоков магических частиц"
+  },
+  "landing.timeline.innercore.player.5": {
+    "message": "Стабильный самостоятельный лаунчер без сторонних утилит с собственными наработками ядра"
+  },
+  "landing.timeline.innercore.dev.1": {
+    "message": "Интеграция с браузером модов для публикации проектов, контроля версий и управления зависимостями"
+  },
+  "landing.timeline.innercore.dev.2": {
+    "message": "Анимации и модели блоков для программного создания полигональных форм и условных хитбоксов"
+  },
+  "landing.timeline.innercore.dev.3": {
+    "message": "Генерация пользовательских измерений с настройкой параметров окружения"
+  },
+  "landing.timeline.innercore.dev.4": {
+    "message": "Создание собственных типов частиц с управлением эмиттерами и физическими векторами движения"
+  },
+  "landing.timeline.innercore.dev.5": {
+    "message": "Переход от среды BlockLauncher к стабильному лаунчеру с собственным экземпляром игры"
+  },
+  "landing.timeline.coreengine.player.1": {
+    "message": "Интерактивные интерфейсы для электрических машин, магических алтарей и игрока"
+  },
+  "landing.timeline.coreengine.player.2": {
+    "message": "Автоматизированные фабрики, беспроводная энергия и продвинутые системы сортировки"
+  },
+  "landing.timeline.coreengine.player.3": {
+    "message": "Уникальные мобы и боссы со сложным поведением и естественным спавном"
+  },
+  "landing.timeline.coreengine.player.4": {
+    "message": "3D-модели машин с движущимися частями и информационными голограммами"
+  },
+  "landing.timeline.coreengine.player.5": {
+    "message": "Полное сохранение ресурсов и блоков при обновлении или замене модов"
+  },
+  "landing.timeline.coreengine.dev.1": {
+    "message": "Разработка окон на основе Canvas с множеством элементов и типов окон"
+  },
+  "landing.timeline.coreengine.dev.2": {
+    "message": "Функциональные блоки с контейнерами, событиями и интерактивностью"
+  },
+  "landing.timeline.coreengine.dev.3": {
+    "message": "Проектирование поведения сущностей через конечные автоматы и условия спавна"
+  },
+  "landing.timeline.coreengine.dev.4": {
+    "message": "Программное моделирование кубов и мешей с UV-разверткой и настройками анимации"
+  },
+  "landing.timeline.coreengine.dev.5": {
+    "message": "Использование статических ID и расширенное сохранение данных модов"
+  },
+  "settings.sidebar.display": {
+    "message": "Отображение"
+  },
+  "settings.sidebar.account": {
+    "message": "Аккаунт"
+  },
+  "settings.sidebar.developer": {
+    "message": "Разработчик"
+  },
+  "project.card.by": {
+    "message": "от"
+  },
+  "project.card.exclusive": {
+    "message": "Эксклюзив"
+  },
+  "project.card.exclusive-tooltip": {
+    "message": "Эксклюзив Inner Core"
+  },
+  "project.card.downloads": {
+    "message": "{count, plural, one {скачивание} few {скачивания} many {скачиваний} other {скачиваний}}"
+  },
+  "project.card.followers": {
+    "message": "{count, plural, one {подписчик} few {подписчика} many {подписчиков} other {подписчиков}}"
+  },
+  "project.card.updated": {
+    "message": "Обновлено"
+  },
+  "project.card.published": {
+    "message": "Опубликовано"
+  },
+  "project.changelog.by": {
+    "message": "от"
+  },
+  "project.changelog.on": {
+    "message": "·"
+  },
+  "project.changelog.download": {
+    "message": "Скачать"
+  },
+  "project.changelog.download-version": {
+    "message": "Скачать {name}"
   }
 }

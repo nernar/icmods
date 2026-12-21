@@ -2,6 +2,16 @@
 import { getInstanceSlug, pathToUrl } from '@/helpers/utils'
 import { PackageIcon, LeftArrowIcon } from '@icmods/assets'
 import { Avatar, ButtonStyled } from '@icmods/ui'
+import { useVIntl, defineMessages } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  backToModpack: {
+    id: 'instance.indicator.back-to-modpack',
+    defaultMessage: 'Back to modpack',
+  },
+})
 
 type Instance = {
   game_version: string
@@ -44,7 +54,7 @@ defineProps<{
     </router-link>
     <ButtonStyled>
       <router-link :to="`/instance/${encodeURIComponent(getInstanceSlug(instance.path))}`">
-        <LeftArrowIcon /> Back to modpack
+        <LeftArrowIcon /> {{ formatMessage(messages.backToModpack) }}
       </router-link>
     </ButtonStyled>
   </div>

@@ -20,6 +20,8 @@ import {
 } from '@icmods/assets'
 import { Avatar, ButtonStyled, Notifications, OverflowMenu, SnowOverlay } from '@icmods/ui'
 import { useLoading, useTheming } from '@/store/state'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+import { applyAppLocale } from '@/helpers/locale'
 import InstanceCreationModal from '@/components/ui/InstanceCreationModal.vue'
 import { get, set } from '@/helpers/settings'
 import Breadcrumbs from '@/components/ui/Breadcrumbs.vue'
@@ -54,6 +56,55 @@ import { openUrl } from '@/helpers/intents'
 import QuickInstanceSwitcher from '@/components/ui/QuickInstanceSwitcher.vue'
 
 const themeStore = useTheming()
+const vintl = useVIntl()
+const { formatMessage } = vintl
+
+const messages = defineMessages({
+  warning: {
+    id: 'app.warning',
+    defaultMessage: 'Warning',
+  },
+  discoverMods: {
+    id: 'app.nav.discover-mods',
+    defaultMessage: 'Discover mods',
+  },
+  modpacks: {
+    id: 'app.nav.modpacks',
+    defaultMessage: 'Modpacks',
+  },
+  logs: {
+    id: 'app.nav.logs',
+    defaultMessage: 'Logs',
+  },
+  sidebarFilters: {
+    id: 'app.sidebar.filters',
+    defaultMessage: 'Filters',
+  },
+  sidebarProjectInfo: {
+    id: 'app.sidebar.project-info',
+    defaultMessage: 'Project info',
+  },
+  sidebarNews: {
+    id: 'app.sidebar.news',
+    defaultMessage: 'News',
+  },
+  sidebarFiltersHint: {
+    id: 'app.sidebar.filters-hint',
+    defaultMessage: 'Hey, click here to access search filters!',
+  },
+  installUpdate: {
+    id: 'app.update.install',
+    defaultMessage: 'Install update',
+  },
+  settings: {
+    id: 'app.settings.title',
+    defaultMessage: 'Settings',
+  },
+  newsThumbnail: {
+    id: 'app.news.thumbnail-alt',
+    defaultMessage: 'News thumbnail',
+  },
+})
 
 const news = ref([])
 
@@ -85,6 +136,7 @@ async function setupApp() {
   stateInitialized.value = true
   const {
     theme,
+    language,
     telemetry,
     collapsed_navigation,
     advanced_rendering,
@@ -112,6 +164,9 @@ async function setupApp() {
   showOnboarding.value = !onboarded
 
   themeStore.setThemeState(theme)
+  if (language) {
+    applyAppLocale(vintl, language)
+  }
   themeStore.setUiScale(ui_scale || 'normal')
   themeStore.festiveDecorations = festive_decorations !== false
   themeStore.fullscreen = Boolean(fullscreen)
@@ -139,7 +194,7 @@ async function setupApp() {
 
   warning_listener((e) =>
     notificationsWrapper.value.addNotification({
-      title: 'Warning',
+      title: formatMessage(messages.warning),
       text: e.message,
       type: 'warn',
     }),
@@ -304,9 +359,9 @@ const isSearchPage = computed(
 const isProjectPage = computed(() => route.path.startsWith('/project'))
 
 const sidebarButtonTooltip = computed(() => {
-  if (isSearchPage.value) return 'Filters'
-  if (isProjectPage.value) return 'Project info'
-  return 'News'
+  if (isSearchPage.value) return formatMessage(messages.sidebarFilters)
+  if (isProjectPage.value) return formatMessage(messages.sidebarProjectInfo)
+  return formatMessage(messages.sidebarNews)
 })
 
 const canShowSidebarButton = computed(
@@ -607,7 +662,7 @@ function handleAuxClick(e) {
         <HomeIcon />
       </NavButton> -->
       <NavButton
-        v-tooltip="{ content: 'Discover mods', placement: themeStore.bottomNavigation ? 'left' : 'right' }"
+        v-tooltip="{ content: formatMessage(messages.discoverMods), placement: themeStore.bottomNavigation ? 'left' : 'right' }"
         to="/browse/mod"
         :is-primary="() => route.path.startsWith('/browse') && !route.query.i"
         :is-subpage="(route) => route.path.startsWith('/project') && !route.query.i"
@@ -615,7 +670,7 @@ function handleAuxClick(e) {
         <CompassIcon />
       </NavButton>
       <NavButton
-        v-tooltip="{ content: 'Modpacks', placement: themeStore.bottomNavigation ? 'left' : 'right' }"
+        v-tooltip="{ content: formatMessage(messages.modpacks), placement: themeStore.bottomNavigation ? 'left' : 'right' }"
         to="/library"
         :is-subpage="
           () =>
@@ -627,7 +682,7 @@ function handleAuxClick(e) {
         <LibraryIcon />
       </NavButton>
       <NavButton
-        v-tooltip="{ content: 'Logs', placement: themeStore.bottomNavigation ? 'left' : 'right' }"
+        v-tooltip="{ content: formatMessage(messages.logs), placement: themeStore.bottomNavigation ? 'left' : 'right' }"
         to="/logs"
       >
         <TerminalSquareIcon />
@@ -693,16 +748,16 @@ function handleAuxClick(e) {
             @click="toggleSidebarFromButton"
           >
             <div class="sidebar-hint-arrow" />
-            Hey, click here to access search filters!
+            {{ formatMessage(messages.sidebarFiltersHint) }}
           </div>
         </div>
         <ButtonStyled v-if="updateAvailable" type="standard" circular>
-          <button v-tooltip="'Install update'" class="mr-3" @click="() => restartApp()">
+          <button v-tooltip="formatMessage(messages.installUpdate)" class="mr-3" @click="() => restartApp()">
             <DownloadIcon />
           </button>
         </ButtonStyled>
         <ButtonStyled type="transparent" circular>
-          <button v-tooltip="'Settings'" class="mr-3" @click="() => $refs.settingsModal.show()">
+          <button v-tooltip="formatMessage(messages.settings)" class="mr-3" @click="() => $refs.settingsModal.show()">
             <SettingsIcon />
           </button>
         </ButtonStyled>
@@ -837,7 +892,7 @@ function handleAuxClick(e) {
             </suspense>
           </div -->
           <div v-if="news && news.length > 0" class="pt-4 flex flex-col">
-            <h3 class="px-4 text-lg m-0">News</h3>
+            <h3 class="px-4 text-lg m-0">{{ formatMessage(messages.sidebarNews) }}</h3>
             <template v-for="(item, index) in news" :key="`news-${index}`">
               <a
                 :class="`flex flex-col outline-offset-[-4px] hover:bg-[--brand-gradient-border] focus:bg-[--brand-gradient-border] px-4 transition-colors ${index === 0 ? 'pt-2 pb-4' : 'py-4'}`"
@@ -847,7 +902,7 @@ function handleAuxClick(e) {
               >
                 <img
                   :src="item.thumbnail"
-                  alt="News thumbnail"
+                  :alt="formatMessage(messages.newsThumbnail)"
                   aria-hidden="true"
                   class="w-full aspect-[3/1] object-cover rounded-2xl border-[1px] border-solid border-[--brand-gradient-border]"
                 />

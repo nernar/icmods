@@ -6,7 +6,7 @@
         <input
           v-model="searchFilter"
           type="text"
-          :placeholder="`Search ${filteredProjects.length} mod${filteredProjects.length === 1 ? '' : 's'}...`"
+          :placeholder="formatMessage(messages.searchModsPlaceholder, { count: filteredProjects.length })"
           class="text-input search-input"
           autocomplete="off"
         />
@@ -95,7 +95,7 @@
             color-fill="text"
             hover-color-fill="text"
           >
-            <button @click="updateSelected()"><DownloadIcon /> Update</button>
+            <button @click="updateSelected()"><DownloadIcon /> {{ formatMessage(messages.update) }}</button>
           </ButtonStyled>
           <ButtonStyled>
             <OverflowMenu
@@ -114,20 +114,20 @@
                 },
               ]"
             >
-              <ShareIcon /> Share <DropdownIcon />
-              <template #share-names> <TextInputIcon /> Project names </template>
-              <template #share-urls> <LinkIcon /> Project links </template>
-              <template #share-markdown> <CodeIcon /> Markdown links </template>
+              <ShareIcon /> {{ formatMessage(messages.share) }} <DropdownIcon />
+              <template #share-names> <TextInputIcon /> {{ formatMessage(messages.shareNames) }} </template>
+              <template #share-urls> <LinkIcon /> {{ formatMessage(messages.shareUrls) }} </template>
+              <template #share-markdown> <CodeIcon /> {{ formatMessage(messages.shareMarkdown) }} </template>
             </OverflowMenu>
           </ButtonStyled>
           <ButtonStyled v-if="selectedProjects.some((m) => m.disabled)">
-            <button @click="enableAll()"><CheckCircleIcon /> Enable</button>
+            <button @click="enableAll()"><CheckCircleIcon /> {{ formatMessage(messages.enable) }}</button>
           </ButtonStyled>
           <ButtonStyled v-if="selectedProjects.some((m) => !m.disabled)">
-            <button @click="disableAll()"><SlashIcon /> Disable</button>
+            <button @click="disableAll()"><SlashIcon /> {{ formatMessage(messages.disable) }}</button>
           </ButtonStyled>
           <ButtonStyled color="red">
-            <button @click="deleteSelected()"><TrashIcon /> Remove</button>
+            <button @click="deleteSelected()"><TrashIcon /> {{ formatMessage(messages.remove) }}</button>
           </ButtonStyled>
         </div>
       </template>
@@ -135,7 +135,7 @@
         <ButtonStyled type="transparent" color-fill="text" hover-color-fill="text">
           <button :disabled="refreshingProjects" class="w-max" @click="refreshProjects">
             <UpdatedIcon />
-            Refresh
+            {{ formatMessage(messages.refresh) }}
           </button>
         </ButtonStyled>
         <ButtonStyled
@@ -146,7 +146,7 @@
           hover-color-fill="text"
           @click="updateAll"
         >
-          <button class="w-max"><DownloadIcon /> Update all</button>
+          <button class="w-max"><DownloadIcon /> {{ formatMessage(messages.updateAll) }}</button>
         </ButtonStyled>
         <ButtonStyled
           v-if="canUpdatePack"
@@ -156,7 +156,7 @@
           hover-color-fill="text"
         >
           <button class="w-max" :disabled="installing" @click="modpackVersionModal.show()">
-            <DownloadIcon /> Update pack
+            <DownloadIcon /> {{ formatMessage(messages.updatePack) }}
           </button>
         </ButtonStyled>
       </template>
@@ -168,7 +168,7 @@
           circular
         >
           <button
-            v-tooltip="`Update`"
+            v-tooltip="formatMessage(messages.update)"
             :disabled="(item.data as any).updating"
             @click="updateProject(item.data)"
           >
@@ -185,7 +185,7 @@
         />
         <ButtonStyled type="transparent" circular>
           <button
-            v-tooltip="item.data.has_config ? 'Configure' : 'No settings available'"
+            v-tooltip="item.data.has_config ? formatMessage(messages.configure) : formatMessage(messages.noSettingsAvailable)"
             :disabled="!item.data.has_config"
             @click="openProjectConfig(item)"
           >
@@ -193,7 +193,7 @@
           </button>
         </ButtonStyled>
         <ButtonStyled type="transparent" circular>
-          <button v-tooltip="'Remove'" @click="removeMod(item)">
+          <button v-tooltip="formatMessage(messages.remove)" @click="removeMod(item)">
             <TrashIcon />
           </button>
         </ButtonStyled>
@@ -214,8 +214,8 @@
             direction="left"
           >
             <MoreVerticalIcon />
-            <template #show-file> <FolderOpenIcon /> Open folder </template>
-            <template #copy-link> <ClipboardCopyIcon /> Copy link </template>
+            <template #show-file> <FolderOpenIcon /> {{ formatMessage(messages.openFolder) }} </template>
+            <template #copy-link> <ClipboardCopyIcon /> {{ formatMessage(messages.copyLink) }} </template>
           </OverflowMenu>
         </ButtonStyled>
       </template>
@@ -233,13 +233,13 @@
   <div v-else-if="refreshingProjects || loadingProjects" class="w-full flex flex-col items-center justify-center mt-6 py-12">
     <AnimatedLogo />
   </div>
-  <MascotMessage v-else mood="clueless" message="You haven't added any content to this modpack yet.">
+  <MascotMessage v-else mood="clueless" :message="formatMessage(messages.empty)">
     <AddContentButton :instance="instance" />
   </MascotMessage>
   <ShareModalWrapper
     ref="shareModal"
-    share-title="Sharing modpack content"
-    share-text="Check out the projects I'm using in my modpack!"
+    :share-title="formatMessage(messages.shareTitle)"
+    :share-text="formatMessage(messages.shareText)"
     :open-in-new-tab="false"
   />
   <ExportModal v-if="projects.length > 0" ref="exportModal" :instance="instance" />
@@ -248,7 +248,7 @@
     :title="removeConfirmTitle"
     :description="removeConfirmDescription"
     :has-to-type="false"
-    proceed-label="Remove"
+    :proceed-label="formatMessage(messages.remove)"
     @proceed="confirmRemove"
   />
   <ModpackVersionModal
@@ -342,6 +342,152 @@ const props = defineProps({
   refreshProjects: { type: Function, required: true },
 })
 
+const vintl = useVIntl()
+const { formatMessage } = vintl
+
+const messages = defineMessages({
+  updatesAvailableFilter: {
+    id: 'instance.filter.updates-available',
+    defaultMessage: 'Updates available',
+  },
+  enabledFilter: {
+    id: 'instance.filter.enabled',
+    defaultMessage: 'Enabled',
+  },
+  disabledFilter: {
+    id: 'instance.filter.disabled',
+    defaultMessage: 'Disabled',
+  },
+  searchModsPlaceholder: {
+    id: 'instance.mods.search.placeholder',
+    defaultMessage: 'Search {count, plural, one {# mod} other {# mods}}...',
+  },
+  update: {
+    id: 'instance.mods.action.update',
+    defaultMessage: 'Update',
+  },
+  share: {
+    id: 'common.share',
+    defaultMessage: 'Share',
+  },
+  shareNames: {
+    id: 'instance.mods.share.names',
+    defaultMessage: 'Project names',
+  },
+  shareUrls: {
+    id: 'instance.mods.share.links',
+    defaultMessage: 'Project links',
+  },
+  shareMarkdown: {
+    id: 'instance.mods.share.markdown',
+    defaultMessage: 'Markdown links',
+  },
+  enable: {
+    id: 'instance.mods.action.enable',
+    defaultMessage: 'Enable',
+  },
+  disable: {
+    id: 'instance.mods.action.disable',
+    defaultMessage: 'Disable',
+  },
+  remove: {
+    id: 'instance.mods.action.remove',
+    defaultMessage: 'Remove',
+  },
+  refresh: {
+    id: 'common.refresh',
+    defaultMessage: 'Refresh',
+  },
+  updateAll: {
+    id: 'instance.action.update-all',
+    defaultMessage: 'Update all',
+  },
+  updatePack: {
+    id: 'instance.mods.action.update-pack',
+    defaultMessage: 'Update pack',
+  },
+  configure: {
+    id: 'instance.mods.action.configure',
+    defaultMessage: 'Configure',
+  },
+  noSettingsAvailable: {
+    id: 'instance.mods.no-settings',
+    defaultMessage: 'No settings available',
+  },
+  openFolder: {
+    id: 'common.open-folder',
+    defaultMessage: 'Open folder',
+  },
+  copyLink: {
+    id: 'common.copy-link',
+    defaultMessage: 'Copy link',
+  },
+  empty: {
+    id: 'instance.mods.empty',
+    defaultMessage: "You haven't added any content to this modpack yet.",
+  },
+  shareTitle: {
+    id: 'instance.mods.share.title',
+    defaultMessage: 'Sharing modpack content',
+  },
+  shareText: {
+    id: 'instance.mods.share.text',
+    defaultMessage: "Check out the projects I'm using in my modpack!",
+  },
+  removeConfirmBulkTitle: {
+    id: 'instance.mods.remove.bulk.title',
+    defaultMessage: 'Remove {count} selected projects?',
+  },
+  removeConfirmSingleTitle: {
+    id: 'instance.mods.remove.single.title',
+    defaultMessage: 'Remove {name}?',
+  },
+  removeConfirmDefaultName: {
+    id: 'instance.mods.remove.default-name',
+    defaultMessage: 'this project',
+  },
+  removeConfirmBulkDescription: {
+    id: 'instance.mods.remove.bulk.description',
+    defaultMessage: 'Selected projects and their mod files will be removed from this modpack.',
+  },
+  removeConfirmSingleDescription: {
+    id: 'instance.mods.remove.single.description',
+    defaultMessage: 'This project will be removed from this modpack. Its configuration files will remain unless manually deleted.',
+  },
+  projectsUpdatedTitle: {
+    id: 'instance.mods.notif.updated-many.title',
+    defaultMessage: 'Projects updated',
+  },
+  projectsUpdatedText: {
+    id: 'instance.mods.notif.updated-many.text',
+    defaultMessage: 'Updated {count, plural, one {# project} other {# projects}} in {instance}.',
+  },
+  projectUpdatedTitle: {
+    id: 'instance.mods.notif.updated-one.title',
+    defaultMessage: 'Project updated',
+  },
+  projectUpdatedText: {
+    id: 'instance.mods.notif.updated-one.text',
+    defaultMessage: '{name} has been updated.',
+  },
+  projectRemovedTitle: {
+    id: 'instance.mods.notif.removed-one.title',
+    defaultMessage: 'Project removed',
+  },
+  projectRemovedText: {
+    id: 'instance.mods.notif.removed-one.text',
+    defaultMessage: '{name} has been removed from {instance}.',
+  },
+  projectsRemovedTitle: {
+    id: 'instance.mods.notif.removed-many.title',
+    defaultMessage: 'Projects removed',
+  },
+  projectsRemovedText: {
+    id: 'instance.mods.notif.removed-many.text',
+    defaultMessage: 'Removed {count, plural, one {# project} other {# projects}} from {instance}.',
+  },
+})
+
 const router = useRouter()
 const notifications = useNotifications()
 const removeConfirmModal = ref(null)
@@ -350,13 +496,15 @@ const pendingRemoval = ref<{ mode: 'single'; mod: any } | { mode: 'bulk'; items:
 )
 const removeConfirmTitle = computed(() =>
   pendingRemoval.value?.mode === 'bulk'
-    ? `Remove ${pendingRemoval.value.items.length} selected projects?`
-    : `Remove ${pendingRemoval.value?.mod?.name ?? 'this project'}?`,
+    ? formatMessage(messages.removeConfirmBulkTitle, { count: pendingRemoval.value.items.length })
+    : formatMessage(messages.removeConfirmSingleTitle, {
+        name: pendingRemoval.value?.mod?.name ?? formatMessage(messages.removeConfirmDefaultName),
+      }),
 )
 const removeConfirmDescription = computed(() =>
   pendingRemoval.value?.mode === 'bulk'
-    ? 'Selected projects and their mod files will be removed from this modpack.'
-    : 'This project will be removed from this modpack. Its configuration files will remain unless manually deleted.',
+    ? formatMessage(messages.removeConfirmBulkDescription)
+    : formatMessage(messages.removeConfirmSingleDescription),
 )
 
 const isPackLocked = computed(() => {
@@ -404,28 +552,10 @@ onMounted(async () => {
 const modpackVersionModal = ref(null)
 const installing = computed(() => props.instance.install_stage !== 'installed')
 
-const vintl = useVIntl()
-const { formatMessage } = vintl
-
 type FilterOption = {
   id: string
   formattedName: string
 }
-
-const messages = defineMessages({
-  updatesAvailableFilter: {
-    id: 'instance.filter.updates-available',
-    defaultMessage: 'Updates available',
-  },
-  enabledFilter: {
-    id: 'instance.filter.enabled',
-    defaultMessage: 'Enabled',
-  },
-  disabledFilter: {
-    id: 'instance.filter.disabled',
-    defaultMessage: 'Disabled',
-  },
-})
 
 const filterOptions: ComputedRef<FilterOption[]> = computed(() => {
   const options: FilterOption[] = []
@@ -594,8 +724,11 @@ const updateAll = async () => {
   const updatedCount = Object.keys(safePaths).length
   if (updatedCount > 0) {
     notifications.addNotification({
-      title: 'Projects updated',
-      text: `Updated ${updatedCount} project${updatedCount === 1 ? '' : 's'} in ${props.instance.name}.`,
+      title: formatMessage(messages.projectsUpdatedTitle),
+      text: formatMessage(messages.projectsUpdatedText, {
+        count: updatedCount,
+        instance: props.instance.name,
+      }),
       type: 'success',
     })
   }
@@ -623,8 +756,8 @@ const updateProject = async (mod) => {
   }
 
   notifications.addNotification({
-    title: 'Project updated',
-    text: `${mod.name} has been updated.`,
+    title: formatMessage(messages.projectUpdatedTitle),
+    text: formatMessage(messages.projectUpdatedText, { name: mod.name }),
     type: 'success',
   })
 
@@ -685,8 +818,11 @@ const confirmRemove = async () => {
       await remove_project(props.instance.path, mod.path)
       props.setProjects(props.projects.filter((x) => mod.path !== x.path))
       notifications.addNotification({
-        title: 'Project removed',
-        text: `${mod.name} has been removed from ${props.instance.name}.`,
+        title: formatMessage(messages.projectRemovedTitle),
+        text: formatMessage(messages.projectRemovedText, {
+          name: mod.name,
+          instance: props.instance.name,
+        }),
         type: 'success',
       })
       trackEvent('InstanceProjectRemove', {
@@ -718,8 +854,11 @@ const confirmRemove = async () => {
       selectionMap.value.set(path, false)
     }
     notifications.addNotification({
-      title: 'Projects removed',
-      text: `Removed ${deletedPaths.size} project${deletedPaths.size === 1 ? '' : 's'} from ${props.instance.name}.`,
+      title: formatMessage(messages.projectsRemovedTitle),
+      text: formatMessage(messages.projectsRemovedText, {
+        count: deletedPaths.size,
+        instance: props.instance.name,
+      }),
       type: 'success',
     })
   }

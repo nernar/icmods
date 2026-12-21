@@ -1,0 +1,1388 @@
+{
+  "add-content.from-file": {
+    "message": "Добавить из файла"
+  },
+  "add-content.install": {
+    "message": "Установить"
+  },
+  "app.nav.discover-mods": {
+    "message": "Поиск модов"
+  },
+  "app.nav.logs": {
+    "message": "Логи"
+  },
+  "app.nav.modpacks": {
+    "message": "Сборки"
+  },
+  "app.news.thumbnail-alt": {
+    "message": "Изображение новости"
+  },
+  "app.settings.developer-mode-enabled": {
+    "message": "Режим разработчика включен."
+  },
+  "app.settings.tabs.appearance": {
+    "message": "Внешний вид"
+  },
+  "app.settings.tabs.default-instance-options": {
+    "message": "Параметры сборки по умолчанию"
+  },
+  "app.settings.tabs.feature-flags": {
+    "message": "Флаги функций"
+  },
+  "app.settings.tabs.java-installations": {
+    "message": "Установки Java"
+  },
+  "app.settings.tabs.language": {
+    "message": "Язык"
+  },
+  "app.settings.tabs.performance": {
+    "message": "Производительность"
+  },
+  "app.settings.tabs.privacy": {
+    "message": "Конфиденциальность"
+  },
+  "app.settings.title": {
+    "message": "Настройки"
+  },
+  "app.sidebar.filters": {
+    "message": "Фильтры"
+  },
+  "app.sidebar.filters-hint": {
+    "message": "Нажмите здесь, чтобы открыть фильтры поиска!"
+  },
+  "app.sidebar.news": {
+    "message": "Новости"
+  },
+  "app.sidebar.project-info": {
+    "message": "О проекте"
+  },
+  "app.update.install": {
+    "message": "Установить обновление"
+  },
+  "app.warning": {
+    "message": "Предупреждение"
+  },
+  "browse.filter.hide-installed-content": {
+    "message": "Скрыть установленный контент"
+  },
+  "browse.filter.hide-installed-modpacks": {
+    "message": "Скрыть установленные сборки"
+  },
+  "browse.install-content-title": {
+    "message": "Установить контент в сборку"
+  },
+  "browse.instance-locked.back": {
+    "message": "Назад к сборке"
+  },
+  "browse.instance-locked.message": {
+    "message": "Эта сборка заблокирована. Отвяжите ее в настройках, чтобы устанавливать дополнительные моды."
+  },
+  "browse.load-failed": {
+    "message": "Не удалось загрузить результаты поиска."
+  },
+  "browse.offline": {
+    "message": "Вы сейчас не в сети. Подключитесь к интернету, чтобы просматривать Inner Core Mods!"
+  },
+  "browse.search.modpacks.placeholder": {
+    "message": "Поиск сборок..."
+  },
+  "browse.search.mods.placeholder": {
+    "message": "Поиск модов..."
+  },
+  "browse.sort-by": {
+    "message": "Сортировка"
+  },
+  "browse.tab.mods": {
+    "message": "Моды"
+  },
+  "common.coming-soon": {
+    "message": "Скоро"
+  },
+  "common.copied": {
+    "message": "Скопировано"
+  },
+  "common.copy": {
+    "message": "Копировать"
+  },
+  "common.copy-link": {
+    "message": "Копировать ссылку"
+  },
+  "common.copy-path": {
+    "message": "Копировать путь"
+  },
+  "common.edit": {
+    "message": "Редактировать"
+  },
+  "common.loading": {
+    "message": "Загрузка..."
+  },
+  "common.more-options": {
+    "message": "Другие действия"
+  },
+  "common.open-folder": {
+    "message": "Открыть папку"
+  },
+  "common.open-in-browser": {
+    "message": "Открыть в браузере"
+  },
+  "common.refresh": {
+    "message": "Обновить"
+  },
+  "common.retry": {
+    "message": "Повторить"
+  },
+  "common.share": {
+    "message": "Поделиться"
+  },
+  "common.unknown": {
+    "message": "Неизвестно"
+  },
+  "friends.action.accept": {
+    "message": "Принять"
+  },
+  "friends.action.add-friend": {
+    "message": "Добавить друга"
+  },
+  "friends.action.cancel": {
+    "message": "Отмена"
+  },
+  "friends.action.ignore": {
+    "message": "Игнорировать"
+  },
+  "friends.action.remove": {
+    "message": "Удалить"
+  },
+  "friends.action.remove-friend": {
+    "message": "Удалить из друзей"
+  },
+  "friends.add.header": {
+    "message": "Добавить друга"
+  },
+  "friends.add.link": {
+    "message": "Добавьте друзей"
+  },
+  "friends.add.prompt": {
+    "message": "чтобы делиться тем, во что вы играете!"
+  },
+  "friends.add.username.description": {
+    "message": "Вы можете добавлять друзей по их имени пользователя в Inner Core Mods."
+  },
+  "friends.add.username.label": {
+    "message": "Имя пользователя"
+  },
+  "friends.add.username.placeholder": {
+    "message": "Введите имя пользователя..."
+  },
+  "friends.empty.hint": {
+    "message": "Добавьте друзей, чтобы делиться тем, во что вы играете!"
+  },
+  "friends.manage.header": {
+    "message": "Управление друзьями"
+  },
+  "friends.more-options": {
+    "message": "Еще"
+  },
+  "friends.requests.empty": {
+    "message": "У вас нет входящих запросов в друзья :C"
+  },
+  "friends.requests.header": {
+    "message": "Запросы в друзья"
+  },
+  "friends.requests.received": {
+    "message": "{username} отправил(а) вам запрос в друзья"
+  },
+  "friends.requests.sent": {
+    "message": "Вы отправили {username} запрос в друзья"
+  },
+  "friends.search.placeholder": {
+    "message": "Поиск друзей..."
+  },
+  "friends.sign-in.link": {
+    "message": "Войдите"
+  },
+  "friends.sign-in.prompt": {
+    "message": "чтобы добавлять друзей!"
+  },
+  "friends.title": {
+    "message": "Друзья"
+  },
+  "grid-display.action.add-content": {
+    "message": "Добавить контент"
+  },
+  "grid-display.action.copy-path": {
+    "message": "Копировать путь"
+  },
+  "grid-display.action.delete": {
+    "message": "Удалить"
+  },
+  "grid-display.action.duplicate": {
+    "message": "Дублировать сборку"
+  },
+  "grid-display.action.play": {
+    "message": "Играть"
+  },
+  "grid-display.action.stop": {
+    "message": "Остановить"
+  },
+  "grid-display.delete.confirm-description": {
+    "message": "Если вы продолжите, все данные вашей сборки будут удалены. Восстановить их будет невозможно."
+  },
+  "grid-display.delete.confirm-title": {
+    "message": "Вы уверены, что хотите удалить эту сборку?"
+  },
+  "grid-display.group.by-category": {
+    "message": "Группировать по категориям"
+  },
+  "grid-display.group.ungroup": {
+    "message": "Без группировки"
+  },
+  "grid-display.search.placeholder": {
+    "message": "Поиск"
+  },
+  "grid-display.sort.name": {
+    "message": "Сортировка"
+  },
+  "grid-display.sort.option.date-created": {
+    "message": "По дате создания"
+  },
+  "grid-display.sort.option.date-modified": {
+    "message": "По дате изменения"
+  },
+  "grid-display.sort.option.last-played": {
+    "message": "По последнему запуску"
+  },
+  "grid-display.sort.option.name": {
+    "message": "По имени"
+  },
+  "grid-display.sort.placeholder": {
+    "message": "Выберите..."
+  },
+  "instance.action.add-content": {
+    "message": "Добавить контент"
+  },
+  "instance.action.copy-links": {
+    "message": "Копировать ссылки"
+  },
+  "instance.action.copy-names": {
+    "message": "Копировать названия"
+  },
+  "instance.action.copy-slugs": {
+    "message": "Копировать идентификаторы"
+  },
+  "instance.action.create-server": {
+    "message": "Создать сервер"
+  },
+  "instance.action.disable-selected": {
+    "message": "Отключить выбранные"
+  },
+  "instance.action.enable-selected": {
+    "message": "Включить выбранные"
+  },
+  "instance.action.export-modpack": {
+    "message": "Экспортировать сборку"
+  },
+  "instance.action.hide-show-unselected": {
+    "message": "Показать/скрыть невыбранные"
+  },
+  "instance.action.play": {
+    "message": "Играть"
+  },
+  "instance.action.repair": {
+    "message": "Восстановить"
+  },
+  "instance.action.select-updatable": {
+    "message": "Выбрать обновляемые"
+  },
+  "instance.action.share-modpack": {
+    "message": "Поделиться сборкой"
+  },
+  "instance.action.stop": {
+    "message": "Остановить"
+  },
+  "instance.action.toggle-selected": {
+    "message": "Переключить выбранные"
+  },
+  "instance.action.update-all": {
+    "message": "Обновить все"
+  },
+  "instance.action.update-selected": {
+    "message": "Обновить выбранные"
+  },
+  "instance.back-to-modpacks": {
+    "message": "Назад к сборкам"
+  },
+  "instance.by-author": {
+    "message": "от {author}"
+  },
+  "instance.card.alt": {
+    "message": "Карточка мода"
+  },
+  "instance.card.by-author": {
+    "message": "от {author}"
+  },
+  "instance.card.installing": {
+    "message": "Установка..."
+  },
+  "instance.card.loading": {
+    "message": "Сборка загружается..."
+  },
+  "instance.card.play": {
+    "message": "Играть"
+  },
+  "instance.card.played": {
+    "message": "Запуск {time}"
+  },
+  "instance.card.repair": {
+    "message": "Восстановить"
+  },
+  "instance.card.stop": {
+    "message": "Остановить"
+  },
+  "instance.config.reset-all": {
+    "message": "Сбросить все"
+  },
+  "instance.config.reset-to-default": {
+    "message": "Сбросить по умолчанию"
+  },
+  "instance.config.resetting": {
+    "message": "Сброс..."
+  },
+  "instance.filter.disabled": {
+    "message": "Отключенные"
+  },
+  "instance.filter.enabled": {
+    "message": "Включенные"
+  },
+  "instance.filter.updates-available": {
+    "message": "Есть обновления"
+  },
+  "instance.indicator.back-to-modpack": {
+    "message": "К сборке"
+  },
+  "instance.logs.action.clear": {
+    "message": "Очистить"
+  },
+  "instance.logs.action.delete": {
+    "message": "Удалить"
+  },
+  "instance.logs.date": {
+    "message": "Дата лога"
+  },
+  "instance.logs.filter.placeholder": {
+    "message": "Введите текст для фильтрации логов..."
+  },
+  "instance.logs.live-log": {
+    "message": "Текущий лог"
+  },
+  "instance.logs.share.header": {
+    "message": "Поделиться логом"
+  },
+  "instance.logs.share.text": {
+    "message": "Посмотрите этот лог из сборки в Inner Core"
+  },
+  "instance.logs.share.title": {
+    "message": "Лог сборки"
+  },
+  "instance.mods.action.configure": {
+    "message": "Настроить"
+  },
+  "instance.mods.action.disable": {
+    "message": "Отключить"
+  },
+  "instance.mods.action.enable": {
+    "message": "Включить"
+  },
+  "instance.mods.action.remove": {
+    "message": "Удалить"
+  },
+  "instance.mods.action.update": {
+    "message": "Обновить"
+  },
+  "instance.mods.action.update-pack": {
+    "message": "Обновить сборку"
+  },
+  "instance.mods.empty": {
+    "message": "Вы еще не добавили контент в эту сборку."
+  },
+  "instance.mods.no-settings": {
+    "message": "Настройки недоступны"
+  },
+  "instance.mods.notif.removed-many.text": {
+    "message": "Удалено из {instance}: {count, plural, one {# проект} few {# проекта} many {# проектов} other {# проектов}}."
+  },
+  "instance.mods.notif.removed-many.title": {
+    "message": "Проекты удалены"
+  },
+  "instance.mods.notif.removed-one.text": {
+    "message": "{name} удален из {instance}."
+  },
+  "instance.mods.notif.removed-one.title": {
+    "message": "Проект удален"
+  },
+  "instance.mods.notif.updated-many.text": {
+    "message": "Обновлено в {instance}: {count, plural, one {# проект} few {# проекта} many {# проектов} other {# проектов}}."
+  },
+  "instance.mods.notif.updated-many.title": {
+    "message": "Проекты обновлены"
+  },
+  "instance.mods.notif.updated-one.text": {
+    "message": "{name} обновлен."
+  },
+  "instance.mods.notif.updated-one.title": {
+    "message": "Проект обновлен"
+  },
+  "instance.mods.remove.bulk.description": {
+    "message": "Выбранные проекты и файлы их модов будут удалены из этой сборки."
+  },
+  "instance.mods.remove.bulk.title": {
+    "message": "Удалить выбранные проекты ({count})?"
+  },
+  "instance.mods.remove.default-name": {
+    "message": "этот проект"
+  },
+  "instance.mods.remove.single.description": {
+    "message": "Этот проект будет удален из сборки. Файлы его конфигурации останутся, если их не удалить вручную."
+  },
+  "instance.mods.remove.single.title": {
+    "message": "Удалить {name}?"
+  },
+  "instance.mods.search.placeholder": {
+    "message": "Поиск среди {count, plural, one {# мода} few {# модов} many {# модов} other {# модов}}..."
+  },
+  "instance.mods.share.links": {
+    "message": "Ссылки на проекты"
+  },
+  "instance.mods.share.markdown": {
+    "message": "Ссылки Markdown"
+  },
+  "instance.mods.share.names": {
+    "message": "Названия проектов"
+  },
+  "instance.mods.share.text": {
+    "message": "Посмотрите проекты, которые я использую в своей сборке!"
+  },
+  "instance.mods.share.title": {
+    "message": "Поделиться составом сборки"
+  },
+  "instance.not-found": {
+    "message": "Сборка не найдена."
+  },
+  "instance.project.tab.config": {
+    "message": "Конфигурация"
+  },
+  "instance.project.tab.edit-instance": {
+    "message": "Редактировать сборку"
+  },
+  "instance.settings.tabs.general": {
+    "message": "Общие"
+  },
+  "instance.settings.tabs.general.delete": {
+    "message": "Удалить сборку"
+  },
+  "instance.settings.tabs.general.delete.button": {
+    "message": "Удалить сборку"
+  },
+  "instance.settings.tabs.general.delete.confirm.description": {
+    "message": "Если вы продолжите, все данные вашей сборки будут безвозвратно удалены, включая ваши миры. Восстановить их будет невозможно."
+  },
+  "instance.settings.tabs.general.delete.confirm.proceed": {
+    "message": "Удалить"
+  },
+  "instance.settings.tabs.general.delete.confirm.title": {
+    "message": "Вы уверены, что хотите удалить эту сборку?"
+  },
+  "instance.settings.tabs.general.delete.description": {
+    "message": "Безвозвратно удаляет сборку с вашего устройства, включая миры, конфиги и весь установленный контент. Будьте осторожны: восстановить удаленную сборку невозможно."
+  },
+  "instance.settings.tabs.general.deleting.button": {
+    "message": "Удаление..."
+  },
+  "instance.settings.tabs.general.duplicate-button": {
+    "message": "Дублировать"
+  },
+  "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
+    "message": "Невозможно дублировать во время установки."
+  },
+  "instance.settings.tabs.general.duplicate-instance": {
+    "message": "Дублировать сборку"
+  },
+  "instance.settings.tabs.general.duplicate-instance.description": {
+    "message": "Создает копию этой сборки, включая миры, конфиги, моды и т. д."
+  },
+  "instance.settings.tabs.general.edit-icon": {
+    "message": "Изменить иконку"
+  },
+  "instance.settings.tabs.general.edit-icon.remove": {
+    "message": "Удалить иконку"
+  },
+  "instance.settings.tabs.general.edit-icon.replace": {
+    "message": "Заменить иконку"
+  },
+  "instance.settings.tabs.general.edit-icon.select": {
+    "message": "Выбрать иконку"
+  },
+  "instance.settings.tabs.general.library-groups": {
+    "message": "Группы в библиотеке"
+  },
+  "instance.settings.tabs.general.library-groups.create": {
+    "message": "Создать новую группу"
+  },
+  "instance.settings.tabs.general.library-groups.description": {
+    "message": "Группы позволяют организовать сборки по разным разделам в библиотеке."
+  },
+  "instance.settings.tabs.general.library-groups.enter-name": {
+    "message": "Введите название группы"
+  },
+  "instance.settings.tabs.general.name": {
+    "message": "Название"
+  },
+  "instance.settings.tabs.hooks": {
+    "message": "Хуки запуска"
+  },
+  "instance.settings.tabs.hooks.custom-hooks": {
+    "message": "Пользовательские хуки запуска"
+  },
+  "instance.settings.tabs.hooks.description": {
+    "message": "Хуки позволяют опытным пользователям запускать системные команды до и после запуска игры."
+  },
+  "instance.settings.tabs.hooks.post-exit": {
+    "message": "После выхода"
+  },
+  "instance.settings.tabs.hooks.post-exit.description": {
+    "message": "Выполняется после закрытия игры."
+  },
+  "instance.settings.tabs.hooks.post-exit.enter": {
+    "message": "Введите команду после выхода..."
+  },
+  "instance.settings.tabs.hooks.pre-launch": {
+    "message": "Перед запуском"
+  },
+  "instance.settings.tabs.hooks.pre-launch.description": {
+    "message": "Выполняется перед запуском сборки."
+  },
+  "instance.settings.tabs.hooks.pre-launch.enter": {
+    "message": "Введите команду перед запуском..."
+  },
+  "instance.settings.tabs.hooks.title": {
+    "message": "Хуки запуска игры"
+  },
+  "instance.settings.tabs.hooks.wrapper": {
+    "message": "Обертка"
+  },
+  "instance.settings.tabs.hooks.wrapper.description": {
+    "message": "Команда-обертка для запуска Minecraft."
+  },
+  "instance.settings.tabs.hooks.wrapper.enter": {
+    "message": "Введите команду-обертку..."
+  },
+  "instance.settings.tabs.installation": {
+    "message": "Установка"
+  },
+  "instance.settings.tabs.installation.change-version.already-installed.modded": {
+    "message": "{platform} {version} для Minecraft {game_version} уже установлена"
+  },
+  "instance.settings.tabs.installation.change-version.already-installed.vanilla": {
+    "message": "Vanilla {game_version} уже установлена"
+  },
+  "instance.settings.tabs.installation.change-version.button": {
+    "message": "Сменить версию"
+  },
+  "instance.settings.tabs.installation.change-version.button.install": {
+    "message": "Установить"
+  },
+  "instance.settings.tabs.installation.change-version.button.installing": {
+    "message": "Установка"
+  },
+  "instance.settings.tabs.installation.change-version.cannot-while-fetching": {
+    "message": "Загрузка версий модпака"
+  },
+  "instance.settings.tabs.installation.change-version.in-progress": {
+    "message": "Установка новой версии"
+  },
+  "instance.settings.tabs.installation.currently-installed": {
+    "message": "Установлено сейчас"
+  },
+  "instance.settings.tabs.installation.debug-information": {
+    "message": "Отладочная информация:"
+  },
+  "instance.settings.tabs.installation.fetching-modpack-details": {
+    "message": "Загрузка данных модпака"
+  },
+  "instance.settings.tabs.installation.game-version": {
+    "message": "Версия игры"
+  },
+  "instance.settings.tabs.installation.install": {
+    "message": "Установить"
+  },
+  "instance.settings.tabs.installation.install.in-progress": {
+    "message": "Идет установка"
+  },
+  "instance.settings.tabs.installation.loader-version": {
+    "message": "Версия {loader}"
+  },
+  "instance.settings.tabs.installation.minecraft-version": {
+    "message": "Minecraft {version}"
+  },
+  "instance.settings.tabs.installation.no-connection": {
+    "message": "Не удалось загрузить данные связанного модпака. Проверьте подключение к интернету."
+  },
+  "instance.settings.tabs.installation.no-loader-versions": {
+    "message": "{loader} недоступен для Minecraft {version}. Попробуйте другой загрузчик."
+  },
+  "instance.settings.tabs.installation.no-modpack-found": {
+    "message": "Эта сборка связана с модпаком, но модпак не найден на Inner Core Mods."
+  },
+  "instance.settings.tabs.installation.platform": {
+    "message": "Платформа"
+  },
+  "instance.settings.tabs.installation.reinstall.button": {
+    "message": "Переустановить модпак"
+  },
+  "instance.settings.tabs.installation.reinstall.button.reinstalling": {
+    "message": "Переустановка модпака"
+  },
+  "instance.settings.tabs.installation.reinstall.confirm.description": {
+    "message": "Переустановка сбросит весь установленный и измененный контент к исходному составу модпака, удалив добавленные вами моды. Это может исправить ошибки, но сломает миры, зависящие от дополнительных модов."
+  },
+  "instance.settings.tabs.installation.reinstall.confirm.title": {
+    "message": "Вы уверены, что хотите переустановить эту сборку?"
+  },
+  "instance.settings.tabs.installation.reinstall.description": {
+    "message": "Сбрасывает содержимое сборки к исходному состоянию, удаляя добавленные вами моды и контент."
+  },
+  "instance.settings.tabs.installation.reinstall.title": {
+    "message": "Переустановить модпак"
+  },
+  "instance.settings.tabs.installation.repair.button": {
+    "message": "Починить"
+  },
+  "instance.settings.tabs.installation.repair.button.repairing": {
+    "message": "Восстановление"
+  },
+  "instance.settings.tabs.installation.repair.confirm.description": {
+    "message": "Восстановление переустанавливает зависимости Minecraft и проверяет целостность файлов. Это может помочь при ошибках запуска лаунчера, но не исправляет вылеты из-за модов."
+  },
+  "instance.settings.tabs.installation.repair.confirm.title": {
+    "message": "Починить сборку?"
+  },
+  "instance.settings.tabs.installation.repair.in-progress": {
+    "message": "Идет восстановление"
+  },
+  "instance.settings.tabs.installation.reset-selections": {
+    "message": "Сбросить к текущему"
+  },
+  "instance.settings.tabs.installation.show-all-versions": {
+    "message": "Показать все версии"
+  },
+  "instance.settings.tabs.installation.tooltip.action.change-version": {
+    "message": "сменить версию"
+  },
+  "instance.settings.tabs.installation.tooltip.action.install": {
+    "message": "установить"
+  },
+  "instance.settings.tabs.installation.tooltip.action.reinstall": {
+    "message": "переустановить"
+  },
+  "instance.settings.tabs.installation.tooltip.action.repair": {
+    "message": "починить"
+  },
+  "instance.settings.tabs.installation.tooltip.cannot-while-installing": {
+    "message": "Невозможно {action} во время установки"
+  },
+  "instance.settings.tabs.installation.tooltip.cannot-while-offline": {
+    "message": "Невозможно {action} без интернета"
+  },
+  "instance.settings.tabs.installation.tooltip.cannot-while-repairing": {
+    "message": "Невозможно {action} во время восстановления"
+  },
+  "instance.settings.tabs.installation.unknown-version": {
+    "message": "(неизвестная версия)"
+  },
+  "instance.settings.tabs.installation.unknown-version-plain": {
+    "message": "Неизвестная версия"
+  },
+  "instance.settings.tabs.installation.unlink.button": {
+    "message": "Отвязать сборку"
+  },
+  "instance.settings.tabs.installation.unlink.confirm.description": {
+    "message": "Если продолжить, вы не сможете снова привязать эту сборку без создания новой. Обновления модпака перестанут приходить, и сборка станет обычной."
+  },
+  "instance.settings.tabs.installation.unlink.confirm.title": {
+    "message": "Вы уверены, что хотите отвязать эту сборку?"
+  },
+  "instance.settings.tabs.installation.unlink.description": {
+    "message": "Эта сборка привязана к модпаку, поэтому моды нельзя обновлять и нельзя менять загрузчик или версию Minecraft. Отвязка навсегда отключит сборку от модпака."
+  },
+  "instance.settings.tabs.installation.unlink.title": {
+    "message": "Отвязать от модпака"
+  },
+  "instance.settings.tabs.java": {
+    "message": "Java и память"
+  },
+  "instance.settings.tabs.java.environment-variables": {
+    "message": "Переменные окружения"
+  },
+  "instance.settings.tabs.java.hooks": {
+    "message": "Хуки"
+  },
+  "instance.settings.tabs.java.java-arguments": {
+    "message": "Аргументы Java"
+  },
+  "instance.settings.tabs.java.java-installation": {
+    "message": "Установка Java"
+  },
+  "instance.settings.tabs.java.java-memory": {
+    "message": "Выделенная память"
+  },
+  "instance.settings.tabs.window": {
+    "message": "Окно"
+  },
+  "instance.settings.tabs.window.custom-window-settings": {
+    "message": "Пользовательские настройки окна"
+  },
+  "instance.settings.tabs.window.fullscreen": {
+    "message": "Полноэкранный режим"
+  },
+  "instance.settings.tabs.window.fullscreen.description": {
+    "message": "Запускать игру в полноэкранном режиме (через options.txt)."
+  },
+  "instance.settings.tabs.window.height": {
+    "message": "Высота"
+  },
+  "instance.settings.tabs.window.height.description": {
+    "message": "Высота окна игры при запуске."
+  },
+  "instance.settings.tabs.window.height.enter": {
+    "message": "Введите высоту..."
+  },
+  "instance.settings.tabs.window.width": {
+    "message": "Ширина"
+  },
+  "instance.settings.tabs.window.width.description": {
+    "message": "Ширина окна игры при запуске."
+  },
+  "instance.settings.tabs.window.width.enter": {
+    "message": "Введите ширину..."
+  },
+  "instance.settings.title": {
+    "message": "Настройки"
+  },
+  "instance.settings.tooltip": {
+    "message": "Настройки сборки"
+  },
+  "instance.tab.content": {
+    "message": "Контент"
+  },
+  "library.add-from-file": {
+    "message": "Добавить из файла"
+  },
+  "library.create": {
+    "message": "Создать"
+  },
+  "library.create-new": {
+    "message": "Создать новую сборку"
+  },
+  "library.empty": {
+    "message": "Сборки не найдены"
+  },
+  "library.tab.custom": {
+    "message": "Свои"
+  },
+  "library.tab.discovery": {
+    "message": "Обзор"
+  },
+  "library.tab.downloaded": {
+    "message": "Загруженные"
+  },
+  "library.tab.installed": {
+    "message": "Установленные"
+  },
+  "library.tab.saved": {
+    "message": "Сохраненные"
+  },
+  "library.tab.shared": {
+    "message": "Доступные мне"
+  },
+  "modal.error.close": {
+    "message": "Закрыть"
+  },
+  "modal.error.debug-info": {
+    "message": "Отладочная информация"
+  },
+  "modal.error.directory.cancel": {
+    "message": "Отменить перенос папки"
+  },
+  "modal.error.directory.generic.body": {
+    "message": "Inner Core Mod Browser не удалось перейти в выбранную папку. Обратитесь в поддержку или отмените перенос."
+  },
+  "modal.error.directory.read-only.body": {
+    "message": "Похоже, Inner Core Mod Browser не может записывать данные в выбранную папку. Измените права доступа к папке и повторите попытку или отмените перенос."
+  },
+  "modal.error.directory.read-only.title": {
+    "message": "Измените права доступа к папке"
+  },
+  "modal.error.directory.retry": {
+    "message": "Повторить перенос папки"
+  },
+  "modal.error.directory.space.body": {
+    "message": "Похоже, на диске с выбранной папкой недостаточно свободного места. Освободите место и повторите попытку или отмените перенос."
+  },
+  "modal.error.directory.space.title": {
+    "message": "Недостаточно места"
+  },
+  "modal.error.get-support": {
+    "message": "Поддержка"
+  },
+  "modal.error.minecraft-auth.hosts.prefix": {
+    "message": "Inner Core Mod Browser попытался подключиться к сервисам Microsoft / Xbox / Minecraft, но удаленный сервер отклонил соединение. Возможно, эти сервисы заблокированы в файле hosts. Посетите"
+  },
+  "modal.error.minecraft-auth.hosts.suffix": {
+    "message": "чтобы узнать, как решить проблему."
+  },
+  "modal.error.minecraft-auth.network.prefix": {
+    "message": "Похоже, у Inner Core Mod Browser возникли проблемы с подключением к серверам Microsoft. Часто это связано с плохим соединением, поэтому попробуйте повторить попытку. Если проблема сохраняется, следуйте инструкциям в"
+  },
+  "modal.error.minecraft-auth.network.suffix": {
+    "message": "для устранения неполадок."
+  },
+  "modal.error.network-issues.title": {
+    "message": "Проблемы с сетью"
+  },
+  "modal.error.no-loader.body1": {
+    "message": "Inner Core Mod Browser не удалось найти версию загрузчика для этой сборки."
+  },
+  "modal.error.no-loader.body2": {
+    "message": "Чтобы решить проблему, необходимо восстановить сборку. Нажмите кнопку ниже."
+  },
+  "modal.error.no-loader.repair": {
+    "message": "Восстановить сборку"
+  },
+  "modal.error.state-init.body": {
+    "message": "Inner Core Mod Browser не удалось корректно загрузиться. Это может быть вызвано поврежденным файлом или отсутствием необходимых файлов."
+  },
+  "modal.error.state-init.hint": {
+    "message": "Вы можете попробовать исправить это одним из следующих способов:"
+  },
+  "modal.error.state-init.step1": {
+    "message": "Проверьте подключение к интернету и перезапустите приложение."
+  },
+  "modal.error.state-init.step2": {
+    "message": "Повторно скачайте приложение."
+  },
+  "modal.error.support-article": {
+    "message": "нашей статье поддержки"
+  },
+  "modal.error.support-footer.link": {
+    "message": "нашу страницу поддержки"
+  },
+  "modal.error.support-footer.prefix": {
+    "message": "Если ничего не помогает и вам нужна помощь, посетите"
+  },
+  "modal.error.support-footer.suffix": {
+    "message": "и напишите в чат — мы будем рады помочь! Обязательно передайте оператору следующую отладочную информацию:"
+  },
+  "modal.error.title.directory-move": {
+    "message": "Не удалось изменить папку приложения"
+  },
+  "modal.error.title.minecraft-auth": {
+    "message": "Не удалось войти в Minecraft"
+  },
+  "modal.error.title.no-loader": {
+    "message": "Загрузчик не выбран"
+  },
+  "modal.error.title.state-init": {
+    "message": "Ошибка инициализации Inner Core Mod Browser"
+  },
+  "modal.error.title.unknown": {
+    "message": "Произошла ошибка"
+  },
+  "modal.export.cancel": {
+    "message": "Отмена"
+  },
+  "modal.export.description.label": {
+    "message": "Описание"
+  },
+  "modal.export.description.placeholder": {
+    "message": "Введите описание сборки..."
+  },
+  "modal.export.header": {
+    "message": "Экспорт сборки"
+  },
+  "modal.export.name.label": {
+    "message": "Название сборки"
+  },
+  "modal.export.name.placeholder": {
+    "message": "Название сборки"
+  },
+  "modal.export.select-files": {
+    "message": "Выберите файлы и папки для включения в сборку"
+  },
+  "modal.export.submit": {
+    "message": "Экспортировать"
+  },
+  "modal.export.success.text": {
+    "message": "Сборка {name} успешно экспортирована."
+  },
+  "modal.export.success.title": {
+    "message": "Сборка экспортирована"
+  },
+  "modal.export.version.label": {
+    "message": "Номер версии"
+  },
+  "modal.incompatibility.body.project": {
+    "message": "Этот проект несовместим со сборкой, в которую вы пытаетесь его установить. Вы уверены, что хотите продолжить? Зависимости не будут установлены."
+  },
+  "modal.incompatibility.body.version": {
+    "message": "Эта версия несовместима со сборкой, в которую вы пытаетесь ее установить. Вы уверены, что хотите продолжить? Зависимости не будут установлены."
+  },
+  "modal.incompatibility.cancel": {
+    "message": "Отмена"
+  },
+  "modal.incompatibility.header": {
+    "message": "Предупреждение о несовместимости"
+  },
+  "modal.incompatibility.install": {
+    "message": "Установить"
+  },
+  "modal.incompatibility.installing": {
+    "message": "Установка"
+  },
+  "modal.incompatibility.select-version": {
+    "message": "Выберите версию"
+  },
+  "modal.install-confirm.body": {
+    "message": "Эта сборка уже установлена. Вы уверены, что хотите установить ее снова?"
+  },
+  "modal.install-confirm.cancel": {
+    "message": "Отмена"
+  },
+  "modal.install-confirm.header": {
+    "message": "Вы уверены?"
+  },
+  "modal.install-confirm.install": {
+    "message": "Установить"
+  },
+  "modal.install-confirm.installing": {
+    "message": "Установка"
+  },
+  "modal.instance-creation.cancel": {
+    "message": "Отмена"
+  },
+  "modal.instance-creation.create": {
+    "message": "Создать"
+  },
+  "modal.instance-creation.creating": {
+    "message": "Создание..."
+  },
+  "modal.instance-creation.header": {
+    "message": "Создать сборку"
+  },
+  "modal.instance-creation.name-placeholder": {
+    "message": "Название"
+  },
+  "modal.instance-creation.remove-icon": {
+    "message": "Удалить иконку"
+  },
+  "modal.instance-creation.select-icon": {
+    "message": "Выбрать иконку"
+  },
+  "modal.mod-install.cancel": {
+    "message": "Отмена"
+  },
+  "modal.mod-install.create": {
+    "message": "Создать"
+  },
+  "modal.mod-install.create-new-modpack": {
+    "message": "Создать новую сборку"
+  },
+  "modal.mod-install.creating": {
+    "message": "Создание..."
+  },
+  "modal.mod-install.header": {
+    "message": "Установить проект в сборку"
+  },
+  "modal.mod-install.hide-new-modpack": {
+    "message": "Скрыть создание сборки"
+  },
+  "modal.mod-install.install": {
+    "message": "Установить"
+  },
+  "modal.mod-install.installed": {
+    "message": "Установлено"
+  },
+  "modal.mod-install.installing": {
+    "message": "Установка..."
+  },
+  "modal.mod-install.locked-tooltip": {
+    "message": "Отвяжите или разблокируйте сборку, чтобы добавлять моды."
+  },
+  "modal.mod-install.name-placeholder": {
+    "message": "Название"
+  },
+  "modal.mod-install.no-compatible": {
+    "message": "Совместимые сборки не найдены. Создайте новую сборку ниже, чтобы установить этот проект."
+  },
+  "modal.mod-install.no-compatible-version": {
+    "message": "Совместимая версия не найдена"
+  },
+  "modal.mod-install.remove-icon": {
+    "message": "Удалить иконку"
+  },
+  "modal.mod-install.search-placeholder": {
+    "message": "Поиск сборки"
+  },
+  "modal.mod-install.select-icon": {
+    "message": "Выбрать иконку"
+  },
+  "modal.modpack-version.column.name": {
+    "message": "Название"
+  },
+  "modal.modpack-version.column.supports": {
+    "message": "Поддерживает"
+  },
+  "modal.modpack-version.header": {
+    "message": "Сменить версию сборки"
+  },
+  "modal.modpack-version.updated.text": {
+    "message": "Версия сборки {name} обновлена."
+  },
+  "modal.modpack-version.updated.title": {
+    "message": "Сборка обновлена"
+  },
+  "modal.url-confirm.header": {
+    "message": "Установка {title}"
+  },
+  "modal.url-confirm.install": {
+    "message": "Установить"
+  },
+  "modal.url-confirm.installing.prefix": {
+    "message": "Установка"
+  },
+  "modal.url-confirm.installing.suffix": {
+    "message": "из Inner Core Mods"
+  },
+  "project.action.follow": {
+    "message": "Подписаться"
+  },
+  "project.action.report": {
+    "message": "Пожаловаться"
+  },
+  "project.action.save": {
+    "message": "Сохранить"
+  },
+  "project.gallery.image-alt": {
+    "message": "Изображение галереи"
+  },
+  "project.install.action": {
+    "message": "Установить"
+  },
+  "project.install.already-installed": {
+    "message": "Этот проект уже установлен"
+  },
+  "project.install.incompatible": {
+    "message": "Несовместимо"
+  },
+  "project.install.incompatible-arch": {
+    "message": "Несовместимо с вашей текущей архитектурой процессора"
+  },
+  "project.install.installed": {
+    "message": "Установлено"
+  },
+  "project.install.installing": {
+    "message": "Установка..."
+  },
+  "project.load-failed": {
+    "message": "Не удалось загрузить данные проекта."
+  },
+  "project.tab.description": {
+    "message": "Описание"
+  },
+  "project.tab.gallery": {
+    "message": "Галерея"
+  },
+  "project.tab.versions": {
+    "message": "Версии"
+  },
+  "project.version.author": {
+    "message": "Автор"
+  },
+  "project.version.changelog": {
+    "message": "Список изменений"
+  },
+  "project.version.dependencies": {
+    "message": "Зависимости"
+  },
+  "project.version.dependency-overrides": {
+    "message": "Добавлено через переопределения"
+  },
+  "project.version.dependency-version-type": {
+    "message": "Версия {version} ({type})"
+  },
+  "project.version.downloads": {
+    "message": "Загрузки"
+  },
+  "project.version.files": {
+    "message": "Файлы"
+  },
+  "project.version.game-versions": {
+    "message": "Версии игры"
+  },
+  "project.version.id": {
+    "message": "ID версии"
+  },
+  "project.version.metadata": {
+    "message": "Метаданные"
+  },
+  "project.version.number": {
+    "message": "Номер версии"
+  },
+  "project.version.primary-file": {
+    "message": "Основной"
+  },
+  "project.version.publication-date": {
+    "message": "Дата публикации"
+  },
+  "project.version.release-channel": {
+    "message": "Канал выпуска"
+  },
+  "project.versions.add-to-another": {
+    "message": "Добавить в другую сборку"
+  },
+  "project.warning.low-quality": {
+    "message": "Этот проект отмечен как низкого качества и доступен только по прямой ссылке."
+  },
+  "project.warning.native-blocked": {
+    "message": "Этот мод содержит нативные библиотеки и не предназначен для текущей архитектуры вашей сборки ({version})."
+  },
+  "project.warning.unsupported": {
+    "message": "Этот мод давно не обновлялся для {version} и может работать некорректно."
+  },
+  "row-display.action.add-content": {
+    "message": "Добавить контент"
+  },
+  "row-display.action.copy-link": {
+    "message": "Копировать ссылку"
+  },
+  "row-display.action.copy-path": {
+    "message": "Копировать путь"
+  },
+  "row-display.action.delete": {
+    "message": "Удалить"
+  },
+  "row-display.action.duplicate": {
+    "message": "Дублировать сборку"
+  },
+  "row-display.action.install": {
+    "message": "Установить"
+  },
+  "row-display.action.open-folder": {
+    "message": "Открыть папку"
+  },
+  "row-display.action.open-in-browser": {
+    "message": "Открыть в браузере"
+  },
+  "row-display.action.play": {
+    "message": "Играть"
+  },
+  "row-display.action.stop": {
+    "message": "Остановить"
+  },
+  "row-display.action.view-modpack": {
+    "message": "Открыть сборку"
+  },
+  "row-display.delete.confirm-description": {
+    "message": "Если вы продолжите, все данные вашей сборки будут удалены. Восстановить их будет невозможно."
+  },
+  "row-display.delete.confirm-title": {
+    "message": "Вы уверены, что хотите удалить эту сборку?"
+  },
+  "running-app-bar.downloading-java": {
+    "message": "Загрузка Java {version}"
+  },
+  "running-app-bar.stop-modpack": {
+    "message": "Остановить сборку"
+  },
+  "running-app-bar.view-logs": {
+    "message": "Просмотр логов"
+  },
+  "search-card.add": {
+    "message": "Добавить"
+  },
+  "search-card.blocked-native": {
+    "message": "Несовместимо с архитектурой вашего процессора"
+  },
+  "search-card.by-author": {
+    "message": "от {author}"
+  },
+  "search-card.env.client": {
+    "message": "Клиент"
+  },
+  "search-card.env.client-and-server": {
+    "message": "Клиент и сервер"
+  },
+  "search-card.env.client-or-server": {
+    "message": "Клиент или сервер"
+  },
+  "search-card.env.server": {
+    "message": "Сервер"
+  },
+  "search-card.env.unsupported": {
+    "message": "Не поддерживается"
+  },
+  "search-card.exclusive": {
+    "message": "Эксклюзив"
+  },
+  "search-card.incompatible": {
+    "message": "Несовместимо"
+  },
+  "search-card.install": {
+    "message": "Установить"
+  },
+  "search-card.installed": {
+    "message": "Установлено"
+  },
+  "search-card.installing": {
+    "message": "Установка"
+  },
+  "search.filter.locked.instance": {
+    "message": "Задается сборкой"
+  },
+  "search.filter.locked.instance-game-version.title": {
+    "message": "Версия игры задается сборкой"
+  },
+  "search.filter.locked.instance-loader.title": {
+    "message": "Загрузчик задается сборкой"
+  },
+  "search.filter.locked.instance.sync": {
+    "message": "Синхронизировать со сборкой"
+  },
+  "settings.appearance.advanced-rendering.description": {
+    "message": "Включает расширенные эффекты рендеринга, такие как размытие, которые могут снижать производительность без аппаратного ускорения."
+  },
+  "settings.appearance.advanced-rendering.title": {
+    "message": "Расширенный рендеринг"
+  },
+  "settings.appearance.color-theme.description": {
+    "message": "Выберите предпочитаемую цветовую тему для Inner Core Mod Browser."
+  },
+  "settings.appearance.color-theme.title": {
+    "message": "Цветовая тема"
+  },
+  "settings.appearance.festive.description": {
+    "message": "Показывать легкие падающие снежинки на фоне."
+  },
+  "settings.appearance.festive.title": {
+    "message": "Праздничное оформление"
+  },
+  "settings.appearance.fullscreen.description": {
+    "message": "Скрыть системную строку состояния и панель навигации."
+  },
+  "settings.appearance.fullscreen.title": {
+    "message": "Полноэкранный режим"
+  },
+  "settings.appearance.nav-bar.bottom": {
+    "message": "Снизу"
+  },
+  "settings.appearance.nav-bar.description": {
+    "message": "Выберите, где будет располагаться навигация: сверху или снизу."
+  },
+  "settings.appearance.nav-bar.title": {
+    "message": "Панель навигации"
+  },
+  "settings.appearance.nav-bar.top": {
+    "message": "Сверху"
+  },
+  "settings.appearance.toggle-sidebar.description": {
+    "message": "Позволяет скрывать и показывать боковую панель."
+  },
+  "settings.appearance.toggle-sidebar.title": {
+    "message": "Сворачиваемая боковая панель"
+  },
+  "settings.appearance.ui-scale.description": {
+    "message": "Настройте размер интерфейса (75%, 100% или 125%)."
+  },
+  "settings.appearance.ui-scale.large": {
+    "message": "Больше"
+  },
+  "settings.appearance.ui-scale.normal": {
+    "message": "По умолчанию"
+  },
+  "settings.appearance.ui-scale.small": {
+    "message": "Меньше"
+  },
+  "settings.appearance.ui-scale.title": {
+    "message": "Масштаб интерфейса"
+  },
+  "settings.feature-flags.page-path": {
+    "message": "Путь страницы"
+  },
+  "settings.feature-flags.project-background": {
+    "message": "Фон проекта"
+  },
+  "settings.language.categories.auto": {
+    "message": "Автоматически"
+  },
+  "settings.language.categories.default": {
+    "message": "Стандартные языки"
+  },
+  "settings.language.description": {
+    "message": "Выберите предпочитаемый язык приложения."
+  },
+  "settings.language.languages.automatic": {
+    "message": "Как в системе"
+  },
+  "settings.language.languages.language-label-applying": {
+    "message": "{label}. Применяется..."
+  },
+  "settings.language.languages.language-label-error": {
+    "message": "{label}. Ошибка"
+  },
+  "settings.language.languages.load-failed": {
+    "message": "Не удалось загрузить этот язык. Попробуйте еще раз чуть позже."
+  },
+  "settings.language.languages.search-field.description": {
+    "message": "Нажмите Enter, чтобы выбрать первый результат поиска"
+  },
+  "settings.language.languages.search-field.placeholder": {
+    "message": "Поиск языка..."
+  },
+  "settings.language.languages.search-results-announcement": {
+    "message": "{matches, plural, =0 {Языки не найдены} one {Найден # язык} few {Найдено # языка} other {Найдено # языков}}."
+  },
+  "settings.language.languages.search.no-results": {
+    "message": "Нет языков, соответствующих вашему запросу."
+  },
+  "settings.privacy.telemetry.description": {
+    "message": "Inner Core Mods собирает обезличенную аналитику и данные об использовании, чтобы улучшать и персонализировать приложение. Отключив этот параметр, вы откажетесь от сбора данных."
+  },
+  "settings.privacy.telemetry.title": {
+    "message": "Телеметрия"
+  },
+  "settings.resource-management.app-cache.description": {
+    "message": "Inner Core Mod Browser сохраняет кэш данных для ускорения загрузки. Его можно очистить, чтобы принудительно перезагрузить данные. Это может временно замедлить работу приложения."
+  },
+  "settings.resource-management.app-cache.title": {
+    "message": "Кэш приложения"
+  },
+  "settings.resource-management.max-downloads.description": {
+    "message": "Максимальное количество файлов, которое лаунчер может загружать одновременно. Уменьшите значение при слабом интернет-соединении (требуется перезапуск приложения)."
+  },
+  "settings.resource-management.max-downloads.title": {
+    "message": "Максимум одновременных загрузок"
+  },
+  "settings.resource-management.max-writes.description": {
+    "message": "Максимальное количество файлов, которое лаунчер может одновременно записывать на диск. Уменьшите значение, если часто возникают ошибки ввода-вывода (требуется перезапуск приложения)."
+  },
+  "settings.resource-management.max-writes.title": {
+    "message": "Максимум одновременных записей"
+  },
+  "settings.resource-management.purge-cache.button": {
+    "message": "Очистить кэш"
+  },
+  "settings.resource-management.purge-cache.confirm-description": {
+    "message": "Если вы продолжите, весь кэш будет очищен. Это может временно замедлить работу приложения."
+  },
+  "settings.resource-management.purge-cache.confirm-title": {
+    "message": "Вы уверены, что хотите очистить кэш?"
+  }
+}

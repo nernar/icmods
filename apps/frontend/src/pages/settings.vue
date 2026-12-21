@@ -7,7 +7,7 @@
       <div class="normal-page__sidebar">
         <aside class="universal-card">
           <NavStack>
-            <h3>Display</h3>
+            <h3>{{ formatMessage(messages.displayHeading) }}</h3>
             <NavStackItem
               link="/settings"
               :label="formatMessage(commonSettingsMessages.appearance)"
@@ -15,14 +15,13 @@
               <PaintBrushIcon />
             </NavStackItem>
             <NavStackItem
-              v-if="isStaging"
               link="/settings/language"
               :label="formatMessage(commonSettingsMessages.language)"
             >
               <LanguagesIcon />
             </NavStackItem>
             <template v-if="auth.user">
-              <h3>Account</h3>
+              <h3>{{ formatMessage(messages.accountHeading) }}</h3>
               <NavStackItem
                 link="/settings/profile"
                 :label="formatMessage(commonSettingsMessages.profile)"
@@ -55,7 +54,7 @@
               </NavStackItem> -->
             </template>
             <template v-if="auth.user">
-              <h3>Developer</h3>
+              <h3>{{ formatMessage(messages.developerHeading) }}</h3>
               <NavStackItem
                 link="/settings/pats"
                 :label="formatMessage(commonSettingsMessages.pats)"
@@ -90,13 +89,19 @@ import {
   CardIcon,
 } from "@icmods/assets";
 import { commonMessages, commonSettingsMessages } from "@icmods/ui";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import NavStack from "~/components/ui/NavStack.vue";
 import NavStackItem from "~/components/ui/NavStackItem.vue";
 import MonitorSmartphoneIcon from "~/assets/images/utils/monitor-smartphone.svg?component";
 
 const { formatMessage } = useVIntl();
 
+const messages = defineMessages({
+  displayHeading: { id: "settings.sidebar.display", defaultMessage: "Display" },
+  accountHeading: { id: "settings.sidebar.account", defaultMessage: "Account" },
+  developerHeading: { id: "settings.sidebar.developer", defaultMessage: "Developer" },
+});
+
 const route = useNativeRoute();
 const auth = await useAuth();
-const isStaging = useRuntimeConfig().public.siteUrl !== "https://inner-core.org";
 </script>

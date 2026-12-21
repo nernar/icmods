@@ -1,18 +1,18 @@
 <template>
-  <Modal ref="linkModal" header="Insert link">
+  <Modal ref="linkModal" :header="formatMessage(messages.linkModalTitle)">
     <div class="modal-insert">
       <label class="label" for="insert-link-label">
-        <span class="label__title">Label</span>
+        <span class="label__title">{{ formatMessage(messages.linkModalLabel) }}</span>
       </label>
       <div class="iconified-input">
         <AlignLeftIcon />
-        <input id="insert-link-label" v-model="linkText" type="text" placeholder="Enter label..." />
+        <input id="insert-link-label" v-model="linkText" type="text" :placeholder="formatMessage(messages.linkModalLabelPlaceholder)" />
         <Button class="r-btn" @click="() => (linkText = '')">
           <XIcon />
         </Button>
       </div>
       <label class="label" for="insert-link-url">
-        <span class="label__title">URL<span class="required">*</span></span>
+        <span class="label__title">{{ formatMessage(messages.labelUrl) }}<span class="required">*</span></span>
       </label>
       <div class="iconified-input">
         <LinkIcon />
@@ -20,7 +20,7 @@
           id="insert-link-url"
           v-model="linkUrl"
           type="text"
-          placeholder="Enter the link's URL..."
+          :placeholder="formatMessage(messages.linkModalUrlPlaceholder)"
           @input="validateURL"
         />
         <Button class="r-btn" @click="() => (linkUrl = '')">
@@ -29,12 +29,12 @@
       </div>
       <template v-if="linkValidationErrorMessage">
         <span class="label">
-          <span class="label__title">Error</span>
+          <span class="label__title">{{ formatMessage(messages.labelError) }}</span>
           <span class="label__description">{{ linkValidationErrorMessage }}</span>
         </span>
       </template>
       <span class="label">
-        <span class="label__title">Preview</span>
+        <span class="label__title">{{ formatMessage(messages.labelPreview) }}</span>
         <span class="label__description"></span>
       </span>
       <div class="markdown-body-wrapper">
@@ -45,7 +45,7 @@
         />
       </div>
       <div class="input-group push-right">
-        <Button :action="() => linkModal?.hide()"><XIcon /> Cancel</Button>
+        <Button :action="() => linkModal?.hide()"><XIcon /> {{ formatMessage(messages.cancel) }}</Button>
         <Button
           color="primary"
           :disabled="linkValidationErrorMessage || !linkUrl"
@@ -55,17 +55,17 @@
               linkModal?.hide()
             }
           "
-          ><PlusIcon /> Insert</Button
+          ><PlusIcon /> {{ formatMessage(messages.insert) }}</Button
         >
       </div>
     </div>
   </Modal>
-  <Modal ref="imageModal" header="Insert image">
+  <Modal ref="imageModal" :header="formatMessage(messages.imageModalTitle)">
     <div class="modal-insert">
       <label class="label" for="insert-image-alt">
-        <span class="label__title">Description (alt text)<span class="required">*</span></span>
+        <span class="label__title">{{ formatMessage(messages.imageModalAltLabel) }}<span class="required">*</span></span>
         <span class="label__description">
-          Describe the image completely as you would to someone who could not see the image.
+          {{ formatMessage(messages.imageModalAltDescription) }}
         </span>
       </label>
       <div class="iconified-input">
@@ -74,14 +74,14 @@
           id="insert-image-alt"
           v-model="linkText"
           type="text"
-          placeholder="Describe the image..."
+          :placeholder="formatMessage(messages.imageModalAltPlaceholder)"
         />
         <Button class="r-btn" @click="() => (linkText = '')">
           <XIcon />
         </Button>
       </div>
       <label class="label" for="insert-link-url">
-        <span class="label__title">URL<span class="required">*</span></span>
+        <span class="label__title">{{ formatMessage(messages.labelUrl) }}<span class="required">*</span></span>
       </label>
       <div v-if="props.onImageUpload" class="image-strategy-chips">
         <Chips v-model="imageUploadOption" :items="['upload', 'link']" />
@@ -92,7 +92,7 @@
       >
         <FileInput
           accept="image/png,image/jpeg,image/gif,image/webp"
-          prompt="Drag and drop to upload or click to select file"
+          :prompt="formatMessage(messages.imageModalUploadPrompt)"
           long-style
           should-always-reset
           class="file-input"
@@ -107,7 +107,7 @@
           id="insert-link-url"
           v-model="linkUrl"
           type="text"
-          placeholder="Enter the image URL..."
+          :placeholder="formatMessage(messages.imageModalUrlPlaceholder)"
           @input="validateURL"
         />
         <Button class="r-btn" @click="() => (linkUrl = '')">
@@ -116,12 +116,12 @@
       </div>
       <template v-if="linkValidationErrorMessage">
         <span class="label">
-          <span class="label__title">Error</span>
+          <span class="label__title">{{ formatMessage(messages.labelError) }}</span>
           <span class="label__description">{{ linkValidationErrorMessage }}</span>
         </span>
       </template>
       <span class="label">
-        <span class="label__title">Preview</span>
+        <span class="label__title">{{ formatMessage(messages.labelPreview) }}</span>
         <span class="label__description"></span>
       </span>
       <div class="markdown-body-wrapper">
@@ -132,7 +132,7 @@
         />
       </div>
       <div class="input-group push-right">
-        <Button :action="() => imageModal?.hide()"><XIcon /> Cancel</Button>
+        <Button :action="() => imageModal?.hide()"><XIcon /> {{ formatMessage(messages.cancel) }}</Button>
         <Button
           color="primary"
           :disabled="!canInsertImage"
@@ -143,16 +143,16 @@
             }
           "
         >
-          <PlusIcon /> Insert
+          <PlusIcon /> {{ formatMessage(messages.insert) }}
         </Button>
       </div>
     </div>
   </Modal>
-  <Modal ref="videoModal" header="Insert YouTube video">
+  <Modal ref="videoModal" :header="formatMessage(messages.videoModalTitle)">
     <div class="modal-insert">
       <label class="label" for="insert-video-url">
-        <span class="label__title">YouTube video URL<span class="required">*</span></span>
-        <span class="label__description"> Enter a valid link to a YouTube video. </span>
+        <span class="label__title">{{ formatMessage(messages.videoModalLabel) }}<span class="required">*</span></span>
+        <span class="label__description"> {{ formatMessage(messages.videoModalDescription) }} </span>
       </label>
       <div class="iconified-input">
         <YouTubeIcon />
@@ -160,7 +160,7 @@
           id="insert-video-url"
           v-model="linkUrl"
           type="text"
-          placeholder="Enter YouTube video URL"
+          :placeholder="formatMessage(messages.videoModalPlaceholder)"
           @input="validateURL"
         />
         <Button class="r-btn" @click="() => (linkUrl = '')">
@@ -169,12 +169,12 @@
       </div>
       <template v-if="linkValidationErrorMessage">
         <span class="label">
-          <span class="label__title">Error</span>
+          <span class="label__title">{{ formatMessage(messages.labelError) }}</span>
           <span class="label__description">{{ linkValidationErrorMessage }}</span>
         </span>
       </template>
       <span class="label">
-        <span class="label__title">Preview</span>
+        <span class="label__title">{{ formatMessage(messages.labelPreview) }}</span>
         <span class="label__description"></span>
       </span>
 
@@ -186,7 +186,7 @@
         />
       </div>
       <div class="input-group push-right">
-        <Button :action="() => videoModal?.hide()"><XIcon /> Cancel</Button>
+        <Button :action="() => videoModal?.hide()"><XIcon /> {{ formatMessage(messages.cancel) }}</Button>
         <Button
           color="primary"
           :disabled="linkValidationErrorMessage || !linkUrl"
@@ -197,7 +197,7 @@
             }
           "
         >
-          <PlusIcon /> Insert
+          <PlusIcon /> {{ formatMessage(messages.insert) }}
         </Button>
       </div>
     </div>
@@ -226,7 +226,7 @@
       </div>
       <div class="preview">
         <Toggle id="preview" v-model="previewMode" :checked="previewMode" />
-        <label class="label" for="preview"> Preview </label>
+        <label class="label" for="preview"> {{ formatMessage(messages.labelPreview) }} </label>
       </div>
     </div>
     <div ref="editorRef" :class="{ hide: previewMode }" />
@@ -234,19 +234,19 @@
       <div class="info-blurb">
         <InfoIcon />
         <span
-          >This editor supports
+          >{{ formatMessage(messages.supportsPrefix) }}
           <a
             class="markdown-resource-link"
             href="https://support.modrinth.com/en/articles/8801962-advanced-markdown-formatting"
             target="_blank"
-            >Markdown formatting</a
+            >{{ formatMessage(messages.markdownFormatting) }}</a
           >.</span
         >
       </div>
       <div :class="{ hide: !props.maxLength }" class="max-length-label">
-        <span>Max length: </span>
+        <span>{{ formatMessage(messages.maxLength) }} </span>
         <span>
-          {{ props.maxLength ? `${currentValue?.length || 0}/${props.maxLength}` : 'Unlimited' }}
+          {{ props.maxLength ? `${currentValue?.length || 0}/${props.maxLength}` : formatMessage(messages.unlimited) }}
         </span>
       </div>
     </div>
@@ -296,6 +296,180 @@ import Button from './Button.vue'
 import Toggle from './Toggle.vue'
 import FileInput from './FileInput.vue'
 import Chips from './Chips.vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  cancel: {
+    id: 'button.cancel',
+    defaultMessage: 'Cancel',
+  },
+  insert: {
+    id: 'omorphia.component.markdown_editor.button.insert',
+    defaultMessage: 'Insert',
+  },
+  labelError: {
+    id: 'label.error',
+    defaultMessage: 'Error',
+  },
+  labelPreview: {
+    id: 'omorphia.component.markdown_editor.label.preview',
+    defaultMessage: 'Preview',
+  },
+  labelUrl: {
+    id: 'omorphia.component.markdown_editor.label.url',
+    defaultMessage: 'URL',
+  },
+  linkModalTitle: {
+    id: 'omorphia.component.markdown_editor.link_modal.title',
+    defaultMessage: 'Insert link',
+  },
+  linkModalLabel: {
+    id: 'omorphia.component.markdown_editor.link_modal.label',
+    defaultMessage: 'Label',
+  },
+  linkModalLabelPlaceholder: {
+    id: 'omorphia.component.markdown_editor.link_modal.label_placeholder',
+    defaultMessage: 'Enter label...',
+  },
+  linkModalUrlPlaceholder: {
+    id: 'omorphia.component.markdown_editor.link_modal.url_placeholder',
+    defaultMessage: "Enter the link's URL...",
+  },
+  imageModalTitle: {
+    id: 'omorphia.component.markdown_editor.image_modal.title',
+    defaultMessage: 'Insert image',
+  },
+  imageModalAltLabel: {
+    id: 'omorphia.component.markdown_editor.image_modal.alt_label',
+    defaultMessage: 'Description (alt text)',
+  },
+  imageModalAltDescription: {
+    id: 'omorphia.component.markdown_editor.image_modal.alt_description',
+    defaultMessage: 'Describe the image completely as you would to someone who could not see the image.',
+  },
+  imageModalAltPlaceholder: {
+    id: 'omorphia.component.markdown_editor.image_modal.alt_placeholder',
+    defaultMessage: 'Describe the image...',
+  },
+  imageModalUploadPrompt: {
+    id: 'omorphia.component.markdown_editor.image_modal.upload_prompt',
+    defaultMessage: 'Drag and drop to upload or click to select file',
+  },
+  imageModalUrlPlaceholder: {
+    id: 'omorphia.component.markdown_editor.image_modal.url_placeholder',
+    defaultMessage: 'Enter the image URL...',
+  },
+  videoModalTitle: {
+    id: 'omorphia.component.markdown_editor.video_modal.title',
+    defaultMessage: 'Insert YouTube video',
+  },
+  videoModalLabel: {
+    id: 'omorphia.component.markdown_editor.video_modal.label',
+    defaultMessage: 'YouTube video URL',
+  },
+  videoModalDescription: {
+    id: 'omorphia.component.markdown_editor.video_modal.description',
+    defaultMessage: 'Enter a valid link to a YouTube video.',
+  },
+  videoModalPlaceholder: {
+    id: 'omorphia.component.markdown_editor.video_modal.placeholder',
+    defaultMessage: 'Enter YouTube video URL',
+  },
+  supportsPrefix: {
+    id: 'omorphia.component.markdown_editor.info.supports_prefix',
+    defaultMessage: 'This editor supports',
+  },
+  markdownFormatting: {
+    id: 'omorphia.component.markdown_editor.info.markdown_formatting',
+    defaultMessage: 'Markdown formatting',
+  },
+  maxLength: {
+    id: 'omorphia.component.markdown_editor.max_length',
+    defaultMessage: 'Max length:',
+  },
+  unlimited: {
+    id: 'omorphia.component.markdown_editor.unlimited',
+    defaultMessage: 'Unlimited',
+  },
+  placeholder: {
+    id: 'omorphia.component.markdown_editor.placeholder',
+    defaultMessage: 'Write something...',
+  },
+  defaultImageAlt: {
+    id: 'omorphia.component.markdown_editor.image_alt.default',
+    defaultMessage: 'Replace this with a description',
+  },
+  errorInvalidUrl: {
+    id: 'omorphia.component.markdown_editor.error.invalid_url',
+    defaultMessage: 'Invalid URL. Make sure the URL is well-formed.',
+  },
+  errorUnsupportedProtocol: {
+    id: 'omorphia.component.markdown_editor.error.unsupported_protocol',
+    defaultMessage: 'Unsupported protocol. Use http or https.',
+  },
+  errorBlockedDomain: {
+    id: 'omorphia.component.markdown_editor.error.blocked_domain',
+    defaultMessage: 'Invalid URL. This domain is not allowed.',
+  },
+  heading1: {
+    id: 'omorphia.component.markdown_editor.action.heading_1',
+    defaultMessage: 'Heading 1',
+  },
+  heading2: {
+    id: 'omorphia.component.markdown_editor.action.heading_2',
+    defaultMessage: 'Heading 2',
+  },
+  heading3: {
+    id: 'omorphia.component.markdown_editor.action.heading_3',
+    defaultMessage: 'Heading 3',
+  },
+  bold: {
+    id: 'omorphia.component.markdown_editor.action.bold',
+    defaultMessage: 'Bold',
+  },
+  italic: {
+    id: 'omorphia.component.markdown_editor.action.italic',
+    defaultMessage: 'Italic',
+  },
+  strikethrough: {
+    id: 'omorphia.component.markdown_editor.action.strikethrough',
+    defaultMessage: 'Strikethrough',
+  },
+  code: {
+    id: 'omorphia.component.markdown_editor.action.code',
+    defaultMessage: 'Code',
+  },
+  spoiler: {
+    id: 'omorphia.component.markdown_editor.action.spoiler',
+    defaultMessage: 'Spoiler',
+  },
+  bulletedList: {
+    id: 'omorphia.component.markdown_editor.action.bulleted_list',
+    defaultMessage: 'Bulleted list',
+  },
+  orderedList: {
+    id: 'omorphia.component.markdown_editor.action.ordered_list',
+    defaultMessage: 'Ordered list',
+  },
+  quote: {
+    id: 'omorphia.component.markdown_editor.action.quote',
+    defaultMessage: 'Quote',
+  },
+  link: {
+    id: 'omorphia.component.markdown_editor.action.link',
+    defaultMessage: 'Link',
+  },
+  image: {
+    id: 'omorphia.component.markdown_editor.action.image',
+    defaultMessage: 'Image',
+  },
+  video: {
+    id: 'omorphia.component.markdown_editor.action.video',
+    defaultMessage: 'Video',
+  },
+})
 
 const props = withDefaults(
   defineProps<{
@@ -318,7 +492,7 @@ const props = withDefaults(
     headingButtons: true,
     mediaButtons: true,
     onImageUpload: undefined,
-    placeholder: 'Write something...',
+    placeholder: undefined,
     maxLength: undefined,
     maxHeight: undefined,
   },
@@ -372,7 +546,7 @@ onMounted(() => {
         uploadImagesFromList(clipboardData.files)
           .then(function (url) {
             const selection = markdownCommands.yankSelection(view)
-            const altText = selection || 'Replace this with a description'
+            const altText = selection || formatMessage(messages.defaultImageAlt)
             const linkMarkdown = `![${altText}](${url})`
             return markdownCommands.replaceSelection(view, linkMarkdown)
           })
@@ -441,7 +615,7 @@ onMounted(() => {
         addKeymap: false,
       }),
       keymap.of(historyKeymap),
-      cm_placeholder(props.placeholder || ''),
+      cm_placeholder(props.placeholder ?? formatMessage(messages.placeholder)),
       inputFilter,
       isDisabledCompartment.of(disabledCompartment),
       editorThemeCompartment.of(theme),
@@ -506,33 +680,33 @@ const BUTTONS: ButtonGroupMap = {
     display: props.headingButtons,
     hideOnMobile: false,
     buttons: [
-      composeCommandButton('Heading 1', Heading1Icon, markdownCommands.toggleHeader),
-      composeCommandButton('Heading 2', Heading2Icon, markdownCommands.toggleHeader2),
-      composeCommandButton('Heading 3', Heading3Icon, markdownCommands.toggleHeader3),
+      composeCommandButton(formatMessage(messages.heading1), Heading1Icon, markdownCommands.toggleHeader),
+      composeCommandButton(formatMessage(messages.heading2), Heading2Icon, markdownCommands.toggleHeader2),
+      composeCommandButton(formatMessage(messages.heading3), Heading3Icon, markdownCommands.toggleHeader3),
     ],
   },
   stylizing: {
     display: true,
     hideOnMobile: false,
     buttons: [
-      composeCommandButton('Bold', BoldIcon, markdownCommands.toggleBold),
-      composeCommandButton('Italic', ItalicIcon, markdownCommands.toggleItalic),
+      composeCommandButton(formatMessage(messages.bold), BoldIcon, markdownCommands.toggleBold),
+      composeCommandButton(formatMessage(messages.italic), ItalicIcon, markdownCommands.toggleItalic),
       composeCommandButton(
-        'Strikethrough',
+        formatMessage(messages.strikethrough),
         StrikethroughIcon,
         markdownCommands.toggleStrikethrough,
       ),
-      composeCommandButton('Code', CodeIcon, markdownCommands.toggleCodeBlock),
-      composeCommandButton('Spoiler', ScanEyeIcon, markdownCommands.toggleSpoiler),
+      composeCommandButton(formatMessage(messages.code), CodeIcon, markdownCommands.toggleCodeBlock),
+      composeCommandButton(formatMessage(messages.spoiler), ScanEyeIcon, markdownCommands.toggleSpoiler),
     ],
   },
   lists: {
     display: true,
     hideOnMobile: false,
     buttons: [
-      composeCommandButton('Bulleted list', ListBulletedIcon, markdownCommands.toggleBulletList),
-      composeCommandButton('Ordered list', ListOrderedIcon, markdownCommands.toggleOrderedList),
-      composeCommandButton('Quote', TextQuoteIcon, markdownCommands.toggleQuote),
+      composeCommandButton(formatMessage(messages.bulletedList), ListBulletedIcon, markdownCommands.toggleBulletList),
+      composeCommandButton(formatMessage(messages.orderedList), ListOrderedIcon, markdownCommands.toggleOrderedList),
+      composeCommandButton(formatMessage(messages.quote), TextQuoteIcon, markdownCommands.toggleQuote),
     ],
   },
   components: {
@@ -540,17 +714,17 @@ const BUTTONS: ButtonGroupMap = {
     hideOnMobile: false,
     buttons: [
       {
-        label: 'Link',
+        label: formatMessage(messages.link),
         icon: LinkIcon,
         action: () => openLinkModal(),
       },
       {
-        label: 'Image',
+        label: formatMessage(messages.image),
         icon: ImageIcon,
         action: () => openImageModal(),
       },
       {
-        label: 'Video',
+        label: formatMessage(messages.video),
         icon: YouTubeIcon,
         action: () => openVideoModal(),
       },
@@ -656,12 +830,12 @@ function cleanUrl(input: string): string {
   try {
     url = new URL(input)
   } catch {
-    throw new Error('Invalid URL. Make sure the URL is well-formed.')
+    throw new Error(formatMessage(messages.errorInvalidUrl))
   }
 
   // Check for unsupported protocols
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    throw new Error('Unsupported protocol. Use http or https.')
+    throw new Error(formatMessage(messages.errorUnsupportedProtocol))
   }
 
   // If the scheme is "http", automatically upgrade it to "https"
@@ -672,7 +846,7 @@ function cleanUrl(input: string): string {
   // Block certain domains for compliance
   const blockedDomains = ['forgecdn', 'cdn.discordapp', 'media.discordapp']
   if (blockedDomains.some((domain) => url.hostname.includes(domain))) {
-    throw new Error('Invalid URL. This domain is not allowed.')
+    throw new Error(formatMessage(messages.errorBlockedDomain))
   }
 
   return url.toString()

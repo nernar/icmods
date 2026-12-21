@@ -13,7 +13,7 @@ const messages = defineMessages({
   languagesDescription: {
     id: "settings.language.description",
     defaultMessage:
-      "Choose your preferred language for the site. Translations are contributed by volunteers <crowdin-link>on Crowdin</crowdin-link>.",
+      "Choose your preferred language for the site.",
   },
   automaticLocale: {
     id: "settings.language.languages.automatic",

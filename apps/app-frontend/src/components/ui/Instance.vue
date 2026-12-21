@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useVIntl, defineMessages } from '@vintl/vintl'
 import {
   DownloadIcon,
   PlayIcon,
@@ -21,6 +22,43 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 
 dayjs.extend(relativeTime)
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  modCardAlt: {
+    id: 'instance.card.alt',
+    defaultMessage: 'Mod card',
+  },
+  stop: {
+    id: 'instance.card.stop',
+    defaultMessage: 'Stop',
+  },
+  loading: {
+    id: 'instance.card.loading',
+    defaultMessage: 'Modpack is loading...',
+  },
+  installing: {
+    id: 'instance.card.installing',
+    defaultMessage: 'Installing...',
+  },
+  play: {
+    id: 'instance.card.play',
+    defaultMessage: 'Play',
+  },
+  repair: {
+    id: 'instance.card.repair',
+    defaultMessage: 'Repair',
+  },
+  played: {
+    id: 'instance.card.played',
+    defaultMessage: 'Played {time}',
+  },
+  byAuthor: {
+    id: 'instance.card.by-author',
+    defaultMessage: 'by {author}',
+  },
+})
 
 const props = defineProps({
   instance: {
@@ -142,25 +180,25 @@ onUnmounted(() => unlisten())
         size="48px"
         :src="instance.icon_path ? pathToUrl(instance.icon_path) : null"
         :tint-by="instance.path"
-        alt="Mod card"
+        :alt="formatMessage(messages.modCardAlt)"
       />
       <div class="h-full flex items-center font-bold text-contrast leading-normal">
         <span class="line-clamp-2">{{ instance.name }}</span>
       </div>
       <div class="flex items-center">
         <ButtonStyled v-if="playing" color="red" circular @mousehover="checkProcess">
-          <button v-tooltip="'Stop'" @click="(e) => stop(e, 'InstanceCard')">
+          <button v-tooltip="formatMessage(messages.stop)" @click="(e) => stop(e, 'InstanceCard')">
             <StopCircleIcon />
           </button>
         </ButtonStyled>
         <ButtonStyled v-else-if="modLoading" color="standard" circular>
-          <button v-tooltip="'Modpack is loading...'" disabled>
+          <button v-tooltip="formatMessage(messages.loading)" disabled>
             <SpinnerIcon class="animate-spin" />
           </button>
         </ButtonStyled>
         <ButtonStyled v-else :color="first ? 'brand' : 'standard'" circular>
           <button
-            v-tooltip="'Play'"
+            v-tooltip="formatMessage(messages.play)"
             @click="(e) => play(e, 'InstanceCard')"
             @mousehover="checkProcess"
           >
@@ -171,7 +209,9 @@ onUnmounted(() => unlisten())
       </div>
       <div class="flex items-center col-span-3 gap-1 text-secondary font-semibold">
         <TimerIcon />
-        <span class="text-sm"> Played {{ dayjs(instance.last_played).fromNow() }} </span>
+        <span class="text-sm">
+          {{ formatMessage(messages.played, { time: dayjs(instance.last_played).fromNow() }) }}
+        </span>
       </div>
     </div>
   </template>
@@ -186,13 +226,13 @@ onUnmounted(() => unlisten())
           size="48px"
           :src="instance.icon_path ? pathToUrl(instance.icon_path) : null"
           :tint-by="instance.path"
-          alt="Mod card"
+          :alt="formatMessage(messages.modCardAlt)"
           :class="`transition-all ${modLoading || installing ? `brightness-[0.25] scale-[0.85]` : `group-hover:brightness-75`}`"
         />
         <div class="absolute inset-0 flex items-center justify-center">
           <ButtonStyled v-if="playing" size="large" color="red" circular>
             <button
-              v-tooltip="'Stop'"
+              v-tooltip="formatMessage(messages.stop)"
               :class="{ 'scale-100 opacity-100': playing }"
               class="transition-all scale-75 origin-bottom opacity-0 card-shadow"
               @click="(e) => stop(e, 'InstanceCard')"
@@ -203,13 +243,13 @@ onUnmounted(() => unlisten())
           </ButtonStyled>
           <SpinnerIcon
             v-else-if="modLoading || installing"
-            v-tooltip="modLoading ? 'Modpack is loading...' : 'Installing...'"
+            v-tooltip="modLoading ? formatMessage(messages.loading) : formatMessage(messages.installing)"
             class="animate-spin w-8 h-8"
             tabindex="-1"
           />
           <ButtonStyled v-else-if="!installed" size="large" color="brand" circular>
             <button
-              v-tooltip="'Repair'"
+              v-tooltip="formatMessage(messages.repair)"
               class="transition-all scale-75 group-hover:scale-100 group-focus-within:scale-100 origin-bottom opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 card-shadow"
               @click="(e) => repair(e)"
             >
@@ -218,7 +258,7 @@ onUnmounted(() => unlisten())
           </ButtonStyled>
           <ButtonStyled v-else size="large" color="brand" circular>
             <button
-              v-tooltip="'Play'"
+              v-tooltip="formatMessage(messages.play)"
               class="transition-all scale-75 group-hover:scale-100 group-focus-within:scale-100 origin-bottom opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 card-shadow"
               @click="(e) => play(e, 'InstanceCard')"
               @mousehover="checkProcess"
@@ -233,7 +273,7 @@ onUnmounted(() => unlisten())
           {{ instance.name }}
         </p>
         <span v-if="instance.author" class="text-sm text-secondary font-semibold">
-          by {{ instance.author }}
+          {{ formatMessage(messages.byAuthor, { author: instance.author }) }}
         </span>
       </div>
     </div>

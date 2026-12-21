@@ -32,7 +32,7 @@
         </h2>
       </nuxt-link>
       <p v-if="author" class="author">
-        by
+        {{ formatMessage(cardMessages.byAuthor) }}
         <nuxt-link class="title-link" :to="'/user/' + author">
           {{ author }}
         </nuxt-link>
@@ -42,9 +42,9 @@
         v-if="isExclusive"
         class="exclusive-badge inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-bold"
         style="color: var(--color-orange); background: var(--color-orange-highlight)"
-        title="Inner Core exclusive"
+        :title="formatMessage(cardMessages.exclusiveTooltip)"
       >
-        Exclusive
+        {{ formatMessage(cardMessages.exclusive) }}
       </span>
     </div>
     <p class="description">
@@ -81,14 +81,14 @@
         <DownloadIcon aria-hidden="true" />
         <p>
           <strong>{{ $formatNumber(downloads) }}</strong
-          ><span class="stat-label"> download<span v-if="downloads !== '1'">s</span></span>
+          ><span class="stat-label">{{ " " + formatMessage(cardMessages.downloadsLabel, { count: Number(downloads) || 0 }) }}</span>
         </p>
       </div>
       <div v-if="follows" class="stat">
         <HeartIcon aria-hidden="true" />
         <p>
           <strong>{{ $formatNumber(follows) }}</strong
-          ><span class="stat-label"> follower<span v-if="follows !== '1'">s</span></span>
+          ><span class="stat-label">{{ " " + formatMessage(cardMessages.followersLabel, { count: Number(follows) || 0 }) }}</span>
         </p>
       </div>
       <div class="buttons">
@@ -96,25 +96,32 @@
       </div>
       <div
         v-if="showUpdatedDate"
-        v-tooltip="$dayjs(updatedAt).format('MMMM D, YYYY [at] h:mm A')"
+        v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
+          date: new Date(updatedAt),
+          time: new Date(updatedAt),
+        })"
         class="stat date"
       >
         <EditIcon aria-hidden="true" />
-        <span class="date-label">Updated </span>{{ fromNow(updatedAt) }}
+        <span class="date-label">{{ formatMessage(cardMessages.updatedLabel) }} </span>{{ fromNow(updatedAt) }}
       </div>
       <div
         v-else-if="showCreatedDate"
-        v-tooltip="$dayjs(createdAt).format('MMMM D, YYYY [at] h:mm A')"
+        v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
+          date: new Date(createdAt),
+          time: new Date(createdAt),
+        })"
         class="stat date"
       >
         <CalendarIcon aria-hidden="true" />
-        <span class="date-label">Published </span>{{ fromNow(createdAt) }}
+        <span class="date-label">{{ formatMessage(cardMessages.publishedLabel) }} </span>{{ fromNow(createdAt) }}
       </div>
     </div>
   </article>
 </template>
 
 <script>
+import { commonMessages } from "@icmods/ui";
 import Categories from "~/components/ui/search/Categories.vue";
 import Badge from "~/components/ui/Badge.vue";
 import EnvironmentIndicator from "~/components/ui/EnvironmentIndicator.vue";
@@ -123,7 +130,24 @@ import CalendarIcon from "~/assets/images/utils/calendar.svg?component";
 import EditIcon from "~/assets/images/utils/updated.svg?component";
 import DownloadIcon from "~/assets/images/utils/download.svg?component";
 import HeartIcon from "~/assets/images/utils/heart.svg?component";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import Avatar from "~/components/ui/Avatar.vue";
+
+const cardMessages = defineMessages({
+  byAuthor: { id: "project.card.by", defaultMessage: "by" },
+  exclusive: { id: "project.card.exclusive", defaultMessage: "Exclusive" },
+  exclusiveTooltip: { id: "project.card.exclusive-tooltip", defaultMessage: "Inner Core exclusive" },
+  downloadsLabel: {
+    id: "project.card.downloads",
+    defaultMessage: "{count, plural, one {download} other {downloads}}",
+  },
+  followersLabel: {
+    id: "project.card.followers",
+    defaultMessage: "{count, plural, one {follower} other {followers}}",
+  },
+  updatedLabel: { id: "project.card.updated", defaultMessage: "Updated" },
+  publishedLabel: { id: "project.card.published", defaultMessage: "Published" },
+});
 
 export default {
   components: {
@@ -262,8 +286,9 @@ export default {
   },
   setup() {
     const tags = useTags();
+    const { formatMessage } = useVIntl();
 
-    return { tags };
+    return { tags, formatMessage, cardMessages, commonMessages };
   },
   computed: {
     projectTypeDisplay() {

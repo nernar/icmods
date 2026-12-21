@@ -4,7 +4,7 @@
     :class="{ 'alt-layout': !cosmetics.rightSearchLayout }"
   >
     <Head>
-      <Title>Search {{ projectType.display }}s — Inner Core Mods</Title>
+      <Title>{{ formatMessage(messages.pageTitle, { type: projectType.display }) }}</Title>
     </Head>
     <Teleport v-if="flags.searchBackground" to="#absolute-background-teleport">
       <div class="search-background"></div>
@@ -13,7 +13,7 @@
       :class="{
         'normal-page__sidebar': true,
       }"
-      aria-label="Filters"
+      :aria-label="formatMessage(messages.filters)"
     >
       <!-- <AdPlaceholder
         v-if="!auth.user || !isPermission(auth.user.badges, 1 << 0) || flags.showAdsWithPlus"
@@ -30,7 +30,7 @@
           v-if="filtersMenuOpen"
           class="sticky top-0 z-10 mx-1 flex items-center justify-between gap-3 border-0 border-b-[1px] border-solid border-divider bg-bg-raised px-6 py-4"
         >
-          <h3 class="m-0 text-lg text-contrast">Filters</h3>
+          <h3 class="m-0 text-lg text-contrast">{{ formatMessage(messages.filters) }}</h3>
           <ButtonStyled circular>
             <button
               @click="
@@ -78,7 +78,7 @@
             autocomplete="off"
             spellcheck="false"
             type="text"
-            :placeholder="`Search ${projectType.display}s...`"
+            :placeholder="formatMessage(messages.searchPlaceholder, { type: projectType.display })"
             @input="updateSearchResults()"
           />
           <Button v-if="query" class="r-btn" @click="() => (query = '')">
@@ -90,36 +90,36 @@
             v-slot="{ selected }"
             v-model="currentSortType"
             class="!w-auto flex-grow md:flex-grow-0"
-            name="Sort by"
+            :name="formatMessage(messages.sortByName)"
             :options="sortTypes"
-            :display-name="(option) => option?.display"
+            :display-name="(option) => sortTypes.find((s) => s.name === option?.name)?.display ?? option?.display"
             @change="updateSearchResults(1)"
           >
-            <span class="font-semibold text-primary">Sort by: </span>
+            <span class="font-semibold text-primary">{{ formatMessage(messages.sortByLabel) }} </span>
             <span class="font-semibold text-secondary">{{ selected }}</span>
           </DropdownSelect>
           <DropdownSelect
             v-slot="{ selected }"
             v-model="maxResults"
-            name="Max results"
+            :name="formatMessage(messages.maxResultsName)"
             :options="currentMaxResultsOptions"
             :default-value="maxResults"
             :model-value="maxResults"
             class="!w-auto flex-grow md:flex-grow-0"
             @change="updateSearchResults(1)"
           >
-            <span class="font-semibold text-primary">View: </span>
+            <span class="font-semibold text-primary">{{ formatMessage(messages.viewLabel) }} </span>
             <span class="font-semibold text-secondary">{{ selected }}</span>
           </DropdownSelect>
           <div class="lg:hidden">
             <ButtonStyled>
-              <button @click="filtersMenuOpen = true"><FilterIcon /> Filter results...</button>
+              <button @click="filtersMenuOpen = true"><FilterIcon /> {{ formatMessage(messages.filterResults) }}</button>
             </ButtonStyled>
           </div>
           <ButtonStyled circular>
             <button
-              v-tooltip="$capitalizeString(cosmetics.searchDisplayMode[projectType.id]) + ' view'"
-              :aria-label="$capitalizeString(cosmetics.searchDisplayMode[projectType.id]) + ' view'"
+              v-tooltip="formatMessage(messages.viewModeTooltip, { mode: $capitalizeString(cosmetics.searchDisplayMode[projectType.id]) })"
+              :aria-label="formatMessage(messages.viewModeTooltip, { mode: $capitalizeString(cosmetics.searchDisplayMode[projectType.id]) })"
               @click="cycleSearchDisplayMode()"
             >
               <GridIcon v-if="cosmetics.searchDisplayMode[projectType.id] === 'grid'" />
@@ -142,7 +142,7 @@
         />
         <LogoAnimated v-if="searchLoading && !noLoad" />
         <div v-else-if="results && results.hits && results.hits.length === 0" class="no-results">
-          <p>No results found for your query!</p>
+          <p>{{ formatMessage(messages.noResults) }}</p>
         </div>
         <div v-else class="search-results-container">
           <div
@@ -150,7 +150,7 @@
             class="project-list"
             :class="'display-mode--' + cosmetics.searchDisplayMode[projectType.id]"
             role="list"
-            aria-label="Search results"
+            :aria-label="formatMessage(messages.searchResultsAria)"
           >
             <template v-for="result in results?.hits" :key="result.project_id">
               <ProjectCard
@@ -223,6 +223,7 @@ import {
 } from "@icmods/ui";
 import { XIcon } from "@icmods/assets";
 import { computed } from "vue";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import ProjectCard from "~/components/ui/ProjectCard.vue";
 import LogoAnimated from "~/components/brand/LogoAnimated.vue";
 
@@ -234,6 +235,23 @@ import ImageIcon from "~/assets/images/utils/image.svg?component";
 import AdPlaceholder from "~/components/ui/AdPlaceholder.vue";
 
 const filtersMenuOpen = ref(false);
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  pageTitle: { id: "search.page.title", defaultMessage: "Search {type}s — Inner Core Mods" },
+  filters: { id: "search.filters.title", defaultMessage: "Filters" },
+  searchPlaceholder: { id: "search.input.placeholder", defaultMessage: "Search {type}s..." },
+  sortByName: { id: "search.sort.name", defaultMessage: "Sort by" },
+  sortByLabel: { id: "search.sort.label", defaultMessage: "Sort by:" },
+  maxResultsName: { id: "search.max-results.name", defaultMessage: "Max results" },
+  viewLabel: { id: "search.view.label", defaultMessage: "View:" },
+  filterResults: { id: "search.filters.button", defaultMessage: "Filter results..." },
+  viewModeTooltip: { id: "search.view-mode.tooltip", defaultMessage: "{mode} view" },
+  noResults: { id: "search.results.empty", defaultMessage: "No results found for your query!" },
+  searchResultsAria: { id: "search.results.aria", defaultMessage: "Search results" },
+  seoTitle: { id: "search.seo.title", defaultMessage: "Search {type}s" },
+  seoTitleWithQuery: { id: "search.seo.title-with-query", defaultMessage: "Search {type}s | {query}" },
+  seoDescription: { id: "search.seo.description", defaultMessage: "Search and browse hundreds of Inner Core {type}s on Inner Core Mods with instant, accurate search results. Our filters help you quickly find the best Inner Core {type}s." },
+});
 
 const data = useNuxtApp();
 const route = useNativeRoute();
@@ -386,11 +404,11 @@ function setClosestMaxResults() {
 }
 
 const ogTitle = computed(
-  () => `Search ${projectType.value.display}s${query.value ? " | " + query.value : ""}`,
+  () => (query.value ? formatMessage(messages.seoTitleWithQuery, { type: projectType.value.display, query: query.value }) : formatMessage(messages.seoTitle, { type: projectType.value.display })),
 );
 const description = computed(
   () =>
-    `Search and browse hundreds of Inner Core ${projectType.value.display}s on Inner Core Mods with instant, accurate search results. Our filters help you quickly find the best Inner Core ${projectType.value.display}s.`,
+    formatMessage(messages.seoDescription, { type: projectType.value.display }),
 );
 
 useSeoMeta({

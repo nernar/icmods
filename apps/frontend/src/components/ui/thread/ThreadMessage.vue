@@ -24,20 +24,23 @@
       <span :class="`message__author role-${members[message.author_id].role}`">
         <LockIcon
           v-if="message.body.private"
-          v-tooltip="'Only visible to moderators'"
+          v-tooltip="formatMessage(messages.onlyModerators)"
           class="private-icon"
         />
         <AutoLink :to="noLinks ? '' : `/user/${members[message.author_id].username}`">
           {{ members[message.author_id].username }}
         </AutoLink>
-        <ScaleIcon v-if="members[message.author_id].role === 'moderator'" v-tooltip="'Moderator'" />
+        <ScaleIcon
+          v-if="members[message.author_id].role === 'moderator'"
+          v-tooltip="formatMessage(messages.moderator)"
+        />
         <IcmodsIcon
           v-else-if="members[message.author_id].role === 'admin'"
-          v-tooltip="'Horizon Team'"
+          v-tooltip="formatMessage(messages.horizonTeam)"
         />
         <MicrophoneIcon
           v-if="report && message.author_id === report.reporterUser.id"
-          v-tooltip="'Reporter'"
+          v-tooltip="formatMessage(messages.reporter)"
           class="reporter-icon"
         />
       </span>
@@ -47,8 +50,8 @@
         <ScaleIcon />
       </div>
       <span class="message__author moderation-color">
-        Moderator
-        <ScaleIcon v-tooltip="'Moderator'" />
+        {{ formatMessage(messages.moderator) }}
+        <ScaleIcon v-tooltip="formatMessage(messages.moderator)" />
       </span>
     </template>
     <div
@@ -57,21 +60,32 @@
       v-html="formattedMessage"
     />
     <div v-else class="message__body status-message">
-      <span v-if="message.body.type === 'deleted'"> posted a message that has been deleted. </span>
+      <span v-if="message.body.type === 'deleted'">
+        {{ formatMessage(messages.deletedMessage) }}
+      </span>
       <template v-else-if="message.body.type === 'status_change'">
         <span v-if="message.body.new_status === 'processing'">
-          submitted the project for review.
+          {{ formatMessage(messages.submittedForReview) }}
         </span>
         <span v-else>
-          changed the project's status from <Badge :type="message.body.old_status" /> to
+          {{ formatMessage(messages.changedStatusPrefix) }}
+          <Badge :type="message.body.old_status" />
+          {{ formatMessage(messages.changedStatusTo) }}
           <Badge :type="message.body.new_status" />.
         </span>
       </template>
-      <span v-else-if="message.body.type === 'thread_closure'">closed the thread.</span>
-      <span v-else-if="message.body.type === 'thread_reopen'">reopened the thread.</span>
+      <span v-else-if="message.body.type === 'thread_closure'">{{
+        formatMessage(messages.closedThread)
+      }}</span>
+      <span v-else-if="message.body.type === 'thread_reopen'">{{
+        formatMessage(messages.reopenedThread)
+      }}</span>
     </div>
     <span class="message__date">
-      <span v-tooltip="$dayjs(message.created).format('MMMM D, YYYY [at] h:mm A')">
+      <span v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
+        date: new Date(message.created),
+        time: new Date(message.created),
+      })">
         {{ timeSincePosted }}
       </span>
     </span>
@@ -88,13 +102,14 @@
         ]"
       >
         <MoreHorizontalIcon />
-        <template #delete> <TrashIcon /> Delete </template>
+        <template #delete> <TrashIcon /> {{ formatMessage(messages.delete) }} </template>
       </OverflowMenu>
     </div>
   </div>
 </template>
 
 <script setup>
+import { useVIntl, defineMessages } from "@vintl/vintl";
 import {
   MoreHorizontalIcon,
   TrashIcon,
@@ -103,11 +118,67 @@ import {
   IcmodsIcon,
   ScaleIcon,
 } from "@icmods/assets";
-import { AutoLink, OverflowMenu } from "@icmods/ui";
+import { commonMessages, AutoLink, OverflowMenu } from "@icmods/ui";
 import { renderString } from "@icmods/utils";
 import Avatar from "~/components/ui/Avatar.vue";
 import Badge from "~/components/ui/Badge.vue";
 import { isStaff } from "~/helpers/users.js";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  onlyModerators: {
+    id: "thread.message.only-moderators",
+    defaultMessage: "Only visible to moderators",
+  },
+  moderator: {
+    id: "thread.message.moderator",
+    defaultMessage: "Moderator",
+  },
+  horizonTeam: {
+    id: "thread.message.horizon-team",
+    defaultMessage: "Horizon Team",
+  },
+  reporter: {
+    id: "thread.message.reporter",
+    defaultMessage: "Reporter",
+  },
+  deletedMessage: {
+    id: "thread.message.deleted",
+    defaultMessage: "posted a message that has been deleted.",
+  },
+  submittedForReview: {
+    id: "thread.message.submitted-for-review",
+    defaultMessage: "submitted the project for review.",
+  },
+  changedStatusPrefix: {
+    id: "thread.message.changed-status-prefix",
+    defaultMessage: "changed the project's status from",
+  },
+  changedStatusTo: {
+    id: "thread.message.changed-status-to",
+    defaultMessage: "to",
+  },
+  closedThread: {
+    id: "thread.message.closed-thread",
+    defaultMessage: "closed the thread.",
+  },
+  reopenedThread: {
+    id: "thread.message.reopened-thread",
+    defaultMessage: "reopened the thread.",
+  },
+  delete: {
+    id: "thread.message.delete",
+    defaultMessage: "Delete",
+  },
+  sentImage: {
+    id: "thread.message.sent-image",
+    defaultMessage: "sent an image.",
+  },
+  sentMessage: {
+    id: "thread.message.sent-message",
+    defaultMessage: "sent a message.",
+  },
+});
 
 const props = defineProps({
   message: {
@@ -150,9 +221,9 @@ const formattedMessage = computed(() => {
     if (noHtml.trim()) {
       return noHtml;
     } else if (hasImage) {
-      return "sent an image.";
+      return formatMessage(messages.sentImage);
     } else {
-      return "sent a message.";
+      return formatMessage(messages.sentMessage);
     }
   }
   return body;

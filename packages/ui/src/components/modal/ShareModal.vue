@@ -12,6 +12,20 @@ import {
 import { computed, ref, nextTick } from 'vue'
 import QrcodeVue from 'qrcode.vue'
 import { Button, NewModal } from '../index'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  copyQrCode: {
+    id: 'omorphia.component.share_modal.copy_qr_code',
+    defaultMessage: 'Copy QR code',
+  },
+  copyText: {
+    id: 'omorphia.component.share_modal.copy_text',
+    defaultMessage: 'Copy Text',
+  },
+})
 
 const props = defineProps({
   header: {
@@ -135,10 +149,10 @@ defineExpose({
           <QrcodeVue :value="url" class="qr-code" margin="3" />
         </div>
         <Button
-          v-tooltip="'Copy QR code'"
+          v-tooltip="formatMessage(messages.copyQrCode)"
           icon-only
           class="copy-button"
-          aria-label="Copy QR code"
+          :aria-label="formatMessage(messages.copyQrCode)"
           @click="copyImage"
         >
           <ClipboardCopyIcon aria-hidden="true" />
@@ -147,9 +161,9 @@ defineExpose({
       <div v-else class="resizable-textarea-wrapper">
         <textarea v-model="content" />
         <Button
-          v-tooltip="'Copy Text'"
+          v-tooltip="formatMessage(messages.copyText)"
           icon-only
-          aria-label="Copy Text"
+          :aria-label="formatMessage(messages.copyText)"
           class="copy-button transparent"
           @click="copyText"
         >
@@ -160,7 +174,7 @@ defineExpose({
         <div class="iconified-input">
           <LinkIcon />
           <input type="text" :value="url" readonly />
-          <Button v-tooltip="'Copy Text'" aria-label="Copy Text" class="r-btn" @click="copyText">
+          <Button v-tooltip="formatMessage(messages.copyText)" :aria-label="formatMessage(messages.copyText)" class="r-btn" @click="copyText">
             <ClipboardCopyIcon aria-hidden="true" />
           </Button>
         </div>

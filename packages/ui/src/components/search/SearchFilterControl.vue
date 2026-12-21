@@ -6,7 +6,7 @@
       :action="clearFilters"
     >
       <XCircleIcon />
-      Clear all filters
+      {{ formatMessage(clearAllFiltersMessage) }}
     </TagItem>
     <TagItem
       v-for="selectedItem in selectedItems"
@@ -46,6 +46,11 @@ const props = defineProps<{
   overriddenProvidedFilterTypes: string[]
   providedMessage?: MessageDescriptor
 }>()
+
+const clearAllFiltersMessage = defineMessage({
+  id: 'search.filter.clear_all',
+  defaultMessage: 'Clear all filters',
+})
 
 const defaultProvidedMessage = defineMessage({
   id: 'search.filter.locked.default',

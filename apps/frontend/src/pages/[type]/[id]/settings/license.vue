@@ -3,32 +3,31 @@
     <section class="universal-card">
       <div class="adjacent-input">
         <label for="license-multiselect">
-          <span class="label__title size-card-header">License</span>
+          <span class="label__title size-card-header">{{ formatMessage(messages.title) }}</span>
           <span class="label__description">
-            It is very important to choose a proper license for your
-            {{ $formatProjectType(project.project_type).toLowerCase() }}. You may choose one from
-            our list or provide a custom license. You may also provide a custom URL to your chosen
-            license; otherwise, the license text will be displayed.
+            {{
+              formatMessage(messages.description, {
+                type: $formatProjectType(project.project_type).toLowerCase(),
+              })
+            }}
             <span v-if="license && license.friendly === 'Custom'" class="label__subdescription">
-              Enter a valid
+              {{ formatMessage(messages.spdxPrefix) }}
               <a href="https://spdx.org/licenses/" target="_blank" rel="noopener" class="text-link">
-                SPDX license identifier</a
+                {{ formatMessage(messages.spdxLink) }}</a
               >
-              in the marked area. If your license does not have a SPDX identifier (for example, if
-              you created the license yourself or if the license is Minecraft-specific), simply
-              check the box and enter the name of the license instead.
+              {{ formatMessage(messages.spdxSuffix) }}
             </span>
             <span class="label__subdescription">
-              Confused? See our
+              {{ formatMessage(messages.guidePrefix) }}
               <a
                 href="https://blog.modrinth.com/licensing-guide/"
                 target="_blank"
                 rel="noopener"
                 class="text-link"
               >
-                licensing guide</a
+                {{ formatMessage(messages.guideLink) }}</a
               >
-              for more information.
+              {{ formatMessage(messages.guideSuffix) }}
             </span>
           </span>
         </label>
@@ -36,7 +35,7 @@
           <Multiselect
             id="license-multiselect"
             v-model="license"
-            placeholder="Select license..."
+            :placeholder="formatMessage(messages.selectPlaceholder)"
             track-by="short"
             label="friendly"
             :options="defaultLicenses"
@@ -52,24 +51,28 @@
             v-if="license?.requiresOnlyOrLater"
             v-model="allowOrLater"
             :disabled="!hasPermission"
-            description="Allow later editions of this license"
+            :description="formatMessage(messages.allowLater)"
           >
-            Allow later editions of this license
+            {{ formatMessage(messages.allowLater) }}
           </Checkbox>
           <Checkbox
             v-if="license?.friendly === 'Custom'"
             v-model="nonSpdxLicense"
             :disabled="!hasPermission"
-            description="License does not have a SPDX identifier"
+            :description="formatMessage(messages.noSpdx)"
           >
-            License does not have a SPDX identifier
+            {{ formatMessage(messages.noSpdx) }}
           </Checkbox>
           <input
             v-if="license?.friendly === 'Custom'"
             v-model="license.short"
             type="text"
             maxlength="2048"
-            :placeholder="nonSpdxLicense ? 'License name' : 'SPDX identifier'"
+            :placeholder="
+              nonSpdxLicense
+                ? formatMessage(messages.licenseNamePlaceholder)
+                : formatMessage(messages.spdxPlaceholder)
+            "
             :class="{
               'known-error': license.short === '' && showKnownErrors,
             }"
@@ -79,7 +82,7 @@
             v-model="licenseUrl"
             type="url"
             maxlength="2048"
-            placeholder="License URL (optional)"
+            :placeholder="formatMessage(messages.licenseUrlPlaceholder)"
             :disabled="!hasPermission || licenseId === 'LicenseRef-Unknown'"
           />
         </div>
@@ -92,7 +95,7 @@
           @click="saveChanges()"
         >
           <SaveIcon />
-          Save changes
+          {{ formatMessage(messages.saveChanges) }}
         </button>
       </div>
     </section>
@@ -100,9 +103,83 @@
 </template>
 
 <script>
+import { useVIntl, defineMessages } from "@vintl/vintl";
 import Multiselect from "vue-multiselect";
 import Checkbox from "~/components/ui/Checkbox";
 import SaveIcon from "~/assets/images/utils/save.svg?component";
+
+const messages = defineMessages({
+  title: {
+    id: "project.settings.license.title",
+    defaultMessage: "License",
+  },
+  description: {
+    id: "project.settings.license.description",
+    defaultMessage:
+      "It is very important to choose a proper license for your {type}. You may choose one from our list or provide a custom license. You may also provide a custom URL to your chosen license; otherwise, the license text will be displayed.",
+  },
+  spdxPrefix: {
+    id: "project.settings.license.spdx-prefix",
+    defaultMessage: "Enter a valid",
+  },
+  spdxLink: {
+    id: "project.settings.license.spdx-link",
+    defaultMessage: "SPDX license identifier",
+  },
+  spdxSuffix: {
+    id: "project.settings.license.spdx-suffix",
+    defaultMessage:
+      "in the marked area. If your license does not have a SPDX identifier (for example, if you created the license yourself or if the license is Minecraft-specific), simply check the box and enter the name of the license instead.",
+  },
+  guidePrefix: {
+    id: "project.settings.license.guide-prefix",
+    defaultMessage: "Confused? See our",
+  },
+  guideLink: {
+    id: "project.settings.license.guide-link",
+    defaultMessage: "licensing guide",
+  },
+  guideSuffix: {
+    id: "project.settings.license.guide-suffix",
+    defaultMessage: "for more information.",
+  },
+  selectPlaceholder: {
+    id: "project.settings.license.select-placeholder",
+    defaultMessage: "Select license...",
+  },
+  allowLater: {
+    id: "project.settings.license.allow-later",
+    defaultMessage: "Allow later editions of this license",
+  },
+  noSpdx: {
+    id: "project.settings.license.no-spdx",
+    defaultMessage: "License does not have a SPDX identifier",
+  },
+  licenseNamePlaceholder: {
+    id: "project.settings.license.name-placeholder",
+    defaultMessage: "License name",
+  },
+  spdxPlaceholder: {
+    id: "project.settings.license.spdx-placeholder",
+    defaultMessage: "SPDX identifier",
+  },
+  licenseUrlPlaceholder: {
+    id: "project.settings.license.url-placeholder",
+    defaultMessage: "License URL (optional)",
+  },
+  saveChanges: {
+    id: "project.settings.save-changes",
+    defaultMessage: "Save changes",
+  },
+  errorTitle: {
+    id: "project.settings.error.title",
+    defaultMessage: "An error occurred",
+  },
+  patchFnNotFound: {
+    id: "project.settings.error.patch-fn-not-found",
+    defaultMessage: "Patch project function not found",
+  },
+});
 
 export default defineNuxtComponent({
   components: {
@@ -129,8 +206,8 @@ export default defineNuxtComponent({
         return () => {
           this.$notify({
             group: "main",
-            title: "An error occurred",
-            text: "Patch project function not found",
+            title: this.formatMessage(messages.errorTitle),
+            text: this.formatMessage(messages.patchFnNotFound),
             type: "error",
           });
         };
@@ -147,6 +224,7 @@ export default defineNuxtComponent({
     };
   },
   async setup(props) {
+    const { formatMessage } = useVIntl();
     const defaultLicenses = shallowRef([
       { friendly: "Custom", short: "" },
       {
@@ -241,6 +319,8 @@ export default defineNuxtComponent({
     }
 
     return {
+      formatMessage,
+      messages,
       defaultLicenses,
       licenseUrl,
       license,

@@ -7,34 +7,38 @@
     <template v-if="color"> <span class="circle" /> {{ capitalizeString(type) }}</template>
 
     <!-- User roles -->
-    <template v-else-if="type === 'admin'"> <IcmodsIcon /> Horizon Team</template>
-    <template v-else-if="type === 'moderator'"> <ModeratorIcon /> Moderator</template>
-    <template v-else-if="type === 'creator'"><CreatorIcon /> Creator</template>
-    <template v-else-if="type === 'plus'"><PlusIcon /> Inner Core Plus</template>
+    <template v-else-if="type === 'admin'"> <IcmodsIcon /> {{ formatMessage(messages.admin) }}</template>
+    <template v-else-if="type === 'moderator'"> <ModeratorIcon /> {{ formatMessage(messages.moderator) }}</template>
+    <template v-else-if="type === 'creator'"><CreatorIcon /> {{ formatMessage(messages.creator) }}</template>
+    <template v-else-if="type === 'plus'"><PlusIcon /> {{ formatMessage(messages.plus) }}</template>
 
     <!-- Project statuses -->
-    <template v-else-if="type === 'approved'"><GlobeIcon /> Public</template>
-    <template v-else-if="type === 'approved-general'"><CheckIcon /> Approved</template>
+    <template v-else-if="type === 'approved'"><GlobeIcon /> {{ formatMessage(messages.approved) }}</template>
+    <template v-else-if="type === 'approved-general'"><CheckIcon /> {{ formatMessage(messages.approvedGeneral) }}</template>
     <template v-else-if="type === 'unlisted' || type === 'withheld'"
-      ><LinkIcon /> Unlisted</template
+      ><LinkIcon /> {{ formatMessage(messages.unlisted) }}</template
     >
-    <template v-else-if="type === 'private'"><LockIcon /> Private</template>
-    <template v-else-if="type === 'scheduled'"> <CalendarIcon /> Scheduled</template>
-    <template v-else-if="type === 'draft'"><DraftIcon /> Draft</template>
-    <template v-else-if="type === 'archived'"> <ArchiveIcon /> Archived</template>
-    <template v-else-if="type === 'rejected'"><CrossIcon /> Rejected</template>
-    <template v-else-if="type === 'low_quality'"><CrossIcon /> Low quality</template>
-    <template v-else-if="type === 'processing'"> <ProcessingIcon /> Under review</template>
+    <template v-else-if="type === 'private'"><LockIcon /> {{ formatMessage(messages.private) }}</template>
+    <template v-else-if="type === 'scheduled'"> <CalendarIcon /> {{ formatMessage(messages.scheduled) }}</template>
+    <template v-else-if="type === 'draft'"><DraftIcon /> {{ formatMessage(messages.draft) }}</template>
+    <template v-else-if="type === 'archived'"> <ArchiveIcon /> {{ formatMessage(messages.archived) }}</template>
+    <template v-else-if="type === 'rejected'">
+      <CrossIcon /> {{ formatMessage(messages.rejected) }}
+    </template>
+    <template v-else-if="type === 'low_quality'">
+      <CrossIcon /> {{ formatMessage(messages.lowQuality) }}
+    </template>
+    <template v-else-if="type === 'processing'"> <ProcessingIcon /> {{ formatMessage(messages.processing) }}</template>
 
     <!-- Team members -->
-    <template v-else-if="type === 'accepted'"><CheckIcon /> Accepted</template>
-    <template v-else-if="type === 'pending'"> <ProcessingIcon /> Pending </template>
+    <template v-else-if="type === 'accepted'"><CheckIcon /> {{ formatMessage(messages.accepted) }}</template>
+    <template v-else-if="type === 'pending'"> <ProcessingIcon /> {{ formatMessage(messages.pending) }} </template>
 
     <!-- Transaction statuses -->
-    <template v-else-if="type === 'success'"><CheckIcon /> Success</template>
+    <template v-else-if="type === 'success'"><CheckIcon /> {{ formatMessage(messages.success) }}</template>
 
     <!-- Report status -->
-    <template v-else-if="type === 'closed'"> <CloseIcon /> Closed</template>
+    <template v-else-if="type === 'closed'"> <CloseIcon /> {{ formatMessage(messages.closed) }}</template>
 
     <!-- Other -->
     <template v-else> <span class="circle" /> {{ capitalizeString(type) }} </template>
@@ -59,6 +63,30 @@ import {
   XCircleIcon as CloseIcon,
 } from "@icmods/assets";
 import { capitalizeString } from "@icmods/utils";
+import { defineMessages, useVIntl } from "@vintl/vintl";
+
+const { formatMessage } = useVIntl();
+
+const messages = defineMessages({
+  admin: { id: "badge.role.admin", defaultMessage: "Horizon Team" },
+  moderator: { id: "badge.role.moderator", defaultMessage: "Moderator" },
+  creator: { id: "badge.role.creator", defaultMessage: "Creator" },
+  plus: { id: "badge.role.plus", defaultMessage: "Inner Core Plus" },
+  approved: { id: "badge.status.public", defaultMessage: "Public" },
+  approvedGeneral: { id: "badge.status.approved", defaultMessage: "Approved" },
+  unlisted: { id: "badge.status.unlisted", defaultMessage: "Unlisted" },
+  private: { id: "badge.status.private", defaultMessage: "Private" },
+  scheduled: { id: "badge.status.scheduled", defaultMessage: "Scheduled" },
+  draft: { id: "badge.status.draft", defaultMessage: "Draft" },
+  archived: { id: "badge.status.archived", defaultMessage: "Archived" },
+  rejected: { id: "badge.status.rejected", defaultMessage: "Rejected" },
+  lowQuality: { id: "badge.status.low-quality", defaultMessage: "Low quality" },
+  processing: { id: "badge.status.under-review", defaultMessage: "Under review" },
+  accepted: { id: "badge.status.accepted", defaultMessage: "Accepted" },
+  pending: { id: "badge.status.pending", defaultMessage: "Pending" },
+  success: { id: "badge.status.success", defaultMessage: "Success" },
+  closed: { id: "badge.status.closed", defaultMessage: "Closed" },
+});
 
 defineProps({
   type: {

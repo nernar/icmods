@@ -20,11 +20,11 @@
   >
     <div class="versions-grid-row">
       <div class="w-9 max-sm:hidden"></div>
-      <div class="text-sm font-bold text-contrast max-sm:hidden">Name</div>
+      <div class="text-sm font-bold text-contrast max-sm:hidden">{{ formatMessage(messages.name) }}</div>
       <div
         class="text-sm font-bold text-contrast max-sm:hidden sm:max-xl:collapse sm:max-xl:hidden"
       >
-        Game version
+        {{ formatMessage(messages.gameVersion) }}
       </div>
       <!-- TODO: Do we really need to support other loaders, like ModPE and such? -->
       <!-- div
@@ -35,17 +35,17 @@
       <div
         class="text-sm font-bold text-contrast max-sm:hidden sm:max-xl:collapse sm:max-xl:hidden"
       >
-        Published
+        {{ formatMessage(messages.published) }}
       </div>
       <div
         class="text-sm font-bold text-contrast max-sm:hidden sm:max-xl:collapse sm:max-xl:hidden"
       >
-        Downloads
+        {{ formatMessage(messages.downloads) }}
       </div>
       <div class="text-sm font-bold text-contrast max-sm:hidden xl:collapse xl:hidden">
-        Compatibility
+        {{ formatMessage(messages.compatibility) }}
       </div>
-      <div class="text-sm font-bold text-contrast max-sm:hidden xl:collapse xl:hidden">Stats</div>
+      <div class="text-sm font-bold text-contrast max-sm:hidden xl:collapse xl:hidden">{{ formatMessage(messages.stats) }}</div>
       <div class="w-9 max-sm:hidden"></div>
     </div>
     <template v-for="(version, index) in currentVersions" :key="index">
@@ -67,7 +67,7 @@
             <div class="self-center">
               <div class="relative z-[1] cursor-pointer">
                 <VersionChannelIndicator
-                  v-tooltip="`Toggle filter for ${version.version_type}`"
+                  v-tooltip="formatMessage(messages.toggleFilter, { value: version.version_type })"
                   :channel="version.version_type"
                   @click="versionFilters?.toggleFilter('channel', version.version_type)"
                 />
@@ -93,7 +93,7 @@
                       gameVersions,
                     )"
                     :key="`version-tag-${gameVersion}`"
-                    v-tooltip="`Toggle filter for ${gameVersion}`"
+                    v-tooltip="formatMessage(messages.toggleFilter, { value: gameVersion })"
                     class="z-[1]"
                     :action="
                       () => versionFilters?.toggleFilters('gameVersion', version.game_versions)
@@ -183,7 +183,7 @@ import {
 import { commonMessages } from '../../utils/common-messages'
 import { CalendarIcon, DownloadIcon, StarIcon } from '@icmods/assets'
 import { Pagination, VersionChannelIndicator, VersionFilterControl } from '../index'
-import { useVIntl } from '@vintl/vintl'
+import { defineMessages, useVIntl } from '@vintl/vintl'
 import { type Ref, ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import dayjs from 'dayjs'
@@ -191,6 +191,37 @@ import AutoLink from '../base/AutoLink.vue'
 import TagItem from '../base/TagItem.vue'
 
 const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  name: {
+    id: 'project.versions.column.name',
+    defaultMessage: 'Name',
+  },
+  gameVersion: {
+    id: 'project.versions.column.game_version',
+    defaultMessage: 'Game version',
+  },
+  published: {
+    id: 'project.versions.column.published',
+    defaultMessage: 'Published',
+  },
+  downloads: {
+    id: 'project.versions.column.downloads',
+    defaultMessage: 'Downloads',
+  },
+  compatibility: {
+    id: 'project.versions.column.compatibility',
+    defaultMessage: 'Compatibility',
+  },
+  stats: {
+    id: 'project.versions.column.stats',
+    defaultMessage: 'Stats',
+  },
+  toggleFilter: {
+    id: 'project.versions.tooltip.toggle_filter',
+    defaultMessage: 'Toggle filter for {value}',
+  },
+})
 
 type VersionWithDisplayUrlEnding = Version & {
   displayUrlEnding: string

@@ -34,6 +34,89 @@ import { getInstanceSlug, getGameVersion } from '@/helpers/utils.js'
 
 const { formatMessage } = useVIntl()
 
+const messages = defineMessages({
+  gameVersionProvidedByInstance: {
+    id: 'search.filter.locked.instance-game-version.title',
+    defaultMessage: 'Game version is provided by the modpack',
+  },
+  modLoaderProvidedByInstance: {
+    id: 'search.filter.locked.instance-loader.title',
+    defaultMessage: 'Loader is provided by the modpack',
+  },
+  providedByInstance: {
+    id: 'search.filter.locked.instance',
+    defaultMessage: 'Provided by the modpack',
+  },
+  syncFilterButton: {
+    id: 'search.filter.locked.instance.sync',
+    defaultMessage: 'Sync with modpack',
+  },
+  discoverMods: {
+    id: 'app.nav.discover-mods',
+    defaultMessage: 'Discover mods',
+  },
+  modsTab: {
+    id: 'browse.tab.mods',
+    defaultMessage: 'Mods',
+  },
+  hideInstalledModpacks: {
+    id: 'browse.filter.hide-installed-modpacks',
+    defaultMessage: 'Hide installed modpacks',
+  },
+  hideInstalledContent: {
+    id: 'browse.filter.hide-installed-content',
+    defaultMessage: 'Hide installed content',
+  },
+  installContentTitle: {
+    id: 'browse.install-content-title',
+    defaultMessage: 'Install content to modpack',
+  },
+  instanceLockedMessage: {
+    id: 'browse.instance-locked.message',
+    defaultMessage: 'This modpack is locked. Unlink it in settings to install additional mods.',
+  },
+  backToModpack: {
+    id: 'browse.instance-locked.back',
+    defaultMessage: 'Back to modpack',
+  },
+  searchMods: {
+    id: 'browse.search.mods.placeholder',
+    defaultMessage: 'Search mods...',
+  },
+  searchModpacks: {
+    id: 'browse.search.modpacks.placeholder',
+    defaultMessage: 'Search modpacks...',
+  },
+  sortBy: {
+    id: 'browse.sort-by',
+    defaultMessage: 'Sort by',
+  },
+  filters: {
+    id: 'app.sidebar.filters',
+    defaultMessage: 'Filters',
+  },
+  offlineMessage: {
+    id: 'browse.offline',
+    defaultMessage: 'You are currently offline. Connect to the internet to browse Inner Core Mods!',
+  },
+  loadFailedMessage: {
+    id: 'browse.load-failed',
+    defaultMessage: 'Failed to load search results.',
+  },
+  retry: {
+    id: 'common.retry',
+    defaultMessage: 'Retry',
+  },
+  openInBrowser: {
+    id: 'common.open-in-browser',
+    defaultMessage: 'Open in browser',
+  },
+  copyLink: {
+    id: 'common.copy-link',
+    defaultMessage: 'Copy link',
+  },
+})
+
 const themeStore = useTheming()
 const router = useRouter()
 const route = useRoute()
@@ -190,7 +273,7 @@ window.addEventListener('online', () => {
 
 const breadcrumbs = useBreadcrumbs()
 if (!props.embedded) {
-  breadcrumbs.setContext({ name: 'Discover mods', link: route.path, query: route.query })
+  breadcrumbs.setContext({ name: formatMessage(messages.discoverMods), link: route.path, query: route.query })
 }
 
 const loading = ref(true)
@@ -336,7 +419,7 @@ async function refreshSearch() {
 
   if (!props.embedded) {
     breadcrumbs.setContext({
-      name: 'Discover mods',
+      name: formatMessage(messages.discoverMods),
       link: `/browse/${projectType.value}`,
       query: params,
     })
@@ -403,7 +486,7 @@ const selectableProjectTypes = computed(() => {
 
   const links = [
     // { label: 'Modpacks', href: `/browse/modpack`, shown: modpacks },
-    { label: 'Mods', href: `/browse/mod`, shown: mods },
+    { label: formatMessage(messages.modsTab), href: `/browse/mod`, shown: mods },
     // { label: 'Servers', href: `/browse/server`, shown: mods && modpacks },
   ]
 
@@ -420,25 +503,6 @@ const selectableProjectTypes = computed(() => {
   }
 
   return links
-})
-
-const messages = defineMessages({
-  gameVersionProvidedByInstance: {
-    id: 'search.filter.locked.instance-game-version.title',
-    defaultMessage: 'Game version is provided by the modpack',
-  },
-  modLoaderProvidedByInstance: {
-    id: 'search.filter.locked.instance-loader.title',
-    defaultMessage: 'Loader is provided by the modpack',
-  },
-  providedByInstance: {
-    id: 'search.filter.locked.instance',
-    defaultMessage: 'Provided by the modpack',
-  },
-  syncFilterButton: {
-    id: 'search.filter.locked.instance.sync',
-    defaultMessage: 'Sync with modpack',
-  },
 })
 
 const options = ref(null)
@@ -494,7 +558,7 @@ Promise.all([
     >
       <Checkbox
         v-model="instanceHideInstalled"
-        :label="isModpackBrowse ? 'Hide installed modpacks' : 'Hide installed content'"
+        :label="isModpackBrowse ? formatMessage(messages.hideInstalledModpacks) : formatMessage(messages.hideInstalledContent)"
         class="filter-checkbox"
         @update:model-value="onSearchChangeToTop()"
         @click.prevent.stop
@@ -533,18 +597,18 @@ Promise.all([
   <div ref="searchWrapper" class="flex flex-col gap-3" :class="{ 'p-6': !embedded }">
     <template v-if="instance">
       <InstanceIndicator :instance="instance" />
-      <h1 v-if="!isInstanceLocked" class="m-0 mb-1 text-xl">Install content to modpack</h1>
+      <h1 v-if="!isInstanceLocked" class="m-0 mb-1 text-xl">{{ formatMessage(messages.installContentTitle) }}</h1>
     </template>
     <MascotMessage
       v-if="isInstanceLocked && instance"
       mood="stern"
-      message="This modpack is locked. Unlink it in settings to install additional mods."
+      :message="formatMessage(messages.instanceLockedMessage)"
     >
       <Button
         color="primary"
         @click="router.push(`/instance/${encodeURIComponent(getInstanceSlug(instance.path))}`)"
       >
-        Back to modpack
+        {{ formatMessage(messages.backToModpack) }}
       </Button>
     </MascotMessage>
     <template v-else>
@@ -557,7 +621,7 @@ Promise.all([
         autocomplete="off"
         spellcheck="false"
         type="text"
-        :placeholder="`Search ${projectType}s...`"
+        :placeholder="projectType === 'modpack' ? formatMessage(messages.searchModpacks) : formatMessage(messages.searchMods)"
       />
       <Button v-if="query" class="r-btn" @click="() => clearSearch()">
         <XIcon />
@@ -567,7 +631,7 @@ Promise.all([
       <DropdownSelect
         v-slot="{ selected }"
         v-model="currentSortType"
-        name="Sort by"
+        :name="formatMessage(messages.sortBy)"
         :options="sortTypes as any"
         :display-name="(option: SortType | undefined) => option?.display"
       >
@@ -577,7 +641,7 @@ Promise.all([
       <ButtonStyled v-if="themeStore.isNarrowScreen || themeStore.toggleSidebar">
         <button class="!h-[40px] !px-4" @click="themeStore.sidebarOpen = !themeStore.sidebarOpen">
           <FilterIcon class="w-4 h-4 shrink-0" aria-hidden="true" />
-          Filters
+          {{ formatMessage(messages.filters) }}
         </button>
       </ButtonStyled>
       <Pagination :page="currentPage" :count="pageCount" class="ml-auto" @switch-page="setPage" />
@@ -601,14 +665,14 @@ Promise.all([
           mood="exhausted"
           :message="
             offline
-              ? 'You are currently offline. Connect to the internet to browse Inner Core Mods!'
-              : 'Failed to load search results.'
+              ? formatMessage(messages.offlineMessage)
+              : formatMessage(messages.loadFailedMessage)
           "
         >
           <ButtonStyled>
             <button class="!h-10 !px-4" @click="refreshSearch()">
               <UpdatedIcon />
-              Retry
+              {{ formatMessage(messages.retry) }}
             </button>
           </ButtonStyled>
         </MascotMessage>
@@ -640,8 +704,8 @@ Promise.all([
           @contextmenu.prevent.stop="(event) => handleRightClick(event, result)"
         />
         <ContextMenu ref="options" @option-clicked="handleOptionsClick">
-          <template #open_link> <GlobeIcon /> Open in browser <ExternalIcon /> </template>
-          <template #copy_link> <ClipboardCopyIcon /> Copy link </template>
+          <template #open_link> <GlobeIcon /> {{ formatMessage(messages.openInBrowser) }} <ExternalIcon /> </template>
+          <template #copy_link> <ClipboardCopyIcon /> {{ formatMessage(messages.copyLink) }} </template>
         </ContextMenu>
       </section>
       <div v-if="!isBlockedSearchQuery && !loading && !loadError && (results?.hits?.length ?? 0) > 0" class="flex justify-end">

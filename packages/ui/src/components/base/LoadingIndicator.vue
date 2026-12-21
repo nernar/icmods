@@ -1,13 +1,24 @@
 <template>
   <div class="w-full flex items-center justify-center flex-col gap-2">
-    <div class="title">Loading</div>
+    <div class="title">{{ formatMessage(messages.loading) }}</div>
     <div class="placeholder"></div>
     <div class="placeholder"></div>
     <div class="placeholder"></div>
   </div>
 </template>
 
-<script setup></script>
+<script setup>
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  loading: {
+    id: 'omorphia.component.loading_indicator.loading',
+    defaultMessage: 'Loading',
+  },
+})
+</script>
 <style scoped>
 .title {
   position: absolute;

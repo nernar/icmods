@@ -6,7 +6,7 @@
         :link-stack="[
           {
             href: `/project/${route.params.id}/versions`,
-            label: 'Versions',
+            label: formatMessage(messages.versionsTab),
           },
         ]"
       />
@@ -24,10 +24,10 @@
           <CheckIcon v-else />
           {{
             installing
-              ? 'Installing...'
+              ? formatMessage(messages.installing)
               : installed && installedVersion === version.id
-                ? 'Installed'
-                : 'Install'
+                ? formatMessage(messages.installed)
+                : formatMessage(messages.install)
           }}
         </Button>
         <a
@@ -37,7 +37,7 @@
           class="btn"
         >
           <ReportIcon />
-          Report
+          {{ formatMessage(messages.report) }}
         </a>
         <a
           :href="`https://inner-core.org/mod/${route.params.id}/version/${route.params.version}`"
@@ -45,18 +45,18 @@
           class="btn"
         >
           <ExternalIcon />
-          Open in browser
+          {{ formatMessage(messages.openInBrowser) }}
         </a>
       </div>
     </Card>
     <div class="version-container">
       <div class="description-cards">
         <Card>
-          <h3 class="card-title">Changelog</h3>
+          <h3 class="card-title">{{ formatMessage(messages.changelog) }}</h3>
           <div class="markdown-body" v-html="renderString(version.changelog ?? '')" />
         </Card>
         <Card>
-          <h3 class="card-title">Files</h3>
+          <h3 class="card-title">{{ formatMessage(messages.files) }}</h3>
           <Card
             v-for="file in version.files"
             :key="file.id"
@@ -70,7 +70,7 @@
                   {{ file.filename }}
                 </span>
                 ({{ formatBytes(file.size) }})
-                <span v-if="file.primary" class="primary-label"> Primary </span>
+                <span v-if="file.primary" class="primary-label"> {{ formatMessage(messages.primaryFile) }} </span>
               </span>
             </span>
             <Button
@@ -81,12 +81,12 @@
             >
               <DownloadIcon v-if="!installed" />
               <CheckIcon v-else />
-              {{ installed ? 'Installed' : 'Install' }}
+              {{ installed ? formatMessage(messages.installed) : formatMessage(messages.install) }}
             </Button>
           </Card>
         </Card>
         <Card v-if="displayDependencies.length > 0">
-          <h2>Dependencies</h2>
+          <h2>{{ formatMessage(messages.dependencies) }}</h2>
           <div v-for="dependency in displayDependencies" :key="dependency.title">
             <router-link v-if="dependency.link" class="btn dependency" :to="dependency.link">
               <Avatar size="sm" :src="dependency.icon" />
@@ -106,10 +106,10 @@
         </Card>
       </div>
       <Card class="metadata-card">
-        <h3 class="card-title">Metadata</h3>
+        <h3 class="card-title">{{ formatMessage(messages.metadata) }}</h3>
         <div class="metadata">
           <div class="metadata-item">
-            <span class="metadata-label">Release Channel</span>
+            <span class="metadata-label">{{ formatMessage(messages.releaseChannel) }}</span>
             <span class="metadata-value"
               ><Badge
                 :color="releaseColor(version.version_type)"
@@ -119,40 +119,28 @@
             /></span>
           </div>
           <div class="metadata-item">
-            <span class="metadata-label">Version Number</span>
+            <span class="metadata-label">{{ formatMessage(messages.versionNumber) }}</span>
             <span class="metadata-value">{{ version.version_number }}</span>
           </div>
           <div class="metadata-item">
-            <span class="metadata-label">Game Versions</span>
+            <span class="metadata-label">{{ formatMessage(messages.gameVersions) }}</span>
             <span class="metadata-value"> {{ version.game_versions.join(', ') }} </span>
           </div>
           <div class="metadata-item">
-            <span class="metadata-label">Downloads</span>
+            <span class="metadata-label">{{ formatMessage(messages.downloads) }}</span>
             <span class="metadata-value">{{ version.downloads }}</span>
           </div>
           <div class="metadata-item">
-            <span class="metadata-label">Publication Date</span>
-            <span class="metadata-value">
-              {{
-                new Date(version.date_published).toLocaleString('en-US', {
-                  month: 'long',
-                  day: 'numeric',
-                  year: 'numeric',
-                })
-              }}
-              at
-              {{
-                new Date(version.date_published).toLocaleString('en-US', {
-                  hour: 'numeric',
-                  minute: 'numeric',
-                  second: 'numeric',
-                  hour12: true,
-                })
-              }}
-            </span>
+            <span class="metadata-label">{{ formatMessage(messages.publicationDate) }}</span>
+            <span class="metadata-value">{{
+              formatMessage(commonMessages.dateAtTimeTooltip, {
+                date: new Date(version.date_published),
+                time: new Date(version.date_published),
+              })
+            }}</span>
           </div>
           <div v-if="author" class="metadata-item">
-            <span class="metadata-label">Author</span>
+            <span class="metadata-label">{{ formatMessage(messages.author) }}</span>
             <a
               :href="`https://inner-core.org/user/${author.user.username}`"
               rel="external"
@@ -169,7 +157,7 @@
             </a>
           </div>
           <div class="metadata-item">
-            <span class="metadata-label">Version ID</span>
+            <span class="metadata-label">{{ formatMessage(messages.versionId) }}</span>
             <span class="metadata-value"><CopyCode class="copycode" :text="version.id" /></span>
           </div>
         </div>
@@ -181,13 +169,98 @@
 <script setup>
 import { DownloadIcon, FileIcon, ReportIcon, ExternalIcon, CheckIcon } from '@icmods/assets'
 import { formatBytes, renderString } from '@icmods/utils'
-import { Breadcrumbs, Badge, Avatar, Card, Button, CopyCode } from '@icmods/ui'
+import { commonMessages, Breadcrumbs, Badge, Avatar, Card, Button, CopyCode } from '@icmods/ui'
 import { releaseColor } from '@/helpers/utils'
 import { ref, watch, computed } from 'vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
 import { useRoute } from 'vue-router'
 import { useBreadcrumbs } from '@/store/breadcrumbs'
 import { SwapIcon } from '@/assets/icons'
 import { get_project_many, get_version_many } from '@/helpers/cache.js'
+
+const { formatMessage } = useVIntl()
+const messages = defineMessages({
+  versionsTab: {
+    id: 'project.tab.versions',
+    defaultMessage: 'Versions',
+  },
+  installing: {
+    id: 'project.install.installing',
+    defaultMessage: 'Installing...',
+  },
+  installed: {
+    id: 'project.install.installed',
+    defaultMessage: 'Installed',
+  },
+  install: {
+    id: 'project.install.action',
+    defaultMessage: 'Install',
+  },
+  report: {
+    id: 'project.action.report',
+    defaultMessage: 'Report',
+  },
+  openInBrowser: {
+    id: 'common.open-in-browser',
+    defaultMessage: 'Open in browser',
+  },
+  changelog: {
+    id: 'project.version.changelog',
+    defaultMessage: 'Changelog',
+  },
+  files: {
+    id: 'project.version.files',
+    defaultMessage: 'Files',
+  },
+  primaryFile: {
+    id: 'project.version.primary-file',
+    defaultMessage: 'Primary',
+  },
+  dependencies: {
+    id: 'project.version.dependencies',
+    defaultMessage: 'Dependencies',
+  },
+  metadata: {
+    id: 'project.version.metadata',
+    defaultMessage: 'Metadata',
+  },
+  releaseChannel: {
+    id: 'project.version.release-channel',
+    defaultMessage: 'Release Channel',
+  },
+  versionNumber: {
+    id: 'project.version.number',
+    defaultMessage: 'Version Number',
+  },
+  gameVersions: {
+    id: 'project.version.game-versions',
+    defaultMessage: 'Game Versions',
+  },
+  downloads: {
+    id: 'project.version.downloads',
+    defaultMessage: 'Downloads',
+  },
+  publicationDate: {
+    id: 'project.version.publication-date',
+    defaultMessage: 'Publication Date',
+  },
+  author: {
+    id: 'project.version.author',
+    defaultMessage: 'Author',
+  },
+  versionId: {
+    id: 'project.version.id',
+    defaultMessage: 'Version ID',
+  },
+  dependencyVersionType: {
+    id: 'project.version.dependency-version-type',
+    defaultMessage: 'Version {version} is {type}',
+  },
+  dependencyOverrides: {
+    id: 'project.version.dependency-overrides',
+    defaultMessage: 'Added via overrides',
+  },
+})
 
 const breadcrumbs = useBreadcrumbs()
 
@@ -276,7 +349,10 @@ async function refreshDisplayDependencies() {
       return {
         icon: project?.icon_url,
         title: project?.title || project?.name,
-        subtitle: `Version ${version.version_number} is ${dependency.dependency_type}`,
+        subtitle: formatMessage(messages.dependencyVersionType, {
+          version: version.version_number,
+          type: dependency.dependency_type,
+        }),
         link: `/project/${project.slug}/version/${version.id}`,
       }
     } else {
@@ -293,7 +369,7 @@ async function refreshDisplayDependencies() {
         return {
           icon: null,
           title: dependency.file_name,
-          subtitle: `Added via overrides`,
+          subtitle: formatMessage(messages.dependencyOverrides),
           link: null,
         }
       }

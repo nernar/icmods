@@ -7,6 +7,56 @@ import { export_profile_mrpack, get_pack_export_candidates } from '@/helpers/pro
 import { selectFolder } from '@/helpers/intents'
 import { handleError, useNotifications } from '@/store/notifications.js'
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
+import { useVIntl, defineMessages } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  header: {
+    id: 'modal.export.header',
+    defaultMessage: 'Export modpack',
+  },
+  modpackNameLabel: {
+    id: 'modal.export.name.label',
+    defaultMessage: 'Modpack Name',
+  },
+  modpackNamePlaceholder: {
+    id: 'modal.export.name.placeholder',
+    defaultMessage: 'Modpack name',
+  },
+  versionLabel: {
+    id: 'modal.export.version.label',
+    defaultMessage: 'Version number',
+  },
+  descriptionLabel: {
+    id: 'modal.export.description.label',
+    defaultMessage: 'Description',
+  },
+  descriptionPlaceholder: {
+    id: 'modal.export.description.placeholder',
+    defaultMessage: 'Enter modpack description...',
+  },
+  selectFilesLabel: {
+    id: 'modal.export.select-files',
+    defaultMessage: 'Select files and folders to include in pack',
+  },
+  cancel: {
+    id: 'modal.export.cancel',
+    defaultMessage: 'Cancel',
+  },
+  export: {
+    id: 'modal.export.submit',
+    defaultMessage: 'Export',
+  },
+  exportedTitle: {
+    id: 'modal.export.success.title',
+    defaultMessage: 'Modpack exported',
+  },
+  exportedText: {
+    id: 'modal.export.success.text',
+    defaultMessage: '{name} has been exported successfully.',
+  },
+})
 
 const props = defineProps({
   instance: {
@@ -124,8 +174,8 @@ const exportPack = async () => {
     )
       .then(() => {
         useNotifications().addNotification({
-          title: 'Modpack exported',
-          text: `${nameInput.value} has been exported successfully.`,
+          title: formatMessage(messages.exportedTitle),
+          text: formatMessage(messages.exportedText, { name: nameInput.value }),
           type: 'success',
         })
       })
@@ -135,20 +185,25 @@ const exportPack = async () => {
 </script>
 
 <template>
-  <ModalWrapper ref="exportModal" header="Export modpack">
+  <ModalWrapper ref="exportModal" :header="formatMessage(messages.header)">
     <div class="modal-body">
       <div class="labeled_input">
-        <p>Modpack Name</p>
+        <p>{{ formatMessage(messages.modpackNameLabel) }}</p>
         <div class="iconified-input">
           <PackageIcon />
-          <input v-model="nameInput" type="text" placeholder="Modpack name" class="input" />
+          <input
+            v-model="nameInput"
+            type="text"
+            :placeholder="formatMessage(messages.modpackNamePlaceholder)"
+            class="input"
+          />
           <Button class="r-btn" @click="nameInput = ''">
             <XIcon />
           </Button>
         </div>
       </div>
       <div class="labeled_input">
-        <p>Version number</p>
+        <p>{{ formatMessage(messages.versionLabel) }}</p>
         <div class="iconified-input">
           <VersionIcon />
           <input v-model="versionInput" type="text" placeholder="1.0.0" class="input" />
@@ -159,14 +214,14 @@ const exportPack = async () => {
       </div>
       <div class="adjacent-input">
         <div class="labeled_input">
-          <p>Description</p>
+          <p>{{ formatMessage(messages.descriptionLabel) }}</p>
 
           <div class="textarea-wrapper description-textarea-wrapper">
             <textarea
               ref="descriptionInput"
               v-model="exportDescription"
               rows="1"
-              placeholder="Enter modpack description..."
+              :placeholder="formatMessage(messages.descriptionPlaceholder)"
               @keydown.enter.prevent
               @input="handleDescriptionInput"
             />
@@ -177,7 +232,7 @@ const exportPack = async () => {
       <div class="table">
         <div class="table-head">
           <div class="table-cell row-wise">
-            Select files and folders to include in pack
+            {{ formatMessage(messages.selectFilesLabel) }}
             <Button
               class="sleek-primary collapsed-button"
               icon-only
@@ -236,11 +291,11 @@ const exportPack = async () => {
       <div class="button-row push-right">
         <Button @click="exportModal.hide">
           <XIcon />
-          Cancel
+          {{ formatMessage(messages.cancel) }}
         </Button>
         <Button color="primary" @click="exportPack">
           <PackageIcon />
-          Export
+          {{ formatMessage(messages.export) }}
         </Button>
       </div>
     </div>

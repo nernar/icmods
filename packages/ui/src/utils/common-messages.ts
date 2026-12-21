@@ -37,6 +37,10 @@ export const commonMessages = defineMessages({
     id: 'label.dashboard',
     defaultMessage: 'Dashboard',
   },
+  dateTooltip: {
+    id: 'tooltip.date',
+    defaultMessage: '{date, date, long}',
+  },
   dateAtTimeTooltip: {
     id: 'tooltip.date-at-time',
     defaultMessage: '{date, date, long} at {time, time, short}',

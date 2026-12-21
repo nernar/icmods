@@ -5,6 +5,20 @@ import { add_project_from_path } from '@/helpers/profile.js'
 import { selectFile } from '@/helpers/intents'
 import { handleError } from '@/store/notifications.js'
 import { useRouter } from 'vue-router'
+import { useVIntl, defineMessages } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  install: {
+    id: 'add-content.install',
+    defaultMessage: 'Install',
+  },
+  addFromFile: {
+    id: 'add-content.from-file',
+    defaultMessage: 'Add from file',
+  },
+})
 
 const props = defineProps({
   instance: {
@@ -37,7 +51,7 @@ const handleSearchContent = async () => {
     <ButtonStyled>
       <button class="install-main-btn" @click="handleSearchContent">
         <PlusIcon />
-        Install
+        {{ formatMessage(messages.install) }}
       </button>
     </ButtonStyled>
     <ButtonStyled>
@@ -53,7 +67,7 @@ const handleSearchContent = async () => {
         <DropdownIcon />
         <template #from_file>
           <FolderOpenIcon />
-          <span class="no-wrap"> Add from file </span>
+          <span class="no-wrap"> {{ formatMessage(messages.addFromFile) }} </span>
         </template>
       </OverflowMenu>
     </ButtonStyled>

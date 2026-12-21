@@ -36,23 +36,23 @@
                 </nuxt-link>
               </h2>
               <span v-if="version.author">
-                by
+                {{ formatMessage(messages.byAuthor) }}
                 <nuxt-link class="text-link" :to="'/user/' + version.author.user.username">{{
                   version.author.user.username
                 }}</nuxt-link>
               </span>
               <span>
-                on
-                {{ $dayjs(version.date_published).format("MMM D, YYYY") }}</span
+                {{ formatMessage(messages.onDate) }}
+                {{ formatMessage(commonMessages.dateTooltip, { date: new Date(version.date_published) }) }}</span
               >
             </div>
             <a
               :href="version.primaryFile.url"
               class="iconified-button download"
-              :title="`Download ${version.name}`"
+              :title="formatMessage(messages.downloadVersionTitle, { name: version.name })"
             >
               <DownloadIcon aria-hidden="true" />
-              Download
+              {{ formatMessage(messages.download) }}
             </a>
           </div>
           <div
@@ -73,11 +73,20 @@
   </div>
 </template>
 <script setup>
-import { Pagination } from "@icmods/ui";
+import { commonMessages, Pagination } from "@icmods/ui";
 import { DownloadIcon } from "@icmods/assets";
 
 import VersionFilterControl from "@icmods/ui/src/components/version/VersionFilterControl.vue";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { renderHighlightedString } from "~/helpers/highlight.js";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  byAuthor: { id: "project.changelog.by", defaultMessage: "by" },
+  onDate: { id: "project.changelog.on", defaultMessage: "on" },
+  download: { id: "project.changelog.download", defaultMessage: "Download" },
+  downloadVersionTitle: { id: "project.changelog.download-version", defaultMessage: "Download {name}" },
+});
 
 const props = defineProps({
   project: {

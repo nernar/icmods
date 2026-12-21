@@ -8,7 +8,9 @@
         <span class="text-lg font-extrabold text-contrast m-0 leading-none">{{
           project.title
         }}</span>
-        <span v-if="project.author" class="text-secondary"> by {{ project.author }}</span>
+        <span v-if="project.author" class="text-secondary">
+          {{ ' ' + formatMessage(messages.by) }} {{ project.author }}
+        </span>
       </div>
       <div class="m-0 line-clamp-2">
         {{ project.description }}
@@ -29,14 +31,14 @@
         <DownloadIcon class="shrink-0" />
         <span>
           {{ formatNumber(project.downloads) }}
-          <span class="text-secondary">downloads</span>
+          <span class="text-secondary">{{ formatMessage(messages.downloads) }}</span>
         </span>
       </div>
       <div class="flex items-center gap-2">
         <HeartIcon class="shrink-0" />
         <span>
           {{ formatNumber(project.follows ?? project.followers) }}
-          <span class="text-secondary">followers</span>
+          <span class="text-secondary">{{ formatMessage(messages.followers) }}</span>
         </span>
       </div>
       <div class="mt-auto relative">
@@ -49,7 +51,7 @@
         >
           <HistoryIcon class="shrink-0" />
           <span>
-            <span class="text-secondary">Updated</span>
+            <span class="text-secondary">{{ formatMessage(messages.updated) }}</span>
             {{ dayjs(project.date_modified ?? project.updated).fromNow() }}
           </span>
         </div>
@@ -69,6 +71,28 @@ import Avatar from '../base/Avatar.vue'
 import { formatNumber, formatCategory } from '@icmods/utils'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  by: {
+    id: 'omorphia.component.project_card.by',
+    defaultMessage: 'by',
+  },
+  downloads: {
+    id: 'omorphia.component.new_project_card.downloads',
+    defaultMessage: 'downloads',
+  },
+  followers: {
+    id: 'omorphia.component.new_project_card.followers',
+    defaultMessage: 'followers',
+  },
+  updated: {
+    id: 'omorphia.component.project_card.updated',
+    defaultMessage: 'Updated',
+  },
+})
 
 dayjs.extend(relativeTime)
 

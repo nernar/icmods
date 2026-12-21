@@ -2,29 +2,33 @@
   <div class="universal-card">
     <ConfirmModal
       ref="modal_confirm"
-      title="Are you sure you want to delete this application?"
-      description="This will permanently delete this application and revoke all access tokens. (forever!)"
-      proceed-label="Delete this application"
+      :title="formatMessage(deleteModalMessages.title)"
+      :description="formatMessage(deleteModalMessages.description)"
+      :proceed-label="formatMessage(deleteModalMessages.action)"
       @proceed="removeApp(editingId)"
     />
-    <Modal ref="appModal" header="Application information">
+    <Modal ref="appModal" :header="formatMessage(appModalMessages.title)">
       <div class="universal-modal">
-        <label for="app-name"><span class="label__title">Name</span> </label>
+        <label for="app-name">
+          <span class="label__title">{{ formatMessage(appModalMessages.nameLabel) }}</span>
+        </label>
         <input
           id="app-name"
           v-model="name"
           maxlength="2048"
           type="text"
           autocomplete="off"
-          placeholder="Enter the application's name..."
+          :placeholder="formatMessage(appModalMessages.namePlaceholder)"
         />
-        <label v-if="editingId" for="app-icon"><span class="label__title">Icon</span> </label>
+        <label v-if="editingId" for="app-icon">
+          <span class="label__title">{{ formatMessage(appModalMessages.iconLabel) }}</span>
+        </label>
         <div v-if="editingId" class="icon-submission">
           <Avatar size="md" :src="icon" />
           <FileInput
             :max-size="262144"
             class="btn"
-            prompt="Upload icon"
+            :prompt="formatMessage(appModalMessages.uploadIcon)"
             accept="image/png,image/jpeg,image/gif,image/webp"
             @change="onImageSelection"
           >
@@ -32,7 +36,7 @@
           </FileInput>
         </div>
         <label v-if="editingId" for="app-url">
-          <span class="label__title">URL</span>
+          <span class="label__title">{{ formatMessage(appModalMessages.urlLabel) }}</span>
         </label>
         <input
           v-if="editingId"
@@ -44,7 +48,7 @@
           placeholder="https://example.com"
         />
         <label v-if="editingId" for="app-description">
-          <span class="label__title">Description</span>
+          <span class="label__title">{{ formatMessage(commonMessages.descriptionLabel) }}</span>
         </label>
         <textarea
           v-if="editingId"
@@ -54,9 +58,11 @@
           maxlength="255"
           type="text"
           autocomplete="off"
-          placeholder="Enter the application's description..."
+          :placeholder="formatMessage(appModalMessages.descriptionPlaceholder)"
         />
-        <label for="app-scopes"><span class="label__title">Scopes</span> </label>
+        <label for="app-scopes">
+          <span class="label__title">{{ formatMessage(commonMessages.scopesLabel) }}</span>
+        </label>
         <div id="app-scopes" class="checkboxes">
           <Checkbox
             v-for="scope in scopeList"
@@ -66,7 +72,9 @@
             @update:model-value="() => (scopesVal = toggleScope(scopesVal, scope))"
           />
         </div>
-        <label for="app-redirect-uris"><span class="label__title">Redirect uris</span> </label>
+        <label for="app-redirect-uris">
+          <span class="label__title">{{ formatMessage(appModalMessages.redirectUrisLabel) }}</span>
+        </label>
         <div class="uri-input-list">
           <div v-for="(_, index) in redirectUris" :key="index">
             <div class="input-group url-input-group-fixes">
@@ -86,13 +94,13 @@
                 icon-only
                 @click="() => redirectUris.push('')"
               >
-                <PlusIcon /> Add more
+                <PlusIcon /> {{ formatMessage(appModalMessages.addMoreUris) }}
               </Button>
             </div>
           </div>
           <div v-if="redirectUris.length <= 0">
             <Button color="primary" icon-only @click="() => redirectUris.push('')">
-              <PlusIcon /> Add a redirect uri
+              <PlusIcon /> {{ formatMessage(appModalMessages.addRedirectUri) }}
             </Button>
           </div>
         </div>
@@ -100,7 +108,7 @@
         <div class="submit-row input-group push-right">
           <button class="iconified-button" @click="$refs.appModal.hide()">
             <XIcon />
-            Cancel
+            {{ formatMessage(commonMessages.cancelButton) }}
           </button>
           <button
             v-if="editingId"
@@ -110,7 +118,7 @@
             @click="editApp"
           >
             <SaveIcon />
-            Save changes
+            {{ formatMessage(commonMessages.saveChangesButton) }}
           </button>
           <button
             v-else
@@ -120,7 +128,7 @@
             @click="createApp"
           >
             <PlusIcon />
-            Create App
+            {{ formatMessage(appModalMessages.createApp) }}
           </button>
         </div>
       </div>
@@ -144,13 +152,17 @@
           }
         "
       >
-        <PlusIcon /> New Application
+        <PlusIcon /> {{ formatMessage(messages.newApp) }}
       </button>
     </div>
     <p>
-      Applications can be used to authenticate Inner Core users with your products. For more
-      information, see
-      <a class="text-link" href="https://docs.inner-core.org">Inner Core Mods API documentation</a>.
+      <IntlFormatted :message-id="messages.description">
+        <template #doc-link="{ children }">
+          <a class="text-link" href="https://docs.inner-core.org">
+            <component :is="() => children" />
+          </a>
+        </template>
+      </IntlFormatted>
     </p>
     <div v-for="app in usersApps" :key="app.id" class="universal-card recessed token mt-4">
       <div class="token-info">
@@ -158,24 +170,31 @@
           <Avatar size="sm" :src="app.icon_url" />
           <div>
             <h2 class="token-title">{{ app.name }}</h2>
-            <div>Created on {{ new Date(app.created).toLocaleDateString() }}</div>
+            <div>
+              {{
+                formatMessage(cardMessages.createdOn, {
+                  date: new Date(app.created).toLocaleDateString(),
+                })
+              }}
+            </div>
           </div>
         </div>
         <div>
           <label for="token-information">
-            <span class="label__title">About</span>
+            <span class="label__title">{{ formatMessage(cardMessages.about) }}</span>
           </label>
           <div class="token-content">
             <div>
-              Client ID
+              {{ formatMessage(cardMessages.clientId) }}
               <CopyCode :text="app.id" />
             </div>
             <div v-if="!!clientCreatedInState(app.id)">
               <div>
-                Client Secret <CopyCode :text="clientCreatedInState(app.id)?.client_secret" />
+                {{ formatMessage(cardMessages.clientSecret) }}
+                <CopyCode :text="clientCreatedInState(app.id)?.client_secret" />
               </div>
               <div class="secret_disclaimer">
-                <i> Save your secret now, it will be hidden after you leave this page! </i>
+                <i> {{ formatMessage(cardMessages.secretDisclaimer) }} </i>
               </div>
             </div>
           </div>
@@ -195,7 +214,7 @@
           "
         >
           <EditIcon />
-          Edit
+          {{ formatMessage(commonMessages.editButton) }}
         </Button>
         <Button
           color="danger"
@@ -208,7 +227,7 @@
           "
         >
           <TrashIcon />
-          Delete
+          {{ formatMessage(commonMessages.deleteLabel) }}
         </Button>
       </div>
     </div>
@@ -223,6 +242,7 @@ import {
   Checkbox,
   Avatar,
   FileInput,
+  commonMessages,
   commonSettingsMessages,
 } from "@icmods/ui";
 import Modal from "~/components/ui/Modal.vue";
@@ -237,12 +257,125 @@ import {
 
 const { formatMessage } = useVIntl();
 
+const messages = defineMessages({
+  pageTitle: {
+    id: "settings.applications.page-title",
+    defaultMessage: "Applications",
+  },
+  newApp: {
+    id: "settings.applications.action.new",
+    defaultMessage: "New Application",
+  },
+  description: {
+    id: "settings.applications.description",
+    defaultMessage:
+      "Applications can be used to authenticate Inner Core users with your products. For more information, see <doc-link>Inner Core Mods API documentation</doc-link>.",
+  },
+});
+
+const deleteModalMessages = defineMessages({
+  title: {
+    id: "settings.applications.modal.delete.title",
+    defaultMessage: "Are you sure you want to delete this application?",
+  },
+  description: {
+    id: "settings.applications.modal.delete.description",
+    defaultMessage:
+      "This will permanently delete this application and revoke all access tokens. (forever!)",
+  },
+  action: {
+    id: "settings.applications.modal.delete.action",
+    defaultMessage: "Delete this application",
+  },
+});
+
+const appModalMessages = defineMessages({
+  title: {
+    id: "settings.applications.modal.info.title",
+    defaultMessage: "Application information",
+  },
+  nameLabel: {
+    id: "settings.applications.modal.info.name.label",
+    defaultMessage: "Name",
+  },
+  namePlaceholder: {
+    id: "settings.applications.modal.info.name.placeholder",
+    defaultMessage: "Enter the application's name...",
+  },
+  iconLabel: {
+    id: "settings.applications.modal.info.icon.label",
+    defaultMessage: "Icon",
+  },
+  uploadIcon: {
+    id: "settings.applications.modal.info.icon.upload",
+    defaultMessage: "Upload icon",
+  },
+  urlLabel: {
+    id: "settings.applications.modal.info.url.label",
+    defaultMessage: "URL",
+  },
+  descriptionPlaceholder: {
+    id: "settings.applications.modal.info.description.placeholder",
+    defaultMessage: "Enter the application's description...",
+  },
+  redirectUrisLabel: {
+    id: "settings.applications.modal.info.redirect-uris.label",
+    defaultMessage: "Redirect uris",
+  },
+  addMoreUris: {
+    id: "settings.applications.modal.info.redirect-uris.add-more",
+    defaultMessage: "Add more",
+  },
+  addRedirectUri: {
+    id: "settings.applications.modal.info.redirect-uris.add",
+    defaultMessage: "Add a redirect uri",
+  },
+  createApp: {
+    id: "settings.applications.modal.info.action.create",
+    defaultMessage: "Create App",
+  },
+});
+
+const cardMessages = defineMessages({
+  createdOn: {
+    id: "settings.applications.card.created-on",
+    defaultMessage: "Created on {date}",
+  },
+  about: {
+    id: "settings.applications.card.about",
+    defaultMessage: "About",
+  },
+  clientId: {
+    id: "settings.applications.card.client-id",
+    defaultMessage: "Client ID",
+  },
+  clientSecret: {
+    id: "settings.applications.card.client-secret",
+    defaultMessage: "Client Secret",
+  },
+  secretDisclaimer: {
+    id: "settings.applications.card.secret-disclaimer",
+    defaultMessage: "Save your secret now, it will be hidden after you leave this page!",
+  },
+});
+
+const iconUpdatedMessages = defineMessages({
+  title: {
+    id: "settings.applications.notification.icon-updated.title",
+    defaultMessage: "Icon updated",
+  },
+  text: {
+    id: "settings.applications.notification.icon-updated.text",
+    defaultMessage: "Your application icon has been updated.",
+  },
+});
+
 definePageMeta({
   middleware: "auth",
 });
 
 useHead({
-  title: "Applications — Inner Core Mods",
+  title: () => `${formatMessage(messages.pageTitle)} — Inner Core Mods`,
 });
 
 const data = useNuxtApp();
@@ -345,8 +478,8 @@ async function onImageSelection(files) {
 
     data.$notify({
       group: "main",
-      title: "Icon updated",
-      text: "Your application icon has been updated.",
+      title: formatMessage(iconUpdatedMessages.title),
+      text: formatMessage(iconUpdatedMessages.text),
       type: "success",
     });
   }
@@ -376,7 +509,7 @@ async function createApp() {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(commonMessages.errorNotificationTitle),
       text: err.data ? err.data.description : err,
       type: "error",
     });
@@ -445,7 +578,7 @@ async function editApp() {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(commonMessages.errorNotificationTitle),
       text: err.data ? err.data.description : err,
       type: "error",
     });
@@ -469,7 +602,7 @@ async function removeApp() {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(commonMessages.errorNotificationTitle),
       text: err.data ? err.data.description : err,
       type: "error",
     });

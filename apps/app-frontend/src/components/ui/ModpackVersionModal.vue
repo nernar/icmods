@@ -7,6 +7,32 @@ import { releaseColor } from '@/helpers/utils'
 import { SwapIcon } from '@/assets/icons/index.js'
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
 import { handleError, useNotifications } from '@/store/notifications.js'
+import { useVIntl, defineMessages } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  header: {
+    id: 'modal.modpack-version.header',
+    defaultMessage: 'Change modpack version',
+  },
+  columnName: {
+    id: 'modal.modpack-version.column.name',
+    defaultMessage: 'Name',
+  },
+  columnSupports: {
+    id: 'modal.modpack-version.column.supports',
+    defaultMessage: 'Supports',
+  },
+  updatedTitle: {
+    id: 'modal.modpack-version.updated.title',
+    defaultMessage: 'Modpack updated',
+  },
+  updatedText: {
+    id: 'modal.modpack-version.updated.text',
+    defaultMessage: '{name} version has been updated.',
+  },
+})
 
 const props = defineProps({
   versions: {
@@ -42,8 +68,8 @@ const switchVersion = async (versionId) => {
   try {
     await update_managed_modrinth_version(props.instance.path, versionId)
     useNotifications().addNotification({
-      title: 'Modpack updated',
-      text: `${props.instance.name} version has been updated.`,
+      title: formatMessage(messages.updatedTitle),
+      text: formatMessage(messages.updatedText, { name: props.instance.name }),
       type: 'success',
     })
   } catch (err) {
@@ -65,7 +91,7 @@ const onHide = () => {
   <ModalWrapper
     ref="modpackVersionModal"
     class="modpack-version-modal"
-    header="Change modpack version"
+    :header="formatMessage(messages.header)"
     :on-hide="onHide"
   >
     <div class="modal-body">
@@ -73,8 +99,10 @@ const onHide = () => {
         <div class="table">
           <div class="table-row with-columns table-head">
             <div class="table-cell table-text download-cell" />
-            <div class="name-cell table-cell table-text">Name</div>
-            <div class="table-cell table-text">Supports</div>
+            <div class="name-cell table-cell table-text">
+              {{ formatMessage(messages.columnName) }}
+            </div>
+            <div class="table-cell table-text">{{ formatMessage(messages.columnSupports) }}</div>
           </div>
           <div class="scrollable">
             <div

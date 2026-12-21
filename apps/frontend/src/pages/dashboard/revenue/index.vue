@@ -1,21 +1,30 @@
 <template>
   <div>
     <section class="universal-card">
-      <h2 class="text-2xl">Revenue</h2>
+      <h2 class="text-2xl">{{ formatMessage(messages.title) }}</h2>
       <div v-if="userBalance.available >= minWithdraw">
         <p>
-          You have
+          {{ formatMessage(messages.availableBalancePrefix) }}
           <strong>{{ $formatMoney(userBalance.available) }}</strong>
-          available to withdraw. <strong>{{ $formatMoney(userBalance.pending) }}</strong> of your
-          balance is <nuxt-link class="text-link" to="/legal/cmp-info#pending">pending</nuxt-link>.
+          {{ formatMessage(messages.availableBalanceMiddle) }}
+          <strong>{{ $formatMoney(userBalance.pending) }}</strong>
+          {{ formatMessage(messages.balancePendingMiddle) }}
+          <nuxt-link class="text-link" to="/legal/cmp-info#pending">{{
+            formatMessage(messages.pendingLink)
+          }}</nuxt-link
+          >.
         </p>
       </div>
       <p v-else>
-        You have made
+        {{ formatMessage(messages.belowMinBalancePrefix) }}
         <strong>{{ $formatMoney(userBalance.available) }}</strong
-        >, which is under the minimum of ${{ minWithdraw }} to withdraw.
-        <strong>{{ $formatMoney(userBalance.pending) }}</strong> of your balance is
-        <nuxt-link class="text-link" to="/legal/cmp-info#pending">pending</nuxt-link>.
+        >{{ formatMessage(messages.belowMinBalanceMiddle, { min: minWithdraw }) }}
+        <strong>{{ $formatMoney(userBalance.pending) }}</strong>
+        {{ formatMessage(messages.balancePendingMiddle) }}
+        <nuxt-link class="text-link" to="/legal/cmp-info#pending">{{
+          formatMessage(messages.pendingLink)
+        }}</nuxt-link
+        >.
       </p>
       <div class="input-group mt-4">
         <nuxt-link
@@ -23,49 +32,58 @@
           class="iconified-button brand-button"
           to="/dashboard/revenue/withdraw"
         >
-          <TransferIcon /> Withdraw
+          <TransferIcon /> {{ formatMessage(messages.withdrawButton) }}
         </nuxt-link>
         <NuxtLink class="iconified-button" to="/dashboard/revenue/transfers">
-          <HistoryIcon /> View transfer history
+          <HistoryIcon /> {{ formatMessage(messages.viewTransferHistory) }}
         </NuxtLink>
       </div>
       <p>
-        By uploading projects to Inner Core Mods and withdrawing money from your account, you agree
-        to the
-        <nuxt-link to="/legal/cmp" class="text-link">Rewards Program Terms</nuxt-link>. For more
-        information on how the rewards system works, see our information page
-        <nuxt-link to="/legal/cmp-info" class="text-link">here</nuxt-link>.
+        {{ formatMessage(messages.termsPrefix) }}
+        <nuxt-link to="/legal/cmp" class="text-link">{{
+          formatMessage(messages.rewardsProgramTerms)
+        }}</nuxt-link
+        >. {{ formatMessage(messages.moreInfoPrefix) }}
+        <nuxt-link to="/legal/cmp-info" class="text-link">{{
+          formatMessage(messages.hereLink)
+        }}</nuxt-link
+        >.
       </p>
     </section>
     <section class="universal-card">
-      <h2 class="text-2xl">Payout methods</h2>
+      <h2 class="text-2xl">{{ formatMessage(messages.payoutMethodsTitle) }}</h2>
       <h3>PayPal</h3>
       <template v-if="auth.user.auth_providers.includes('paypal')">
         <p>
-          Your PayPal {{ auth.user.payout_data.paypal_country }} account is currently connected with
-          email
-          {{ auth.user.payout_data.paypal_address }}
+          {{
+            formatMessage(messages.paypalConnected, {
+              country: auth.user.payout_data.paypal_country,
+              email: auth.user.payout_data.paypal_address,
+            })
+          }}
         </p>
         <button class="btn mt-4" @click="removeAuthProvider('paypal')">
-          <XIcon /> Disconnect account
+          <XIcon /> {{ formatMessage(messages.disconnectAccount) }}
         </button>
       </template>
       <template v-else>
-        <p>Connect your PayPal account to enable withdrawing to your PayPal balance.</p>
+        <p>{{ formatMessage(messages.paypalConnectDescription) }}</p>
         <a class="btn mt-4" :href="`${getAuthUrl('paypal')}&token=${auth.token}`">
           <PayPalIcon />
-          Sign in with PayPal
+          {{ formatMessage(messages.signInWithPaypal) }}
         </a>
       </template>
       <h3>Tremendous</h3>
       <p>
-        Tremendous payments are sent to your Inner Core email. To change/set your Inner Core email,
-        visit
-        <nuxt-link to="/settings/account" class="text-link">here</nuxt-link>.
+        {{ formatMessage(messages.tremendousDescription) }}
+        <nuxt-link to="/settings/account" class="text-link">{{
+          formatMessage(messages.hereLink)
+        }}</nuxt-link
+        >.
       </p>
       <h3>Venmo</h3>
-      <p>Enter your Venmo username below to enable withdrawing to your Venmo balance.</p>
-      <label class="hidden" for="venmo">Venmo address</label>
+      <p>{{ formatMessage(messages.venmoDescription) }}</p>
+      <label class="hidden" for="venmo">{{ formatMessage(messages.venmoLabel) }}</label>
       <input
         id="venmo"
         v-model="auth.user.payout_data.venmo_handle"
@@ -75,12 +93,114 @@
         placeholder="@example"
         autocomplete="off"
       />
-      <button class="btn btn-secondary" @click="updateVenmo"><SaveIcon /> Save information</button>
+      <button class="btn btn-secondary" @click="updateVenmo">
+        <SaveIcon /> {{ formatMessage(messages.saveInformation) }}
+      </button>
     </section>
   </div>
 </template>
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { TransferIcon, HistoryIcon, PayPalIcon, SaveIcon, XIcon } from "@icmods/assets";
+
+const { formatMessage } = useVIntl();
+
+const messages = defineMessages({
+  title: {
+    id: "dashboard.revenue.title",
+    defaultMessage: "Revenue",
+  },
+  availableBalancePrefix: {
+    id: "dashboard.revenue.balance.available-prefix",
+    defaultMessage: "You have",
+  },
+  availableBalanceMiddle: {
+    id: "dashboard.revenue.balance.available-middle",
+    defaultMessage: "available to withdraw.",
+  },
+  belowMinBalancePrefix: {
+    id: "dashboard.revenue.balance.below-min-prefix",
+    defaultMessage: "You have made",
+  },
+  belowMinBalanceMiddle: {
+    id: "dashboard.revenue.balance.below-min-middle",
+    defaultMessage: ", which is under the minimum of ${min} to withdraw.",
+  },
+  balancePendingMiddle: {
+    id: "dashboard.revenue.balance.pending-middle",
+    defaultMessage: "of your balance is",
+  },
+  pendingLink: {
+    id: "dashboard.revenue.balance.pending-link",
+    defaultMessage: "pending",
+  },
+  withdrawButton: {
+    id: "dashboard.revenue.button.withdraw",
+    defaultMessage: "Withdraw",
+  },
+  viewTransferHistory: {
+    id: "dashboard.revenue.button.transfer-history",
+    defaultMessage: "View transfer history",
+  },
+  termsPrefix: {
+    id: "dashboard.revenue.terms.prefix",
+    defaultMessage:
+      "By uploading projects to Inner Core Mods and withdrawing money from your account, you agree to the",
+  },
+  rewardsProgramTerms: {
+    id: "dashboard.revenue.terms.rewards-program",
+    defaultMessage: "Rewards Program Terms",
+  },
+  moreInfoPrefix: {
+    id: "dashboard.revenue.terms.more-info",
+    defaultMessage: "For more information on how the rewards system works, see our information page",
+  },
+  hereLink: {
+    id: "dashboard.revenue.link.here",
+    defaultMessage: "here",
+  },
+  payoutMethodsTitle: {
+    id: "dashboard.revenue.payout-methods.title",
+    defaultMessage: "Payout methods",
+  },
+  paypalConnected: {
+    id: "dashboard.revenue.paypal.connected",
+    defaultMessage: "Your PayPal {country} account is currently connected with email {email}",
+  },
+  disconnectAccount: {
+    id: "dashboard.revenue.paypal.disconnect",
+    defaultMessage: "Disconnect account",
+  },
+  paypalConnectDescription: {
+    id: "dashboard.revenue.paypal.connect-description",
+    defaultMessage: "Connect your PayPal account to enable withdrawing to your PayPal balance.",
+  },
+  signInWithPaypal: {
+    id: "dashboard.revenue.paypal.sign-in",
+    defaultMessage: "Sign in with PayPal",
+  },
+  tremendousDescription: {
+    id: "dashboard.revenue.tremendous.description",
+    defaultMessage:
+      "Tremendous payments are sent to your Inner Core email. To change/set your Inner Core email, visit",
+  },
+  venmoDescription: {
+    id: "dashboard.revenue.venmo.description",
+    defaultMessage: "Enter your Venmo username below to enable withdrawing to your Venmo balance.",
+  },
+  venmoLabel: {
+    id: "dashboard.revenue.venmo.label",
+    defaultMessage: "Venmo address",
+  },
+  saveInformation: {
+    id: "dashboard.revenue.button.save-information",
+    defaultMessage: "Save information",
+  },
+  errorTitle: {
+    id: "dashboard.revenue.error.title",
+    defaultMessage: "An error occurred",
+  },
+});
 
 const auth = await useAuth();
 const minWithdraw = ref(0.01);
@@ -106,7 +226,7 @@ async function updateVenmo() {
     const data = useNuxtApp();
     data.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(messages.errorTitle),
       text: err.data.description,
       type: "error",
     });

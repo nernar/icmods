@@ -185,6 +185,60 @@
   "auth.welcome.title": {
     "message": "Welcome"
   },
+  "badge.role.admin": {
+    "message": "Horizon Team"
+  },
+  "badge.role.creator": {
+    "message": "Creator"
+  },
+  "badge.role.moderator": {
+    "message": "Moderator"
+  },
+  "badge.role.plus": {
+    "message": "Inner Core Plus"
+  },
+  "badge.status.accepted": {
+    "message": "Accepted"
+  },
+  "badge.status.approved": {
+    "message": "Approved"
+  },
+  "badge.status.archived": {
+    "message": "Archived"
+  },
+  "badge.status.closed": {
+    "message": "Closed"
+  },
+  "badge.status.draft": {
+    "message": "Draft"
+  },
+  "badge.status.low-quality": {
+    "message": "Low quality"
+  },
+  "badge.status.pending": {
+    "message": "Pending"
+  },
+  "badge.status.private": {
+    "message": "Private"
+  },
+  "badge.status.public": {
+    "message": "Public"
+  },
+  "badge.status.rejected": {
+    "message": "Rejected"
+  },
+  "badge.status.scheduled": {
+    "message": "Scheduled"
+  },
+  "badge.status.success": {
+    "message": "Success"
+  },
+  "badge.status.under-review": {
+    "message": "Under review"
+  },
+  "badge.status.unlisted": {
+    "message": "Unlisted"
+  },
   "collection.button.delete-icon": {
     "message": "Delete icon"
   },
@@ -242,8 +296,14 @@
   "collection.title": {
     "message": "{name} - Collection"
   },
+  "dashboard.analytics.title": {
+    "message": "Analytics — Inner Core Mods"
+  },
   "dashboard.collections.button.create-new": {
     "message": "Create new"
+  },
+  "dashboard.collections.label.clear-search": {
+    "message": "Clear search"
   },
   "dashboard.collections.label.projects-count": {
     "message": "{count, plural, one {{count} project} other {{count} projects}}"
@@ -253,6 +313,477 @@
   },
   "dashboard.collections.long-title": {
     "message": "Your collections"
+  },
+  "dashboard.index.analytics.from-projects": {
+    "message": "from {count, plural, one {# project} other {# projects}}"
+  },
+  "dashboard.index.analytics.title": {
+    "message": "Analytics"
+  },
+  "dashboard.index.analytics.total-downloads": {
+    "message": "Total downloads"
+  },
+  "dashboard.index.analytics.total-followers": {
+    "message": "Total followers"
+  },
+  "dashboard.index.notifications.empty": {
+    "message": "You have no unread notifications."
+  },
+  "dashboard.index.notifications.see-all": {
+    "message": "See all"
+  },
+  "dashboard.index.notifications.title": {
+    "message": "Notifications"
+  },
+  "dashboard.index.notifications.view-history": {
+    "message": "View notification history"
+  },
+  "dashboard.index.notifications.view-more": {
+    "message": "View {count, plural, one {# more notification} other {# more notifications}}"
+  },
+  "dashboard.index.title": {
+    "message": "Dashboard — Inner Core Mods"
+  },
+  "dashboard.index.visit-profile": {
+    "message": "Visit your profile"
+  },
+  "dashboard.notifications.breadcrumb.history": {
+    "message": "History"
+  },
+  "dashboard.notifications.button.mark-all-read": {
+    "message": "Mark all as read"
+  },
+  "dashboard.notifications.button.view-history": {
+    "message": "View history"
+  },
+  "dashboard.notifications.empty": {
+    "message": "You don't have any unread notifications."
+  },
+  "dashboard.notifications.error.loading": {
+    "message": "Error loading notifications:"
+  },
+  "dashboard.notifications.filter.all": {
+    "message": "All"
+  },
+  "dashboard.notifications.history.title": {
+    "message": "Notification history"
+  },
+  "dashboard.notifications.loading": {
+    "message": "Loading notifications..."
+  },
+  "dashboard.notifications.page-title": {
+    "message": "Notifications — Inner Core Mods"
+  },
+  "dashboard.notifications.title": {
+    "message": "Notifications"
+  },
+  "dashboard.organizations.button.create": {
+    "message": "Create organization"
+  },
+  "dashboard.organizations.empty": {
+    "message": "Make an organization!"
+  },
+  "dashboard.organizations.error.fetch": {
+    "message": "Failed to fetch organizations"
+  },
+  "dashboard.organizations.label.members-count": {
+    "message": "{count, plural, one {# member} other {# members}}"
+  },
+  "dashboard.organizations.title": {
+    "message": "Organizations"
+  },
+  "dashboard.projects.bulk-edit-hint": {
+    "message": "You can edit multiple projects at once by selecting them below."
+  },
+  "dashboard.projects.button.cancel": {
+    "message": "Cancel"
+  },
+  "dashboard.projects.button.save-changes": {
+    "message": "Save changes"
+  },
+  "dashboard.projects.edit-links": {
+    "message": "Edit links"
+  },
+  "dashboard.projects.edit-links.description": {
+    "message": "Any links you specify below will be overwritten on each of the selected projects. Any you leave blank will be ignored. You can clear a link from all selected projects using the trash can button."
+  },
+  "dashboard.projects.empty": {
+    "message": "You don't have any projects yet. Click the green button above to begin."
+  },
+  "dashboard.projects.links.and-more": {
+    "message": "and {count} more..."
+  },
+  "dashboard.projects.links.applied-to": {
+    "message": "Changes will be applied to {count, plural, one {# project} other {# projects}}."
+  },
+  "dashboard.projects.links.clear-link": {
+    "message": "Clear link"
+  },
+  "dashboard.projects.links.discord-invite": {
+    "message": "Discord invite"
+  },
+  "dashboard.projects.links.discord-invite-title": {
+    "message": "An invitation link to your Discord server."
+  },
+  "dashboard.projects.links.issue-tracker": {
+    "message": "Issue tracker"
+  },
+  "dashboard.projects.links.issue-tracker-title": {
+    "message": "A place for users to report bugs, issues, and concerns about your project."
+  },
+  "dashboard.projects.links.less": {
+    "message": "Less"
+  },
+  "dashboard.projects.links.more": {
+    "message": "More"
+  },
+  "dashboard.projects.links.placeholder-clear": {
+    "message": "Existing link will be cleared"
+  },
+  "dashboard.projects.links.placeholder-discord": {
+    "message": "Enter a valid Discord invite URL"
+  },
+  "dashboard.projects.links.placeholder-url": {
+    "message": "Enter a valid URL"
+  },
+  "dashboard.projects.links.show-all": {
+    "message": "Show all loaders"
+  },
+  "dashboard.projects.links.source-code": {
+    "message": "Source code"
+  },
+  "dashboard.projects.links.source-code-title": {
+    "message": "A page/repository containing the source code for your project"
+  },
+  "dashboard.projects.links.wiki-page": {
+    "message": "Wiki page"
+  },
+  "dashboard.projects.links.wiki-page-title": {
+    "message": "A page containing information, documentation, and help for the project."
+  },
+  "dashboard.projects.notify.bulk-edit-success": {
+    "message": "Bulk edited selected project's links."
+  },
+  "dashboard.projects.notify.error-title": {
+    "message": "An error occurred"
+  },
+  "dashboard.projects.notify.success-title": {
+    "message": "Success"
+  },
+  "dashboard.projects.page-title": {
+    "message": "Projects — Inner Core Mods"
+  },
+  "dashboard.projects.sort.ascending": {
+    "message": "Ascending"
+  },
+  "dashboard.projects.sort.descending": {
+    "message": "Descending"
+  },
+  "dashboard.projects.sort.label": {
+    "message": "Sort by"
+  },
+  "dashboard.projects.sort.name": {
+    "message": "Name"
+  },
+  "dashboard.projects.sort.status": {
+    "message": "Status"
+  },
+  "dashboard.projects.sort.type": {
+    "message": "Type"
+  },
+  "dashboard.projects.table.icon": {
+    "message": "Icon"
+  },
+  "dashboard.projects.table.icon-alt": {
+    "message": "Icon for {title}"
+  },
+  "dashboard.projects.table.id": {
+    "message": "ID"
+  },
+  "dashboard.projects.table.moderator-message": {
+    "message": "Project has a message from the moderators. View the project to see more."
+  },
+  "dashboard.projects.table.name": {
+    "message": "Name"
+  },
+  "dashboard.projects.table.status": {
+    "message": "Status"
+  },
+  "dashboard.projects.table.type": {
+    "message": "Type"
+  },
+  "dashboard.projects.title": {
+    "message": "Projects"
+  },
+  "dashboard.report.breadcrumb.active-reports": {
+    "message": "Active reports"
+  },
+  "dashboard.report.page-title": {
+    "message": "Report {id} — Inner Core Mods"
+  },
+  "dashboard.reports.page-title": {
+    "message": "Active reports — Inner Core Mods"
+  },
+  "dashboard.reports.title": {
+    "message": "Reports"
+  },
+  "dashboard.revenue.balance.available-middle": {
+    "message": "available to withdraw."
+  },
+  "dashboard.revenue.balance.available-prefix": {
+    "message": "You have"
+  },
+  "dashboard.revenue.balance.below-min-middle": {
+    "message": ", which is under the minimum of ${min} to withdraw."
+  },
+  "dashboard.revenue.balance.below-min-prefix": {
+    "message": "You have made"
+  },
+  "dashboard.revenue.balance.pending-link": {
+    "message": "pending"
+  },
+  "dashboard.revenue.balance.pending-middle": {
+    "message": "of your balance is"
+  },
+  "dashboard.revenue.button.save-information": {
+    "message": "Save information"
+  },
+  "dashboard.revenue.button.transfer-history": {
+    "message": "View transfer history"
+  },
+  "dashboard.revenue.button.withdraw": {
+    "message": "Withdraw"
+  },
+  "dashboard.revenue.error.title": {
+    "message": "An error occurred"
+  },
+  "dashboard.revenue.link.here": {
+    "message": "here"
+  },
+  "dashboard.revenue.payout-methods.title": {
+    "message": "Payout methods"
+  },
+  "dashboard.revenue.paypal.connect-description": {
+    "message": "Connect your PayPal account to enable withdrawing to your PayPal balance."
+  },
+  "dashboard.revenue.paypal.connected": {
+    "message": "Your PayPal {country} account is currently connected with email {email}"
+  },
+  "dashboard.revenue.paypal.disconnect": {
+    "message": "Disconnect account"
+  },
+  "dashboard.revenue.paypal.sign-in": {
+    "message": "Sign in with PayPal"
+  },
+  "dashboard.revenue.terms.more-info": {
+    "message": "For more information on how the rewards system works, see our information page"
+  },
+  "dashboard.revenue.terms.prefix": {
+    "message": "By uploading projects to Inner Core Mods and withdrawing money from your account, you agree to the"
+  },
+  "dashboard.revenue.terms.rewards-program": {
+    "message": "Rewards Program Terms"
+  },
+  "dashboard.revenue.title": {
+    "message": "Revenue"
+  },
+  "dashboard.revenue.tremendous.description": {
+    "message": "Tremendous payments are sent to your Inner Core email. To change/set your Inner Core email, visit"
+  },
+  "dashboard.revenue.venmo.description": {
+    "message": "Enter your Venmo username below to enable withdrawing to your Venmo balance."
+  },
+  "dashboard.revenue.venmo.label": {
+    "message": "Venmo address"
+  },
+  "dashboard.withdraw.amount.description-prefix": {
+    "message": "You are initiating a transfer of your revenue from Inner Core Creator Monetization Program. How much of your"
+  },
+  "dashboard.withdraw.amount.description-suffix": {
+    "message": "balance would you like to transfer to {method}?"
+  },
+  "dashboard.withdraw.amount.entered-prefix": {
+    "message": "You have entered"
+  },
+  "dashboard.withdraw.amount.entered-suffix": {
+    "message": "to transfer."
+  },
+  "dashboard.withdraw.amount.fixed-prefix": {
+    "message": "This method has a fixed transfer amount of"
+  },
+  "dashboard.withdraw.amount.max-middle": {
+    "message": "and a maximum transfer amount of"
+  },
+  "dashboard.withdraw.amount.min-prefix": {
+    "message": "This method has a minimum transfer amount of"
+  },
+  "dashboard.withdraw.amount.placeholder": {
+    "message": "Amount to transfer..."
+  },
+  "dashboard.withdraw.amount.title": {
+    "message": "Amount"
+  },
+  "dashboard.withdraw.breadcrumb.revenue": {
+    "message": "Revenue"
+  },
+  "dashboard.withdraw.button.cancel": {
+    "message": "Cancel"
+  },
+  "dashboard.withdraw.button.withdraw": {
+    "message": "Withdraw"
+  },
+  "dashboard.withdraw.consent.fee.description": {
+    "message": "Consent to fee"
+  },
+  "dashboard.withdraw.consent.fee.text": {
+    "message": "I acknowledge that an estimated {fees} will be deducted from the amount I receive to cover {wallet} processing fees."
+  },
+  "dashboard.withdraw.consent.terms.prefix": {
+    "message": "I agree to the"
+  },
+  "dashboard.withdraw.consent.terms.rewards-program": {
+    "message": "Rewards Program Terms"
+  },
+  "dashboard.withdraw.consent.transfer.description": {
+    "message": "Confirm transfer"
+  },
+  "dashboard.withdraw.consent.transfer.other": {
+    "message": "I confirm that I am initiating a transfer to the following {wallet} account: {account}"
+  },
+  "dashboard.withdraw.consent.transfer.tremendous": {
+    "message": "I confirm that I am initiating a transfer and I will receive further instructions on how to redeem this payment via email to: {account}"
+  },
+  "dashboard.withdraw.error.invalid-amount": {
+    "message": "{amount} is not a valid amount"
+  },
+  "dashboard.withdraw.error.link-paypal": {
+    "message": "Please link your PayPal account in the dashboard to proceed."
+  },
+  "dashboard.withdraw.error.max-amount": {
+    "message": "The amount must be no more than {amount}"
+  },
+  "dashboard.withdraw.error.min-amount": {
+    "message": "The amount must be at least {amount}"
+  },
+  "dashboard.withdraw.error.set-email": {
+    "message": "Please set your email address in your account settings to proceed."
+  },
+  "dashboard.withdraw.error.set-venmo": {
+    "message": "Please set your Venmo handle in the dashboard to proceed."
+  },
+  "dashboard.withdraw.error.title": {
+    "message": "An error occurred"
+  },
+  "dashboard.withdraw.error.verify-email": {
+    "message": "Please verify your email address to proceed."
+  },
+  "dashboard.withdraw.method.title": {
+    "message": "Withdraw method"
+  },
+  "dashboard.withdraw.region.placeholder": {
+    "message": "Select country..."
+  },
+  "dashboard.withdraw.region.title": {
+    "message": "Region"
+  },
+  "dashboard.withdraw.search.label": {
+    "message": "Search"
+  },
+  "dashboard.withdraw.search.placeholder": {
+    "message": "Search options..."
+  },
+  "dashboard.withdraw.success.other": {
+    "message": "Payment has been sent to your {wallet} account!"
+  },
+  "dashboard.withdraw.success.title": {
+    "message": "Withdrawal complete"
+  },
+  "dashboard.withdraw.success.tremendous": {
+    "message": "An email has been sent to your account with further instructions on how to redeem your payout!"
+  },
+  "dashboard.withdraw.title": {
+    "message": "Withdraw"
+  },
+  "landing.hero.category.construction": {
+    "message": "construction tools"
+  },
+  "landing.hero.category.exploration": {
+    "message": "endless exploration"
+  },
+  "landing.hero.category.magic": {
+    "message": "mystical rituals"
+  },
+  "landing.hero.category.mechanics": {
+    "message": "gameplay mechanics"
+  },
+  "landing.hero.category.tech": {
+    "message": "technology modpacks"
+  },
+  "landing.hero.category.worlds": {
+    "message": "breathtaking worlds"
+  },
+  "landing.hero.discover-mods": {
+    "message": "Discover mods"
+  },
+  "landing.hero.go-to-dashboard": {
+    "message": "Go to dashboard"
+  },
+  "landing.hero.sign-up": {
+    "message": "Sign up"
+  },
+  "landing.hero.subtitle": {
+    "message": "Discover, share and just have fun with your favourite modifications and something brand new."
+  },
+  "landing.hero.title-prefix": {
+    "message": "Your pocket launcher with"
+  },
+  "landing.slides.modpacks.description": {
+    "message": "Experience the ultimate freedom in modding. Discover hundreds of community-made modpacks or create your own unique build from scratch."
+  },
+  "landing.slides.modpacks.feature-1": {
+    "message": "One-click installation via Horizon or files"
+  },
+  "landing.slides.modpacks.feature-2": {
+    "message": "Isolated environments for each pack"
+  },
+  "landing.slides.modpacks.feature-3": {
+    "message": "Custom configurations and scripts"
+  },
+  "landing.slides.multiplayer.description": {
+    "message": "Share your modded adventures with friends. Enjoy stable and fully synchronized gameplay on dedicated servers or local networks."
+  },
+  "landing.slides.multiplayer.feature-1": {
+    "message": "High-performance Network API"
+  },
+  "landing.slides.multiplayer.feature-2": {
+    "message": "Local & Dedicated server support"
+  },
+  "landing.slides.multiplayer.feature-3": {
+    "message": "Zero desync for custom machines and UIs"
+  },
+  "landing.slides.support.description": {
+    "message": "Master the Inner Core API with our comprehensive documentation and join a vibrant community of developers and players."
+  },
+  "landing.slides.support.feature-1": {
+    "message": "Extensive API Documentation"
+  },
+  "landing.slides.support.feature-2": {
+    "message": "Active Community Forums"
+  },
+  "landing.slides.support.feature-3": {
+    "message": "Open-source examples & guides"
+  },
+  "landing.timeline.description": {
+    "message": "Our Horizon launcher and Inner Core engine have been evolving for years, providing players and modders with powerful built-in framework functionality."
+  },
+  "landing.timeline.tab.developers": {
+    "message": "For Developers"
+  },
+  "landing.timeline.tab.players": {
+    "message": "For Players"
+  },
+  "landing.timeline.title": {
+    "message": "Evolving through the years"
   },
   "layout.action.change-theme": {
     "message": "Change theme"
@@ -268,6 +799,9 @@
   },
   "layout.banner.add-email.title": {
     "message": "For security purposes, please enter your email on Inner Core Mods."
+  },
+  "layout.banner.close": {
+    "message": "Close banner"
   },
   "layout.banner.staging.description": {
     "message": "The staging environment is completely separate from the production Inner Core Mods database. This is used for testing and debugging purposes, and may be running in-development versions of the Inner Core Mods backend or frontend newer than the production instance."
@@ -287,6 +821,18 @@
   "layout.banner.verify-email.title": {
     "message": "For security purposes, please verify your email address on Inner Core Mods."
   },
+  "layout.dev-mode.activated.text": {
+    "message": "Developer mode has been enabled"
+  },
+  "layout.dev-mode.activated.title": {
+    "message": "Developer mode activated"
+  },
+  "layout.dev-mode.deactivated.text": {
+    "message": "Developer mode has been disabled"
+  },
+  "layout.dev-mode.deactivated.title": {
+    "message": "Developer mode deactivated"
+  },
   "layout.footer.based-on-modrinth": {
     "message": "Based on <github-link>Modrinth</github-link>."
   },
@@ -304,6 +850,9 @@
   },
   "layout.footer.company.title": {
     "message": "Company"
+  },
+  "layout.footer.info.aria": {
+    "message": "Inner Core Mods information"
   },
   "layout.footer.interact.title": {
     "message": "Interact"
@@ -332,6 +881,45 @@
   "layout.menu-toggle.action": {
     "message": "Toggle menu"
   },
+  "layout.menu.analytics": {
+    "message": "Analytics"
+  },
+  "layout.menu.close.aria": {
+    "message": "Close menu"
+  },
+  "layout.menu.create-new.aria": {
+    "message": "Create new..."
+  },
+  "layout.menu.feature-flags": {
+    "message": "Feature flags"
+  },
+  "layout.menu.new-collection": {
+    "message": "New collection"
+  },
+  "layout.menu.new-organization": {
+    "message": "New organization"
+  },
+  "layout.menu.new-project": {
+    "message": "New project"
+  },
+  "layout.menu.open.aria": {
+    "message": "Open menu"
+  },
+  "layout.menu.organizations": {
+    "message": "Organizations"
+  },
+  "layout.menu.profile": {
+    "message": "Profile"
+  },
+  "layout.menu.projects": {
+    "message": "Projects"
+  },
+  "layout.menu.revenue": {
+    "message": "Revenue"
+  },
+  "layout.menu.saved-projects": {
+    "message": "Saved projects"
+  },
   "layout.meta.description": {
     "message": "Download Inner Core mods and modpacks on Inner Core Mods. Discover and publish projects on Inner Core Mods with a modern, easy to use interface and API."
   },
@@ -341,8 +929,545 @@
   "layout.nav.home": {
     "message": "Home"
   },
+  "layout.nav.home-page.aria": {
+    "message": "Inner Core Mods home page"
+  },
+  "layout.nav.modpacks": {
+    "message": "Modpacks"
+  },
+  "layout.nav.mods": {
+    "message": "Mods"
+  },
   "layout.nav.search": {
     "message": "Search"
+  },
+  "moderation.checklist.all-permission-checks-complete": {
+    "message": "All permission checks complete!"
+  },
+  "moderation.checklist.all-permissions-obtained": {
+    "message": "All permissions obtained. You may skip this step!"
+  },
+  "moderation.checklist.approval-type-flame-prefix": {
+    "message": "What is the approval type of {title}"
+  },
+  "moderation.checklist.approval-type-question": {
+    "message": "What is the approval type of {name}?"
+  },
+  "moderation.checklist.approval.no": {
+    "message": "No"
+  },
+  "moderation.checklist.approval.permanent-no": {
+    "message": "Permanent no"
+  },
+  "moderation.checklist.approval.unidentified": {
+    "message": "Unidentified"
+  },
+  "moderation.checklist.approval.with-attribution": {
+    "message": "With attribution"
+  },
+  "moderation.checklist.approval.with-attribution-and-source": {
+    "message": "With attribution and source"
+  },
+  "moderation.checklist.approval.yes": {
+    "message": "Yes"
+  },
+  "moderation.checklist.approve": {
+    "message": "Approve"
+  },
+  "moderation.checklist.done-text": {
+    "message": "You are done moderating this project! There are {count} left."
+  },
+  "moderation.checklist.error-title": {
+    "message": "An error occurred"
+  },
+  "moderation.checklist.examples-to-reject": {
+    "message": "Examples of what to reject:"
+  },
+  "moderation.checklist.exceptions": {
+    "message": "Exceptions:"
+  },
+  "moderation.checklist.exit": {
+    "message": "Exit"
+  },
+  "moderation.checklist.generate-message": {
+    "message": "Generate message"
+  },
+  "moderation.checklist.generated-message-intro": {
+    "message": "Enter your moderation message here. Remember to check the Moderation tab to answer any questions an author might have!"
+  },
+  "moderation.checklist.link-label": {
+    "message": "Link"
+  },
+  "moderation.checklist.link-placeholder": {
+    "message": "Enter link of project..."
+  },
+  "moderation.checklist.loading-data": {
+    "message": "Loading data..."
+  },
+  "moderation.checklist.message-placeholder": {
+    "message": "Enter moderation message"
+  },
+  "moderation.checklist.modpack-permissions": {
+    "message": "Modpack permissions"
+  },
+  "moderation.checklist.next": {
+    "message": "Next"
+  },
+  "moderation.checklist.next-project": {
+    "message": "Next project"
+  },
+  "moderation.checklist.previous": {
+    "message": "Previous"
+  },
+  "moderation.checklist.proof-label": {
+    "message": "Proof"
+  },
+  "moderation.checklist.proof-placeholder": {
+    "message": "Enter proof of status..."
+  },
+  "moderation.checklist.provide-attribution": {
+    "message": "Does this project provide attribution for {name}?"
+  },
+  "moderation.checklist.provide-id-and-permission": {
+    "message": "Does this project provide identification and permission for {name}?"
+  },
+  "moderation.checklist.provide-proof-permission": {
+    "message": "Does this project provide proof of permission for {name}?"
+  },
+  "moderation.checklist.reject": {
+    "message": "Reject"
+  },
+  "moderation.checklist.rules-guidance": {
+    "message": "Rules guidance:"
+  },
+  "moderation.checklist.skip": {
+    "message": "Skip"
+  },
+  "moderation.checklist.step-categories-label": {
+    "message": "Categories:"
+  },
+  "moderation.checklist.step-client-side-label": {
+    "message": "Client side:"
+  },
+  "moderation.checklist.step-discord-label": {
+    "message": "Discord:"
+  },
+  "moderation.checklist.step-issues-label": {
+    "message": "Issues:"
+  },
+  "moderation.checklist.step-server-side-label": {
+    "message": "Server side:"
+  },
+  "moderation.checklist.step-slug-label": {
+    "message": "Slug:"
+  },
+  "moderation.checklist.step-source-label": {
+    "message": "Source:"
+  },
+  "moderation.checklist.step-summary-label": {
+    "message": "Summary:"
+  },
+  "moderation.checklist.step-title-label": {
+    "message": "Title:"
+  },
+  "moderation.checklist.step-wiki-label": {
+    "message": "Wiki:"
+  },
+  "moderation.checklist.title": {
+    "message": "Moderation checklist"
+  },
+  "moderation.checklist.title-label": {
+    "message": "Title"
+  },
+  "moderation.checklist.title-placeholder": {
+    "message": "Enter title of project..."
+  },
+  "moderation.checklist.withhold": {
+    "message": "Withhold"
+  },
+  "moderation.flags.ai-driven": {
+    "message": "AI-Driven"
+  },
+  "moderation.flags.ai-dumpcode": {
+    "message": "Dumpcode"
+  },
+  "moderation.flags.ai-none": {
+    "message": "None"
+  },
+  "moderation.flags.ai-usage-label": {
+    "message": "AI usage"
+  },
+  "moderation.flags.ai-vibecode": {
+    "message": "Vibecode"
+  },
+  "moderation.flags.dumpcode-hint": {
+    "message": "Dumpcode sets project status to low quality (direct link only, hidden from search & carousel)."
+  },
+  "moderation.flags.error-title": {
+    "message": "An error occurred"
+  },
+  "moderation.flags.mark-exclusive": {
+    "message": "Mark exclusive"
+  },
+  "moderation.flags.mark-native-libs": {
+    "message": "Mark native libs"
+  },
+  "moderation.flags.remove-exclusive": {
+    "message": "Remove exclusive"
+  },
+  "moderation.flags.remove-native-libs": {
+    "message": "Remove native libs"
+  },
+  "organization.breadcrumb.organizations": {
+    "message": "Organizations"
+  },
+  "organization.button.manage": {
+    "message": "Manage"
+  },
+  "organization.button.manage-projects": {
+    "message": "Manage projects"
+  },
+  "organization.button.more-options": {
+    "message": "More options"
+  },
+  "organization.empty.create-one": {
+    "message": "create one"
+  },
+  "organization.empty.no-projects": {
+    "message": "This organization doesn't have any projects yet."
+  },
+  "organization.empty.would-you-like": {
+    "message": "Would you like to"
+  },
+  "organization.error.not-found": {
+    "message": "Organization not found"
+  },
+  "organization.invite.accept": {
+    "message": "Accept"
+  },
+  "organization.invite.decline": {
+    "message": "Decline"
+  },
+  "organization.invite.description": {
+    "message": "You have been invited to join {name}."
+  },
+  "organization.invite.title": {
+    "message": "Invitation to join {name}"
+  },
+  "organization.label": {
+    "message": "Organization"
+  },
+  "organization.member.default-role": {
+    "message": "Member"
+  },
+  "organization.member.owner-tooltip": {
+    "message": "Organization owner"
+  },
+  "organization.members.count": {
+    "message": "{count, plural, one {{count} member} other {{count} members}}"
+  },
+  "organization.nav.analytics": {
+    "message": "Analytics"
+  },
+  "organization.nav.members": {
+    "message": "Members"
+  },
+  "organization.nav.overview": {
+    "message": "Overview"
+  },
+  "organization.nav.projects": {
+    "message": "Projects"
+  },
+  "organization.seo.description": {
+    "message": "{description} - View the organization {name} on Inner Core Mods"
+  },
+  "organization.seo.title": {
+    "message": "{name} - Organization"
+  },
+  "organization.settings": {
+    "message": "Settings"
+  },
+  "organization.settings.analytics.description": {
+    "message": "This page shows you the analytics for your organization's projects. You can see the number of downloads, page views and revenue earned for all of your projects, as well as the total downloads and page views for each project by country."
+  },
+  "organization.settings.analytics.title": {
+    "message": "Analytics"
+  },
+  "organization.settings.index.delete-description": {
+    "message": "Deleting your organization will transfer all of its projects to the organization owner. This action cannot be undone."
+  },
+  "organization.settings.index.delete-modal.description": {
+    "message": "This will delete this organization forever (like *forever* ever)."
+  },
+  "organization.settings.index.delete-modal.proceed": {
+    "message": "Delete"
+  },
+  "organization.settings.index.delete-modal.title": {
+    "message": "Are you sure you want to delete {name}?"
+  },
+  "organization.settings.index.delete-title": {
+    "message": "Delete organization"
+  },
+  "organization.settings.index.icon": {
+    "message": "Icon"
+  },
+  "organization.settings.index.info-title": {
+    "message": "Organization information"
+  },
+  "organization.settings.index.name": {
+    "message": "Name"
+  },
+  "organization.settings.index.notify.deleted-text": {
+    "message": "Your organization has been deleted."
+  },
+  "organization.settings.index.notify.deleted-title": {
+    "message": "Organization deleted"
+  },
+  "organization.settings.index.notify.updated-text": {
+    "message": "Your organization has been updated."
+  },
+  "organization.settings.index.notify.updated-title": {
+    "message": "Organization updated"
+  },
+  "organization.settings.index.remove-icon": {
+    "message": "Remove icon"
+  },
+  "organization.settings.index.save-changes": {
+    "message": "Save changes"
+  },
+  "organization.settings.index.summary": {
+    "message": "Summary"
+  },
+  "organization.settings.index.upload-icon": {
+    "message": "Upload icon"
+  },
+  "organization.settings.index.url": {
+    "message": "URL"
+  },
+  "organization.settings.members.button.invite": {
+    "message": "Invite"
+  },
+  "organization.settings.members.button.remove": {
+    "message": "Remove member"
+  },
+  "organization.settings.members.button.save-changes": {
+    "message": "Save changes"
+  },
+  "organization.settings.members.button.transfer-ownership": {
+    "message": "Transfer ownership"
+  },
+  "organization.settings.members.invite.description": {
+    "message": "Enter the Inner Core username of the person you'd like to invite to be a member of this organization."
+  },
+  "organization.settings.members.invite.title": {
+    "message": "Invite a member"
+  },
+  "organization.settings.members.leave.button": {
+    "message": "Leave organization"
+  },
+  "organization.settings.members.leave.description": {
+    "message": "Remove yourself as a member of this organization."
+  },
+  "organization.settings.members.leave.title": {
+    "message": "Leave organization"
+  },
+  "organization.settings.members.monetization-weight.description": {
+    "message": "Relative to all other members' monetization weights, this determines what portion of the organization projects' revenue goes to this member."
+  },
+  "organization.settings.members.monetization-weight.label": {
+    "message": "Monetization weight"
+  },
+  "organization.settings.members.notify.invited-text": {
+    "message": "{username} has been invited to the organization."
+  },
+  "organization.settings.members.notify.invited-title": {
+    "message": "Member invited"
+  },
+  "organization.settings.members.notify.removed-text": {
+    "message": "{username} has been removed from the organization."
+  },
+  "organization.settings.members.notify.removed-title": {
+    "message": "Member removed"
+  },
+  "organization.settings.members.notify.transferred-text": {
+    "message": "The ownership of {name} has been successfully transferred."
+  },
+  "organization.settings.members.notify.transferred-title": {
+    "message": "Ownership transferred"
+  },
+  "organization.settings.members.notify.updated-text": {
+    "message": "{username} has been updated."
+  },
+  "organization.settings.members.notify.updated-title": {
+    "message": "Member updated"
+  },
+  "organization.settings.members.organization-permissions": {
+    "message": "Organization permissions"
+  },
+  "organization.settings.members.owner-tooltip": {
+    "message": "Organization owner"
+  },
+  "organization.settings.members.project-permissions": {
+    "message": "Project permissions"
+  },
+  "organization.settings.members.role.description": {
+    "message": "The title of the role that this member plays for this organization."
+  },
+  "organization.settings.members.role.label": {
+    "message": "Role"
+  },
+  "organization.settings.members.title": {
+    "message": "Manage members"
+  },
+  "organization.settings.members.username.label": {
+    "message": "Username"
+  },
+  "organization.settings.members.username.placeholder": {
+    "message": "Username"
+  },
+  "organization.settings.projects.bulk-edit-hint": {
+    "message": "You can edit multiple projects at once by selecting them below."
+  },
+  "organization.settings.projects.button.cancel": {
+    "message": "Cancel"
+  },
+  "organization.settings.projects.button.save-changes": {
+    "message": "Save changes"
+  },
+  "organization.settings.projects.edit-links": {
+    "message": "Edit links"
+  },
+  "organization.settings.projects.edit-links.description": {
+    "message": "Any links you specify below will be overwritten on each of the selected projects. Any you leave blank will be ignored. You can clear a link from all selected projects using the trash can button."
+  },
+  "organization.settings.projects.empty": {
+    "message": "You don't have any projects yet. Click the green button above to begin."
+  },
+  "organization.settings.projects.links.and-more": {
+    "message": "and {count} more..."
+  },
+  "organization.settings.projects.links.applied-to": {
+    "message": "Changes will be applied to {count, plural, one {# project} other {# projects}}."
+  },
+  "organization.settings.projects.links.clear-link": {
+    "message": "Clear link"
+  },
+  "organization.settings.projects.links.discord-invite": {
+    "message": "Discord invite"
+  },
+  "organization.settings.projects.links.discord-invite-title": {
+    "message": "An invitation link to your Discord server."
+  },
+  "organization.settings.projects.links.issue-tracker": {
+    "message": "Issue tracker"
+  },
+  "organization.settings.projects.links.issue-tracker-title": {
+    "message": "A place for users to report bugs, issues, and concerns about your project."
+  },
+  "organization.settings.projects.links.less": {
+    "message": "Less"
+  },
+  "organization.settings.projects.links.more": {
+    "message": "More"
+  },
+  "organization.settings.projects.links.placeholder-clear": {
+    "message": "Existing link will be cleared"
+  },
+  "organization.settings.projects.links.placeholder-discord": {
+    "message": "Enter a valid Discord invite URL"
+  },
+  "organization.settings.projects.links.placeholder-url": {
+    "message": "Enter a valid URL"
+  },
+  "organization.settings.projects.links.show-all": {
+    "message": "Show all loaders"
+  },
+  "organization.settings.projects.links.source-code": {
+    "message": "Source code"
+  },
+  "organization.settings.projects.links.source-code-title": {
+    "message": "A page/repository containing the source code for your project"
+  },
+  "organization.settings.projects.links.wiki-page": {
+    "message": "Wiki page"
+  },
+  "organization.settings.projects.links.wiki-page-title": {
+    "message": "A page containing information, documentation, and help for the project."
+  },
+  "organization.settings.projects.notify.bulk-edit-success": {
+    "message": "Bulk edited selected project's links."
+  },
+  "organization.settings.projects.notify.error-title": {
+    "message": "An error occurred"
+  },
+  "organization.settings.projects.notify.success-title": {
+    "message": "Success"
+  },
+  "organization.settings.projects.notify.transfer-success": {
+    "message": "Transferred selected projects to organization."
+  },
+  "organization.settings.projects.notify.unknown-error": {
+    "message": "Unknown error"
+  },
+  "organization.settings.projects.sort.ascending": {
+    "message": "Ascending"
+  },
+  "organization.settings.projects.sort.descending": {
+    "message": "Descending"
+  },
+  "organization.settings.projects.sort.label": {
+    "message": "Sort by"
+  },
+  "organization.settings.projects.sort.name": {
+    "message": "Name"
+  },
+  "organization.settings.projects.sort.status": {
+    "message": "Status"
+  },
+  "organization.settings.projects.sort.type": {
+    "message": "Type"
+  },
+  "organization.settings.projects.table.icon": {
+    "message": "Icon"
+  },
+  "organization.settings.projects.table.icon-alt": {
+    "message": "Icon for {title}"
+  },
+  "organization.settings.projects.table.id": {
+    "message": "ID"
+  },
+  "organization.settings.projects.table.moderator-message": {
+    "message": "Project has a message from the moderators. View the project to see more."
+  },
+  "organization.settings.projects.table.name": {
+    "message": "Name"
+  },
+  "organization.settings.projects.table.status": {
+    "message": "Status"
+  },
+  "organization.settings.projects.table.type": {
+    "message": "Type"
+  },
+  "organization.settings.projects.title": {
+    "message": "Projects"
+  },
+  "organization.settings.title": {
+    "message": "Organization settings"
+  },
+  "organization.stats.downloads-word": {
+    "message": "downloads"
+  },
+  "organization.stats.members-word": {
+    "message": "members"
+  },
+  "organization.stats.projects-word": {
+    "message": "projects"
+  },
+  "profile.bio.default-creator": {
+    "message": "Creator on Inner Core Mods."
+  },
+  "profile.bio.default-user": {
+    "message": "User on Inner Core Mods."
   },
   "profile.button.billing": {
     "message": "Manage user billing"
@@ -353,6 +1478,39 @@
   "profile.button.manage-projects": {
     "message": "Manage projects"
   },
+  "profile.button.more-options": {
+    "message": "More options"
+  },
+  "profile.common.no": {
+    "message": "No"
+  },
+  "profile.common.yes": {
+    "message": "Yes"
+  },
+  "profile.details-modal.auth-providers": {
+    "message": "Auth providers"
+  },
+  "profile.details-modal.email": {
+    "message": "Email"
+  },
+  "profile.details-modal.email-not-verified": {
+    "message": "Email not verified"
+  },
+  "profile.details-modal.email-verified": {
+    "message": "Email verified"
+  },
+  "profile.details-modal.has-password": {
+    "message": "Has password"
+  },
+  "profile.details-modal.has-totp": {
+    "message": "Has TOTP"
+  },
+  "profile.details-modal.payment-methods": {
+    "message": "Payment methods"
+  },
+  "profile.details-modal.title": {
+    "message": "User details"
+  },
   "profile.error.not-found": {
     "message": "User not found"
   },
@@ -361,6 +1519,9 @@
   },
   "profile.label.badges": {
     "message": "Badges"
+  },
+  "profile.label.collection": {
+    "message": "Collection"
   },
   "profile.label.details": {
     "message": "Details"
@@ -386,14 +1547,26 @@
   "profile.meta.description-with-bio": {
     "message": "{bio} - Download {username}'s projects on Inner Core Mods"
   },
+  "profile.organization.icon-alt": {
+    "message": "Icon for {name}"
+  },
   "profile.stats.downloads": {
     "message": "{count, plural, one {<stat>{count}</stat> project download} other {<stat>{count}</stat> project downloads}}"
+  },
+  "profile.stats.downloads-word": {
+    "message": "downloads"
+  },
+  "profile.stats.joined-word": {
+    "message": "Joined"
   },
   "profile.stats.projects": {
     "message": "{count, plural, one {<stat>{count}</stat> project} other {<stat>{count}</stat> projects}}"
   },
   "profile.stats.projects-followers": {
     "message": "{count, plural, one {<stat>{count}</stat> project follower} other {<stat>{count}</stat> project followers}}"
+  },
+  "profile.stats.projects-word": {
+    "message": "projects"
   },
   "profile.user-id": {
     "message": "User ID: {id}"
@@ -440,6 +1613,9 @@
   "project.about.details.licensed": {
     "message": "Licensed {license}"
   },
+  "project.about.details.licensed-label": {
+    "message": "Licensed"
+  },
   "project.about.details.published": {
     "message": "Published {date}"
   },
@@ -452,14 +1628,671 @@
   "project.about.details.updated": {
     "message": "Updated {date}"
   },
+  "project.action.copy-id": {
+    "message": "Copy ID"
+  },
+  "project.action.download": {
+    "message": "Download"
+  },
+  "project.action.follow": {
+    "message": "Follow"
+  },
+  "project.action.more-options": {
+    "message": "More options"
+  },
+  "project.action.report": {
+    "message": "Report"
+  },
+  "project.action.review": {
+    "message": "Review project"
+  },
+  "project.action.save": {
+    "message": "Save"
+  },
+  "project.action.saved": {
+    "message": "Saved"
+  },
+  "project.action.unfollow": {
+    "message": "Unfollow"
+  },
+  "project.banner.archived": {
+    "message": "{title} has been archived. {title} will not receive any further updates unless the author decides to unarchive the project."
+  },
+  "project.banner.low-quality": {
+    "message": "{title} is marked as low quality and is accessible by direct link only. It is hidden from search results and the homepage carousel."
+  },
+  "project.changelog.title": {
+    "message": "Changelog"
+  },
+  "project.collections.create-new": {
+    "message": "Create new collection"
+  },
+  "project.collections.empty": {
+    "message": "No collections found."
+  },
+  "project.collections.search-placeholder": {
+    "message": "Search collections..."
+  },
+  "project.comments.title": {
+    "message": "Comments"
+  },
   "project.description.title": {
     "message": "Description"
+  },
+  "project.download-modal.install-horizon": {
+    "message": "Install with Horizon"
+  },
+  "project.download-modal.no-horizon": {
+    "message": "Don't have Horizon?"
+  },
+  "project.download-modal.or": {
+    "message": "or"
+  },
+  "project.download-modal.title": {
+    "message": "Download {title}"
+  },
+  "project.gallery.delete-modal.confirm": {
+    "message": "Delete"
+  },
+  "project.gallery.delete-modal.description": {
+    "message": "This will remove this gallery image forever (like really forever)."
+  },
+  "project.gallery.delete-modal.title": {
+    "message": "Are you sure you want to delete this gallery image?"
+  },
+  "project.gallery.item.date-created": {
+    "message": "Date created"
+  },
+  "project.gallery.item.edit": {
+    "message": "Edit"
+  },
+  "project.gallery.item.remove": {
+    "message": "Remove"
+  },
+  "project.gallery.modal.add-button": {
+    "message": "Add gallery image"
+  },
+  "project.gallery.modal.cancel": {
+    "message": "Cancel"
+  },
+  "project.gallery.modal.current-image": {
+    "message": "Current image"
+  },
+  "project.gallery.modal.description.label": {
+    "message": "Description"
+  },
+  "project.gallery.modal.description.placeholder": {
+    "message": "Enter description..."
+  },
+  "project.gallery.modal.edit-title": {
+    "message": "Edit gallery item"
+  },
+  "project.gallery.modal.feature-button": {
+    "message": "Feature image"
+  },
+  "project.gallery.modal.featured.description": {
+    "message": "A featured gallery image shows up in search and your project card. Only one gallery image can be featured."
+  },
+  "project.gallery.modal.featured.label": {
+    "message": "Featured"
+  },
+  "project.gallery.modal.order.label": {
+    "message": "Order Index"
+  },
+  "project.gallery.modal.order.placeholder": {
+    "message": "Enter order index..."
+  },
+  "project.gallery.modal.replace": {
+    "message": "Replace"
+  },
+  "project.gallery.modal.replace-aria": {
+    "message": "Replace image"
+  },
+  "project.gallery.modal.save-button": {
+    "message": "Save changes"
+  },
+  "project.gallery.modal.title.label": {
+    "message": "Title"
+  },
+  "project.gallery.modal.title.placeholder": {
+    "message": "Enter title..."
+  },
+  "project.gallery.modal.unfeature-button": {
+    "message": "Unfeature image"
+  },
+  "project.gallery.modal.upload-title": {
+    "message": "Upload gallery image"
+  },
+  "project.gallery.seo.description": {
+    "message": "View {count} images of {title} on Inner Core Mods."
+  },
+  "project.gallery.seo.title": {
+    "message": "{title} - Gallery"
   },
   "project.gallery.title": {
     "message": "Gallery"
   },
+  "project.gallery.upload.button": {
+    "message": "Upload an image"
+  },
+  "project.gallery.upload.hint": {
+    "message": "Click to choose an image or drag one onto this page"
+  },
+  "project.license.loading": {
+    "message": "Loading license text..."
+  },
+  "project.moderation.approved-prefix": {
+    "message": "Your project has been approved by the moderators and you may freely change project visibility in"
+  },
+  "project.moderation.content-rules-link": {
+    "message": "content rules"
+  },
+  "project.moderation.error.title": {
+    "message": "An error occurred"
+  },
+  "project.moderation.labels.title": {
+    "message": "Moderation labels"
+  },
+  "project.moderation.low-quality-desc": {
+    "message": "This project is marked as low quality and is accessible by direct link only. It is hidden from search results and the homepage carousel."
+  },
+  "project.moderation.messages.intro": {
+    "message": "This is a private conversation thread with the Inner Core Mods moderators. They may message you with issues concerning this project. This thread is only checked when you submit your project for review. For additional inquiries, contact"
+  },
+  "project.moderation.messages.support-link": {
+    "message": "Inner Core Mods support"
+  },
+  "project.moderation.messages.title": {
+    "message": "Messages"
+  },
+  "project.moderation.project-settings-link": {
+    "message": "your project's settings"
+  },
+  "project.moderation.rejected-prefix": {
+    "message": "Your project does not currently meet Inner Core Mods"
+  },
+  "project.moderation.rejected-suffix": {
+    "message": "and the moderators have requested you make changes before it can be approved. Read the messages from the moderators below and address their comments before resubmitting."
+  },
+  "project.moderation.rejected-warning": {
+    "message": "Repeated submissions without addressing the moderators' comments may result in an account suspension."
+  },
+  "project.moderation.status.title": {
+    "message": "Project status"
+  },
   "project.moderation.title": {
     "message": "Moderation"
+  },
+  "project.moderation.under-review.delay-prefix": {
+    "message": "If your review has taken more than 48 hours, check our"
+  },
+  "project.moderation.under-review.delay-suffix": {
+    "message": "for moderation delays."
+  },
+  "project.moderation.under-review.intro": {
+    "message": "Inner Core Mods team of content moderators work hard to review all submitted projects. Typically, you can expect a new project to be reviewed within 24 to 48 hours. Please keep in mind that larger projects, especially modpacks, may require more time to review. Certain holidays or events may also lead to delays depending on moderator availability. Inner Core Mods moderators will leave a message below if they have any questions or concerns for you."
+  },
+  "project.moderation.under-review.review-times-link": {
+    "message": "support article on review times"
+  },
+  "project.moderation.visibility.accessible-by-link": {
+    "message": "Accessible with a direct link"
+  },
+  "project.moderation.visibility.listed-in-search": {
+    "message": "Listed in search results"
+  },
+  "project.moderation.visibility.listed-on-profiles": {
+    "message": "Listed on the profiles of members"
+  },
+  "project.moderation.visibility.not-accessible-by-link": {
+    "message": "Not accessible with a direct link"
+  },
+  "project.moderation.visibility.not-listed-in-search": {
+    "message": "Not listed in search results"
+  },
+  "project.moderation.visibility.not-listed-on-profiles": {
+    "message": "Not listed on the profiles of members"
+  },
+  "project.moderation.visibility.title": {
+    "message": "Current visibility"
+  },
+  "project.nav.projects": {
+    "message": "Projects"
+  },
+  "project.nav.settings": {
+    "message": "Settings"
+  },
+  "project.notification.icon-updated.text": {
+    "message": "Your project's icon has been updated."
+  },
+  "project.notification.icon-updated.title": {
+    "message": "Project icon updated"
+  },
+  "project.notification.updated.text": {
+    "message": "Your project has been updated."
+  },
+  "project.notification.updated.title": {
+    "message": "Project updated"
+  },
+  "project.settings.analytics": {
+    "message": "Analytics"
+  },
+  "project.settings.analytics.description": {
+    "message": "This page shows you the analytics for your project, {title}. You can see the number of downloads, page views and revenue earned for your project, as well as the total downloads and page views for {title} by country."
+  },
+  "project.settings.analytics.title": {
+    "message": "Analytics"
+  },
+  "project.settings.description.content-rules": {
+    "message": "Content Rules"
+  },
+  "project.settings.description.intro": {
+    "message": "You can type an extended description of your mod here."
+  },
+  "project.settings.description.rules-prefix": {
+    "message": "The description must clearly and honestly describe the purpose and function of the project. See section 2.1 of the"
+  },
+  "project.settings.description.rules-suffix": {
+    "message": "for the full requirements."
+  },
+  "project.settings.description.title": {
+    "message": "Description"
+  },
+  "project.settings.error.patch-fn-not-found": {
+    "message": "Patch project function not found"
+  },
+  "project.settings.error.title": {
+    "message": "An error occurred"
+  },
+  "project.settings.general": {
+    "message": "General"
+  },
+  "project.settings.general.ai-assisted-desc": {
+    "message": "Mark this project if AI tools help with its development (AI-Driven)."
+  },
+  "project.settings.general.ai-assisted-label": {
+    "message": "AI-assisted development"
+  },
+  "project.settings.general.ai-label-current": {
+    "message": "Current moderator label: {label}. Turning this off resets it to none."
+  },
+  "project.settings.general.ai-label-locked": {
+    "message": "This label was set by a moderator ({label}) and cannot be changed here."
+  },
+  "project.settings.general.client-side-desc": {
+    "message": "Select based on if the {type} has functionality on the client side. Just because a mod works in Singleplayer doesn't mean it has actual client-side functionality."
+  },
+  "project.settings.general.client-side-label": {
+    "message": "Client-side"
+  },
+  "project.settings.general.delete-button": {
+    "message": "Delete project"
+  },
+  "project.settings.general.delete-confirm-desc": {
+    "message": "If you proceed, all versions and any attached data will be removed from our servers. This may break other projects, so be careful."
+  },
+  "project.settings.general.delete-confirm-title": {
+    "message": "Are you sure you want to delete this project?"
+  },
+  "project.settings.general.delete-desc": {
+    "message": "Removes your project from Inner Core Mods servers and search. Clicking on this will delete your project, so be extra careful!"
+  },
+  "project.settings.general.delete-proceed": {
+    "message": "Delete"
+  },
+  "project.settings.general.delete-title": {
+    "message": "Delete project"
+  },
+  "project.settings.general.deleted-text": {
+    "message": "Your project has been deleted."
+  },
+  "project.settings.general.deleted-title": {
+    "message": "Project deleted"
+  },
+  "project.settings.general.icon-label": {
+    "message": "Icon"
+  },
+  "project.settings.general.icon-removed-text": {
+    "message": "Your project's icon has been removed."
+  },
+  "project.settings.general.icon-removed-title": {
+    "message": "Project icon removed"
+  },
+  "project.settings.general.info-title": {
+    "message": "Project information"
+  },
+  "project.settings.general.name-label": {
+    "message": "Name"
+  },
+  "project.settings.general.only-members-tooltip": {
+    "message": "Only members will be able to view the project."
+  },
+  "project.settings.general.remove-icon": {
+    "message": "Remove icon"
+  },
+  "project.settings.general.select-one": {
+    "message": "Select one"
+  },
+  "project.settings.general.server-side-desc": {
+    "message": "Select based on if the {type} has functionality on the logical server. Remember that Singleplayer contains an integrated server."
+  },
+  "project.settings.general.server-side-label": {
+    "message": "Server-side"
+  },
+  "project.settings.general.summary-label": {
+    "message": "Summary"
+  },
+  "project.settings.general.upload-icon": {
+    "message": "Upload icon"
+  },
+  "project.settings.general.url-label": {
+    "message": "URL"
+  },
+  "project.settings.general.visibility-desc": {
+    "message": "Public and archived projects are visible in search. Unlisted projects are published, but not visible in search or on user profiles. Private projects are only accessible by members of the project."
+  },
+  "project.settings.general.visibility-if-approved": {
+    "message": "If approved by the moderators:"
+  },
+  "project.settings.general.visibility-label": {
+    "message": "Visibility"
+  },
+  "project.settings.general.visible-in-search": {
+    "message": "Visible in search"
+  },
+  "project.settings.general.visible-on-profile": {
+    "message": "Visible on profile"
+  },
+  "project.settings.general.visible-via-url": {
+    "message": "Visible via URL"
+  },
+  "project.settings.general.will-be-visible-in-search": {
+    "message": "Will be visible in search"
+  },
+  "project.settings.general.will-be-visible-on-profile": {
+    "message": "Will be visible on profile"
+  },
+  "project.settings.general.will-be-visible-via-url": {
+    "message": "Will be visible via URL"
+  },
+  "project.settings.license": {
+    "message": "License"
+  },
+  "project.settings.license.allow-later": {
+    "message": "Allow later editions of this license"
+  },
+  "project.settings.license.description": {
+    "message": "It is very important to choose a proper license for your {type}. You may choose one from our list or provide a custom license. You may also provide a custom URL to your chosen license; otherwise, the license text will be displayed."
+  },
+  "project.settings.license.guide-link": {
+    "message": "licensing guide"
+  },
+  "project.settings.license.guide-prefix": {
+    "message": "Confused? See our"
+  },
+  "project.settings.license.guide-suffix": {
+    "message": "for more information."
+  },
+  "project.settings.license.name-placeholder": {
+    "message": "License name"
+  },
+  "project.settings.license.no-spdx": {
+    "message": "License does not have a SPDX identifier"
+  },
+  "project.settings.license.select-placeholder": {
+    "message": "Select license..."
+  },
+  "project.settings.license.spdx-link": {
+    "message": "SPDX license identifier"
+  },
+  "project.settings.license.spdx-placeholder": {
+    "message": "SPDX identifier"
+  },
+  "project.settings.license.spdx-prefix": {
+    "message": "Enter a valid"
+  },
+  "project.settings.license.spdx-suffix": {
+    "message": "in the marked area. If your license does not have a SPDX identifier (for example, if you created the license yourself or if the license is Minecraft-specific), simply check the box and enter the name of the license instead."
+  },
+  "project.settings.license.title": {
+    "message": "License"
+  },
+  "project.settings.license.url-placeholder": {
+    "message": "License URL (optional)"
+  },
+  "project.settings.links": {
+    "message": "Links"
+  },
+  "project.settings.links.discord-invite": {
+    "message": "Discord invite"
+  },
+  "project.settings.links.discord-invite-desc": {
+    "message": "An invitation link to your Discord server."
+  },
+  "project.settings.links.donation-links": {
+    "message": "Donation links"
+  },
+  "project.settings.links.donation-links-desc": {
+    "message": "Add donation links for users to support you directly."
+  },
+  "project.settings.links.donation-platform-selector": {
+    "message": "Donation platform selector"
+  },
+  "project.settings.links.issue-tracker": {
+    "message": "Issue tracker"
+  },
+  "project.settings.links.issue-tracker-desc": {
+    "message": "A place for users to report bugs, issues, and concerns about your project."
+  },
+  "project.settings.links.select-platform": {
+    "message": "Select platform"
+  },
+  "project.settings.links.source-code": {
+    "message": "Source code"
+  },
+  "project.settings.links.source-code-desc": {
+    "message": "A page/repository containing the source code for your project"
+  },
+  "project.settings.links.title": {
+    "message": "External links"
+  },
+  "project.settings.links.url-placeholder": {
+    "message": "Enter a valid URL"
+  },
+  "project.settings.links.wiki-page": {
+    "message": "Wiki page"
+  },
+  "project.settings.links.wiki-page-desc": {
+    "message": "A page containing information, documentation, and help for the project."
+  },
+  "project.settings.members": {
+    "message": "Members"
+  },
+  "project.settings.members.invite-button": {
+    "message": "Invite"
+  },
+  "project.settings.members.invite-desc": {
+    "message": "Enter the Inner Core username of the person you'd like to invite to be a member of this project."
+  },
+  "project.settings.members.invite-title": {
+    "message": "Invite a member"
+  },
+  "project.settings.members.leave-desc": {
+    "message": "Remove yourself as a member of this project."
+  },
+  "project.settings.members.leave-owner-tooltip": {
+    "message": "You cannot leave the project if you are the owner!"
+  },
+  "project.settings.members.leave-title": {
+    "message": "Leave project"
+  },
+  "project.settings.members.managed-by-org": {
+    "message": "This project is managed by {name}. The defaults for member permissions are set in the"
+  },
+  "project.settings.members.member-count": {
+    "message": "{count, plural, one {# member} other {# members}}"
+  },
+  "project.settings.members.monetization-weight-desc": {
+    "message": "Relative to all other members' monetization weights, this determines what portion of this project's revenue goes to this member."
+  },
+  "project.settings.members.monetization-weight-label": {
+    "message": "Monetization weight"
+  },
+  "project.settings.members.not-managed-by-org": {
+    "message": "This project is not managed by an organization. If you are the member of any organizations, you can transfer management to one of them."
+  },
+  "project.settings.members.org-override-hint": {
+    "message": "You may override them below."
+  },
+  "project.settings.members.org-owner": {
+    "message": "Organization owner"
+  },
+  "project.settings.members.org-settings-link": {
+    "message": "organization settings"
+  },
+  "project.settings.members.organization-title": {
+    "message": "Organization"
+  },
+  "project.settings.members.override-values-desc": {
+    "message": "Override organization default values and assign custom permissions, roles, and monetization weights to this user on the project."
+  },
+  "project.settings.members.override-values-label": {
+    "message": "Override values"
+  },
+  "project.settings.members.perm.delete-project": {
+    "message": "Delete project"
+  },
+  "project.settings.members.perm.delete-version": {
+    "message": "Delete version"
+  },
+  "project.settings.members.perm.edit-body": {
+    "message": "Edit body"
+  },
+  "project.settings.members.perm.edit-details": {
+    "message": "Edit details"
+  },
+  "project.settings.members.perm.edit-member": {
+    "message": "Edit member"
+  },
+  "project.settings.members.perm.manage-invites": {
+    "message": "Manage invites"
+  },
+  "project.settings.members.perm.remove-member": {
+    "message": "Remove member"
+  },
+  "project.settings.members.perm.upload-version": {
+    "message": "Upload version"
+  },
+  "project.settings.members.perm.view-analytics": {
+    "message": "View analytics"
+  },
+  "project.settings.members.perm.view-revenue": {
+    "message": "View revenue"
+  },
+  "project.settings.members.permissions-label": {
+    "message": "Permissions"
+  },
+  "project.settings.members.project-owner": {
+    "message": "Project owner"
+  },
+  "project.settings.members.remove-from-org": {
+    "message": "Remove from organization"
+  },
+  "project.settings.members.remove-member-button": {
+    "message": "Remove member"
+  },
+  "project.settings.members.remove-org-desc": {
+    "message": "If you proceed, this project will no longer be managed by the organization."
+  },
+  "project.settings.members.remove-org-proceed": {
+    "message": "Remove"
+  },
+  "project.settings.members.remove-org-title": {
+    "message": "Are you sure you want to remove this project from the organization?"
+  },
+  "project.settings.members.removed-text": {
+    "message": "Your project has been removed from the organization."
+  },
+  "project.settings.members.removed-title": {
+    "message": "Project removed"
+  },
+  "project.settings.members.role-desc": {
+    "message": "The title of the role that this member plays for this project."
+  },
+  "project.settings.members.role-label": {
+    "message": "Role"
+  },
+  "project.settings.members.title": {
+    "message": "Manage members"
+  },
+  "project.settings.members.transfer-management": {
+    "message": "Transfer management"
+  },
+  "project.settings.members.transfer-ownership": {
+    "message": "Transfer ownership"
+  },
+  "project.settings.members.transferred-text": {
+    "message": "Your project has been transferred to the organization."
+  },
+  "project.settings.members.transferred-title": {
+    "message": "Project transferred"
+  },
+  "project.settings.members.unknown-error": {
+    "message": "Unknown error"
+  },
+  "project.settings.members.updated-text": {
+    "message": "Your project's member(s) has been updated."
+  },
+  "project.settings.members.updated-title": {
+    "message": "Member(s) updated"
+  },
+  "project.settings.members.username-placeholder": {
+    "message": "Username"
+  },
+  "project.settings.save-changes": {
+    "message": "Save changes"
+  },
+  "project.settings.tags": {
+    "message": "Tags"
+  },
+  "project.settings.tags.categories-desc": {
+    "message": "Select all categories that reflect the themes or function of your {type}."
+  },
+  "project.settings.tags.description": {
+    "message": "Accurate tagging is important to help people find your {type}. Make sure to select all tags that apply."
+  },
+  "project.settings.tags.featured": {
+    "message": "Featured tags"
+  },
+  "project.settings.tags.featured-desc": {
+    "message": "You can feature up to 3 of your most relevant tags. Other tags may be promoted to featured if you do not select all 3."
+  },
+  "project.settings.tags.features-desc": {
+    "message": "Select all of the features that your {type} makes use of."
+  },
+  "project.settings.tags.performance-impact-desc": {
+    "message": "Select the realistic performance impact of your {type}. Select multiple if the {type} is configurable to different levels of performance impact."
+  },
+  "project.settings.tags.resolutions-desc": {
+    "message": "Select the resolution(s) of textures in your {type}."
+  },
+  "project.settings.tags.select-one-category": {
+    "message": "Select at least one category in order to feature a category."
+  },
+  "project.settings.tags.title": {
+    "message": "Tags"
+  },
+  "project.settings.tags.upload-version-first": {
+    "message": "Please upload a version first in order to select tags!"
+  },
+  "project.settings.title": {
+    "message": "Project settings"
+  },
+  "project.settings.upload": {
+    "message": "Upload"
+  },
+  "project.settings.view": {
+    "message": "View"
   },
   "project.stats.downloads-label": {
     "message": "download{count, plural, one {} other {s}}"
@@ -467,14 +2300,245 @@
   "project.stats.followers-label": {
     "message": "follower{count, plural, one {} other {s}}"
   },
+  "project.version.action.cancel": {
+    "message": "Cancel"
+  },
+  "project.version.action.create": {
+    "message": "Create"
+  },
+  "project.version.action.delete": {
+    "message": "Delete"
+  },
+  "project.version.action.discard": {
+    "message": "Discard changes"
+  },
+  "project.version.action.download": {
+    "message": "Download"
+  },
+  "project.version.action.edit": {
+    "message": "Edit"
+  },
+  "project.version.action.feature": {
+    "message": "Feature version"
+  },
+  "project.version.action.report": {
+    "message": "Report"
+  },
+  "project.version.action.save": {
+    "message": "Save"
+  },
+  "project.version.action.unfeature": {
+    "message": "Unfeature version"
+  },
   "project.version.all-versions": {
     "message": "All versions"
+  },
+  "project.version.auto-featured": {
+    "message": "Auto-featured"
   },
   "project.version.back-to-versions": {
     "message": "Back to versions"
   },
+  "project.version.changelog.empty": {
+    "message": "No changelog specified."
+  },
+  "project.version.changelog.title": {
+    "message": "Changelog"
+  },
+  "project.version.delete-modal.description": {
+    "message": "This will remove this version forever (like really forever)."
+  },
+  "project.version.delete-modal.title": {
+    "message": "Are you sure you want to delete this version?"
+  },
+  "project.version.dependencies.add": {
+    "message": "Add dependency"
+  },
+  "project.version.dependencies.overrides": {
+    "message": "Added via overrides"
+  },
+  "project.version.dependencies.title": {
+    "message": "Dependencies"
+  },
+  "project.version.dependencies.unknown-project": {
+    "message": "Unknown Project"
+  },
+  "project.version.error.file-required": {
+    "message": "Your version must have a file uploaded."
+  },
+  "project.version.error.game-versions-required": {
+    "message": "Your version must have the supported Minecraft versions selected."
+  },
+  "project.version.error.loaders-required": {
+    "message": "Your version must have the supported mod loaders selected."
+  },
+  "project.version.error.number-required": {
+    "message": "Your version must have a version number."
+  },
+  "project.version.featured": {
+    "message": "Featured"
+  },
+  "project.version.files.additional-default-hint": {
+    "message": "Used for files such as sources or Javadocs."
+  },
+  "project.version.files.additional-rp-hint": {
+    "message": "Used for additional files such as required/optional resource packs"
+  },
+  "project.version.files.drop-or-click": {
+    "message": "Drag and drop to upload or click to select"
+  },
+  "project.version.files.optional-rp": {
+    "message": "Optional resource pack"
+  },
+  "project.version.files.primary": {
+    "message": "Primary"
+  },
+  "project.version.files.remove": {
+    "message": "Remove"
+  },
+  "project.version.files.replace": {
+    "message": "Replace"
+  },
+  "project.version.files.required-rp": {
+    "message": "Required resource pack"
+  },
+  "project.version.files.select-type": {
+    "message": "Select file type"
+  },
+  "project.version.files.title": {
+    "message": "Files"
+  },
+  "project.version.files.upload-additional": {
+    "message": "Upload additional files"
+  },
+  "project.version.files.upload-additional-aria": {
+    "message": "Upload additional file"
+  },
+  "project.version.metadata.archivist": {
+    "message": "Archivist"
+  },
+  "project.version.metadata.choose-versions": {
+    "message": "Choose versions..."
+  },
+  "project.version.metadata.downloads": {
+    "message": "Downloads"
+  },
+  "project.version.metadata.game-versions": {
+    "message": "Game versions"
+  },
+  "project.version.metadata.publication-date": {
+    "message": "Publication date"
+  },
+  "project.version.metadata.publisher": {
+    "message": "Publisher"
+  },
+  "project.version.metadata.release-channel": {
+    "message": "Release channel"
+  },
+  "project.version.metadata.select-one": {
+    "message": "Select one"
+  },
+  "project.version.metadata.title": {
+    "message": "Metadata"
+  },
+  "project.version.metadata.version-id": {
+    "message": "Version ID"
+  },
+  "project.version.metadata.version-number": {
+    "message": "Version number"
+  },
+  "project.version.title.placeholder": {
+    "message": "Enter a version title..."
+  },
+  "project.versions.action.copy-link": {
+    "message": "Copy link"
+  },
+  "project.versions.action.delete": {
+    "message": "Delete"
+  },
+  "project.versions.action.download": {
+    "message": "Download"
+  },
+  "project.versions.action.edit": {
+    "message": "Edit"
+  },
+  "project.versions.action.more-options": {
+    "message": "More options"
+  },
+  "project.versions.action.open-new-tab": {
+    "message": "Open in new tab"
+  },
+  "project.versions.action.report": {
+    "message": "Report"
+  },
+  "project.versions.action.share": {
+    "message": "Share"
+  },
+  "project.versions.error.incompatible-type": {
+    "message": "Incompatible project type."
+  },
+  "project.versions.error.invalid-structure.default": {
+    "message": "Missing required metadata file (mod.info or modpack.json)."
+  },
+  "project.versions.error.invalid-structure.title": {
+    "message": "Invalid file structure"
+  },
   "project.versions.title": {
     "message": "Versions"
+  },
+  "project.versions.upload.button": {
+    "message": "Upload a version"
+  },
+  "project.versions.upload.hint": {
+    "message": "Click to choose a file or drag one onto this page"
+  },
+  "revenue.transfers.breadcrumb.revenue": {
+    "message": "Revenue"
+  },
+  "revenue.transfers.button.cancel": {
+    "message": "Cancel payment"
+  },
+  "revenue.transfers.description": {
+    "message": "All of your withdrawals from your Inner Core Mods balance will be listed here:"
+  },
+  "revenue.transfers.error.title": {
+    "message": "An error occurred"
+  },
+  "revenue.transfers.filter.all-years": {
+    "message": "All years"
+  },
+  "revenue.transfers.filter.any-method": {
+    "message": "Any method"
+  },
+  "revenue.transfers.filter.method-name": {
+    "message": "Method filter"
+  },
+  "revenue.transfers.filter.year-name": {
+    "message": "Year filter"
+  },
+  "revenue.transfers.label.fee": {
+    "message": "Fee {amount}"
+  },
+  "revenue.transfers.page-title": {
+    "message": "Transfer history — Inner Core Mods"
+  },
+  "revenue.transfers.status.cancelled": {
+    "message": "Cancelled"
+  },
+  "revenue.transfers.status.cancelling": {
+    "message": "Cancelling"
+  },
+  "revenue.transfers.status.failed": {
+    "message": "Failed"
+  },
+  "revenue.transfers.status.in-transit": {
+    "message": "In transit"
+  },
+  "revenue.transfers.status.success": {
+    "message": "Success"
+  },
+  "revenue.transfers.title": {
+    "message": "Transfer history"
   },
   "revenue.transfers.total": {
     "message": "You have withdrawn {amount} in total."
@@ -728,6 +2792,330 @@
   "scopes.versionWrite.label": {
     "message": "Write versions"
   },
+  "search.filters.button": {
+    "message": "Filter results..."
+  },
+  "search.filters.title": {
+    "message": "Filters"
+  },
+  "search.input.placeholder": {
+    "message": "Search {type}s..."
+  },
+  "search.max-results.name": {
+    "message": "Max results"
+  },
+  "search.page.title": {
+    "message": "Search {type}s — Inner Core Mods"
+  },
+  "search.results.aria": {
+    "message": "Search results"
+  },
+  "search.results.empty": {
+    "message": "No results found for your query!"
+  },
+  "search.seo.description": {
+    "message": "Search and browse hundreds of Inner Core {type}s on Inner Core Mods with instant, accurate search results. Our filters help you quickly find the best Inner Core {type}s."
+  },
+  "search.seo.title": {
+    "message": "Search {type}s"
+  },
+  "search.seo.title-with-query": {
+    "message": "Search {type}s | {query}"
+  },
+  "search.sort.label": {
+    "message": "Sort by:"
+  },
+  "search.sort.name": {
+    "message": "Sort by"
+  },
+  "search.view-mode.tooltip": {
+    "message": "{mode} view"
+  },
+  "search.view.label": {
+    "message": "View:"
+  },
+  "settings.account.2fa.action.back": {
+    "message": "Back"
+  },
+  "settings.account.2fa.action.complete-setup": {
+    "message": "Complete setup"
+  },
+  "settings.account.2fa.action.remove": {
+    "message": "Remove 2FA"
+  },
+  "settings.account.2fa.action.setup": {
+    "message": "Setup 2FA"
+  },
+  "settings.account.2fa.backup-codes.description": {
+    "message": "Download and save these back-up codes in a safe place. You can use these in-place of a 2FA code if you ever lose access to your device! You should protect these codes like your password."
+  },
+  "settings.account.2fa.backup-codes.once": {
+    "message": "Backup codes can only be used once."
+  },
+  "settings.account.2fa.code.placeholder": {
+    "message": "Enter code..."
+  },
+  "settings.account.2fa.description": {
+    "message": "Add an additional layer of security to your account during login."
+  },
+  "settings.account.2fa.enter-code.description": {
+    "message": "Please enter a two-factor code to proceed."
+  },
+  "settings.account.2fa.enter-code.label": {
+    "message": "Enter two-factor code"
+  },
+  "settings.account.2fa.error.incorrect-code": {
+    "message": "The code entered is incorrect!"
+  },
+  "settings.account.2fa.label": {
+    "message": "Two-factor authentication"
+  },
+  "settings.account.2fa.modal.remove.header": {
+    "message": "Remove two-factor authentication"
+  },
+  "settings.account.2fa.modal.setup.header": {
+    "message": "Setup two-factor authentication"
+  },
+  "settings.account.2fa.setup.intro": {
+    "message": "Two-factor authentication keeps your account secure by requiring access to a second device in order to sign in."
+  },
+  "settings.account.2fa.setup.manual-secret": {
+    "message": "If the QR code does not scan, you can manually enter the secret:"
+  },
+  "settings.account.2fa.setup.scan": {
+    "message": "Scan the QR code with <authy-link>Authy</authy-link>, <ms-auth-link>Microsoft Authenticator</ms-auth-link>, or any other 2FA app to begin."
+  },
+  "settings.account.2fa.verify-code.description": {
+    "message": "Enter the one-time code from authenticator to verify access."
+  },
+  "settings.account.2fa.verify-code.label": {
+    "message": "Verify code"
+  },
+  "settings.account.data-export.action.download": {
+    "message": "Download export"
+  },
+  "settings.account.data-export.action.generate": {
+    "message": "Generate export"
+  },
+  "settings.account.data-export.action.generating": {
+    "message": "Generating export..."
+  },
+  "settings.account.data-export.description": {
+    "message": "Request a copy of all your personal data you have uploaded to Inner Core Mods. This may take several minutes to complete."
+  },
+  "settings.account.data-export.title": {
+    "message": "Data export"
+  },
+  "settings.account.delete.action": {
+    "message": "Delete account"
+  },
+  "settings.account.delete.description": {
+    "message": "Once you delete your account, there is no going back. Deleting your account will remove all attached data, excluding projects, from our servers."
+  },
+  "settings.account.delete.modal.action": {
+    "message": "Delete this account"
+  },
+  "settings.account.delete.modal.description": {
+    "message": "This will **immediately delete all of your user data and follows**. This will not delete your projects. Deleting your account cannot be reversed.\n\nIf you need help with your account, get support on the [Inner Core Discord](https://discord.gg/UbmjP8zeFz)."
+  },
+  "settings.account.delete.modal.title": {
+    "message": "Are you sure you want to delete your account?"
+  },
+  "settings.account.delete.title": {
+    "message": "Delete account"
+  },
+  "settings.account.email.action.add": {
+    "message": "Add email"
+  },
+  "settings.account.email.action.change": {
+    "message": "Change email"
+  },
+  "settings.account.email.action.save": {
+    "message": "Save email"
+  },
+  "settings.account.email.description": {
+    "message": "Changes the email associated with your account."
+  },
+  "settings.account.email.label": {
+    "message": "Email"
+  },
+  "settings.account.email.modal.address.label": {
+    "message": "Email address"
+  },
+  "settings.account.email.modal.address.placeholder": {
+    "message": "Enter your email address..."
+  },
+  "settings.account.email.modal.description": {
+    "message": "Your account information is not displayed publicly."
+  },
+  "settings.account.page-title": {
+    "message": "Account settings"
+  },
+  "settings.account.password.action.add": {
+    "message": "Add password"
+  },
+  "settings.account.password.action.change": {
+    "message": "Change password"
+  },
+  "settings.account.password.action.remove": {
+    "message": "Remove password"
+  },
+  "settings.account.password.action.save": {
+    "message": "Save password"
+  },
+  "settings.account.password.confirm-new.label": {
+    "message": "Confirm new password"
+  },
+  "settings.account.password.confirm.description": {
+    "message": "Please enter your password to proceed."
+  },
+  "settings.account.password.confirm.label": {
+    "message": "Confirm password"
+  },
+  "settings.account.password.description.change": {
+    "message": "Change the password used to login to your account."
+  },
+  "settings.account.password.description.change-or-remove": {
+    "message": "Change or remove the password used to login to your account."
+  },
+  "settings.account.password.description.set": {
+    "message": "Set a permanent password to login to your account."
+  },
+  "settings.account.password.error.mismatch": {
+    "message": "Input passwords do not match!"
+  },
+  "settings.account.password.new.label": {
+    "message": "New password"
+  },
+  "settings.account.password.old.label": {
+    "message": "Old password"
+  },
+  "settings.account.providers.action.add": {
+    "message": "Add"
+  },
+  "settings.account.providers.action.close": {
+    "message": "Close"
+  },
+  "settings.account.providers.action.manage": {
+    "message": "Manage providers"
+  },
+  "settings.account.providers.action.remove": {
+    "message": "Remove"
+  },
+  "settings.account.providers.description": {
+    "message": "Add or remove sign-on methods from your account, including GitHub, GitLab, Microsoft, Discord, Steam, and Google."
+  },
+  "settings.account.providers.label": {
+    "message": "Manage authentication providers"
+  },
+  "settings.account.providers.modal.header": {
+    "message": "Authentication providers"
+  },
+  "settings.account.providers.table.actions": {
+    "message": "Actions"
+  },
+  "settings.account.providers.table.provider": {
+    "message": "Provider"
+  },
+  "settings.account.security.title": {
+    "message": "Account security"
+  },
+  "settings.applications.action.new": {
+    "message": "New Application"
+  },
+  "settings.applications.card.about": {
+    "message": "About"
+  },
+  "settings.applications.card.client-id": {
+    "message": "Client ID"
+  },
+  "settings.applications.card.client-secret": {
+    "message": "Client Secret"
+  },
+  "settings.applications.card.created-on": {
+    "message": "Created on {date}"
+  },
+  "settings.applications.card.secret-disclaimer": {
+    "message": "Save your secret now, it will be hidden after you leave this page!"
+  },
+  "settings.applications.description": {
+    "message": "Applications can be used to authenticate Inner Core users with your products. For more information, see <doc-link>Inner Core Mods API documentation</doc-link>."
+  },
+  "settings.applications.modal.delete.action": {
+    "message": "Delete this application"
+  },
+  "settings.applications.modal.delete.description": {
+    "message": "This will permanently delete this application and revoke all access tokens. (forever!)"
+  },
+  "settings.applications.modal.delete.title": {
+    "message": "Are you sure you want to delete this application?"
+  },
+  "settings.applications.modal.info.action.create": {
+    "message": "Create App"
+  },
+  "settings.applications.modal.info.description.placeholder": {
+    "message": "Enter the application's description..."
+  },
+  "settings.applications.modal.info.icon.label": {
+    "message": "Icon"
+  },
+  "settings.applications.modal.info.icon.upload": {
+    "message": "Upload icon"
+  },
+  "settings.applications.modal.info.name.label": {
+    "message": "Name"
+  },
+  "settings.applications.modal.info.name.placeholder": {
+    "message": "Enter the application's name..."
+  },
+  "settings.applications.modal.info.redirect-uris.add": {
+    "message": "Add a redirect uri"
+  },
+  "settings.applications.modal.info.redirect-uris.add-more": {
+    "message": "Add more"
+  },
+  "settings.applications.modal.info.redirect-uris.label": {
+    "message": "Redirect uris"
+  },
+  "settings.applications.modal.info.title": {
+    "message": "Application information"
+  },
+  "settings.applications.modal.info.url.label": {
+    "message": "URL"
+  },
+  "settings.applications.notification.icon-updated.text": {
+    "message": "Your application icon has been updated."
+  },
+  "settings.applications.notification.icon-updated.title": {
+    "message": "Icon updated"
+  },
+  "settings.applications.page-title": {
+    "message": "Applications"
+  },
+  "settings.authorizations.about-app": {
+    "message": "About this app"
+  },
+  "settings.authorizations.action.revoke": {
+    "message": "Revoke"
+  },
+  "settings.authorizations.by-author": {
+    "message": "by {author}"
+  },
+  "settings.authorizations.description": {
+    "message": "When you authorize an application with your Inner Core account, you grant it access to your account. You can manage and review access to your account here at any time."
+  },
+  "settings.authorizations.empty": {
+    "message": "You have not authorized any applications."
+  },
+  "settings.authorizations.modal.revoke.description": {
+    "message": "This will revoke the application's access to your account. You can always re-authorize it later."
+  },
+  "settings.authorizations.modal.revoke.title": {
+    "message": "Are you sure you want to revoke this application?"
+  },
+  "settings.authorizations.page-title": {
+    "message": "Authorizations"
+  },
   "settings.billing.modal.cancel.action": {
     "message": "Cancel subscription"
   },
@@ -824,6 +3212,12 @@
   "settings.display.flags.title": {
     "message": "Toggle features"
   },
+  "settings.display.notification.developer-mode-deactivated.text": {
+    "message": "Developer mode has been disabled"
+  },
+  "settings.display.notification.developer-mode-deactivated.title": {
+    "message": "Developer mode deactivated"
+  },
   "settings.display.project-list-layouts.description": {
     "message": "Select your preferred layout for each page that displays project lists on this device."
   },
@@ -842,6 +3236,15 @@
   "settings.display.project-list-layouts.user": {
     "message": "User profile pages"
   },
+  "settings.display.project-list-layouts.view.gallery": {
+    "message": "Gallery"
+  },
+  "settings.display.project-list-layouts.view.grid": {
+    "message": "Grid"
+  },
+  "settings.display.project-list-layouts.view.rows": {
+    "message": "Rows"
+  },
   "settings.display.project-list.layouts.collection": {
     "message": "Collection"
   },
@@ -856,6 +3259,12 @@
   },
   "settings.display.sidebar.external-links-new-tab.title": {
     "message": "Open external links in new tab"
+  },
+  "settings.display.sidebar.festive-decorations.description": {
+    "message": "Show light falling snowflake dots in the background across the site."
+  },
+  "settings.display.sidebar.festive-decorations.title": {
+    "message": "Festive decorations"
   },
   "settings.display.sidebar.hide-app-promos.description": {
     "message": "Hides the \"Get Horizon\" buttons from primary navigation. The Horizon page can still be found on the landing page or in the footer."
@@ -881,6 +3290,9 @@
   "settings.display.theme.title": {
     "message": "Color theme"
   },
+  "settings.display.title": {
+    "message": "Display settings"
+  },
   "settings.language.categories.auto": {
     "message": "Automatic"
   },
@@ -897,7 +3309,7 @@
     "message": "Search results"
   },
   "settings.language.description": {
-    "message": "Choose your preferred language for the site. Translations are contributed by volunteers <crowdin-link>on Crowdin</crowdin-link>."
+    "message": "Choose your preferred language for the site."
   },
   "settings.language.languages.automatic": {
     "message": "Sync with the system language"
@@ -983,6 +3395,9 @@
   "settings.profile.description": {
     "message": "Your profile information is publicly viewable on Inner Core Mods and through the <docs-link>Inner Core Mods API</docs-link>."
   },
+  "settings.profile.page-title": {
+    "message": "Profile settings"
+  },
   "settings.profile.profile-info": {
     "message": "Profile information"
   },
@@ -1018,5 +3433,308 @@
   },
   "settings.sessions.unknown-platform": {
     "message": "Unknown platform"
+  },
+  "thread.conversation.add-private-note": {
+    "message": "Add private note"
+  },
+  "thread.conversation.approve": {
+    "message": "Approve"
+  },
+  "thread.conversation.approve-with-reply": {
+    "message": "Approve with reply"
+  },
+  "thread.conversation.close-thread": {
+    "message": "Close thread"
+  },
+  "thread.conversation.close-with-reply": {
+    "message": "Close with reply"
+  },
+  "thread.conversation.closed": {
+    "message": "This thread is closed and new messages cannot be sent to it."
+  },
+  "thread.conversation.confirm-addressed": {
+    "message": "I confirm that I have properly addressed the moderators' comments."
+  },
+  "thread.conversation.confirm-addressed-desc": {
+    "message": "Confirm I have addressed the messages from the moderators"
+  },
+  "thread.conversation.error-closing": {
+    "message": "Error closing report"
+  },
+  "thread.conversation.error-reopening": {
+    "message": "Error reopening report"
+  },
+  "thread.conversation.error-sending": {
+    "message": "Error sending message"
+  },
+  "thread.conversation.make-sure-addressed": {
+    "message": "Make sure you have addressed the comments from the moderation team."
+  },
+  "thread.conversation.placeholder-comment": {
+    "message": "Publish a comment..."
+  },
+  "thread.conversation.placeholder-reply": {
+    "message": "Reply to thread..."
+  },
+  "thread.conversation.placeholder-send": {
+    "message": "Send a message..."
+  },
+  "thread.conversation.publish": {
+    "message": "Publish"
+  },
+  "thread.conversation.reject": {
+    "message": "Reject"
+  },
+  "thread.conversation.reject-with-reply": {
+    "message": "Reject with reply"
+  },
+  "thread.conversation.reopen": {
+    "message": "Reopen thread"
+  },
+  "thread.conversation.repeated-warning": {
+    "message": "Repeated submissions without addressing the moderators' comments may result in an account suspension."
+  },
+  "thread.conversation.reply": {
+    "message": "Reply"
+  },
+  "thread.conversation.resubmit-header": {
+    "message": "Resubmit for review"
+  },
+  "thread.conversation.resubmit-with-reply": {
+    "message": "Resubmit for review with reply"
+  },
+  "thread.conversation.send": {
+    "message": "Send"
+  },
+  "thread.conversation.sign-in-link": {
+    "message": "Sign in"
+  },
+  "thread.conversation.sign-in-prompt": {
+    "message": "Would you like to share your impressions or support developer?"
+  },
+  "thread.conversation.sign-in-suffix": {
+    "message": "to leave a comment."
+  },
+  "thread.conversation.submit-header": {
+    "message": "Submit for review"
+  },
+  "thread.conversation.submitting-intro": {
+    "message": "You're submitting {title} to be reviewed again by the moderators."
+  },
+  "thread.conversation.thread-id": {
+    "message": "Thread ID:"
+  },
+  "thread.conversation.withhold": {
+    "message": "Withhold"
+  },
+  "thread.conversation.withhold-with-reply": {
+    "message": "Withhold with reply"
+  },
+  "thread.message.changed-status-prefix": {
+    "message": "changed the project's status from"
+  },
+  "thread.message.changed-status-to": {
+    "message": "to"
+  },
+  "thread.message.closed-thread": {
+    "message": "closed the thread."
+  },
+  "thread.message.delete": {
+    "message": "Delete"
+  },
+  "thread.message.deleted": {
+    "message": "posted a message that has been deleted."
+  },
+  "thread.message.horizon-team": {
+    "message": "Horizon Team"
+  },
+  "thread.message.moderator": {
+    "message": "Moderator"
+  },
+  "thread.message.only-moderators": {
+    "message": "Only visible to moderators"
+  },
+  "thread.message.reopened-thread": {
+    "message": "reopened the thread."
+  },
+  "thread.message.reporter": {
+    "message": "Reporter"
+  },
+  "thread.message.sent-image": {
+    "message": "sent an image."
+  },
+  "thread.message.sent-message": {
+    "message": "sent a message."
+  },
+  "thread.message.submitted-for-review": {
+    "message": "submitted the project for review."
+  },
+  "legal.sidebar.title": {
+    "message": "Legal"
+  },
+  "legal.sidebar.terms": {
+    "message": "Terms of Service"
+  },
+  "legal.sidebar.rules": {
+    "message": "Content Rules"
+  },
+  "legal.sidebar.privacy": {
+    "message": "Privacy"
+  },
+  "legal.sidebar.privacy-policy": {
+    "message": "Privacy Policy"
+  },
+  "project.comments.disclaimer": {
+    "message": "All comments are published publicly and visible to everyone who visits this page, access to your account may be restricted for violating <rules-link>content rules</rules-link>. Remember also that comments are not place for bug reports, you can submit them via Issues project link or contact author via socials."
+  },
+  "landing.slides.modpacks.title-prefix": {
+    "message": "Build or Download"
+  },
+  "landing.slides.modpacks.title-highlight": {
+    "message": "Modpacks"
+  },
+  "landing.slides.multiplayer.title-prefix": {
+    "message": "Play Together in"
+  },
+  "landing.slides.multiplayer.title-highlight": {
+    "message": "Multiplayer"
+  },
+  "landing.slides.support.title-prefix": {
+    "message": "Learn and Get"
+  },
+  "landing.slides.support.title-highlight": {
+    "message": "Support"
+  },
+  "landing.timeline.horizon.player.1": {
+    "message": "Play multiplayer with friends where all mods, complex factories, and inventories are synchronized"
+  },
+  "landing.timeline.horizon.player.2": {
+    "message": "Install and switch between dozens of unique modpacks with separate worlds and saves"
+  },
+  "landing.timeline.horizon.player.3": {
+    "message": "Heavyweight mods running at the game's core level to alter built-in mechanics"
+  },
+  "landing.timeline.horizon.player.4": {
+    "message": "Seamless mod integration with modern vanilla including addons, resource packs and worlds"
+  },
+  "landing.timeline.horizon.player.5": {
+    "message": "Massive expansion of capabilities, from custom hand models to flexible animation handling"
+  },
+  "landing.timeline.horizon.dev.1": {
+    "message": "Multiplayer implementation with an extensive synchronization API and dedicated Zote Core servers"
+  },
+  "landing.timeline.horizon.dev.2": {
+    "message": "Integration with the Horizon platform, modpack bundling, and dedicated settings support"
+  },
+  "landing.timeline.horizon.dev.3": {
+    "message": "Support for native C/C++ and Java modifications granting direct access to game engine classes"
+  },
+  "landing.timeline.horizon.dev.4": {
+    "message": "Flexible Data-Driven system to combine mods with addons and resource packs"
+  },
+  "landing.timeline.horizon.dev.5": {
+    "message": "Player management, item models, enchantments creation, and many <changelog-link>other new APIs</changelog-link>"
+  },
+  "landing.timeline.innercore.player.1": {
+    "message": "Built-in mod browser to search, download, and auto-update mods directly inside the game"
+  },
+  "landing.timeline.innercore.player.2": {
+    "message": "Renders and blocks with complex detailed geometry and accurate physics"
+  },
+  "landing.timeline.innercore.player.3": {
+    "message": "Journeys into new dimensions and unexplored biomes with custom structures and mobs"
+  },
+  "landing.timeline.innercore.player.4": {
+    "message": "Colorful visual effects from thick pipe smoke to streams of magic particles"
+  },
+  "landing.timeline.innercore.player.5": {
+    "message": "Highly stable standalone launcher, free from third-party utilities, with custom core developments"
+  },
+  "landing.timeline.innercore.dev.1": {
+    "message": "Mod browser integration for project publishing, version control, and dependency management"
+  },
+  "landing.timeline.innercore.dev.2": {
+    "message": "Animation and block models for programmatic polygon shapes and conditional hitboxes"
+  },
+  "landing.timeline.innercore.dev.3": {
+    "message": "Custom dimension generation with environmental parameter configuration"
+  },
+  "landing.timeline.innercore.dev.4": {
+    "message": "Creation of custom particle types, controlling their emitters and physical motion vectors"
+  },
+  "landing.timeline.innercore.dev.5": {
+    "message": "Migrating away from BlockLauncher environment to a stable launcher with own game instance"
+  },
+  "landing.timeline.coreengine.player.1": {
+    "message": "Interactive interfaces for electric machines, magic altars, and the player"
+  },
+  "landing.timeline.coreengine.player.2": {
+    "message": "Automated factories, wireless energy, and advanced sorting systems"
+  },
+  "landing.timeline.coreengine.player.3": {
+    "message": "Unique mobs and bosses with complex behavior and natural spawning"
+  },
+  "landing.timeline.coreengine.player.4": {
+    "message": "3D machine models with moving parts and informational holograms"
+  },
+  "landing.timeline.coreengine.player.5": {
+    "message": "Full preservation of resources and blocks when updating or replacing mods"
+  },
+  "landing.timeline.coreengine.dev.1": {
+    "message": "Canvas-based window development featuring multiple elements and window types"
+  },
+  "landing.timeline.coreengine.dev.2": {
+    "message": "Functional blocks with containers, events, and interactivity"
+  },
+  "landing.timeline.coreengine.dev.3": {
+    "message": "Entity behavior design through state machines and spawn conditions"
+  },
+  "landing.timeline.coreengine.dev.4": {
+    "message": "Programmatic modeling of cubes and meshes with UV mapping and animation settings"
+  },
+  "landing.timeline.coreengine.dev.5": {
+    "message": "Static IDs utilization and advanced mod data saving"
+  },
+  "settings.sidebar.display": {
+    "message": "Display"
+  },
+  "settings.sidebar.account": {
+    "message": "Account"
+  },
+  "settings.sidebar.developer": {
+    "message": "Developer"
+  },
+  "project.card.by": {
+    "message": "by"
+  },
+  "project.card.exclusive": {
+    "message": "Exclusive"
+  },
+  "project.card.exclusive-tooltip": {
+    "message": "Inner Core exclusive"
+  },
+  "project.card.downloads": {
+    "message": "{count, plural, one {download} other {downloads}}"
+  },
+  "project.card.followers": {
+    "message": "{count, plural, one {follower} other {followers}}"
+  },
+  "project.card.updated": {
+    "message": "Updated"
+  },
+  "project.card.published": {
+    "message": "Published"
+  },
+  "project.changelog.by": {
+    "message": "by"
+  },
+  "project.changelog.on": {
+    "message": "on"
+  },
+  "project.changelog.download": {
+    "message": "Download"
+  },
+  "project.changelog.download-version": {
+    "message": "Download {name}"
   }
 }

@@ -2,23 +2,22 @@
   <div>
     <ModalConfirm
       ref="modal_remove"
-      title="Are you sure you want to remove this project from the organization?"
-      description="If you proceed, this project will no longer be managed by the organization."
-      proceed-label="Remove"
+      :title="formatMessage(messages.removeOrgTitle)"
+      :description="formatMessage(messages.removeOrgDesc)"
+      :proceed-label="formatMessage(messages.removeOrgProceed)"
       :noblur="!(cosmetics?.advancedRendering ?? true)"
       @proceed="onRemoveFromOrg"
     />
     <Card>
       <div class="label">
         <h3>
-          <span class="label__title size-card-header">Manage members</span>
+          <span class="label__title size-card-header">{{ formatMessage(messages.title) }}</span>
         </h3>
       </div>
       <span class="label">
-        <span class="label__title">Invite a member</span>
+        <span class="label__title">{{ formatMessage(messages.inviteTitle) }}</span>
         <span class="label__description">
-          Enter the Inner Core username of the person you'd like to invite to be a member of this
-          project.
+          {{ formatMessage(messages.inviteDesc) }}
         </span>
       </span>
       <div class="input-group">
@@ -26,37 +25,33 @@
           id="username"
           v-model="currentUsername"
           type="text"
-          placeholder="Username"
+          :placeholder="formatMessage(messages.usernamePlaceholder)"
           :disabled="(props.currentMember?.permissions & MANAGE_INVITES) !== MANAGE_INVITES"
           @keypress.enter="inviteTeamMember()"
         />
-        <label for="username" class="hidden">Username</label>
+        <label for="username" class="hidden">{{ formatMessage(messages.usernamePlaceholder) }}</label>
         <button
           class="iconified-button brand-button"
           :disabled="(props.currentMember?.permissions & MANAGE_INVITES) !== MANAGE_INVITES"
           @click="inviteTeamMember()"
         >
           <UserPlusIcon />
-          Invite
+          {{ formatMessage(messages.inviteButton) }}
         </button>
       </div>
       <div class="adjacent-input">
         <span class="label">
-          <span class="label__title">Leave project</span>
-          <span class="label__description"> Remove yourself as a member of this project. </span>
+          <span class="label__title">{{ formatMessage(messages.leaveTitle) }}</span>
+          <span class="label__description"> {{ formatMessage(messages.leaveDesc) }} </span>
         </span>
         <button
           class="iconified-button danger-button"
           :disabled="props.currentMember?.is_owner"
-          :title="
-            props.currentMember?.is_owner
-              ? 'You cannot leave the project if you are the owner!'
-              : ''
-          "
+          :title="props.currentMember?.is_owner ? formatMessage(messages.leaveOwnerTooltip) : ''"
           @click="leaveProject()"
         >
           <UserRemoveIcon />
-          Leave project
+          {{ formatMessage(messages.leaveTitle) }}
         </button>
       </div>
     </Card>
@@ -72,7 +67,7 @@
           <div class="text">
             <nuxt-link :to="'/user/' + member.user.username" class="name">
               <p>{{ member.name }}</p>
-              <CrownIcon v-if="member.is_owner" v-tooltip="'Project owner'" />
+              <CrownIcon v-if="member.is_owner" v-tooltip="formatMessage(messages.projectOwner)" />
             </nuxt-link>
             <p>{{ member.role }}</p>
           </div>
@@ -95,9 +90,9 @@
       <div class="content">
         <div class="adjacent-input">
           <label :for="`member-${allTeamMembers[index].user.username}-role`">
-            <span class="label__title">Role</span>
+            <span class="label__title">{{ formatMessage(messages.roleLabel) }}</span>
             <span class="label__description">
-              The title of the role that this member plays for this project.
+              {{ formatMessage(messages.roleDesc) }}
             </span>
           </label>
           <input
@@ -109,10 +104,9 @@
         </div>
         <div class="adjacent-input">
           <label :for="`member-${allTeamMembers[index].user.username}-monetization-weight`">
-            <span class="label__title">Monetization weight</span>
+            <span class="label__title">{{ formatMessage(messages.monetizationWeightLabel) }}</span>
             <span class="label__description">
-              Relative to all other members' monetization weights, this determines what portion of
-              this project's revenue goes to this member.
+              {{ formatMessage(messages.monetizationWeightDesc) }}
             </span>
           </label>
           <input
@@ -124,7 +118,7 @@
         </div>
         <template v-if="!member.is_owner">
           <span class="label">
-            <span class="label__title">Permissions</span>
+            <span class="label__title">{{ formatMessage(messages.permissionsLabel) }}</span>
           </span>
           <div v-if="allTeamMembers[index]" class="permissions">
             <Checkbox
@@ -133,7 +127,7 @@
                 (props.currentMember?.permissions & EDIT_MEMBER) !== EDIT_MEMBER ||
                 (props.currentMember?.permissions & UPLOAD_VERSION) !== UPLOAD_VERSION
               "
-              label="Upload version"
+              :label="formatMessage(messages.permUploadVersion)"
               @update:model-value="allTeamMembers[index].permissions ^= UPLOAD_VERSION"
             />
             <Checkbox
@@ -142,7 +136,7 @@
                 (props.currentMember?.permissions & EDIT_MEMBER) !== EDIT_MEMBER ||
                 (props.currentMember?.permissions & DELETE_VERSION) !== DELETE_VERSION
               "
-              label="Delete version"
+              :label="formatMessage(messages.permDeleteVersion)"
               @update:model-value="allTeamMembers[index].permissions ^= DELETE_VERSION"
             />
             <Checkbox
@@ -151,7 +145,7 @@
                 (props.currentMember?.permissions & EDIT_MEMBER) !== EDIT_MEMBER ||
                 (props.currentMember?.permissions & EDIT_DETAILS) !== EDIT_DETAILS
               "
-              label="Edit details"
+              :label="formatMessage(messages.permEditDetails)"
               @update:model-value="allTeamMembers[index].permissions ^= EDIT_DETAILS"
             />
             <Checkbox
@@ -160,7 +154,7 @@
                 (props.currentMember?.permissions & EDIT_MEMBER) !== EDIT_MEMBER ||
                 (props.currentMember?.permissions & EDIT_BODY) !== EDIT_BODY
               "
-              label="Edit body"
+              :label="formatMessage(messages.permEditBody)"
               @update:model-value="allTeamMembers[index].permissions ^= EDIT_BODY"
             />
             <Checkbox
@@ -169,7 +163,7 @@
                 (props.currentMember?.permissions & EDIT_MEMBER) !== EDIT_MEMBER ||
                 (props.currentMember?.permissions & MANAGE_INVITES) !== MANAGE_INVITES
               "
-              label="Manage invites"
+              :label="formatMessage(messages.permManageInvites)"
               @update:model-value="allTeamMembers[index].permissions ^= MANAGE_INVITES"
             />
             <Checkbox
@@ -178,13 +172,13 @@
                 (props.currentMember?.permissions & EDIT_MEMBER) !== EDIT_MEMBER ||
                 (props.currentMember?.permissions & REMOVE_MEMBER) !== REMOVE_MEMBER
               "
-              label="Remove member"
+              :label="formatMessage(messages.permRemoveMember)"
               @update:model-value="allTeamMembers[index].permissions ^= REMOVE_MEMBER"
             />
             <Checkbox
               :model-value="(member.permissions & EDIT_MEMBER) === EDIT_MEMBER"
               :disabled="(props.currentMember?.permissions & EDIT_MEMBER) !== EDIT_MEMBER"
-              label="Edit member"
+              :label="formatMessage(messages.permEditMember)"
               @update:model-value="allTeamMembers[index].permissions ^= EDIT_MEMBER"
             />
             <Checkbox
@@ -193,7 +187,7 @@
                 (props.currentMember?.permissions & EDIT_MEMBER) !== EDIT_MEMBER ||
                 (props.currentMember?.permissions & DELETE_PROJECT) !== DELETE_PROJECT
               "
-              label="Delete project"
+              :label="formatMessage(messages.permDeleteProject)"
               @update:model-value="allTeamMembers[index].permissions ^= DELETE_PROJECT"
             />
             <Checkbox
@@ -202,7 +196,7 @@
                 (props.currentMember?.permissions & EDIT_MEMBER) !== EDIT_MEMBER ||
                 (props.currentMember?.permissions & VIEW_ANALYTICS) !== VIEW_ANALYTICS
               "
-              label="View analytics"
+              :label="formatMessage(messages.permViewAnalytics)"
               @update:model-value="allTeamMembers[index].permissions ^= VIEW_ANALYTICS"
             />
             <Checkbox
@@ -211,7 +205,7 @@
                 (props.currentMember?.permissions & EDIT_MEMBER) !== EDIT_MEMBER ||
                 (props.currentMember?.permissions & VIEW_PAYOUTS) !== VIEW_PAYOUTS
               "
-              label="View revenue"
+              :label="formatMessage(messages.permViewRevenue)"
               @update:model-value="allTeamMembers[index].permissions ^= VIEW_PAYOUTS"
             />
           </div>
@@ -223,7 +217,7 @@
             @click="updateTeamMember(index)"
           >
             <SaveIcon />
-            Save changes
+            {{ formatMessage(messages.saveChanges) }}
           </button>
           <button
             v-if="!member.is_owner"
@@ -232,7 +226,7 @@
             @click="removeTeamMember(index)"
           >
             <UserRemoveIcon />
-            Remove member
+            {{ formatMessage(messages.removeMemberButton) }}
           </button>
           <button
             v-if="!member.is_owner && props.currentMember?.is_owner && member.accepted"
@@ -240,22 +234,23 @@
             @click="transferOwnership(index)"
           >
             <TransferIcon />
-            Transfer ownership
+            {{ formatMessage(messages.transferOwnership) }}
           </button>
         </div>
       </div>
     </div>
     <section class="universal-card">
       <div class="label">
-        <span class="label__title size-card-header">Organization</span>
+        <span class="label__title size-card-header">{{
+          formatMessage(messages.organizationTitle)
+        }}</span>
       </div>
       <div v-if="props.organization">
         <p>
-          This project is managed by {{ props.organization.name }}. The defaults for member
-          permissions are set in the
+          {{ formatMessage(messages.managedByOrgPrefix, { name: props.organization.name }) }}
           <nuxt-link :to="`/organization/${props.organization.slug}/settings/members`">
-            organization settings</nuxt-link
-          >. You may override them below.
+            {{ formatMessage(messages.orgSettingsLink) }}</nuxt-link
+          >. {{ formatMessage(messages.orgOverrideHint) }}
         </p>
         <nuxt-link
           :to="`/organization/${props.organization.slug}`"
@@ -273,10 +268,7 @@
               <div class="stats">
                 <UsersIcon />
                 <span>
-                  {{ acceptedOrgMembers.length }} member<template
-                    v-if="acceptedOrgMembers.length !== 1"
-                    >s</template
-                  >
+                  {{ formatMessage(messages.memberCount, { count: acceptedOrgMembers.length }) }}
                 </span>
               </div>
             </span>
@@ -284,8 +276,7 @@
         </nuxt-link>
       </div>
       <p v-else>
-        This project is not managed by an organization. If you are the member of any organizations,
-        you can transfer management to one of them.
+        {{ formatMessage(messages.notManagedByOrg) }}
       </p>
       <div v-if="!props.organization" class="input-group">
         <Multiselect
@@ -303,12 +294,12 @@
         />
         <button class="btn btn-primary" :disabled="!selectedOrganization" @click="onAddToOrg">
           <CheckIcon />
-          Transfer management
+          {{ formatMessage(messages.transferManagement) }}
         </button>
       </div>
       <button v-if="props.organization" class="btn" @click="$refs.modal_remove.show()">
         <OrganizationIcon />
-        Remove from organization
+        {{ formatMessage(messages.removeFromOrg) }}
       </button>
     </section>
     <div
@@ -323,7 +314,7 @@
           <div class="text">
             <nuxt-link :to="'/user/' + member.user.username" class="name">
               <p>{{ member.user.username }}</p>
-              <CrownIcon v-if="member.is_owner" v-tooltip="'Organization owner'" />
+              <CrownIcon v-if="member.is_owner" v-tooltip="formatMessage(messages.orgOwner)" />
             </nuxt-link>
             <p>{{ member.role }}</p>
           </div>
@@ -346,10 +337,9 @@
       <div class="content">
         <div class="adjacent-input">
           <label :for="`member-${allOrgMembers[index].user.username}-override-perms`">
-            <span class="label__title">Override values</span>
+            <span class="label__title">{{ formatMessage(messages.overrideValuesLabel) }}</span>
             <span class="label__description">
-              Override organization default values and assign custom permissions, roles, and
-              monetization weights to this user on the project.
+              {{ formatMessage(messages.overrideValuesDesc) }}
             </span>
           </label>
           <input
@@ -362,9 +352,9 @@
         </div>
         <div class="adjacent-input">
           <label :for="`member-${allOrgMembers[index].user.username}-role`">
-            <span class="label__title">Role</span>
+            <span class="label__title">{{ formatMessage(messages.roleLabel) }}</span>
             <span class="label__description">
-              The title of the role that this member plays for this project.
+              {{ formatMessage(messages.roleDesc) }}
             </span>
           </label>
           <input
@@ -379,10 +369,9 @@
         </div>
         <div class="adjacent-input">
           <label :for="`member-${allOrgMembers[index].user.username}-monetization-weight`">
-            <span class="label__title">Monetization weight</span>
+            <span class="label__title">{{ formatMessage(messages.monetizationWeightLabel) }}</span>
             <span class="label__description">
-              Relative to all other members' monetization weights, this determines what portion of
-              this project's revenue goes to this member.
+              {{ formatMessage(messages.monetizationWeightDesc) }}
             </span>
           </label>
           <input
@@ -397,7 +386,7 @@
         </div>
         <template v-if="!member.is_owner">
           <span class="label">
-            <span class="label__title">Permissions</span>
+            <span class="label__title">{{ formatMessage(messages.permissionsLabel) }}</span>
           </span>
           <div class="permissions">
             <Checkbox
@@ -407,7 +396,7 @@
                 (props.currentMember?.permissions & UPLOAD_VERSION) !== UPLOAD_VERSION ||
                 !allOrgMembers[index].override
               "
-              label="Upload version"
+              :label="formatMessage(messages.permUploadVersion)"
               @update:model-value="allOrgMembers[index].permissions ^= UPLOAD_VERSION"
             />
             <Checkbox
@@ -417,7 +406,7 @@
                 (props.currentMember?.permissions & DELETE_VERSION) !== DELETE_VERSION ||
                 !allOrgMembers[index].override
               "
-              label="Delete version"
+              :label="formatMessage(messages.permDeleteVersion)"
               @update:model-value="allOrgMembers[index].permissions ^= DELETE_VERSION"
             />
             <Checkbox
@@ -427,7 +416,7 @@
                 (props.currentMember?.permissions & EDIT_DETAILS) !== EDIT_DETAILS ||
                 !allOrgMembers[index].override
               "
-              label="Edit details"
+              :label="formatMessage(messages.permEditDetails)"
               @update:model-value="allOrgMembers[index].permissions ^= EDIT_DETAILS"
             />
             <Checkbox
@@ -437,7 +426,7 @@
                 (props.currentMember?.permissions & EDIT_BODY) !== EDIT_BODY ||
                 !allOrgMembers[index].override
               "
-              label="Edit body"
+              :label="formatMessage(messages.permEditBody)"
               @update:model-value="allOrgMembers[index].permissions ^= EDIT_BODY"
             />
             <Checkbox
@@ -447,7 +436,7 @@
                 (props.currentMember?.permissions & MANAGE_INVITES) !== MANAGE_INVITES ||
                 !allOrgMembers[index].override
               "
-              label="Manage invites"
+              :label="formatMessage(messages.permManageInvites)"
               @update:model-value="allOrgMembers[index].permissions ^= MANAGE_INVITES"
             />
             <Checkbox
@@ -457,7 +446,7 @@
                 (props.currentMember?.permissions & REMOVE_MEMBER) !== REMOVE_MEMBER ||
                 !allOrgMembers[index].override
               "
-              label="Remove member"
+              :label="formatMessage(messages.permRemoveMember)"
               @update:model-value="allOrgMembers[index].permissions ^= REMOVE_MEMBER"
             />
             <Checkbox
@@ -466,7 +455,7 @@
                 (props.currentMember?.permissions & EDIT_MEMBER) !== EDIT_MEMBER ||
                 !allOrgMembers[index].override
               "
-              label="Edit member"
+              :label="formatMessage(messages.permEditMember)"
               @update:model-value="allOrgMembers[index].permissions ^= EDIT_MEMBER"
             />
             <Checkbox
@@ -476,7 +465,7 @@
                 (props.currentMember?.permissions & DELETE_PROJECT) !== DELETE_PROJECT ||
                 !allOrgMembers[index].override
               "
-              label="Delete project"
+              :label="formatMessage(messages.permDeleteProject)"
               @update:model-value="allOrgMembers[index].permissions ^= DELETE_PROJECT"
             />
             <Checkbox
@@ -486,7 +475,7 @@
                 (props.currentMember?.permissions & VIEW_ANALYTICS) !== VIEW_ANALYTICS ||
                 !allOrgMembers[index].override
               "
-              label="View analytics"
+              :label="formatMessage(messages.permViewAnalytics)"
               @update:model-value="allOrgMembers[index].permissions ^= VIEW_ANALYTICS"
             />
             <Checkbox
@@ -496,7 +485,7 @@
                 (props.currentMember?.permissions & VIEW_PAYOUTS) !== VIEW_PAYOUTS ||
                 !allOrgMembers[index].override
               "
-              label="View revenue"
+              :label="formatMessage(messages.permViewRevenue)"
               @update:model-value="allOrgMembers[index].permissions ^= VIEW_PAYOUTS"
             />
           </div>
@@ -508,7 +497,7 @@
             @click="updateOrgMember(index)"
           >
             <SaveIcon />
-            Save changes
+            {{ formatMessage(messages.saveChanges) }}
           </button>
         </div>
       </div>
@@ -517,6 +506,7 @@
 </template>
 
 <script setup>
+import { useVIntl, defineMessages } from "@vintl/vintl";
 import { Multiselect } from "vue-multiselect";
 import { TransferIcon, CheckIcon, UsersIcon } from "@icmods/assets";
 import { Avatar, Badge, Card, Checkbox } from "@icmods/ui";
@@ -530,6 +520,210 @@ import OrganizationIcon from "~/assets/images/utils/organization.svg?component";
 import CrownIcon from "~/assets/images/utils/crown.svg?component";
 
 import { removeSelfFromTeam } from "~/helpers/teams.js";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  removeOrgTitle: {
+    id: "project.settings.members.remove-org-title",
+    defaultMessage: "Are you sure you want to remove this project from the organization?",
+  },
+  removeOrgDesc: {
+    id: "project.settings.members.remove-org-desc",
+    defaultMessage: "If you proceed, this project will no longer be managed by the organization.",
+  },
+  removeOrgProceed: {
+    id: "project.settings.members.remove-org-proceed",
+    defaultMessage: "Remove",
+  },
+  title: {
+    id: "project.settings.members.title",
+    defaultMessage: "Manage members",
+  },
+  inviteTitle: {
+    id: "project.settings.members.invite-title",
+    defaultMessage: "Invite a member",
+  },
+  inviteDesc: {
+    id: "project.settings.members.invite-desc",
+    defaultMessage:
+      "Enter the Inner Core username of the person you'd like to invite to be a member of this project.",
+  },
+  usernamePlaceholder: {
+    id: "project.settings.members.username-placeholder",
+    defaultMessage: "Username",
+  },
+  inviteButton: {
+    id: "project.settings.members.invite-button",
+    defaultMessage: "Invite",
+  },
+  leaveTitle: {
+    id: "project.settings.members.leave-title",
+    defaultMessage: "Leave project",
+  },
+  leaveDesc: {
+    id: "project.settings.members.leave-desc",
+    defaultMessage: "Remove yourself as a member of this project.",
+  },
+  leaveOwnerTooltip: {
+    id: "project.settings.members.leave-owner-tooltip",
+    defaultMessage: "You cannot leave the project if you are the owner!",
+  },
+  projectOwner: {
+    id: "project.settings.members.project-owner",
+    defaultMessage: "Project owner",
+  },
+  orgOwner: {
+    id: "project.settings.members.org-owner",
+    defaultMessage: "Organization owner",
+  },
+  roleLabel: {
+    id: "project.settings.members.role-label",
+    defaultMessage: "Role",
+  },
+  roleDesc: {
+    id: "project.settings.members.role-desc",
+    defaultMessage: "The title of the role that this member plays for this project.",
+  },
+  monetizationWeightLabel: {
+    id: "project.settings.members.monetization-weight-label",
+    defaultMessage: "Monetization weight",
+  },
+  monetizationWeightDesc: {
+    id: "project.settings.members.monetization-weight-desc",
+    defaultMessage:
+      "Relative to all other members' monetization weights, this determines what portion of this project's revenue goes to this member.",
+  },
+  permissionsLabel: {
+    id: "project.settings.members.permissions-label",
+    defaultMessage: "Permissions",
+  },
+  permUploadVersion: {
+    id: "project.settings.members.perm.upload-version",
+    defaultMessage: "Upload version",
+  },
+  permDeleteVersion: {
+    id: "project.settings.members.perm.delete-version",
+    defaultMessage: "Delete version",
+  },
+  permEditDetails: {
+    id: "project.settings.members.perm.edit-details",
+    defaultMessage: "Edit details",
+  },
+  permEditBody: {
+    id: "project.settings.members.perm.edit-body",
+    defaultMessage: "Edit body",
+  },
+  permManageInvites: {
+    id: "project.settings.members.perm.manage-invites",
+    defaultMessage: "Manage invites",
+  },
+  permRemoveMember: {
+    id: "project.settings.members.perm.remove-member",
+    defaultMessage: "Remove member",
+  },
+  permEditMember: {
+    id: "project.settings.members.perm.edit-member",
+    defaultMessage: "Edit member",
+  },
+  permDeleteProject: {
+    id: "project.settings.members.perm.delete-project",
+    defaultMessage: "Delete project",
+  },
+  permViewAnalytics: {
+    id: "project.settings.members.perm.view-analytics",
+    defaultMessage: "View analytics",
+  },
+  permViewRevenue: {
+    id: "project.settings.members.perm.view-revenue",
+    defaultMessage: "View revenue",
+  },
+  saveChanges: {
+    id: "project.settings.save-changes",
+    defaultMessage: "Save changes",
+  },
+  removeMemberButton: {
+    id: "project.settings.members.remove-member-button",
+    defaultMessage: "Remove member",
+  },
+  transferOwnership: {
+    id: "project.settings.members.transfer-ownership",
+    defaultMessage: "Transfer ownership",
+  },
+  organizationTitle: {
+    id: "project.settings.members.organization-title",
+    defaultMessage: "Organization",
+  },
+  managedByOrgPrefix: {
+    id: "project.settings.members.managed-by-org",
+    defaultMessage: "This project is managed by {name}. The defaults for member permissions are set in the",
+  },
+  orgSettingsLink: {
+    id: "project.settings.members.org-settings-link",
+    defaultMessage: "organization settings",
+  },
+  orgOverrideHint: {
+    id: "project.settings.members.org-override-hint",
+    defaultMessage: "You may override them below.",
+  },
+  memberCount: {
+    id: "project.settings.members.member-count",
+    defaultMessage: "{count, plural, one {# member} other {# members}}",
+  },
+  notManagedByOrg: {
+    id: "project.settings.members.not-managed-by-org",
+    defaultMessage:
+      "This project is not managed by an organization. If you are the member of any organizations, you can transfer management to one of them.",
+  },
+  transferManagement: {
+    id: "project.settings.members.transfer-management",
+    defaultMessage: "Transfer management",
+  },
+  removeFromOrg: {
+    id: "project.settings.members.remove-from-org",
+    defaultMessage: "Remove from organization",
+  },
+  overrideValuesLabel: {
+    id: "project.settings.members.override-values-label",
+    defaultMessage: "Override values",
+  },
+  overrideValuesDesc: {
+    id: "project.settings.members.override-values-desc",
+    defaultMessage:
+      "Override organization default values and assign custom permissions, roles, and monetization weights to this user on the project.",
+  },
+  projectTransferredTitle: {
+    id: "project.settings.members.transferred-title",
+    defaultMessage: "Project transferred",
+  },
+  projectTransferredText: {
+    id: "project.settings.members.transferred-text",
+    defaultMessage: "Your project has been transferred to the organization.",
+  },
+  projectRemovedTitle: {
+    id: "project.settings.members.removed-title",
+    defaultMessage: "Project removed",
+  },
+  projectRemovedText: {
+    id: "project.settings.members.removed-text",
+    defaultMessage: "Your project has been removed from the organization.",
+  },
+  membersUpdatedTitle: {
+    id: "project.settings.members.updated-title",
+    defaultMessage: "Member(s) updated",
+  },
+  membersUpdatedText: {
+    id: "project.settings.members.updated-text",
+    defaultMessage: "Your project's member(s) has been updated.",
+  },
+  errorTitle: {
+    id: "project.settings.error.title",
+    defaultMessage: "An error occurred",
+  },
+  unknownError: {
+    id: "project.settings.members.unknown-error",
+    defaultMessage: "Unknown error",
+  },
+});
 
 const props = defineProps({
   project: {
@@ -653,8 +847,8 @@ const onAddToOrg = useClientTry(async () => {
 
   addNotification({
     group: "main",
-    title: "Project transferred",
-    text: "Your project has been transferred to the organization.",
+    title: formatMessage(messages.projectTransferredTitle),
+    text: formatMessage(messages.projectTransferredText),
     type: "success",
   });
 });
@@ -674,8 +868,8 @@ const onRemoveFromOrg = useClientTry(async () => {
 
   addNotification({
     group: "main",
-    title: "Project removed",
-    text: "Your project has been removed from the organization.",
+    title: formatMessage(messages.projectRemovedTitle),
+    text: formatMessage(messages.projectRemovedText),
     type: "success",
   });
 });
@@ -702,8 +896,8 @@ const inviteTeamMember = async () => {
   } catch (err) {
     addNotification({
       group: "main",
-      title: "An error occurred",
-      text: err?.data?.description || err?.message || err || "Unknown error",
+      title: formatMessage(messages.errorTitle),
+      text: err?.data?.description || err?.message || err || formatMessage(messages.unknownError),
       type: "error",
     });
   }
@@ -725,8 +919,8 @@ const removeTeamMember = async (index) => {
   } catch (err) {
     addNotification({
       group: "main",
-      title: "An error occurred",
-      text: err?.data?.description || err?.message || err || "Unknown error",
+      title: formatMessage(messages.errorTitle),
+      text: err?.data?.description || err?.message || err || formatMessage(messages.unknownError),
       type: "error",
     });
   }
@@ -759,15 +953,15 @@ const updateTeamMember = async (index) => {
     await updateMembers();
     addNotification({
       group: "main",
-      title: "Member(s) updated",
-      text: "Your project's member(s) has been updated.",
+      title: formatMessage(messages.membersUpdatedTitle),
+      text: formatMessage(messages.membersUpdatedText),
       type: "success",
     });
   } catch (err) {
     addNotification({
       group: "main",
-      title: "An error occurred",
-      text: err?.data?.description || err?.message || err || "Unknown error",
+      title: formatMessage(messages.errorTitle),
+      text: err?.data?.description || err?.message || err || formatMessage(messages.unknownError),
       type: "error",
     });
   }
@@ -789,8 +983,8 @@ const transferOwnership = async (index) => {
   } catch (err) {
     addNotification({
       group: "main",
-      title: "An error occurred",
-      text: err?.data?.description || err?.message || err || "Unknown error",
+      title: formatMessage(messages.errorTitle),
+      text: err?.data?.description || err?.message || err || formatMessage(messages.unknownError),
       type: "error",
     });
   }
@@ -836,8 +1030,8 @@ async function updateOrgMember(index) {
   } catch (err) {
     addNotification({
       group: "main",
-      title: "An error occurred",
-      text: err?.data?.description || err?.message || err || "Unknown error",
+      title: formatMessage(messages.errorTitle),
+      text: err?.data?.description || err?.message || err || formatMessage(messages.unknownError),
       type: "error",
     });
   }

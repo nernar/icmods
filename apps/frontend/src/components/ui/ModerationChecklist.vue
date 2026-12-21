@@ -1,41 +1,49 @@
 <template>
   <div class="card moderation-checklist">
-    <h1>Moderation checklist</h1>
+    <h1>{{ formatMessage(messages.title) }}</h1>
     <div v-if="done">
-      <p>You are done moderating this project! There are {{ futureProjects.length }} left.</p>
+      <p>{{ formatMessage(messages.doneText, { count: futureProjects.length }) }}</p>
     </div>
     <div v-else-if="generatedMessage">
       <p>
-        Enter your moderation message here. Remember to check the Moderation tab to answer any
-        questions an author might have!
+        {{ formatMessage(messages.generatedMessageIntro) }}
       </p>
       <div class="markdown-editor-spacing">
-        <MarkdownEditor v-model="message" :placeholder="'Enter moderation message'" />
+        <MarkdownEditor
+          v-model="message"
+          :placeholder="formatMessage(messages.messagePlaceholder)"
+        />
       </div>
     </div>
     <div v-else-if="steps[currentStepIndex].id === 'modpack-permissions'">
       <h2 v-if="modPackData">
-        Modpack permissions
+        {{ formatMessage(messages.modpackPermissions) }}
         <template v-if="modPackIndex + 1 <= modPackData.length">
           ({{ modPackIndex + 1 }} / {{ modPackData.length }})
         </template>
       </h2>
-      <div v-if="!modPackData">Loading data...</div>
+      <div v-if="!modPackData">{{ formatMessage(messages.loadingData) }}</div>
       <div v-else-if="modPackData.length === 0">
-        <p>All permissions obtained. You may skip this step!</p>
+        <p>{{ formatMessage(messages.allPermissionsObtained) }}</p>
       </div>
       <div v-else-if="!modPackData[modPackIndex]">
-        <p>All permission checks complete!</p>
+        <p>{{ formatMessage(messages.allPermissionChecksComplete) }}</p>
         <div class="input-group modpack-buttons">
           <button class="btn" @click="modPackIndex -= 1">
             <LeftArrowIcon aria-hidden="true" />
-            Previous
+            {{ formatMessage(messages.previous) }}
           </button>
         </div>
       </div>
       <div v-else>
         <div v-if="modPackData[modPackIndex].type === 'unknown'">
-          <p>What is the approval type of {{ modPackData[modPackIndex].file_name }}?</p>
+          <p>
+            {{
+              formatMessage(messages.approvalTypeQuestion, {
+                name: modPackData[modPackIndex].file_name,
+              })
+            }}
+          </p>
           <div class="input-group">
             <button
               v-for="(option, index) in fileApprovalTypes"
@@ -52,45 +60,48 @@
           <template v-if="modPackData[modPackIndex].status !== 'unidentified'">
             <div class="universal-labels"></div>
             <label for="proof">
-              <span class="label__title">Proof</span>
+              <span class="label__title">{{ formatMessage(messages.proofLabel) }}</span>
             </label>
             <input
               id="proof"
               v-model="modPackData[modPackIndex].proof"
               type="text"
               autocomplete="off"
-              placeholder="Enter proof of status..."
+              :placeholder="formatMessage(messages.proofPlaceholder)"
             />
             <label for="link">
-              <span class="label__title">Link</span>
+              <span class="label__title">{{ formatMessage(messages.linkLabel) }}</span>
             </label>
             <input
               id="link"
               v-model="modPackData[modPackIndex].url"
               type="text"
               autocomplete="off"
-              placeholder="Enter link of project..."
+              :placeholder="formatMessage(messages.linkPlaceholder)"
             />
             <label for="title">
-              <span class="label__title">Title</span>
+              <span class="label__title">{{ formatMessage(messages.titleLabel) }}</span>
             </label>
             <input
               id="title"
               v-model="modPackData[modPackIndex].title"
               type="text"
               autocomplete="off"
-              placeholder="Enter title of project..."
+              :placeholder="formatMessage(messages.titlePlaceholder)"
             />
           </template>
         </div>
         <div v-else-if="modPackData[modPackIndex].type === 'flame'">
           <p>
-            What is the approval type of {{ modPackData[modPackIndex].title }} (<a
-              :href="modPackData[modPackIndex].url"
-              target="_blank"
-              class="text-link"
-              >{{ modPackData[modPackIndex].url }}</a
-            >?
+            {{
+              formatMessage(messages.approvalTypeFlamePrefix, {
+                title: modPackData[modPackIndex].title,
+              })
+            }}
+            (<a :href="modPackData[modPackIndex].url" target="_blank" class="text-link">{{
+              modPackData[modPackIndex].url
+            }}</a
+            >)?
           </p>
           <div class="input-group">
             <button
@@ -112,19 +123,25 @@
           "
         >
           <p v-if="modPackData[modPackIndex].status === 'unidentified'">
-            Does this project provide identification and permission for
-            <strong>{{ modPackData[modPackIndex].file_name }}</strong
-            >?
+            {{
+              formatMessage(messages.provideIdAndPermission, {
+                name: modPackData[modPackIndex].file_name,
+              })
+            }}
           </p>
           <p v-else-if="modPackData[modPackIndex].status === 'with-attribution'">
-            Does this project provide attribution for
-            <strong>{{ modPackData[modPackIndex].file_name }}</strong
-            >?
+            {{
+              formatMessage(messages.provideAttribution, {
+                name: modPackData[modPackIndex].file_name,
+              })
+            }}
           </p>
           <p v-else>
-            Does this project provide proof of permission for
-            <strong>{{ modPackData[modPackIndex].file_name }}</strong
-            >?
+            {{
+              formatMessage(messages.provideProofPermission, {
+                name: modPackData[modPackIndex].file_name,
+              })
+            }}
           </p>
           <div class="input-group">
             <button
@@ -143,7 +160,7 @@
         <div class="input-group modpack-buttons">
           <button class="btn" :disabled="modPackIndex <= 0" @click="modPackIndex -= 1">
             <LeftArrowIcon aria-hidden="true" />
-            Previous
+            {{ formatMessage(messages.previous) }}
           </button>
           <button
             class="btn btn-blue"
@@ -151,7 +168,7 @@
             @click="modPackIndex += 1"
           >
             <RightArrowIcon aria-hidden="true" />
-            Next project
+            {{ formatMessage(messages.nextProject) }}
           </button>
         </div>
       </div>
@@ -159,7 +176,7 @@
     <div v-else>
       <h2>{{ steps[currentStepIndex].question }}</h2>
       <template v-if="steps[currentStepIndex].rules && steps[currentStepIndex].rules.length > 0">
-        <strong>Rules guidance:</strong>
+        <strong>{{ formatMessage(messages.rulesGuidance) }}</strong>
         <ul>
           <li v-for="(rule, index) in steps[currentStepIndex].rules" :key="index">
             {{ rule }}
@@ -169,7 +186,7 @@
       <template
         v-if="steps[currentStepIndex].examples && steps[currentStepIndex].examples.length > 0"
       >
-        <strong>Examples of what to reject:</strong>
+        <strong>{{ formatMessage(messages.examplesToReject) }}</strong>
         <ul>
           <li v-for="(example, index) in steps[currentStepIndex].examples" :key="index">
             {{ example }}
@@ -179,7 +196,7 @@
       <template
         v-if="steps[currentStepIndex].exceptions && steps[currentStepIndex].exceptions.length > 0"
       >
-        <strong>Exceptions:</strong>
+        <strong>{{ formatMessage(messages.exceptions) }}</strong>
         <ul>
           <li v-for="(exception, index) in steps[currentStepIndex].exceptions" :key="index">
             {{ exception }}
@@ -187,27 +204,29 @@
         </ul>
       </template>
       <p v-if="steps[currentStepIndex].id === 'title'">
-        <strong>Title:</strong> {{ project.title }}
+        <strong>{{ formatMessage(messages.stepTitleLabel) }}</strong> {{ project.title }}
       </p>
-      <p v-if="steps[currentStepIndex].id === 'slug'"><strong>Slug:</strong> {{ project.slug }}</p>
+      <p v-if="steps[currentStepIndex].id === 'slug'">
+        <strong>{{ formatMessage(messages.stepSlugLabel) }}</strong> {{ project.slug }}
+      </p>
       <p v-if="steps[currentStepIndex].id === 'summary'">
-        <strong>Summary:</strong> {{ project.description }}
+        <strong>{{ formatMessage(messages.stepSummaryLabel) }}</strong> {{ project.description }}
       </p>
       <p v-if="steps[currentStepIndex].id === 'links'">
         <template v-if="project.issues_url">
-          <strong>Issues: </strong>
+          <strong>{{ formatMessage(messages.stepIssuesLabel) }} </strong>
           <a class="text-link" :href="project.issues_url">{{ project.issues_url }}</a> <br />
         </template>
         <template v-if="project.source_url">
-          <strong>Source: </strong>
+          <strong>{{ formatMessage(messages.stepSourceLabel) }} </strong>
           <a class="text-link" :href="project.source_url">{{ project.source_url }}</a> <br />
         </template>
         <template v-if="project.wiki_url">
-          <strong>Wiki: </strong>
+          <strong>{{ formatMessage(messages.stepWikiLabel) }} </strong>
           <a class="text-link" :href="project.wiki_url">{{ project.wiki_url }}</a> <br />
         </template>
         <template v-if="project.discord_url">
-          <strong>Discord: </strong>
+          <strong>{{ formatMessage(messages.stepDiscordLabel) }} </strong>
           <a class="text-link" :href="project.discord_url">{{ project.discord_url }}</a>
           <br />
         </template>
@@ -218,7 +237,7 @@
         </template>
       </p>
       <p v-if="steps[currentStepIndex].id === 'categories'">
-        <strong>Categories:</strong>
+        <strong>{{ formatMessage(messages.stepCategoriesLabel) }}</strong>
         <Categories
           :categories="project.categories.concat(project.additional_categories)"
           :type="project.actualProjectType"
@@ -226,8 +245,9 @@
         />
       </p>
       <p v-if="steps[currentStepIndex].id === 'side-types'">
-        <strong>Client side:</strong> {{ project.client_side }} <br />
-        <strong>Server side:</strong> {{ project.server_side }}
+        <strong>{{ formatMessage(messages.stepClientSideLabel) }}</strong> {{ project.client_side }}
+        <br />
+        <strong>{{ formatMessage(messages.stepServerSideLabel) }}</strong> {{ project.server_side }}
       </p>
       <div class="options input-group">
         <button
@@ -265,7 +285,10 @@
               </span>
             </label>
             <div v-if="filler.large" class="markdown-editor-spacing">
-              <MarkdownEditor v-model="filler.value" :placeholder="'Enter moderation message'" />
+              <MarkdownEditor
+                v-model="filler.value"
+                :placeholder="formatMessage(messages.messagePlaceholder)"
+              />
             </div>
             <input v-else :id="filler.id" v-model="filler.value" type="text" autocomplete="off" />
           </div>
@@ -273,20 +296,25 @@
       </div>
     </div>
     <div class="input-group modpack-buttons">
-      <button v-if="!done" class="btn skip-btn" aria-label="Skip" @click="goToNextProject">
+      <button
+        v-if="!done"
+        class="btn skip-btn"
+        :aria-label="formatMessage(messages.skip)"
+        @click="goToNextProject"
+      >
         <ExitIcon aria-hidden="true" />
-        <template v-if="futureProjects.length > 0">Skip</template>
-        <template v-else>Exit</template>
+        <template v-if="futureProjects.length > 0">{{ formatMessage(messages.skip) }}</template>
+        <template v-else>{{ formatMessage(messages.exit) }}</template>
       </button>
       <button v-if="currentStepIndex > 0" class="btn" @click="previousPage() && !done">
-        <LeftArrowIcon aria-hidden="true" /> Previous
+        <LeftArrowIcon aria-hidden="true" /> {{ formatMessage(messages.previous) }}
       </button>
       <button
         v-if="currentStepIndex < steps.length - 1 && !done"
         class="btn btn-primary"
         @click="nextPage()"
       >
-        <RightArrowIcon aria-hidden="true" /> Next
+        <RightArrowIcon aria-hidden="true" /> {{ formatMessage(messages.next) }}
       </button>
       <button
         v-else-if="!generatedMessage"
@@ -294,15 +322,15 @@
         :disabled="loadingMessage"
         @click="generateMessage"
       >
-        <UpdatedIcon aria-hidden="true" /> Generate message
+        <UpdatedIcon aria-hidden="true" /> {{ formatMessage(messages.generateMessage) }}
       </button>
       <template v-if="generatedMessage && !done">
         <button class="btn btn-green" @click="sendMessage(project.requested_status ?? 'approved')">
-          <CheckIcon aria-hidden="true" /> Approve
+          <CheckIcon aria-hidden="true" /> {{ formatMessage(messages.approve) }}
         </button>
         <div class="joined-buttons">
           <button class="btn btn-danger" @click="sendMessage('rejected')">
-            <CrossIcon aria-hidden="true" /> Reject
+            <CrossIcon aria-hidden="true" /> {{ formatMessage(messages.reject) }}
           </button>
           <OverflowMenu
             class="btn btn-danger btn-dropdown-animation icon-only"
@@ -316,18 +344,21 @@
             ]"
           >
             <DropdownIcon style="rotate: 180deg" />
-            <template #withhold> <EyeOffIcon aria-hidden="true" /> Withhold </template>
+            <template #withhold>
+              <EyeOffIcon aria-hidden="true" /> {{ formatMessage(messages.withhold) }}
+            </template>
           </OverflowMenu>
         </div>
       </template>
       <button v-if="done" class="btn btn-primary next-project" @click="goToNextProject">
-        Next project
+        {{ formatMessage(messages.nextProject) }}
       </button>
     </div>
   </div>
 </template>
 
 <script setup>
+import { useVIntl, defineMessages } from "@vintl/vintl";
 import {
   LeftArrowIcon,
   RightArrowIcon,
@@ -340,6 +371,203 @@ import {
 } from "@icmods/assets";
 import { MarkdownEditor, OverflowMenu } from "@icmods/ui";
 import Categories from "~/components/ui/search/Categories.vue";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  title: {
+    id: "moderation.checklist.title",
+    defaultMessage: "Moderation checklist",
+  },
+  doneText: {
+    id: "moderation.checklist.done-text",
+    defaultMessage: "You are done moderating this project! There are {count} left.",
+  },
+  generatedMessageIntro: {
+    id: "moderation.checklist.generated-message-intro",
+    defaultMessage:
+      "Enter your moderation message here. Remember to check the Moderation tab to answer any questions an author might have!",
+  },
+  messagePlaceholder: {
+    id: "moderation.checklist.message-placeholder",
+    defaultMessage: "Enter moderation message",
+  },
+  modpackPermissions: {
+    id: "moderation.checklist.modpack-permissions",
+    defaultMessage: "Modpack permissions",
+  },
+  loadingData: {
+    id: "moderation.checklist.loading-data",
+    defaultMessage: "Loading data...",
+  },
+  allPermissionsObtained: {
+    id: "moderation.checklist.all-permissions-obtained",
+    defaultMessage: "All permissions obtained. You may skip this step!",
+  },
+  allPermissionChecksComplete: {
+    id: "moderation.checklist.all-permission-checks-complete",
+    defaultMessage: "All permission checks complete!",
+  },
+  previous: {
+    id: "moderation.checklist.previous",
+    defaultMessage: "Previous",
+  },
+  next: {
+    id: "moderation.checklist.next",
+    defaultMessage: "Next",
+  },
+  nextProject: {
+    id: "moderation.checklist.next-project",
+    defaultMessage: "Next project",
+  },
+  skip: {
+    id: "moderation.checklist.skip",
+    defaultMessage: "Skip",
+  },
+  exit: {
+    id: "moderation.checklist.exit",
+    defaultMessage: "Exit",
+  },
+  generateMessage: {
+    id: "moderation.checklist.generate-message",
+    defaultMessage: "Generate message",
+  },
+  approve: {
+    id: "moderation.checklist.approve",
+    defaultMessage: "Approve",
+  },
+  reject: {
+    id: "moderation.checklist.reject",
+    defaultMessage: "Reject",
+  },
+  withhold: {
+    id: "moderation.checklist.withhold",
+    defaultMessage: "Withhold",
+  },
+  approvalTypeQuestion: {
+    id: "moderation.checklist.approval-type-question",
+    defaultMessage: "What is the approval type of {name}?",
+  },
+  approvalTypeFlamePrefix: {
+    id: "moderation.checklist.approval-type-flame-prefix",
+    defaultMessage: "What is the approval type of {title}",
+  },
+  proofLabel: {
+    id: "moderation.checklist.proof-label",
+    defaultMessage: "Proof",
+  },
+  proofPlaceholder: {
+    id: "moderation.checklist.proof-placeholder",
+    defaultMessage: "Enter proof of status...",
+  },
+  linkLabel: {
+    id: "moderation.checklist.link-label",
+    defaultMessage: "Link",
+  },
+  linkPlaceholder: {
+    id: "moderation.checklist.link-placeholder",
+    defaultMessage: "Enter link of project...",
+  },
+  titleLabel: {
+    id: "moderation.checklist.title-label",
+    defaultMessage: "Title",
+  },
+  titlePlaceholder: {
+    id: "moderation.checklist.title-placeholder",
+    defaultMessage: "Enter title of project...",
+  },
+  provideIdAndPermission: {
+    id: "moderation.checklist.provide-id-and-permission",
+    defaultMessage: "Does this project provide identification and permission for {name}?",
+  },
+  provideAttribution: {
+    id: "moderation.checklist.provide-attribution",
+    defaultMessage: "Does this project provide attribution for {name}?",
+  },
+  provideProofPermission: {
+    id: "moderation.checklist.provide-proof-permission",
+    defaultMessage: "Does this project provide proof of permission for {name}?",
+  },
+  rulesGuidance: {
+    id: "moderation.checklist.rules-guidance",
+    defaultMessage: "Rules guidance:",
+  },
+  examplesToReject: {
+    id: "moderation.checklist.examples-to-reject",
+    defaultMessage: "Examples of what to reject:",
+  },
+  exceptions: {
+    id: "moderation.checklist.exceptions",
+    defaultMessage: "Exceptions:",
+  },
+  stepTitleLabel: {
+    id: "moderation.checklist.step-title-label",
+    defaultMessage: "Title:",
+  },
+  stepSlugLabel: {
+    id: "moderation.checklist.step-slug-label",
+    defaultMessage: "Slug:",
+  },
+  stepSummaryLabel: {
+    id: "moderation.checklist.step-summary-label",
+    defaultMessage: "Summary:",
+  },
+  stepIssuesLabel: {
+    id: "moderation.checklist.step-issues-label",
+    defaultMessage: "Issues:",
+  },
+  stepSourceLabel: {
+    id: "moderation.checklist.step-source-label",
+    defaultMessage: "Source:",
+  },
+  stepWikiLabel: {
+    id: "moderation.checklist.step-wiki-label",
+    defaultMessage: "Wiki:",
+  },
+  stepDiscordLabel: {
+    id: "moderation.checklist.step-discord-label",
+    defaultMessage: "Discord:",
+  },
+  stepCategoriesLabel: {
+    id: "moderation.checklist.step-categories-label",
+    defaultMessage: "Categories:",
+  },
+  stepClientSideLabel: {
+    id: "moderation.checklist.step-client-side-label",
+    defaultMessage: "Client side:",
+  },
+  stepServerSideLabel: {
+    id: "moderation.checklist.step-server-side-label",
+    defaultMessage: "Server side:",
+  },
+  approvalYes: {
+    id: "moderation.checklist.approval.yes",
+    defaultMessage: "Yes",
+  },
+  approvalWithAttributionAndSource: {
+    id: "moderation.checklist.approval.with-attribution-and-source",
+    defaultMessage: "With attribution and source",
+  },
+  approvalWithAttribution: {
+    id: "moderation.checklist.approval.with-attribution",
+    defaultMessage: "With attribution",
+  },
+  approvalNo: {
+    id: "moderation.checklist.approval.no",
+    defaultMessage: "No",
+  },
+  approvalPermanentNo: {
+    id: "moderation.checklist.approval.permanent-no",
+    defaultMessage: "Permanent no",
+  },
+  approvalUnidentified: {
+    id: "moderation.checklist.approval.unidentified",
+    defaultMessage: "Unidentified",
+  },
+  errorTitle: {
+    id: "moderation.checklist.error-title",
+    defaultMessage: "An error occurred",
+  },
+});
 
 const props = defineProps({
   project: {
@@ -781,7 +1009,7 @@ async function initializeModPackData() {
     const app = useNuxtApp();
     app.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(messages.errorTitle),
       text: err.data ? err.data.description : err,
       type: "error",
     });
@@ -792,40 +1020,40 @@ async function initializeModPackData() {
 const modPackData = ref(null);
 const modPackIndex = ref(0);
 
-const fileApprovalTypes = ref([
+const fileApprovalTypes = computed(() => [
   {
     id: "yes",
-    name: "Yes",
+    name: formatMessage(messages.approvalYes),
   },
   {
     id: "with-attribution-and-source",
-    name: "With attribution and source",
+    name: formatMessage(messages.approvalWithAttributionAndSource),
   },
   {
     id: "with-attribution",
-    name: "With attribution",
+    name: formatMessage(messages.approvalWithAttribution),
   },
   {
     id: "no",
-    name: "No",
+    name: formatMessage(messages.approvalNo),
   },
   {
     id: "permanent-no",
-    name: "Permanent no",
+    name: formatMessage(messages.approvalPermanentNo),
   },
   {
     id: "unidentified",
-    name: "Unidentified",
+    name: formatMessage(messages.approvalUnidentified),
   },
 ]);
-const filePermissionTypes = ref([
+const filePermissionTypes = computed(() => [
   {
     id: true,
-    name: "Yes",
+    name: formatMessage(messages.approvalYes),
   },
   {
     id: false,
-    name: "No",
+    name: formatMessage(messages.approvalNo),
   },
 ]);
 
@@ -899,7 +1127,7 @@ async function generateMessage() {
         const app = useNuxtApp();
         app.$notify({
           group: "main",
-          title: "An error occurred",
+          title: formatMessage(messages.errorTitle),
           text: err.data ? err.data.description : err,
           type: "error",
         });
@@ -987,7 +1215,7 @@ async function sendMessage(status) {
     const app = useNuxtApp();
     app.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(messages.errorTitle),
       text: err.data ? err.data.description : err,
       type: "error",
     });

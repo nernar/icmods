@@ -9,9 +9,9 @@
       <div class="normal-page__sidebar">
         <div class="universal-card">
           <Breadcrumbs
-            current-title="Settings"
+            :current-title="formatMessage(messages.settings)"
             :link-stack="[
-              { href: `/dashboard/organizations`, label: 'Organizations' },
+              { href: `/dashboard/organizations`, label: formatMessage(messages.organizations) },
               {
                 href: `/organization/${organization.slug}`,
                 label: organization.name,
@@ -28,33 +28,33 @@
                 </nuxt-link>
               </h2>
               <span>
-                {{ $formatNumber(acceptedMembers?.length || 0) }}
-                member<template v-if="acceptedMembers?.length !== 1">s</template>
+                {{ formatMessage(messages.membersCount, { count: acceptedMembers?.length || 0 }) }}
+
               </span>
             </div>
           </div>
 
-          <h2>Organization settings</h2>
+          <h2>{{ formatMessage(messages.orgSettings) }}</h2>
 
           <NavStack>
-            <NavStackItem :link="`/organization/${organization.slug}/settings`" label="Overview">
+            <NavStackItem :link="`/organization/${organization.slug}/settings`" :label="formatMessage(messages.overview)">
               <SettingsIcon />
             </NavStackItem>
             <NavStackItem
               :link="`/organization/${organization.slug}/settings/members`"
-              label="Members"
+              :label="formatMessage(messages.members)"
             >
               <UsersIcon />
             </NavStackItem>
             <NavStackItem
               :link="`/organization/${organization.slug}/settings/projects`"
-              label="Projects"
+              :label="formatMessage(messages.projects)"
             >
               <BoxIcon />
             </NavStackItem>
             <NavStackItem
               :link="`/organization/${organization.slug}/settings/analytics`"
-              label="Analytics"
+              :label="formatMessage(messages.analytics)"
             >
               <ChartIcon />
             </NavStackItem>
@@ -76,7 +76,7 @@
           </template>
           <template #title-suffix>
             <div class="ml-1 flex items-center gap-2 font-semibold">
-              <OrganizationIcon /> Organization
+              <OrganizationIcon /> {{ formatMessage(messages.organization) }}
             </div>
           </template>
           <template #summary>
@@ -88,26 +88,26 @@
             >
               <UsersIcon class="h-6 w-6 text-secondary" />
               {{ formatCompactNumber(acceptedMembers?.length || 0) }}
-              members
+              {{ formatMessage(messages.membersWord) }}
             </div>
             <div
               class="flex items-center gap-2 border-0 border-r border-solid border-divider pr-4 font-semibold"
             >
               <BoxIcon class="h-6 w-6 text-secondary" />
               {{ formatCompactNumber(projects?.length || 0) }}
-              projects
+              {{ formatMessage(messages.projectsWord) }}
             </div>
             <div class="flex items-center gap-2 font-semibold">
               <DownloadIcon class="h-6 w-6 text-secondary" />
               {{ formatCompactNumber(sumDownloads) }}
-              downloads
+              {{ formatMessage(messages.downloadsWord) }}
             </div>
           </template>
           <template #actions>
             <ButtonStyled v-if="auth.user && currentMember" size="large">
               <NuxtLink :to="`/organization/${organization.slug}/settings`">
                 <SettingsIcon aria-hidden="true" />
-                Manage
+                {{ formatMessage(messages.manage) }}
               </NuxtLink>
             </ButtonStyled>
             <ButtonStyled size="large" circular type="transparent">
@@ -123,12 +123,12 @@
                   { divider: true, shown: auth.user && currentMember },
                   { id: 'copy-id', action: () => copyId() },
                 ]"
-                aria-label="More options"
+                :aria-label="formatMessage(messages.moreOptions)"
               >
                 <MoreVerticalIcon aria-hidden="true" />
                 <template #manage-projects>
                   <BoxIcon aria-hidden="true" />
-                  Manage projects
+                  {{ formatMessage(messages.manageProjects) }}
                 </template>
                 <template #copy-id>
                   <ClipboardCopyIcon aria-hidden="true" />
@@ -146,7 +146,7 @@
 
         -->
         <div class="card flex-card">
-          <h2>Members</h2>
+          <h2>{{ formatMessage(messages.members) }}</h2>
           <div class="details-list">
             <template v-for="member in acceptedMembers" :key="member.user.id">
               <nuxt-link
@@ -159,12 +159,12 @@
                     {{ member.user.username }}
                     <CrownIcon
                       v-if="member.is_owner"
-                      v-tooltip="'Organization owner'"
+                      v-tooltip="formatMessage(messages.orgOwner)"
                       class="text-brand-orange"
                     />
                   </span>
                   <span class="details-list__item__text--style-secondary">
-                    {{ member.role ? member.role : "Member" }}
+                    {{ member.role ? member.role : formatMessage(messages.memberDefaultRole) }}
                   </span>
                 </div>
               </nuxt-link>
@@ -174,14 +174,14 @@
       </div>
       <div class="normal-page__content">
         <div v-if="isInvited" class="universal-card information invited">
-          <h2>Invitation to join {{ organization.name }}</h2>
-          <p>You have been invited to join {{ organization.name }}.</p>
+          <h2>{{ formatMessage(messages.inviteTitle, { name: organization.name }) }}</h2>
+          <p>{{ formatMessage(messages.inviteDescription, { name: organization.name }) }}</p>
           <div class="input-group">
             <button class="iconified-button brand-button" @click="onAcceptInvite">
-              <CheckIcon />Accept
+              <CheckIcon />{{ formatMessage(messages.accept) }}
             </button>
             <button class="iconified-button danger-button" @click="onDeclineInvite">
-              <XIcon />Decline
+              <XIcon />{{ formatMessage(messages.decline) }}
             </button>
           </div>
         </div>
@@ -231,10 +231,10 @@
         <div v-else-if="true" class="error">
           <UpToDate class="icon" /><br />
           <span class="preserve-lines text">
-            This organization doesn't have any projects yet.
+            {{ formatMessage(messages.noProjects) }}
             <template v-if="isPermission(currentMember?.organization_permissions, 1 << 4)">
-              Would you like to
-              <a class="link" @click="$refs.modal_creation.show()">create one</a>?
+              {{ formatMessage(messages.wouldYouLikeTo) }}
+              <a class="link" @click="$refs.modal_creation.show()">{{ formatMessage(messages.createOne) }}</a>?
             </template>
           </span>
         </div>
@@ -277,6 +277,36 @@ import NavTabs from "~/components/ui/NavTabs.vue";
 
 const vintl = useVIntl();
 const { formatMessage } = vintl;
+
+const messages = defineMessages({
+  settings: { id: "organization.settings", defaultMessage: "Settings" },
+  organizations: { id: "organization.breadcrumb.organizations", defaultMessage: "Organizations" },
+  membersCount: { id: "organization.members.count", defaultMessage: "{count, plural, one {{count} member} other {{count} members}}" },
+  orgSettings: { id: "organization.settings.title", defaultMessage: "Organization settings" },
+  overview: { id: "organization.nav.overview", defaultMessage: "Overview" },
+  members: { id: "organization.nav.members", defaultMessage: "Members" },
+  projects: { id: "organization.nav.projects", defaultMessage: "Projects" },
+  analytics: { id: "organization.nav.analytics", defaultMessage: "Analytics" },
+  organization: { id: "organization.label", defaultMessage: "Organization" },
+  membersWord: { id: "organization.stats.members-word", defaultMessage: "members" },
+  projectsWord: { id: "organization.stats.projects-word", defaultMessage: "projects" },
+  downloadsWord: { id: "organization.stats.downloads-word", defaultMessage: "downloads" },
+  manage: { id: "organization.button.manage", defaultMessage: "Manage" },
+  moreOptions: { id: "organization.button.more-options", defaultMessage: "More options" },
+  manageProjects: { id: "organization.button.manage-projects", defaultMessage: "Manage projects" },
+  orgOwner: { id: "organization.member.owner-tooltip", defaultMessage: "Organization owner" },
+  memberDefaultRole: { id: "organization.member.default-role", defaultMessage: "Member" },
+  inviteTitle: { id: "organization.invite.title", defaultMessage: "Invitation to join {name}" },
+  inviteDescription: { id: "organization.invite.description", defaultMessage: "You have been invited to join {name}." },
+  accept: { id: "organization.invite.accept", defaultMessage: "Accept" },
+  decline: { id: "organization.invite.decline", defaultMessage: "Decline" },
+  noProjects: { id: "organization.empty.no-projects", defaultMessage: "This organization doesn't have any projects yet." },
+  wouldYouLikeTo: { id: "organization.empty.would-you-like", defaultMessage: "Would you like to" },
+  createOne: { id: "organization.empty.create-one", defaultMessage: "create one" },
+  notFound: { id: "organization.error.not-found", defaultMessage: "Organization not found" },
+  seoTitle: { id: "organization.seo.title", defaultMessage: "{name} - Organization" },
+  seoDescription: { id: "organization.seo.description", defaultMessage: "{description} - View the organization {name} on Inner Core Mods" },
+});
 
 const formatCompactNumber = useCompactNumber();
 
@@ -346,7 +376,7 @@ if (!organization.value) {
   throw createError({
     fatal: true,
     statusCode: 404,
-    message: "Organization not found",
+    message: formatMessage(messages.notFound),
   });
 }
 
@@ -471,8 +501,8 @@ provide("organizationContext", {
   patchOrganization,
 });
 
-const title = `${organization.value.name} - Organization`;
-const description = `${organization.value.description} - View the organization ${organization.value.name} on Inner Core Mods`;
+const title = computed(() => formatMessage(messages.seoTitle, { name: organization.value.name }));
+const description = computed(() => formatMessage(messages.seoDescription, { description: organization.value.description, name: organization.value.name }));
 
 useSeoMeta({
   title,

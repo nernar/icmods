@@ -1,10 +1,16 @@
 <template>
-  <ModalWrapper ref="incompatibleModal" header="Incompatibility warning" :on-hide="onInstall">
+  <ModalWrapper
+    ref="incompatibleModal"
+    :header="formatMessage(messages.header)"
+    :on-hide="onInstall"
+  >
     <div class="modal-body">
       <p>
-        This {{ versions?.length > 0 ? 'project' : 'version' }} is not compatible with the modpack
-        you're trying to install it on. Are you sure you want to continue? Dependencies will not be
-        installed.
+        {{
+          versions?.length > 0
+            ? formatMessage(messages.bodyProject)
+            : formatMessage(messages.bodyVersion)
+        }}
       </p>
       <table>
         <thead>
@@ -22,7 +28,7 @@
                 v-model="selectedVersion"
                 :options="versions"
                 :searchable="true"
-                placeholder="Select version"
+                :placeholder="formatMessage(messages.selectVersion)"
                 open-direction="top"
                 :show-labels="false"
                 :custom-label="
@@ -46,9 +52,12 @@
         </tbody>
       </table>
       <div class="button-group">
-        <Button @click="() => incompatibleModal.hide()"><XIcon />Cancel</Button>
+        <Button @click="() => incompatibleModal.hide()">
+          <XIcon />{{ formatMessage(messages.cancel) }}
+        </Button>
         <Button color="primary" :disabled="installing" @click="install()">
-          <DownloadIcon /> {{ installing ? 'Installing' : 'Install' }}
+          <DownloadIcon />
+          {{ installing ? formatMessage(messages.installing) : formatMessage(messages.install) }}
         </Button>
       </div>
     </div>
@@ -62,9 +71,45 @@ import { Button } from '@icmods/ui'
 import { formatCategory } from '@icmods/utils'
 import { add_project_from_version as installMod } from '@/helpers/profile'
 import { ref } from 'vue'
+import { useVIntl, defineMessages } from '@vintl/vintl'
 import { handleError } from '@/store/state.js'
 import { trackEvent } from '@/helpers/analytics'
 import Multiselect from 'vue-multiselect'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  header: {
+    id: 'modal.incompatibility.header',
+    defaultMessage: 'Incompatibility warning',
+  },
+  bodyProject: {
+    id: 'modal.incompatibility.body.project',
+    defaultMessage:
+      "This project is not compatible with the modpack you're trying to install it on. Are you sure you want to continue? Dependencies will not be installed.",
+  },
+  bodyVersion: {
+    id: 'modal.incompatibility.body.version',
+    defaultMessage:
+      "This version is not compatible with the modpack you're trying to install it on. Are you sure you want to continue? Dependencies will not be installed.",
+  },
+  selectVersion: {
+    id: 'modal.incompatibility.select-version',
+    defaultMessage: 'Select version',
+  },
+  cancel: {
+    id: 'modal.incompatibility.cancel',
+    defaultMessage: 'Cancel',
+  },
+  installing: {
+    id: 'modal.incompatibility.installing',
+    defaultMessage: 'Installing',
+  },
+  install: {
+    id: 'modal.incompatibility.install',
+    defaultMessage: 'Install',
+  },
+})
 
 const instance = ref(null)
 const project = ref(null)

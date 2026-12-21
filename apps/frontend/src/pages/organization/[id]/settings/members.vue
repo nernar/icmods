@@ -3,14 +3,15 @@
     <div class="universal-card">
       <div class="label">
         <h3>
-          <span class="label__title size-card-header">Manage members</span>
+          <span class="label__title size-card-header">{{
+            formatMessage(messages.manageMembers)
+          }}</span>
         </h3>
       </div>
       <span class="label">
-        <span class="label__title">Invite a member</span>
+        <span class="label__title">{{ formatMessage(messages.inviteMemberTitle) }}</span>
         <span class="label__description">
-          Enter the Inner Core username of the person you'd like to invite to be a member of this
-          organization.
+          {{ formatMessage(messages.inviteMemberDescription) }}
         </span>
       </span>
       <div class="input-group">
@@ -18,7 +19,7 @@
           id="username"
           v-model="currentUsername"
           type="text"
-          placeholder="Username"
+          :placeholder="formatMessage(messages.usernamePlaceholder)"
           :disabled="
             !isPermission(
               currentMember.organization_permissions,
@@ -27,7 +28,7 @@
           "
           @keypress.enter="() => onInviteTeamMember(organization.team, currentUsername)"
         />
-        <label for="username" class="hidden">Username</label>
+        <label for="username" class="hidden">{{ formatMessage(messages.usernameLabel) }}</label>
         <Button
           color="primary"
           :disabled="
@@ -39,14 +40,14 @@
           @click="() => onInviteTeamMember(organization.team_id, currentUsername)"
         >
           <UserPlusIcon />
-          Invite
+          {{ formatMessage(messages.inviteButton) }}
         </Button>
       </div>
       <div class="adjacent-input">
         <span class="label">
-          <span class="label__title">Leave organization</span>
+          <span class="label__title">{{ formatMessage(messages.leaveOrganizationTitle) }}</span>
           <span class="label__description">
-            Remove yourself as a member of this organization.
+            {{ formatMessage(messages.leaveOrganizationDescription) }}
           </span>
         </span>
         <Button
@@ -55,7 +56,7 @@
           @click="() => onLeaveProject(organization.team_id, auth.user.id)"
         >
           <UserRemoveIcon />
-          Leave organization
+          {{ formatMessage(messages.leaveOrganizationButton) }}
         </Button>
       </div>
     </div>
@@ -71,7 +72,7 @@
           <div class="text">
             <nuxt-link :to="'/user/' + member.user.username" class="name">
               <p>{{ member.user.username }}</p>
-              <CrownIcon v-if="member.is_owner" v-tooltip="'Organization owner'" />
+              <CrownIcon v-if="member.is_owner" v-tooltip="formatMessage(messages.ownerTooltip)" />
             </nuxt-link>
             <p>{{ member.role }}</p>
           </div>
@@ -96,9 +97,9 @@
       <div class="content">
         <div class="adjacent-input">
           <label :for="`member-${member.user.id}-role`">
-            <span class="label__title">Role</span>
+            <span class="label__title">{{ formatMessage(messages.roleLabel) }}</span>
             <span class="label__description">
-              The title of the role that this member plays for this organization.
+              {{ formatMessage(messages.roleDescription) }}
             </span>
           </label>
           <input
@@ -115,10 +116,9 @@
         </div>
         <div class="adjacent-input">
           <label :for="`member-${member.user.id}-monetization-weight`">
-            <span class="label__title">Monetization weight</span>
+            <span class="label__title">{{ formatMessage(messages.monetizationWeightLabel) }}</span>
             <span class="label__description">
-              Relative to all other members' monetization weights, this determines what portion of
-              the organization projects' revenue goes to this member.
+              {{ formatMessage(messages.monetizationWeightDescription) }}
             </span>
           </label>
           <input
@@ -135,7 +135,7 @@
         </div>
         <template v-if="!member.is_owner">
           <span class="label">
-            <span class="label__title">Project permissions</span>
+            <span class="label__title">{{ formatMessage(messages.projectPermissionsTitle) }}</span>
           </span>
           <div class="permissions">
             <Checkbox
@@ -155,7 +155,9 @@
         </template>
         <template v-if="!member.is_owner">
           <span class="label">
-            <span class="label__title">Organization permissions</span>
+            <span class="label__title">{{
+              formatMessage(messages.organizationPermissionsTitle)
+            }}</span>
           </span>
           <div class="permissions">
             <Checkbox
@@ -185,7 +187,7 @@
             @click="onUpdateTeamMember(organization.team_id, member)"
           >
             <SaveIcon />
-            Save changes
+            {{ formatMessage(messages.saveChanges) }}
           </Button>
           <Button
             v-if="!member.is_owner"
@@ -203,14 +205,14 @@
             @click="onRemoveMember(organization.team_id, member)"
           >
             <UserRemoveIcon />
-            Remove member
+            {{ formatMessage(messages.removeMemberButton) }}
           </Button>
           <Button
             v-if="!member.is_owner && currentMember.is_owner && member.accepted"
             @click="() => onTransferOwnership(organization.team_id, member.user.id)"
           >
             <TransferIcon />
-            Transfer ownership
+            {{ formatMessage(messages.transferOwnershipButton) }}
           </Button>
         </div>
       </div>
@@ -219,6 +221,7 @@
 </template>
 
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import {
   SaveIcon,
   TransferIcon,
@@ -232,6 +235,121 @@ import CrownIcon from "~/assets/images/utils/crown.svg?component";
 
 import { removeTeamMember } from "~/helpers/teams.js";
 import { isPermission } from "~/utils/permissions.ts";
+
+const { formatMessage } = useVIntl();
+
+const messages = defineMessages({
+  manageMembers: {
+    id: "organization.settings.members.title",
+    defaultMessage: "Manage members",
+  },
+  inviteMemberTitle: {
+    id: "organization.settings.members.invite.title",
+    defaultMessage: "Invite a member",
+  },
+  inviteMemberDescription: {
+    id: "organization.settings.members.invite.description",
+    defaultMessage:
+      "Enter the Inner Core username of the person you'd like to invite to be a member of this organization.",
+  },
+  usernamePlaceholder: {
+    id: "organization.settings.members.username.placeholder",
+    defaultMessage: "Username",
+  },
+  usernameLabel: {
+    id: "organization.settings.members.username.label",
+    defaultMessage: "Username",
+  },
+  inviteButton: {
+    id: "organization.settings.members.button.invite",
+    defaultMessage: "Invite",
+  },
+  leaveOrganizationTitle: {
+    id: "organization.settings.members.leave.title",
+    defaultMessage: "Leave organization",
+  },
+  leaveOrganizationDescription: {
+    id: "organization.settings.members.leave.description",
+    defaultMessage: "Remove yourself as a member of this organization.",
+  },
+  leaveOrganizationButton: {
+    id: "organization.settings.members.leave.button",
+    defaultMessage: "Leave organization",
+  },
+  ownerTooltip: {
+    id: "organization.settings.members.owner-tooltip",
+    defaultMessage: "Organization owner",
+  },
+  roleLabel: {
+    id: "organization.settings.members.role.label",
+    defaultMessage: "Role",
+  },
+  roleDescription: {
+    id: "organization.settings.members.role.description",
+    defaultMessage: "The title of the role that this member plays for this organization.",
+  },
+  monetizationWeightLabel: {
+    id: "organization.settings.members.monetization-weight.label",
+    defaultMessage: "Monetization weight",
+  },
+  monetizationWeightDescription: {
+    id: "organization.settings.members.monetization-weight.description",
+    defaultMessage:
+      "Relative to all other members' monetization weights, this determines what portion of the organization projects' revenue goes to this member.",
+  },
+  projectPermissionsTitle: {
+    id: "organization.settings.members.project-permissions",
+    defaultMessage: "Project permissions",
+  },
+  organizationPermissionsTitle: {
+    id: "organization.settings.members.organization-permissions",
+    defaultMessage: "Organization permissions",
+  },
+  saveChanges: {
+    id: "organization.settings.members.button.save-changes",
+    defaultMessage: "Save changes",
+  },
+  removeMemberButton: {
+    id: "organization.settings.members.button.remove",
+    defaultMessage: "Remove member",
+  },
+  transferOwnershipButton: {
+    id: "organization.settings.members.button.transfer-ownership",
+    defaultMessage: "Transfer ownership",
+  },
+  invitedTitle: {
+    id: "organization.settings.members.notify.invited-title",
+    defaultMessage: "Member invited",
+  },
+  invitedText: {
+    id: "organization.settings.members.notify.invited-text",
+    defaultMessage: "{username} has been invited to the organization.",
+  },
+  removedTitle: {
+    id: "organization.settings.members.notify.removed-title",
+    defaultMessage: "Member removed",
+  },
+  removedText: {
+    id: "organization.settings.members.notify.removed-text",
+    defaultMessage: "{username} has been removed from the organization.",
+  },
+  updatedTitle: {
+    id: "organization.settings.members.notify.updated-title",
+    defaultMessage: "Member updated",
+  },
+  updatedText: {
+    id: "organization.settings.members.notify.updated-text",
+    defaultMessage: "{username} has been updated.",
+  },
+  transferredTitle: {
+    id: "organization.settings.members.notify.transferred-title",
+    defaultMessage: "Ownership transferred",
+  },
+  transferredText: {
+    id: "organization.settings.members.notify.transferred-text",
+    defaultMessage: "The ownership of {name} has been successfully transferred.",
+  },
+});
 
 const { organization, refresh: refreshOrganization, currentMember } = inject("organizationContext");
 
@@ -298,8 +416,8 @@ const onInviteTeamMember = useClientTry(async (teamId, username) => {
   currentUsername.value = "";
   addNotification({
     group: "main",
-    title: "Member invited",
-    text: `${user.username} has been invited to the organization.`,
+    title: formatMessage(messages.invitedTitle),
+    text: formatMessage(messages.invitedText, { username: user.username }),
     type: "success",
   });
 });
@@ -309,8 +427,8 @@ const onRemoveMember = useClientTry(async (teamId, member) => {
   await refreshOrganization();
   addNotification({
     group: "main",
-    title: "Member removed",
-    text: `${member.user.username} has been removed from the organization.`,
+    title: formatMessage(messages.removedTitle),
+    text: formatMessage(messages.removedText, { username: member.user.username }),
     type: "success",
   });
 });
@@ -334,8 +452,8 @@ const onUpdateTeamMember = useClientTry(async (teamId, member) => {
   await refreshOrganization();
   addNotification({
     group: "main",
-    title: "Member updated",
-    text: `${member.user.username} has been updated.`,
+    title: formatMessage(messages.updatedTitle),
+    text: formatMessage(messages.updatedText, { username: member.user.username }),
     type: "success",
   });
 });
@@ -351,8 +469,8 @@ const onTransferOwnership = useClientTry(async (teamId, uid) => {
   await refreshOrganization();
   addNotification({
     group: "main",
-    title: "Ownership transferred",
-    text: `The ownership of ${organization.value.name} has been successfully transferred.`,
+    title: formatMessage(messages.transferredTitle),
+    text: formatMessage(messages.transferredText, { name: organization.value.name }),
     type: "success",
   });
 });

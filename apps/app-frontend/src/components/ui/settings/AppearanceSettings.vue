@@ -4,6 +4,89 @@ import { useTheming } from '@/store/state'
 import { get, set } from '@/helpers/settings'
 import { setFullscreen } from '@/helpers/utils'
 import { watch, ref } from 'vue'
+import { useVIntl, defineMessages } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  colorThemeTitle: {
+    id: 'settings.appearance.color-theme.title',
+    defaultMessage: 'Color theme',
+  },
+  colorThemeDescription: {
+    id: 'settings.appearance.color-theme.description',
+    defaultMessage: 'Select your preferred color theme for Inner Core Mod Browser.',
+  },
+  navBarTitle: {
+    id: 'settings.appearance.nav-bar.title',
+    defaultMessage: 'Navigation bar',
+  },
+  navBarDescription: {
+    id: 'settings.appearance.nav-bar.description',
+    defaultMessage: 'Choose whether navigation stays on top or moves to the bottom.',
+  },
+  navBarTop: {
+    id: 'settings.appearance.nav-bar.top',
+    defaultMessage: 'Top',
+  },
+  navBarBottom: {
+    id: 'settings.appearance.nav-bar.bottom',
+    defaultMessage: 'Bottom',
+  },
+  uiScaleTitle: {
+    id: 'settings.appearance.ui-scale.title',
+    defaultMessage: 'UI scale',
+  },
+  uiScaleDescription: {
+    id: 'settings.appearance.ui-scale.description',
+    defaultMessage: 'Adjust interface size (75%, 100%, or 125%).',
+  },
+  uiScaleSmall: {
+    id: 'settings.appearance.ui-scale.small',
+    defaultMessage: 'Smaller',
+  },
+  uiScaleNormal: {
+    id: 'settings.appearance.ui-scale.normal',
+    defaultMessage: 'Default',
+  },
+  uiScaleLarge: {
+    id: 'settings.appearance.ui-scale.large',
+    defaultMessage: 'Larger',
+  },
+  fullscreenTitle: {
+    id: 'settings.appearance.fullscreen.title',
+    defaultMessage: 'Fullscreen mode',
+  },
+  fullscreenDescription: {
+    id: 'settings.appearance.fullscreen.description',
+    defaultMessage: 'Hide the system status bar and navigation bar.',
+  },
+  festiveTitle: {
+    id: 'settings.appearance.festive.title',
+    defaultMessage: 'Festive decorations',
+  },
+  festiveDescription: {
+    id: 'settings.appearance.festive.description',
+    defaultMessage: 'Show light falling snowflake dots in the background.',
+  },
+  advancedRenderingTitle: {
+    id: 'settings.appearance.advanced-rendering.title',
+    defaultMessage: 'Advanced rendering',
+  },
+  advancedRenderingDescription: {
+    id: 'settings.appearance.advanced-rendering.description',
+    defaultMessage:
+      'Enables advanced rendering such as blur effects that may cause performance issues without hardware-accelerated rendering.',
+  },
+  toggleSidebarTitle: {
+    id: 'settings.appearance.toggle-sidebar.title',
+    defaultMessage: 'Toggle sidebar',
+  },
+  toggleSidebarDescription: {
+    id: 'settings.appearance.toggle-sidebar.description',
+    defaultMessage: 'Enables the ability to toggle the sidebar.',
+  },
+})
 
 const themeStore = useTheming()
 
@@ -22,21 +105,23 @@ if (settings.value.fullscreen === undefined) {
 }
 
 const navPositionOptions = [
-  { value: false, label: 'Top' },
-  { value: true, label: 'Bottom' },
+  { value: false, message: messages.navBarTop },
+  { value: true, message: messages.navBarBottom },
 ] as const
 
 const uiScaleOptions = [
-  { value: 'small', label: 'Smaller' },
-  { value: 'normal', label: 'Default' },
-  { value: 'large', label: 'Larger' },
+  { value: 'small', message: messages.uiScaleSmall },
+  { value: 'normal', message: messages.uiScaleNormal },
+  { value: 'large', message: messages.uiScaleLarge },
 ] as const
 
 watch(settings, async () => await set(settings.value), { deep: true })
 </script>
 <template>
-  <h2 class="m-0 text-lg font-extrabold text-contrast">Color theme</h2>
-  <p class="m-0 mt-1">Select your preferred color theme for Inner Core Mod Browser.</p>
+  <h2 class="m-0 text-lg font-extrabold text-contrast">
+    {{ formatMessage(messages.colorThemeTitle) }}
+  </h2>
+  <p class="m-0 mt-1">{{ formatMessage(messages.colorThemeDescription) }}</p>
 
   <ThemeSelector
     :update-color-theme="
@@ -51,8 +136,10 @@ watch(settings, async () => await set(settings.value), { deep: true })
   />
 
   <div class="mt-5">
-    <h2 class="m-0 text-lg font-extrabold text-contrast">Navigation bar</h2>
-    <p class="m-0 mt-1">Choose whether navigation stays on top or moves to the bottom.</p>
+    <h2 class="m-0 text-lg font-extrabold text-contrast">
+      {{ formatMessage(messages.navBarTitle) }}
+    </h2>
+    <p class="m-0 mt-1">{{ formatMessage(messages.navBarDescription) }}</p>
     <div class="preview-options mt-3">
       <PreviewSelectButton
         v-for="option in navPositionOptions"
@@ -75,14 +162,16 @@ watch(settings, async () => await set(settings.value), { deep: true })
             </div>
           </div>
         </template>
-        {{ option.label }}
+        {{ formatMessage(option.message) }}
       </PreviewSelectButton>
     </div>
   </div>
 
   <div class="mt-5">
-    <h2 class="m-0 text-lg font-extrabold text-contrast">UI scale</h2>
-    <p class="m-0 mt-1">Adjust interface size (75%, 100%, or 125%).</p>
+    <h2 class="m-0 text-lg font-extrabold text-contrast">
+      {{ formatMessage(messages.uiScaleTitle) }}
+    </h2>
+    <p class="m-0 mt-1">{{ formatMessage(messages.uiScaleDescription) }}</p>
     <div class="preview-options preview-options--three mt-3">
       <PreviewSelectButton
         v-for="option in uiScaleOptions"
@@ -102,15 +191,17 @@ watch(settings, async () => await set(settings.value), { deep: true })
             <div class="scale-row" />
           </div>
         </template>
-        {{ option.label }}
+        {{ formatMessage(option.message) }}
       </PreviewSelectButton>
     </div>
   </div>
 
   <div class="mt-5 flex items-center justify-between gap-4">
     <div>
-      <h2 class="m-0 text-lg font-extrabold text-contrast">Fullscreen mode</h2>
-      <p class="m-0 mt-1">Hide the system status bar and navigation bar.</p>
+      <h2 class="m-0 text-lg font-extrabold text-contrast">
+        {{ formatMessage(messages.fullscreenTitle) }}
+      </h2>
+      <p class="m-0 mt-1">{{ formatMessage(messages.fullscreenDescription) }}</p>
     </div>
     <Toggle
       id="fullscreen-mode"
@@ -128,8 +219,10 @@ watch(settings, async () => await set(settings.value), { deep: true })
 
   <div class="mt-4 flex items-center justify-between gap-4">
     <div>
-      <h2 class="m-0 text-lg font-extrabold text-contrast">Festive decorations</h2>
-      <p class="m-0 mt-1">Show light falling snowflake dots in the background.</p>
+      <h2 class="m-0 text-lg font-extrabold text-contrast">
+        {{ formatMessage(messages.festiveTitle) }}
+      </h2>
+      <p class="m-0 mt-1">{{ formatMessage(messages.festiveDescription) }}</p>
     </div>
     <Toggle
       id="festive-decorations"
@@ -146,10 +239,11 @@ watch(settings, async () => await set(settings.value), { deep: true })
 
   <div class="mt-4 flex items-center justify-between gap-4">
     <div>
-      <h2 class="m-0 text-lg font-extrabold text-contrast">Advanced rendering</h2>
+      <h2 class="m-0 text-lg font-extrabold text-contrast">
+        {{ formatMessage(messages.advancedRenderingTitle) }}
+      </h2>
       <p class="m-0 mt-1">
-        Enables advanced rendering such as blur effects that may cause performance issues without
-        hardware-accelerated rendering.
+        {{ formatMessage(messages.advancedRenderingDescription) }}
       </p>
     </div>
 
@@ -168,8 +262,10 @@ watch(settings, async () => await set(settings.value), { deep: true })
 
   <div class="mt-4 flex items-center justify-between gap-4">
     <div>
-      <h2 class="m-0 text-lg font-extrabold text-contrast">Toggle sidebar</h2>
-      <p class="m-0 mt-1">Enables the ability to toggle the sidebar.</p>
+      <h2 class="m-0 text-lg font-extrabold text-contrast">
+        {{ formatMessage(messages.toggleSidebarTitle) }}
+      </h2>
+      <p class="m-0 mt-1">{{ formatMessage(messages.toggleSidebarDescription) }}</p>
     </div>
     <Toggle
       id="toggle-sidebar"

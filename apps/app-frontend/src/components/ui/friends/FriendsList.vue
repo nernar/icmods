@@ -9,6 +9,7 @@ import {
   XIcon,
 } from '@icmods/assets'
 import { ref, onUnmounted, watch, computed } from 'vue'
+import { useVIntl, defineMessages } from '@vintl/vintl'
 import { friend_listener } from '@/helpers/events'
 import { friends, friend_statuses, add_friend, remove_friend } from '@/helpers/friends'
 import { get_user_many } from '@/helpers/cache'
@@ -17,6 +18,103 @@ import ContextMenu from '@/components/ui/ContextMenu.vue'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  manageFriends: {
+    id: 'friends.manage.header',
+    defaultMessage: 'Manage friends',
+  },
+  addFriendsHint: {
+    id: 'friends.empty.hint',
+    defaultMessage: "Add friends to share what you're playing!",
+  },
+  searchPlaceholder: {
+    id: 'friends.search.placeholder',
+    defaultMessage: 'Search friends...',
+  },
+  remove: {
+    id: 'friends.action.remove',
+    defaultMessage: 'Remove',
+  },
+  viewRequests: {
+    id: 'friends.requests.header',
+    defaultMessage: 'View friend requests',
+  },
+  noPendingRequests: {
+    id: 'friends.requests.empty',
+    defaultMessage: 'You have no pending friend requests :C',
+  },
+  requestReceived: {
+    id: 'friends.requests.received',
+    defaultMessage: '{username} sent you a friend request',
+  },
+  requestSent: {
+    id: 'friends.requests.sent',
+    defaultMessage: 'You sent {username} a friend request',
+  },
+  accept: {
+    id: 'friends.action.accept',
+    defaultMessage: 'Accept',
+  },
+  ignore: {
+    id: 'friends.action.ignore',
+    defaultMessage: 'Ignore',
+  },
+  cancel: {
+    id: 'friends.action.cancel',
+    defaultMessage: 'Cancel',
+  },
+  addFriendHeader: {
+    id: 'friends.add.header',
+    defaultMessage: 'Add a friend',
+  },
+  usernameLabel: {
+    id: 'friends.add.username.label',
+    defaultMessage: 'Username',
+  },
+  usernameDescription: {
+    id: 'friends.add.username.description',
+    defaultMessage: 'You can add friends with their Inner Core Mods username.',
+  },
+  usernamePlaceholder: {
+    id: 'friends.add.username.placeholder',
+    defaultMessage: 'Enter username...',
+  },
+  addFriendButton: {
+    id: 'friends.action.add-friend',
+    defaultMessage: 'Add friend',
+  },
+  title: {
+    id: 'friends.title',
+    defaultMessage: 'Friends',
+  },
+  moreOptions: {
+    id: 'friends.more-options',
+    defaultMessage: 'More options',
+  },
+  signInLink: {
+    id: 'friends.sign-in.link',
+    defaultMessage: 'Sign in',
+  },
+  signInPrompt: {
+    id: 'friends.sign-in.prompt',
+    defaultMessage: 'to add friends!',
+  },
+  addFriendsLink: {
+    id: 'friends.add.link',
+    defaultMessage: 'Add friends',
+  },
+  addFriendsPrompt: {
+    id: 'friends.add.prompt',
+    defaultMessage: "to share what you're playing!",
+  },
+  removeFriend: {
+    id: 'friends.action.remove-friend',
+    defaultMessage: 'Remove friend',
+  },
+})
 
 const props = defineProps<{
   credentials: unknown | null
@@ -160,10 +258,15 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <ModalWrapper ref="manageFriendsModal" header="Manage friends">
-    <p v-if="acceptedFriends.length === 0">Add friends to share what you're playing!</p>
+  <ModalWrapper ref="manageFriendsModal" :header="formatMessage(messages.manageFriends)">
+    <p v-if="acceptedFriends.length === 0">{{ formatMessage(messages.addFriendsHint) }}</p>
     <div v-else class="flex flex-col gap-4 min-w-[20rem]">
-      <input v-model="search" type="text" placeholder="Search friends..." class="w-full" />
+      <input
+        v-model="search"
+        type="text"
+        :placeholder="formatMessage(messages.searchPlaceholder)"
+        class="w-full"
+      />
       <div
         v-for="friend in acceptedFriends.filter(
           (x) => !search || x.username.toLowerCase().includes(search),
@@ -183,15 +286,15 @@ onUnmounted(() => {
           <ButtonStyled>
             <button @click="removeFriend(friend)">
               <XIcon />
-              Remove
+              {{ formatMessage(messages.remove) }}
             </button>
           </ButtonStyled>
         </div>
       </div>
     </div>
   </ModalWrapper>
-  <ModalWrapper ref="friendInvitesModal" header="View friend requests">
-    <p v-if="pendingFriends.length === 0">You have no pending friend requests :C</p>
+  <ModalWrapper ref="friendInvitesModal" :header="formatMessage(messages.viewRequests)">
+    <p v-if="pendingFriends.length === 0">{{ formatMessage(messages.noPendingRequests) }}</p>
     <div v-else class="flex flex-col gap-4">
       <div v-for="friend in pendingFriends" :key="friend.username" class="flex gap-2">
         <Avatar :src="friend.avatar" class="w-12 h-12 rounded-full" size="2.25rem" circle />
@@ -199,10 +302,10 @@ onUnmounted(() => {
           <div>
             <p class="m-0">
               <template v-if="friend.id === userCredentials.user_id">
-                <span class="font-bold">{{ friend.username }}</span> sent you a friend request
+                {{ formatMessage(messages.requestReceived, { username: friend.username }) }}
               </template>
               <template v-else>
-                You sent <span class="font-bold">{{ friend.username }}</span> a friend request
+                {{ formatMessage(messages.requestSent, { username: friend.username }) }}
               </template>
             </p>
             <p class="m-0 text-sm text-secondary">{{ friend.created.fromNow() }}</p>
@@ -212,13 +315,13 @@ onUnmounted(() => {
               <ButtonStyled color="brand">
                 <button @click="addFriend(friend)">
                   <UserPlusIcon />
-                  Accept
+                  {{ formatMessage(messages.accept) }}
                 </button>
               </ButtonStyled>
               <ButtonStyled>
                 <button @click="removeFriend(friend)">
                   <XIcon />
-                  Ignore
+                  {{ formatMessage(messages.ignore) }}
                 </button>
               </ButtonStyled>
             </template>
@@ -226,7 +329,7 @@ onUnmounted(() => {
               <ButtonStyled>
                 <button @click="removeFriend(friend)">
                   <XIcon />
-                  Cancel
+                  {{ formatMessage(messages.cancel) }}
                 </button>
               </ButtonStyled>
             </template>
@@ -235,21 +338,28 @@ onUnmounted(() => {
       </div>
     </div>
   </ModalWrapper>
-  <ModalWrapper ref="addFriendModal" header="Add a friend">
+  <ModalWrapper ref="addFriendModal" :header="formatMessage(messages.addFriendHeader)">
     <div class="mb-4">
-      <h2 class="m-0 text-lg font-extrabold text-contrast">Username</h2>
-      <p class="m-0 mt-1 leading-tight">You can add friends with their Inner Core Mods username.</p>
-      <input v-model="username" class="mt-2 w-full" type="text" placeholder="Enter username..." />
+      <h2 class="m-0 text-lg font-extrabold text-contrast">
+        {{ formatMessage(messages.usernameLabel) }}
+      </h2>
+      <p class="m-0 mt-1 leading-tight">{{ formatMessage(messages.usernameDescription) }}</p>
+      <input
+        v-model="username"
+        class="mt-2 w-full"
+        type="text"
+        :placeholder="formatMessage(messages.usernamePlaceholder)"
+      />
     </div>
     <ButtonStyled color="brand">
       <button :disabled="username.length === 0" @click="addFriendFromModal">
         <UserPlusIcon />
-        Add friend
+        {{ formatMessage(messages.addFriendButton) }}
       </button>
     </ButtonStyled>
   </ModalWrapper>
   <div class="flex justify-between items-center">
-    <h3 class="text-lg m-0">Friends</h3>
+    <h3 class="text-lg m-0">{{ formatMessage(messages.title) }}</h3>
     <ButtonStyled v-if="userCredentials" type="transparent" circular>
       <OverflowMenu
         :options="[
@@ -268,16 +378,16 @@ onUnmounted(() => {
             shown: pendingFriends.length > 0,
           },
         ]"
-        aria-label="More options"
+        :aria-label="formatMessage(messages.moreOptions)"
       >
         <MoreVerticalIcon aria-hidden="true" />
         <template #add-friend>
           <UserPlusIcon aria-hidden="true" />
-          Add friend
+          {{ formatMessage(messages.addFriendButton) }}
         </template>
         <template #manage-friends>
           <SettingsIcon aria-hidden="true" />
-          Manage friends
+          {{ formatMessage(messages.manageFriends) }}
           <div
             v-if="acceptedFriends.length > 0"
             class="bg-button-bg w-6 h-6 rounded-lg flex items-center justify-center"
@@ -287,7 +397,7 @@ onUnmounted(() => {
         </template>
         <template #view-requests>
           <MailIcon aria-hidden="true" />
-          View friend requests
+          {{ formatMessage(messages.viewRequests) }}
           <div
             v-if="pendingFriends.length > 0"
             class="bg-button-bg w-6 h-6 rounded-lg flex items-center justify-center"
@@ -311,17 +421,24 @@ onUnmounted(() => {
     <template v-else-if="acceptedFriends.length === 0">
       <div class="text-sm">
         <div v-if="!userCredentials">
-          <span class="text-link cursor-pointer" @click="signIn">Sign in</span> to add friends!
+          <span class="text-link cursor-pointer" @click="signIn">{{
+            formatMessage(messages.signInLink)
+          }}</span>
+          {{ formatMessage(messages.signInPrompt) }}
         </div>
         <div v-else>
-          <span class="text-link cursor-pointer" @click="addFriendModal.show()">Add friends</span>
-          to share what you're playing!
+          <span class="text-link cursor-pointer" @click="addFriendModal.show()">{{
+            formatMessage(messages.addFriendsLink)
+          }}</span>
+          {{ formatMessage(messages.addFriendsPrompt) }}
         </div>
       </div>
     </template>
     <template v-else>
       <ContextMenu ref="friendOptions" @option-clicked="handleFriendOptions">
-        <template #remove-friend> <TrashIcon /> Remove friend </template>
+        <template #remove-friend>
+          <TrashIcon /> {{ formatMessage(messages.removeFriend) }}
+        </template>
       </ContextMenu>
       <div
         v-for="friend in acceptedFriends.slice(0, 5)"

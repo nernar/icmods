@@ -24,13 +24,15 @@
         <span class="text-lg font-extrabold text-contrast m-0 leading-none">
           {{ project.title }}
         </span>
-        <span v-if="project.author" class="text-secondary"> by {{ project.author }}</span>
+        <span v-if="project.author" class="text-secondary">
+          {{ formatMessage(messages.byAuthor, { author: project.author }) }}
+        </span>
         <span
           v-if="project.is_exclusive"
           class="ml-1.5 inline-flex items-center rounded px-1.5 py-0.5 text-xs font-bold align-middle"
           style="color: var(--color-orange); background: var(--color-orange-highlight)"
         >
-          Exclusive
+          {{ formatMessage(messages.exclusive) }}
         </span>
       </div>
       <div class="m-0 line-clamp-2">
@@ -81,7 +83,7 @@
           <ButtonStyled color="brand" type="outlined">
             <button
               :disabled="(installed && !modpack) || installing || blockedNative"
-              :title="blockedNative ? 'Not compatible with your processor architecture' : undefined"
+              :title="blockedNative ? formatMessage(messages.blockedNativeTitle) : undefined"
               class="shrink-0 no-wrap"
               @click.stop="install()"
             >
@@ -92,14 +94,14 @@
               <CheckIcon v-else />
               {{
                 installing
-                  ? 'Installing'
+                  ? formatMessage(messages.installing)
                   : blockedNative
-                    ? 'Incompatible'
+                    ? formatMessage(messages.incompatible)
                     : installed
-                    ? 'Installed'
-                    : modpack || instance
-                      ? 'Install'
-                      : 'Add'
+                      ? formatMessage(messages.installed)
+                      : modpack || instance
+                        ? formatMessage(messages.install)
+                        : formatMessage(messages.add)
               }}
             </button>
           </ButtonStyled>
@@ -125,8 +127,66 @@ import { formatNumber, formatCategory } from '@icmods/utils'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { ref, computed } from 'vue'
+import { useVIntl, defineMessages } from '@vintl/vintl'
 import { install as installVersion } from '@/store/install.js'
 dayjs.extend(relativeTime)
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  byAuthor: {
+    id: 'search-card.by-author',
+    defaultMessage: 'by {author}',
+  },
+  exclusive: {
+    id: 'search-card.exclusive',
+    defaultMessage: 'Exclusive',
+  },
+  blockedNativeTitle: {
+    id: 'search-card.blocked-native',
+    defaultMessage: 'Not compatible with your processor architecture',
+  },
+  installing: {
+    id: 'search-card.installing',
+    defaultMessage: 'Installing',
+  },
+  incompatible: {
+    id: 'search-card.incompatible',
+    defaultMessage: 'Incompatible',
+  },
+  installed: {
+    id: 'search-card.installed',
+    defaultMessage: 'Installed',
+  },
+  install: {
+    id: 'search-card.install',
+    defaultMessage: 'Install',
+  },
+  add: {
+    id: 'search-card.add',
+    defaultMessage: 'Add',
+  },
+  envClientOrServer: {
+    id: 'search-card.env.client-or-server',
+    defaultMessage: 'Client or server',
+  },
+  envClientAndServer: {
+    id: 'search-card.env.client-and-server',
+    defaultMessage: 'Client and server',
+  },
+  envClient: {
+    id: 'search-card.env.client',
+    defaultMessage: 'Client',
+  },
+  envServer: {
+    id: 'search-card.env.server',
+    defaultMessage: 'Server',
+  },
+  envUnsupported: {
+    id: 'search-card.env.unsupported',
+    defaultMessage: 'Unsupported',
+  },
+})
 
 const props = defineProps({
   backgroundImage: {
@@ -191,25 +251,25 @@ const environment = computed(() => {
   const { project_type: type, client_side: client, server_side: server } = props.project
   if (type !== 'mod' && type !== 'modpack') return null
   if (client === 'optional' && server === 'optional') {
-    return { label: 'Client or server', icon: GlobeIcon }
+    return { label: formatMessage(messages.envClientOrServer), icon: GlobeIcon }
   }
   if (client === 'required' && server === 'required') {
-    return { label: 'Client and server', icon: GlobeIcon }
+    return { label: formatMessage(messages.envClientAndServer), icon: GlobeIcon }
   }
   if (
     (client === 'optional' || client === 'required') &&
     (server === 'optional' || server === 'unsupported')
   ) {
-    return { label: 'Client', icon: ClientIcon }
+    return { label: formatMessage(messages.envClient), icon: ClientIcon }
   }
   if (
     (server === 'optional' || server === 'required') &&
     (client === 'optional' || client === 'unsupported')
   ) {
-    return { label: 'Server', icon: ServerIcon }
+    return { label: formatMessage(messages.envServer), icon: ServerIcon }
   }
   if (client === 'unsupported' && server === 'unsupported') {
-    return { label: 'Unsupported', icon: GlobeIcon }
+    return { label: formatMessage(messages.envUnsupported), icon: GlobeIcon }
   }
   return null
 })

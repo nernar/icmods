@@ -1,12 +1,10 @@
 <template>
   <div>
     <div class="universal-card">
-      <h2>Analytics</h2>
+      <h2>{{ formatMessage(messages.title) }}</h2>
 
       <p>
-        This page shows you the analytics for your project, <strong>{{ project.title }}</strong
-        >. You can see the number of downloads, page views and revenue earned for your project, as
-        well as the total downloads and page views for {{ project.title }} by country.
+        {{ formatMessage(messages.description, { title: project.title }) }}
       </p>
     </div>
 
@@ -15,7 +13,21 @@
 </template>
 
 <script setup>
+import { useVIntl, defineMessages } from "@vintl/vintl";
 import ChartDisplay from "~/components/ui/charts/ChartDisplay.vue";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  title: {
+    id: "project.settings.analytics.title",
+    defaultMessage: "Analytics",
+  },
+  description: {
+    id: "project.settings.analytics.description",
+    defaultMessage:
+      "This page shows you the analytics for your project, {title}. You can see the number of downloads, page views and revenue earned for your project, as well as the total downloads and page views for {title} by country.",
+  },
+});
 
 const props = defineProps({
   project: {

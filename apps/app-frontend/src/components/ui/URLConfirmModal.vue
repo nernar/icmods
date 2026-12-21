@@ -1,12 +1,34 @@
 <script setup>
 import { Button } from '@icmods/ui'
 import { ref } from 'vue'
+import { useVIntl, defineMessages } from '@vintl/vintl'
 import SearchCard from '@/components/ui/SearchCard.vue'
 import { get_categories } from '@/helpers/tags.js'
 import { handleError } from '@/store/notifications.js'
 import { get_version, get_project } from '@/helpers/cache.js'
 import { install as installVersion } from '@/store/install.js'
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  header: {
+    id: 'modal.url-confirm.header',
+    defaultMessage: 'Install {title}',
+  },
+  installingPrefix: {
+    id: 'modal.url-confirm.installing.prefix',
+    defaultMessage: 'Installing',
+  },
+  installingSuffix: {
+    id: 'modal.url-confirm.installing.suffix',
+    defaultMessage: 'from Inner Core Mods',
+  },
+  install: {
+    id: 'modal.url-confirm.install',
+    defaultMessage: 'Install',
+  },
+})
 
 const confirmModal = ref(null)
 const project = ref(null)
@@ -42,7 +64,10 @@ async function install() {
 </script>
 
 <template>
-  <ModalWrapper ref="confirmModal" :header="`Install ${project?.title}`">
+  <ModalWrapper
+    ref="confirmModal"
+    :header="formatMessage(messages.header, { title: project?.title })"
+  >
     <div class="modal-body">
       <SearchCard
         :project="project"
@@ -53,11 +78,14 @@ async function install() {
       <div class="button-row">
         <div class="markdown-body">
           <p>
-            Installing <code>{{ version.id }}</code> from Inner Core Mods
+            {{ formatMessage(messages.installingPrefix) }} <code>{{ version.id }}</code>
+            {{ formatMessage(messages.installingSuffix) }}
           </p>
         </div>
         <div class="button-group">
-          <Button :loading="installing" color="primary" @click="install">Install</Button>
+          <Button :loading="installing" color="primary" @click="install">
+            {{ formatMessage(messages.install) }}
+          </Button>
         </div>
       </div>
     </div>

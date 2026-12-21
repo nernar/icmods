@@ -157,6 +157,10 @@ const messages = defineMessages({
     id: 'instance.settings.tabs.installation.unknown-version',
     defaultMessage: '(unknown version)',
   },
+  unknownVersionPlain: {
+    id: 'instance.settings.tabs.installation.unknown-version-plain',
+    defaultMessage: 'Unknown version',
+  },
   repairConfirmTitle: {
     id: 'instance.settings.tabs.installation.repair.confirm.title',
     defaultMessage: 'Repair modpack?',
@@ -366,7 +370,7 @@ const messages = defineMessages({
                 modpackProject
                   ? modpackVersion
                     ? modpackVersion?.version_number
-                    : 'Unknown version'
+                    : formatMessage(messages.unknownVersionPlain)
                   : formatCategory(instance.loader)
               }}
               <template v-if="instance.loader !== 'vanilla' && !modpackProject">

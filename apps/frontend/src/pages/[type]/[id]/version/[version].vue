@@ -3,10 +3,10 @@
     <ConfirmModal
       v-if="currentMember"
       ref="modal_confirm"
-      title="Are you sure you want to delete this version?"
-      description="This will remove this version forever (like really forever)."
+      :title="formatMessage(messages.deleteConfirmTitle)"
+      :description="formatMessage(messages.deleteConfirmDescription)"
       :has-to-type="false"
-      proceed-label="Delete"
+      :proceed-label="formatMessage(messages.delete)"
       @proceed="deleteVersion()"
     />
     <div class="version-page__title universal-card">
@@ -24,7 +24,7 @@
           <input
             v-model="version.name"
             type="text"
-            placeholder="Enter a version title..."
+            :placeholder="formatMessage(messages.versionTitlePlaceholder)"
             maxlength="256"
           />
         </template>
@@ -33,26 +33,26 @@
         </h2>
         <div v-if="version.featured" class="featured">
           <StarIcon aria-hidden="true" />
-          Featured
+          {{ formatMessage(messages.featured) }}
         </div>
         <div v-else-if="featuredVersions.find((x) => x.id === version.id)" class="featured">
           <StarIcon aria-hidden="true" />
-          Auto-featured
+          {{ formatMessage(messages.autoFeatured) }}
         </div>
       </div>
       <div v-if="newFiles.length === 0 && version.files.length === 0 && !replaceFile" class="known-errors">
         <ul>
-          <li>Your version must have a file uploaded.</li>
+          <li>{{ formatMessage(messages.errMustHaveFile) }}</li>
         </ul>
       </div>
       <div v-if="fieldErrors && showKnownErrors" class="known-errors">
         <ul>
-          <li v-if="version.version_number === ''">Your version must have a version number.</li>
+          <li v-if="version.version_number === ''">{{ formatMessage(messages.errMustHaveNumber) }}</li>
           <li v-if="version.game_versions.length === 0">
-            Your version must have the supported Minecraft versions selected.
+            {{ formatMessage(messages.errMustHaveGameVersions) }}
           </li>
           <li v-if="version.loaders.length === 0">
-            Your version must have the supported mod loaders selected.
+            {{ formatMessage(messages.errMustHaveLoaders) }}
           </li>
         </ul>
       </div>
@@ -60,7 +60,7 @@
         <ButtonStyled color="brand">
           <button :disabled="shouldPreventActions" @click="createVersion">
             <PlusIcon aria-hidden="true" />
-            Create
+            {{ formatMessage(messages.create) }}
           </button>
         </ButtonStyled>
         <ButtonStyled>
@@ -69,7 +69,7 @@
             :to="`/${project.project_type}/${project.slug ? project.slug : project.id}/versions`"
           >
             <CrossIcon aria-hidden="true" />
-            Cancel
+            {{ formatMessage(messages.cancel) }}
           </nuxt-link>
         </ButtonStyled>
       </div>
@@ -77,14 +77,14 @@
         <ButtonStyled color="brand">
           <button :disabled="shouldPreventActions" @click="saveEditedVersion">
             <SaveIcon aria-hidden="true" />
-            Save
+            {{ formatMessage(messages.save) }}
           </button>
         </ButtonStyled>
         <ButtonStyled>
           <button @click="version.featured = !version.featured">
             <StarIcon aria-hidden="true" />
-            <template v-if="!version.featured"> Feature version</template>
-            <template v-else> Unfeature version</template>
+            <template v-if="!version.featured"> {{ formatMessage(messages.featureVersion) }}</template>
+            <template v-else> {{ formatMessage(messages.unfeatureVersion) }}</template>
           </button>
         </ButtonStyled>
         <ButtonStyled>
@@ -96,7 +96,7 @@
             }/version/${encodeURI(version.displayUrlEnding)}`"
           >
             <CrossIcon aria-hidden="true" />
-            Discard changes
+            {{ formatMessage(messages.discardChanges) }}
           </nuxt-link>
         </ButtonStyled>
       </div>
@@ -108,19 +108,19 @@
             @click="emit('onDownload')"
           >
             <DownloadIcon aria-hidden="true" />
-            Download
+            {{ formatMessage(messages.download) }}
           </a>
         </ButtonStyled>
         <ButtonStyled v-if="!auth.user">
           <nuxt-link to="/auth/sign-in">
             <ReportIcon aria-hidden="true" />
-            Report
+            {{ formatMessage(messages.report) }}
           </nuxt-link>
         </ButtonStyled>
         <ButtonStyled v-else-if="!currentMember">
           <button @click="() => reportVersion(version.id)">
             <ReportIcon aria-hidden="true" />
-            Report
+            {{ formatMessage(messages.report) }}
           </button>
         </ButtonStyled>
         <ButtonStyled>
@@ -132,19 +132,19 @@
             }/version/${encodeURI(version.displayUrlEnding)}/edit`"
           >
             <EditIcon aria-hidden="true" />
-            Edit
+            {{ formatMessage(messages.edit) }}
           </nuxt-link>
         </ButtonStyled>
         <ButtonStyled>
           <button v-if="currentMember" @click="$refs.modal_confirm.show()">
             <TrashIcon aria-hidden="true" />
-            Delete
+            {{ formatMessage(messages.delete) }}
           </button>
         </ButtonStyled>
       </div>
     </div>
     <div class="version-page__changelog universal-card">
-      <h3>Changelog</h3>
+      <h3>{{ formatMessage(messages.changelog) }}</h3>
       <template v-if="isEditing">
         <div class="changelog-editor-spacing">
           <MarkdownEditor v-model="version.changelog" :on-image-upload="onImageUpload" />
@@ -154,7 +154,7 @@
         v-else
         class="markdown-body"
         v-html="
-          version.changelog ? renderHighlightedString(version.changelog) : 'No changelog specified.'
+          version.changelog ? renderHighlightedString(version.changelog) : formatMessage(messages.noChangelog)
         "
       />
     </div>
@@ -162,7 +162,7 @@
       v-if="deps.length > 0 || (isEditing && project.project_type !== 'modpack')"
       class="version-page__dependencies universal-card"
     >
-      <h3>Dependencies</h3>
+      <h3>{{ formatMessage(messages.dependencies) }}</h3>
       <div
         v-for="(dependency, index) in deps.filter((x) => !x.file_name)"
         :key="index"
@@ -177,7 +177,7 @@
         />
         <nuxt-link v-if="!isEditing" :to="dependency.link" class="info">
           <span class="project-title">
-            {{ dependency.project ? dependency.project.title : "Unknown Project" }}
+            {{ dependency.project ? dependency.project.title : formatMessage(messages.unknownProject) }}
           </span>
           <span v-if="dependency.version" class="dep-type" :class="dependency.dependency_type">
             Version {{ dependency.version.version_number }} is
@@ -189,7 +189,7 @@
         </nuxt-link>
         <div v-else class="info">
           <span class="project-title">
-            {{ dependency.project ? dependency.project.title : "Unknown Project" }}
+            {{ dependency.project ? dependency.project.title : formatMessage(messages.unknownProject) }}
           </span>
           <span v-if="dependency.version" class="dep-type" :class="dependency.dependency_type">
             Version {{ dependency.version.version_number }} is
@@ -202,7 +202,7 @@
         <ButtonStyled v-if="isEditing && project.project_type !== 'modpack'">
           <button @click="version.dependencies.splice(index, 1)">
             <TrashIcon aria-hidden="true" />
-            Remove
+            {{ formatMessage(messages.remove) }}
           </button>
         </ButtonStyled>
       </div>
@@ -216,11 +216,11 @@
           <span class="project-title">
             {{ dependency.file_name }}
           </span>
-          <span class="dep-type" :class="dependency.dependency_type">Added via overrides</span>
+          <span class="dep-type" :class="dependency.dependency_type">{{ formatMessage(messages.addedViaOverrides) }}</span>
         </div>
       </div>
       <div v-if="isEditing && project.project_type !== 'modpack'" class="add-dependency">
-        <h4>Add dependency</h4>
+        <h4>{{ formatMessage(messages.addDependency) }}</h4>
         <div class="input-group">
           <Multiselect
             v-model="dependencyAddMode"
@@ -255,14 +255,14 @@
           <ButtonStyled color="brand">
             <button @click="addDependency(dependencyAddMode, newDependencyId, newDependencyType)">
               <PlusIcon aria-hidden="true" />
-              Add dependency
+              {{ formatMessage(messages.addDependency) }}
             </button>
           </ButtonStyled>
         </div>
       </div>
     </div>
     <div class="version-page__files universal-card">
-      <h3>Files</h3>
+      <h3>{{ formatMessage(messages.files) }}</h3>
       <div v-if="isEditing && replaceFile" class="file primary">
         <FileIcon aria-hidden="true" />
         <span class="filename">
@@ -271,8 +271,8 @@
         </span>
         <FileInput
           class="iconified-button raised-button"
-          prompt="Replace"
-          aria-label="Replace"
+          :prompt="formatMessage(messages.replace)"
+          :aria-label="formatMessage(messages.replace)"
           :accept="acceptFileFromProjectType(project.project_type)"
           :max-size="524288000"
           should-always-reset
@@ -294,19 +294,19 @@
           <strong>{{ file.filename }}</strong>
           <span class="file-size">({{ $formatBytes(file.size) }})</span>
           <span v-if="primaryFile.hashes.sha1 === file.hashes.sha1" class="file-type">
-            Primary
+            {{ formatMessage(messages.primary) }}
           </span>
           <span
             v-else-if="file.file_type === 'required-resource-pack' && !isEditing"
             class="file-type"
           >
-            Required resource pack
+            {{ formatMessage(messages.requiredResourcePack) }}
           </span>
           <span
             v-else-if="file.file_type === 'optional-resource-pack' && !isEditing"
             class="file-type"
           >
-            Optional resource pack
+            {{ formatMessage(messages.optionalResourcePack) }}
           </span>
         </span>
         <multiselect
@@ -317,7 +317,7 @@
           "
           v-model="oldFileTypes[index]"
           class="raised-multiselect"
-          placeholder="Select file type"
+          :placeholder="formatMessage(messages.selectFileType)"
           :options="fileTypes"
           track-by="value"
           label="display"
@@ -338,7 +338,7 @@
             "
           >
             <TrashIcon aria-hidden="true" />
-            Remove
+            {{ formatMessage(messages.remove) }}
           </button>
         </ButtonStyled>
         <ButtonStyled v-else>
@@ -349,7 +349,7 @@
             tabindex="0"
           >
             <DownloadIcon aria-hidden="true" />
-            Download
+            {{ formatMessage(messages.download) }}
           </a>
         </ButtonStyled>
       </div>
@@ -364,7 +364,7 @@
             v-if="version.loaders.some((x) => tags.loaderData.behaviorPackLoaders.includes(x))"
             v-model="newFileTypes[index]"
             class="raised-multiselect"
-            placeholder="Select file type"
+            :placeholder="formatMessage(messages.selectFileType)"
             :options="fileTypes"
             track-by="value"
             label="display"
@@ -384,19 +384,19 @@
               "
             >
               <TrashIcon aria-hidden="true" />
-              Remove
+              {{ formatMessage(messages.remove) }}
             </button>
           </ButtonStyled>
         </div>
         <div class="additional-files">
-          <h4>Upload additional files</h4>
+          <h4>{{ formatMessage(messages.uploadAdditionalFiles) }}</h4>
           <span v-if="version.loaders.some((x) => tags.loaderData.behaviorPackLoaders.includes(x))">
-            Used for additional files such as required/optional resource packs
+            {{ formatMessage(messages.additionalFilesRpHint) }}
           </span>
-          <span v-else>Used for files such as sources or Javadocs.</span>
+          <span v-else>{{ formatMessage(messages.additionalFilesDefaultHint) }}</span>
           <FileInput
-            prompt="Drag and drop to upload or click to select"
-            aria-label="Upload additional file"
+            :prompt="formatMessage(messages.dropOrClickPrompt)"
+            :aria-label="formatMessage(messages.uploadAdditionalFileAria)"
             multiple
             long-style
             :accept="acceptFileFromProjectType(project.project_type)"
@@ -410,14 +410,14 @@
     </div>
     <div class="version-page__metadata">
       <div class="universal-card full-width-inputs">
-        <h3>Metadata</h3>
+        <h3>{{ formatMessage(messages.metadata) }}</h3>
         <div>
-          <h4>Release channel</h4>
+          <h4>{{ formatMessage(messages.releaseChannel) }}</h4>
           <Multiselect
             v-if="isEditing"
             v-model="version.version_type"
             class="input"
-            placeholder="Select one"
+            :placeholder="formatMessage(messages.selectOne)"
             :options="['release', 'beta', 'alpha']"
             :custom-label="(value) => value.charAt(0).toUpperCase() + value.slice(1)"
             :searchable="false"
@@ -447,9 +447,9 @@
           </template>
         </div>
         <div>
-          <h4>Version number</h4>
+          <h4>{{ formatMessage(messages.versionNumber) }}</h4>
           <div v-if="isEditing" class="iconified-input">
-            <label class="hidden" for="version-number">Version number</label>
+            <label class="hidden" for="version-number">{{ formatMessage(messages.versionNumber) }}</label>
             <HashIcon aria-hidden="true" />
             <input
               id="version-number"
@@ -489,7 +489,7 @@
           <Categories v-else :categories="version.loaders" :type="project.actualProjectType" />
         </div -->
         <div>
-          <h4>Game versions</h4>
+          <h4>{{ formatMessage(messages.gameVersions) }}</h4>
           <template v-if="isEditing">
             <multiselect
               v-model="version.game_versions"
@@ -508,23 +508,26 @@
               :limit="6"
               :hide-selected="true"
               :custom-label="(version) => version"
-              placeholder="Choose versions..."
+              :placeholder="formatMessage(messages.chooseVersionsPlaceholder)"
             />
           </template>
           <span v-else>{{ $formatVersion(version.game_versions) }}</span>
         </div>
         <div v-if="!isEditing">
-          <h4>Downloads</h4>
+          <h4>{{ formatMessage(messages.downloads) }}</h4>
           <span>{{ version.downloads }}</span>
         </div>
         <div v-if="!isEditing">
-          <h4>Publication date</h4>
+          <h4>{{ formatMessage(messages.publicationDate) }}</h4>
           <span>
-            {{ $dayjs(version.date_published).format("MMMM D, YYYY [at] h:mm A") }}
+            {{ formatMessage(commonMessages.dateAtTimeTooltip, {
+              date: new Date(version.date_published),
+              time: new Date(version.date_published),
+            }) }}
           </span>
         </div>
         <div v-if="!isEditing && version.author">
-          <h4>Publisher</h4>
+          <h4>{{ formatMessage(messages.publisher) }}</h4>
           <div
             class="team-member columns button-transparent"
             @click="$router.push('/user/' + version.author.user.username)"
@@ -545,12 +548,12 @@
               <p v-if="version.author.role" class="role">
                 {{ version.author.role }}
               </p>
-              <p v-else-if="version.author_id === 'GVFjtWTf'" class="role">Archivist</p>
+              <p v-else-if="version.author_id === 'GVFjtWTf'" class="role">{{ formatMessage(messages.archivist) }}</p>
             </div>
           </div>
         </div>
         <div v-if="!isEditing">
-          <h4>Version ID</h4>
+          <h4>{{ formatMessage(messages.versionId) }}</h4>
           <CopyCode :text="version.id" />
         </div>
       </div>
@@ -558,7 +561,8 @@
   </div>
 </template>
 <script>
-import { ButtonStyled, ConfirmModal, MarkdownEditor } from "@icmods/ui";
+import { commonMessages, ButtonStyled, ConfirmModal, MarkdownEditor } from "@icmods/ui";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { Multiselect } from "vue-multiselect";
 import { acceptFileFromProjectType } from "~/helpers/fileUtils.js";
 import { inferVersionInfo } from "~/helpers/infer.js";
@@ -671,6 +675,58 @@ export default defineNuxtComponent({
     },
   },
   async setup(props) {
+    const { formatMessage } = useVIntl();
+    const messages = defineMessages({
+      deleteConfirmTitle: { id: "project.version.delete-modal.title", defaultMessage: "Are you sure you want to delete this version?" },
+      deleteConfirmDescription: { id: "project.version.delete-modal.description", defaultMessage: "This will remove this version forever (like really forever)." },
+      delete: { id: "project.version.action.delete", defaultMessage: "Delete" },
+      versionTitlePlaceholder: { id: "project.version.title.placeholder", defaultMessage: "Enter a version title..." },
+      featured: { id: "project.version.featured", defaultMessage: "Featured" },
+      autoFeatured: { id: "project.version.auto-featured", defaultMessage: "Auto-featured" },
+      errMustHaveFile: { id: "project.version.error.file-required", defaultMessage: "Your version must have a file uploaded." },
+      errMustHaveNumber: { id: "project.version.error.number-required", defaultMessage: "Your version must have a version number." },
+      errMustHaveGameVersions: { id: "project.version.error.game-versions-required", defaultMessage: "Your version must have the supported Minecraft versions selected." },
+      errMustHaveLoaders: { id: "project.version.error.loaders-required", defaultMessage: "Your version must have the supported mod loaders selected." },
+      create: { id: "project.version.action.create", defaultMessage: "Create" },
+      cancel: { id: "project.version.action.cancel", defaultMessage: "Cancel" },
+      save: { id: "project.version.action.save", defaultMessage: "Save" },
+      featureVersion: { id: "project.version.action.feature", defaultMessage: "Feature version" },
+      unfeatureVersion: { id: "project.version.action.unfeature", defaultMessage: "Unfeature version" },
+      discardChanges: { id: "project.version.action.discard", defaultMessage: "Discard changes" },
+      download: { id: "project.version.action.download", defaultMessage: "Download" },
+      report: { id: "project.version.action.report", defaultMessage: "Report" },
+      edit: { id: "project.version.action.edit", defaultMessage: "Edit" },
+      changelog: { id: "project.version.changelog.title", defaultMessage: "Changelog" },
+      noChangelog: { id: "project.version.changelog.empty", defaultMessage: "No changelog specified." },
+      dependencies: { id: "project.version.dependencies.title", defaultMessage: "Dependencies" },
+      unknownProject: { id: "project.version.dependencies.unknown-project", defaultMessage: "Unknown Project" },
+      addedViaOverrides: { id: "project.version.dependencies.overrides", defaultMessage: "Added via overrides" },
+      addDependency: { id: "project.version.dependencies.add", defaultMessage: "Add dependency" },
+      files: { id: "project.version.files.title", defaultMessage: "Files" },
+      replace: { id: "project.version.files.replace", defaultMessage: "Replace" },
+      remove: { id: "project.version.files.remove", defaultMessage: "Remove" },
+      primary: { id: "project.version.files.primary", defaultMessage: "Primary" },
+      requiredResourcePack: { id: "project.version.files.required-rp", defaultMessage: "Required resource pack" },
+      optionalResourcePack: { id: "project.version.files.optional-rp", defaultMessage: "Optional resource pack" },
+      selectFileType: { id: "project.version.files.select-type", defaultMessage: "Select file type" },
+      uploadAdditionalFiles: { id: "project.version.files.upload-additional", defaultMessage: "Upload additional files" },
+      additionalFilesRpHint: { id: "project.version.files.additional-rp-hint", defaultMessage: "Used for additional files such as required/optional resource packs" },
+      additionalFilesDefaultHint: { id: "project.version.files.additional-default-hint", defaultMessage: "Used for files such as sources or Javadocs." },
+      dropOrClickPrompt: { id: "project.version.files.drop-or-click", defaultMessage: "Drag and drop to upload or click to select" },
+      uploadAdditionalFileAria: { id: "project.version.files.upload-additional-aria", defaultMessage: "Upload additional file" },
+      metadata: { id: "project.version.metadata.title", defaultMessage: "Metadata" },
+      releaseChannel: { id: "project.version.metadata.release-channel", defaultMessage: "Release channel" },
+      selectOne: { id: "project.version.metadata.select-one", defaultMessage: "Select one" },
+      versionNumber: { id: "project.version.metadata.version-number", defaultMessage: "Version number" },
+      gameVersions: { id: "project.version.metadata.game-versions", defaultMessage: "Game versions" },
+      chooseVersionsPlaceholder: { id: "project.version.metadata.choose-versions", defaultMessage: "Choose versions..." },
+      downloads: { id: "project.version.metadata.downloads", defaultMessage: "Downloads" },
+      publicationDate: { id: "project.version.metadata.publication-date", defaultMessage: "Publication date" },
+      publisher: { id: "project.version.metadata.publisher", defaultMessage: "Publisher" },
+      archivist: { id: "project.version.metadata.archivist", defaultMessage: "Archivist" },
+      versionId: { id: "project.version.metadata.version-id", defaultMessage: "Version ID" },
+    });
+
     const data = useNuxtApp();
     const route = useNativeRoute();
 
@@ -842,6 +898,9 @@ export default defineNuxtComponent({
     });
 
     return {
+      formatMessage,
+      messages,
+      commonMessages,
       auth,
       tags,
       flags,

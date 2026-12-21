@@ -2,14 +2,15 @@
   <div>
     <div class="universal-card">
       <div class="markdown-disclaimer">
-        <h2>Description</h2>
+        <h2>{{ formatMessage(messages.title) }}</h2>
         <span class="label__description">
-          You can type an extended description of your mod here.
+          {{ formatMessage(messages.description) }}
           <span class="label__subdescription">
-            The description must clearly and honestly describe the purpose and function of the
-            project. See section 2.1 of the
-            <nuxt-link to="/legal/rules" class="text-link" target="_blank">Content Rules</nuxt-link>
-            for the full requirements.
+            {{ formatMessage(messages.rulesPrefix) }}
+            <nuxt-link to="/legal/rules" class="text-link" target="_blank">{{
+              formatMessage(messages.contentRules)
+            }}</nuxt-link>
+            {{ formatMessage(messages.rulesSuffix) }}
           </span>
         </span>
       </div>
@@ -26,7 +27,7 @@
           @click="saveChanges()"
         >
           <SaveIcon />
-          Save changes
+          {{ formatMessage(messages.saveChanges) }}
         </button>
       </div>
     </div>
@@ -34,11 +35,48 @@
 </template>
 
 <script>
+import { useVIntl, defineMessages } from "@vintl/vintl";
 import { MarkdownEditor } from "@icmods/ui";
 import Chips from "~/components/ui/Chips.vue";
 import SaveIcon from "~/assets/images/utils/save.svg?component";
 import { renderHighlightedString } from "~/helpers/highlight.js";
 import { useImageUpload } from "~/composables/image-upload.ts";
+
+const messages = defineMessages({
+  title: {
+    id: "project.settings.description.title",
+    defaultMessage: "Description",
+  },
+  description: {
+    id: "project.settings.description.intro",
+    defaultMessage: "You can type an extended description of your mod here.",
+  },
+  rulesPrefix: {
+    id: "project.settings.description.rules-prefix",
+    defaultMessage:
+      "The description must clearly and honestly describe the purpose and function of the project. See section 2.1 of the",
+  },
+  contentRules: {
+    id: "project.settings.description.content-rules",
+    defaultMessage: "Content Rules",
+  },
+  rulesSuffix: {
+    id: "project.settings.description.rules-suffix",
+    defaultMessage: "for the full requirements.",
+  },
+  saveChanges: {
+    id: "project.settings.save-changes",
+    defaultMessage: "Save changes",
+  },
+  errorTitle: {
+    id: "project.settings.error.title",
+    defaultMessage: "An error occurred",
+  },
+  patchFnNotFound: {
+    id: "project.settings.error.patch-fn-not-found",
+    defaultMessage: "Patch project function not found",
+  },
+});
 
 export default defineNuxtComponent({
   components: {
@@ -71,13 +109,20 @@ export default defineNuxtComponent({
         return () => {
           this.$notify({
             group: "main",
-            title: "An error occurred",
-            text: "Patch project function not found",
+            title: this.formatMessage(messages.errorTitle),
+            text: this.formatMessage(messages.patchFnNotFound),
             type: "error",
           });
         };
       },
     },
+  },
+  setup() {
+    const { formatMessage } = useVIntl();
+    return {
+      formatMessage,
+      messages,
+    };
   },
   data() {
     return {

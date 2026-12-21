@@ -5,7 +5,7 @@
       <DropdownSelect
         v-model="selectedLogIndex"
         :default-value="0"
-        name="Log date"
+        :name="formatMessage(messages.logDate)"
         :options="logs.map((_, index) => index)"
         :display-name="(option) => logs[option]?.name"
         :disabled="logs.length === 0"
@@ -14,18 +14,18 @@
         <Button :disabled="!logs[selectedLogIndex]" @click="copyLog()">
           <ClipboardCopyIcon v-if="!copied" />
           <CheckIcon v-else />
-          {{ copied ? 'Copied' : 'Copy' }}
+          {{ copied ? formatMessage(messages.copied) : formatMessage(messages.copy) }}
         </Button>
         <Button color="primary" :disabled="offline || !logs[selectedLogIndex]" @click="share">
           <ShareIcon aria-hidden="true" />
-          Share
+          {{ formatMessage(messages.share) }}
         </Button>
         <Button
           v-if="logs[selectedLogIndex] && logs[selectedLogIndex].live === true"
           @click="clearLiveLog()"
         >
           <TrashIcon aria-hidden="true" />
-          Clear
+          {{ formatMessage(messages.clear) }}
         </Button>
 
         <Button
@@ -35,7 +35,7 @@
           @click="deleteLog()"
         >
           <TrashIcon aria-hidden="true" />
-          Delete
+          {{ formatMessage(messages.delete) }}
         </Button>
       </div>
     </div>
@@ -46,7 +46,7 @@
         autocomplete="off"
         type="text"
         class="text-filter"
-        placeholder="Type to filter logs..."
+        :placeholder="formatMessage(messages.filterPlaceholder)"
       />
       <div class="filter-group">
         <Checkbox
@@ -79,9 +79,9 @@
     </div>
     <ShareModalWrapper
       ref="shareModal"
-      header="Share Log"
-      share-title="Modpack Log"
-      share-text="Check out this log from an modpack on Inner Core"
+      :header="formatMessage(messages.shareHeader)"
+      :share-title="formatMessage(messages.shareTitle)"
+      :share-text="formatMessage(messages.shareText)"
       :open-in-new-tab="false"
       link
     />
@@ -100,6 +100,7 @@ import {
   get_latest_log_cursor,
 } from '@/helpers/logs.js'
 import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
 import dayjs from 'dayjs'
 import isToday from 'dayjs/plugin/isToday'
 import isYesterday from 'dayjs/plugin/isYesterday'
@@ -114,6 +115,62 @@ import ShareModalWrapper from '@/components/ui/modal/ShareModalWrapper.vue'
 
 dayjs.extend(isToday)
 dayjs.extend(isYesterday)
+
+const { formatMessage } = useVIntl()
+const messages = defineMessages({
+  logDate: {
+    id: 'instance.logs.date',
+    defaultMessage: 'Log date',
+  },
+  copied: {
+    id: 'common.copied',
+    defaultMessage: 'Copied',
+  },
+  copy: {
+    id: 'common.copy',
+    defaultMessage: 'Copy',
+  },
+  share: {
+    id: 'common.share',
+    defaultMessage: 'Share',
+  },
+  clear: {
+    id: 'instance.logs.action.clear',
+    defaultMessage: 'Clear',
+  },
+  delete: {
+    id: 'instance.logs.action.delete',
+    defaultMessage: 'Delete',
+  },
+  filterPlaceholder: {
+    id: 'instance.logs.filter.placeholder',
+    defaultMessage: 'Type to filter logs...',
+  },
+  shareHeader: {
+    id: 'instance.logs.share.header',
+    defaultMessage: 'Share Log',
+  },
+  shareTitle: {
+    id: 'instance.logs.share.title',
+    defaultMessage: 'Modpack Log',
+  },
+  shareText: {
+    id: 'instance.logs.share.text',
+    defaultMessage: 'Check out this log from a modpack on Inner Core',
+  },
+  liveLog: {
+    id: 'instance.logs.live-log',
+    defaultMessage: 'Live Log',
+  },
+  unknown: {
+    id: 'common.unknown',
+    defaultMessage: 'Unknown',
+  },
+  loading: {
+    id: 'common.loading',
+    defaultMessage: 'Loading...',
+  },
+})
 
 const route = useRoute()
 
@@ -271,7 +328,7 @@ async function getLiveStdLog() {
   }
   return {
     changed,
-    log: { name: 'Live Log', stdout: currentLiveLog.value || '', live: true },
+    log: { name: formatMessage(messages.liveLog), stdout: currentLiveLog.value || '', live: true },
   }
 }
 
@@ -287,8 +344,8 @@ async function getLogs() {
         (log.filename.includes('.log') || log.filename.includes('.txt')),
     )
     .map((log) => {
-      log.name = log.filename || 'Unknown'
-      log.stdout = 'Loading...'
+      log.name = log.filename || formatMessage(messages.unknown)
+      log.stdout = formatMessage(messages.loading)
       return log
     })
 }
@@ -324,7 +381,7 @@ watch(selectedLogIndex, async (newIndex) => {
   userScrolled.value = false
 
   if (logs.value.length > 1 && newIndex !== 0) {
-    logs.value[newIndex].stdout = 'Loading...'
+    logs.value[newIndex].stdout = formatMessage(messages.loading)
     logs.value[newIndex].stdout =
       (await get_output_by_filename(
         props.instance?.path ?? '',
@@ -353,7 +410,7 @@ const deleteLog = async () => {
 const clearLiveLog = async () => {
   currentLiveLog.value = ''
   if (logs.value.length > 0 && logs.value[0]?.live) {
-    logs.value[0] = { name: 'Live Log', stdout: '', live: true }
+    logs.value[0] = { name: formatMessage(messages.liveLog), stdout: '', live: true }
   }
   // does not reset cursor
 }
@@ -484,7 +541,7 @@ const unlistenProcesses = process_listener(async (e) => {
   if (e.event === 'launched') {
     currentLiveLog.value = ''
   if (logs.value.length > 0 && logs.value[0]?.live) {
-    logs.value[0] = { name: 'Live Log', stdout: '', live: true }
+    logs.value[0] = { name: formatMessage(messages.liveLog), stdout: '', live: true }
   }
     currentLiveLogCursor.value = 0
     selectedLogIndex.value = 0

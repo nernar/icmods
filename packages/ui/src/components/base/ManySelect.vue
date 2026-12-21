@@ -17,13 +17,13 @@
       <DropdownIcon class="h-5 w-5 text-secondary" />
       <template #menu>
         <div v-if="search" class="iconified-input mb-2 w-full">
-          <label for="search-input" hidden>Search...</label>
+          <label for="search-input" hidden>{{ formatMessage(messages.searchPlaceholder) }}</label>
           <SearchIcon aria-hidden="true" />
           <input
             id="search-input"
             ref="searchInput"
             v-model="searchQuery"
-            placeholder="Search..."
+            :placeholder="formatMessage(messages.searchPlaceholder)"
             type="text"
             @keydown.enter="
               () => {
@@ -73,6 +73,16 @@
 import { CheckIcon, DropdownIcon, SearchIcon } from '@icmods/assets'
 import { ButtonStyled, PopoutMenu, Button } from '../index'
 import { computed, ref } from 'vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  searchPlaceholder: {
+    id: 'omorphia.component.many_select.search.placeholder',
+    defaultMessage: 'Search...',
+  },
+})
 import ScrollablePanel from './ScrollablePanel.vue'
 
 type Option = string | number | object

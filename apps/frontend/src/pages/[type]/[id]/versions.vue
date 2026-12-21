@@ -7,15 +7,15 @@
       <FileInput
         :max-size="524288000"
         :accept="acceptFileFromProjectType(project.project_type)"
-        prompt="Upload a version"
+        :prompt="formatMessage(messages.uploadVersion)"
         class="btn btn-primary"
-        aria-label="Upload a version"
+        :aria-label="formatMessage(messages.uploadVersion)"
         @change="handleFiles"
       >
         <UploadIcon aria-hidden="true" />
       </FileInput>
       <span class="flex items-center gap-2">
-        <InfoIcon aria-hidden="true" /> Click to choose a file or drag one onto this page
+        <InfoIcon aria-hidden="true" /> {{ formatMessage(messages.uploadHint) }}
       </span>
       <DropArea :accept="acceptFileFromProjectType(project.project_type)" @change="handleFiles" />
     </div>
@@ -37,10 +37,10 @@
       <template #actions="{ version }">
         <ButtonStyled circular type="transparent">
           <a
-            v-tooltip="`Download`"
+            v-tooltip="formatMessage(messages.download)"
             :href="getPrimaryFile(version).url"
             class="group-hover:!bg-brand group-hover:[&>svg]:!text-brand-inverted"
-            aria-label="Download"
+            :aria-label="formatMessage(messages.download)"
             @click="emits('onDownload')"
           >
             <DownloadIcon aria-hidden="true" />
@@ -105,36 +105,36 @@
                 shown: currentMember && false,
               },
             ]"
-            aria-label="More options"
+            :aria-label="formatMessage(messages.moreOptions)"
           >
             <MoreVerticalIcon aria-hidden="true" />
             <template #download>
               <DownloadIcon aria-hidden="true" />
-              Download
+              {{ formatMessage(messages.download) }}
             </template>
             <template #new-tab>
               <ExternalIcon aria-hidden="true" />
-              Open in new tab
+              {{ formatMessage(messages.openInNewTab) }}
             </template>
             <template #copy-link>
               <LinkIcon aria-hidden="true" />
-              Copy link
+              {{ formatMessage(messages.copyLink) }}
             </template>
             <template #share>
               <ShareIcon aria-hidden="true" />
-              Share
+              {{ formatMessage(messages.share) }}
             </template>
             <template #report>
               <ReportIcon aria-hidden="true" />
-              Report
+              {{ formatMessage(messages.report) }}
             </template>
             <template #edit>
               <EditIcon aria-hidden="true" />
-              Edit
+              {{ formatMessage(messages.edit) }}
             </template>
             <template #delete>
               <TrashIcon aria-hidden="true" />
-              Delete
+              {{ formatMessage(messages.delete) }}
             </template>
           </OverflowMenu>
         </ButtonStyled>
@@ -159,6 +159,7 @@ import {
 } from "@icmods/assets";
 import DropArea from "~/components/ui/DropArea.vue";
 import { acceptFileFromProjectType } from "~/helpers/fileUtils.js";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { inferVersionInfo } from "~/helpers/infer.js";
 
 const props = defineProps({
@@ -180,6 +181,23 @@ const props = defineProps({
       return null;
     },
   },
+});
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  uploadVersion: { id: "project.versions.upload.button", defaultMessage: "Upload a version" },
+  uploadHint: { id: "project.versions.upload.hint", defaultMessage: "Click to choose a file or drag one onto this page" },
+  download: { id: "project.versions.action.download", defaultMessage: "Download" },
+  moreOptions: { id: "project.versions.action.more-options", defaultMessage: "More options" },
+  openInNewTab: { id: "project.versions.action.open-new-tab", defaultMessage: "Open in new tab" },
+  copyLink: { id: "project.versions.action.copy-link", defaultMessage: "Copy link" },
+  share: { id: "project.versions.action.share", defaultMessage: "Share" },
+  report: { id: "project.versions.action.report", defaultMessage: "Report" },
+  edit: { id: "project.versions.action.edit", defaultMessage: "Edit" },
+  delete: { id: "project.versions.action.delete", defaultMessage: "Delete" },
+  incompatibleTypeError: { id: "project.versions.error.incompatible-type", defaultMessage: "Incompatible project type." },
+  invalidStructureTitle: { id: "project.versions.error.invalid-structure.title", defaultMessage: "Invalid file structure" },
+  missingMetadataError: { id: "project.versions.error.invalid-structure.default", defaultMessage: "Missing required metadata file (mod.info or modpack.json)." },
 });
 
 const tags = useTags();
@@ -205,7 +223,7 @@ async function handleFiles(files) {
     );
 
     if (props.versions && props.versions.length > 0 && props.project.loaders && !props.project.loaders.includes(inferredData.loaders[0])) {
-      throw new Error("Incompatible project type.");
+      throw new Error(formatMessage(messages.incompatibleTypeError));
     }
   } catch (err) {
     if (!err?.isUserError) console.error("Error parsing version file data", err);
@@ -213,8 +231,8 @@ async function handleFiles(files) {
     if (data.$notify) {
       data.$notify({
         group: "main",
-        title: "Invalid file structure",
-        text: err.message || "Missing required metadata file (mod.info or modpack.json).",
+        title: formatMessage(messages.invalidStructureTitle),
+        text: err.message || formatMessage(messages.missingMetadataError),
         type: "error",
       });
     }

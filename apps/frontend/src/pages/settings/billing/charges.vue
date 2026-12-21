@@ -27,7 +27,7 @@
           <div class="flex items-center gap-1">
             <Badge :color="charge.status === 'succeeded' ? 'green' : 'red'" :type="charge.status" />
             ⋅
-            {{ $dayjs(charge.due).format("YYYY-MM-DD") }}
+            {{ formatMessage(commonMessages.dateTooltip, { date: new Date(charge.due) }) }}
           </div>
         </div>
       </div>
@@ -35,7 +35,7 @@
   </div>
 </template>
 <script setup>
-import { Breadcrumbs, Badge } from "@icmods/ui";
+import { commonMessages, Breadcrumbs, Badge } from "@icmods/ui";
 import { formatPrice } from "@icmods/utils";
 import { products } from "~/generated/state.json";
 

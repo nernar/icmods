@@ -2,29 +2,38 @@
   <div>
     <ModalConfirm
       ref="modal_confirm"
-      title="Are you sure you want to delete your account?"
-      description="This will **immediately delete all of your user data and follows**. This will not delete your projects. Deleting your account cannot be reversed.<br><br>If you need help with your account, get support on the [Inner Core Discord](https://discord.gg/UbmjP8zeFz)."
-      proceed-label="Delete this account"
+      :title="formatMessage(deleteAccountModalMessages.title)"
+      :description="formatMessage(deleteAccountModalMessages.description)"
+      :proceed-label="formatMessage(deleteAccountModalMessages.proceedLabel)"
       :confirmation-text="auth.user.username"
       :has-to-type="true"
       @proceed="deleteAccount"
     />
-    <Modal ref="changeEmailModal" :header="`${auth.user.email ? 'Change' : 'Add'} email`">
+    <Modal
+      ref="changeEmailModal"
+      :header="
+        auth.user.email
+          ? formatMessage(emailMessages.changeEmail)
+          : formatMessage(emailMessages.addEmail)
+      "
+    >
       <div class="universal-modal">
-        <p>Your account information is not displayed publicly.</p>
-        <label for="email-input"><span class="label__title">Email address</span> </label>
+        <p>{{ formatMessage(emailMessages.modalDescription) }}</p>
+        <label for="email-input">
+          <span class="label__title">{{ formatMessage(emailMessages.addressLabel) }}</span>
+        </label>
         <input
           id="email-input"
           v-model="email"
           maxlength="2048"
           type="email"
-          :placeholder="`Enter your email address...`"
+          :placeholder="formatMessage(emailMessages.addressPlaceholder)"
           @keyup.enter="saveEmail()"
         />
         <div class="input-group push-right">
           <button class="iconified-button" @click="$refs.changeEmailModal.hide()">
             <XIcon />
-            Cancel
+            {{ formatMessage(commonMessages.cancelButton) }}
           </button>
           <button
             type="button"
@@ -33,30 +42,36 @@
             @click="saveEmail()"
           >
             <SaveIcon />
-            Save email
+            {{ formatMessage(emailMessages.saveEmail) }}
           </button>
         </div>
       </div>
     </Modal>
     <Modal
       ref="managePasswordModal"
-      :header="`${
-        removePasswordMode ? 'Remove' : auth.user.has_password ? 'Change' : 'Add'
-      } password`"
+      :header="
+        removePasswordMode
+          ? formatMessage(passwordMessages.removePassword)
+          : auth.user.has_password
+            ? formatMessage(passwordMessages.changePassword)
+            : formatMessage(passwordMessages.addPassword)
+      "
     >
       <div class="universal-modal">
         <ul
           v-if="newPassword !== confirmNewPassword && confirmNewPassword.length > 0"
           class="known-errors"
         >
-          <li>Input passwords do not match!</li>
+          <li>{{ formatMessage(passwordMessages.mismatchError) }}</li>
         </ul>
         <label v-if="removePasswordMode" for="old-password">
-          <span class="label__title">Confirm password</span>
-          <span class="label__description">Please enter your password to proceed.</span>
+          <span class="label__title">{{ formatMessage(passwordMessages.confirmLabel) }}</span>
+          <span class="label__description">
+            {{ formatMessage(passwordMessages.confirmDescription) }}
+          </span>
         </label>
         <label v-else-if="auth.user.has_password" for="old-password">
-          <span class="label__title">Old password</span>
+          <span class="label__title">{{ formatMessage(passwordMessages.oldLabel) }}</span>
         </label>
         <input
           v-if="auth.user.has_password"
@@ -65,35 +80,41 @@
           maxlength="2048"
           type="password"
           autocomplete="current-password"
-          :placeholder="`${removePasswordMode ? 'Confirm' : 'Old'} password`"
+          :placeholder="
+            removePasswordMode
+              ? formatMessage(passwordMessages.confirmLabel)
+              : formatMessage(passwordMessages.oldLabel)
+          "
         />
         <template v-if="!removePasswordMode">
-          <label for="new-password"><span class="label__title">New password</span></label>
+          <label for="new-password">
+            <span class="label__title">{{ formatMessage(passwordMessages.newLabel) }}</span>
+          </label>
           <input
             id="new-password"
             v-model="newPassword"
             maxlength="2048"
             type="password"
             autocomplete="new-password"
-            placeholder="New password"
+            :placeholder="formatMessage(passwordMessages.newLabel)"
           />
-          <label for="confirm-new-password"
-            ><span class="label__title">Confirm new password</span></label
-          >
+          <label for="confirm-new-password">
+            <span class="label__title">{{ formatMessage(passwordMessages.confirmNewLabel) }}</span>
+          </label>
           <input
             id="confirm-new-password"
             v-model="confirmNewPassword"
             maxlength="2048"
             type="password"
             autocomplete="new-password"
-            placeholder="Confirm new password"
+            :placeholder="formatMessage(passwordMessages.confirmNewLabel)"
           />
         </template>
         <p></p>
         <div class="input-group push-right">
           <button class="iconified-button" @click="$refs.managePasswordModal.hide()">
             <XIcon />
-            Cancel
+            {{ formatMessage(commonMessages.cancelButton) }}
           </button>
           <template v-if="removePasswordMode">
             <button
@@ -103,7 +124,7 @@
               @click="savePassword"
             >
               <TrashIcon />
-              Remove password
+              {{ formatMessage(passwordMessages.removePassword) }}
             </button>
           </template>
           <template v-else>
@@ -114,7 +135,7 @@
               @click="removePasswordMode = true"
             >
               <TrashIcon />
-              Remove password
+              {{ formatMessage(passwordMessages.removePassword) }}
             </button>
             <button
               type="button"
@@ -127,7 +148,7 @@
               @click="savePassword"
             >
               <SaveIcon />
-              Save password
+              {{ formatMessage(passwordMessages.savePassword) }}
             </button>
           </template>
         </div>
@@ -135,46 +156,59 @@
     </Modal>
     <Modal
       ref="manageTwoFactorModal"
-      :header="`${
-        auth.user.has_totp && twoFactorStep === 0 ? 'Remove' : 'Setup'
-      } two-factor authentication`"
+      :header="
+        auth.user.has_totp && twoFactorStep === 0
+          ? formatMessage(twoFactorMessages.removeHeader)
+          : formatMessage(twoFactorMessages.setupHeader)
+      "
     >
       <div class="universal-modal">
         <template v-if="auth.user.has_totp && twoFactorStep === 0">
           <label for="two-factor-code">
-            <span class="label__title">Enter two-factor code</span>
-            <span class="label__description">Please enter a two-factor code to proceed.</span>
+            <span class="label__title">{{ formatMessage(twoFactorMessages.enterCodeLabel) }}</span>
+            <span class="label__description">
+              {{ formatMessage(twoFactorMessages.enterCodeDescription) }}
+            </span>
           </label>
           <input
             id="two-factor-code"
             v-model="twoFactorCode"
             maxlength="11"
             type="text"
-            placeholder="Enter code..."
+            :placeholder="formatMessage(twoFactorMessages.codePlaceholder)"
             @keyup.enter="removeTwoFactor()"
           />
-          <p v-if="twoFactorIncorrect" class="known-errors">The code entered is incorrect!</p>
+          <p v-if="twoFactorIncorrect" class="known-errors">
+            {{ formatMessage(twoFactorMessages.incorrectCode) }}
+          </p>
           <div class="input-group push-right">
             <button class="iconified-button" @click="$refs.manageTwoFactorModal.hide()">
               <XIcon />
-              Cancel
+              {{ formatMessage(commonMessages.cancelButton) }}
             </button>
             <button class="iconified-button danger-button" @click="removeTwoFactor">
               <TrashIcon />
-              Remove 2FA
+              {{ formatMessage(twoFactorMessages.removeButton) }}
             </button>
           </div>
         </template>
         <template v-else>
           <template v-if="twoFactorStep === 0">
             <p>
-              Two-factor authentication keeps your account secure by requiring access to a second
-              device in order to sign in.
+              {{ formatMessage(twoFactorMessages.setupIntro) }}
               <br /><br />
-              Scan the QR code with <a href="https://authy.com/">Authy</a>,
-              <a href="https://www.microsoft.com/en-us/security/mobile-authenticator-app">
-                Microsoft Authenticator</a
-              >, or any other 2FA app to begin.
+              <IntlFormatted :message-id="twoFactorMessages.setupScan">
+                <template #authy-link="{ children }">
+                  <a href="https://authy.com/">
+                    <component :is="() => children" />
+                  </a>
+                </template>
+                <template #ms-auth-link="{ children }">
+                  <a href="https://www.microsoft.com/en-us/security/mobile-authenticator-app">
+                    <component :is="() => children" />
+                  </a>
+                </template>
+              </IntlFormatted>
             </p>
             <qrcode-vue
               v-if="twoFactorSecret"
@@ -186,15 +220,15 @@
               level="H"
             />
             <p>
-              If the QR code does not scan, you can manually enter the secret:
+              {{ formatMessage(twoFactorMessages.manualSecret) }}
               <strong>{{ twoFactorSecret }}</strong>
             </p>
           </template>
           <template v-if="twoFactorStep === 1">
             <label for="verify-code">
-              <span class="label__title">Verify code</span>
-              <span class="label__description"
-                >Enter the one-time code from authenticator to verify access.
+              <span class="label__title">{{ formatMessage(twoFactorMessages.verifyCodeLabel) }}</span>
+              <span class="label__description">
+                {{ formatMessage(twoFactorMessages.verifyCodeDescription) }}
               </span>
             </label>
             <input
@@ -203,18 +237,18 @@
               maxlength="6"
               type="text"
               autocomplete="one-time-code"
-              placeholder="Enter code..."
+              :placeholder="formatMessage(twoFactorMessages.codePlaceholder)"
               @keyup.enter="verifyTwoFactorCode()"
             />
-            <p v-if="twoFactorIncorrect" class="known-errors">The code entered is incorrect!</p>
+            <p v-if="twoFactorIncorrect" class="known-errors">
+              {{ formatMessage(twoFactorMessages.incorrectCode) }}
+            </p>
           </template>
           <template v-if="twoFactorStep === 2">
             <p>
-              Download and save these back-up codes in a safe place. You can use these in-place of a
-              2FA code if you ever lose access to your device! You should protect these codes like
-              your password.
+              {{ formatMessage(twoFactorMessages.backupCodesDescription) }}
             </p>
-            <p>Backup codes can only be used once.</p>
+            <p>{{ formatMessage(twoFactorMessages.backupCodesOnce) }}</p>
             <ul>
               <li v-for="code in backupCodes" :key="code">{{ code }}</li>
             </ul>
@@ -222,7 +256,7 @@
           <div class="input-group push-right">
             <button v-if="twoFactorStep === 1" class="iconified-button" @click="twoFactorStep = 0">
               <LeftArrowIcon />
-              Back
+              {{ formatMessage(twoFactorMessages.backButton) }}
             </button>
             <button
               v-if="twoFactorStep !== 2"
@@ -230,7 +264,7 @@
               @click="$refs.manageTwoFactorModal.hide()"
             >
               <XIcon />
-              Cancel
+              {{ formatMessage(commonMessages.cancelButton) }}
             </button>
             <button
               v-if="twoFactorStep <= 1"
@@ -238,7 +272,7 @@
               @click="twoFactorStep === 1 ? verifyTwoFactorCode() : (twoFactorStep = 1)"
             >
               <RightArrowIcon />
-              Continue
+              {{ formatMessage(commonMessages.continueButton) }}
             </button>
             <button
               v-if="twoFactorStep === 2"
@@ -246,18 +280,18 @@
               @click="$refs.manageTwoFactorModal.hide()"
             >
               <CheckIcon />
-              Complete setup
+              {{ formatMessage(twoFactorMessages.completeSetupButton) }}
             </button>
           </div>
         </template>
       </div>
     </Modal>
-    <Modal ref="manageProvidersModal" header="Authentication providers">
+    <Modal ref="manageProvidersModal" :header="formatMessage(providersMessages.modalHeader)">
       <div class="universal-modal">
         <div class="table">
           <div class="table-head table-row">
-            <div class="table-text table-cell">Provider</div>
-            <div class="table-text table-cell">Actions</div>
+            <div class="table-text table-cell">{{ formatMessage(providersMessages.providerCol) }}</div>
+            <div class="table-text table-cell">{{ formatMessage(providersMessages.actionsCol) }}</div>
           </div>
           <div v-for="provider in authProviders" :key="provider.id" class="table-row">
             <div class="table-text table-cell">
@@ -269,14 +303,14 @@
                 class="btn"
                 @click="removeAuthProvider(provider.id)"
               >
-                <TrashIcon /> Remove
+                <TrashIcon /> {{ formatMessage(providersMessages.removeButton) }}
               </button>
               <a
                 v-else
                 class="btn"
                 :href="`${getAuthUrl(provider.id, '/settings/account')}&token=${auth.token}`"
               >
-                <ExternalIcon /> Add
+                <ExternalIcon /> {{ formatMessage(providersMessages.addButton) }}
               </a>
             </div>
           </div>
@@ -285,41 +319,45 @@
         <div class="input-group push-right">
           <button class="iconified-button" @click="$refs.manageProvidersModal.hide()">
             <XIcon />
-            Close
+            {{ formatMessage(providersMessages.closeButton) }}
           </button>
         </div>
       </div>
     </Modal>
     <section class="universal-card">
-      <h2 class="text-2xl">Account security</h2>
+      <h2 class="text-2xl">{{ formatMessage(messages.securityTitle) }}</h2>
 
       <div class="adjacent-input">
         <label for="theme-selector">
-          <span class="label__title">Email</span>
-          <span class="label__description">Changes the email associated with your account.</span>
+          <span class="label__title">{{ formatMessage(emailMessages.label) }}</span>
+          <span class="label__description">{{ formatMessage(emailMessages.description) }}</span>
         </label>
         <div>
           <button class="iconified-button" @click="$refs.changeEmailModal.show()">
             <template v-if="auth.user.email">
               <EditIcon />
-              Change email
+              {{ formatMessage(emailMessages.changeEmail) }}
             </template>
             <template v-else>
               <PlusIcon />
-              Add email
+              {{ formatMessage(emailMessages.addEmail) }}
             </template>
           </button>
         </div>
       </div>
       <div class="adjacent-input">
         <label for="theme-selector">
-          <span class="label__title">Password</span>
+          <span class="label__title">{{ formatMessage(commonMessages.passwordLabel) }}</span>
           <span v-if="auth.user.has_password" class="label__description">
-            Change <template v-if="auth.user.auth_providers.length > 0">or remove</template> the
-            password used to login to your account.
+            <template v-if="auth.user.auth_providers.length > 0">
+              {{ formatMessage(passwordMessages.changeOrRemoveDescription) }}
+            </template>
+            <template v-else>
+              {{ formatMessage(passwordMessages.changeDescription) }}
+            </template>
           </span>
           <span v-else class="label__description">
-            Set a permanent password to login to your account.
+            {{ formatMessage(passwordMessages.setDescription) }}
           </span>
         </label>
         <div>
@@ -336,62 +374,69 @@
             "
           >
             <KeyIcon />
-            <template v-if="auth.user.has_password"> Change password </template>
-            <template v-else> Add password </template>
+            <template v-if="auth.user.has_password">
+              {{ formatMessage(passwordMessages.changePassword) }}
+            </template>
+            <template v-else> {{ formatMessage(passwordMessages.addPassword) }} </template>
           </button>
         </div>
       </div>
       <div class="adjacent-input">
         <label for="theme-selector">
-          <span class="label__title">Two-factor authentication</span>
+          <span class="label__title">{{ formatMessage(twoFactorMessages.label) }}</span>
           <span class="label__description">
-            Add an additional layer of security to your account during login.
+            {{ formatMessage(twoFactorMessages.description) }}
           </span>
         </label>
         <div>
           <button class="iconified-button" @click="showTwoFactorModal">
-            <template v-if="auth.user.has_totp"> <TrashIcon /> Remove 2FA </template>
-            <template v-else> <PlusIcon /> Setup 2FA </template>
+            <template v-if="auth.user.has_totp">
+              <TrashIcon /> {{ formatMessage(twoFactorMessages.removeButton) }}
+            </template>
+            <template v-else>
+              <PlusIcon /> {{ formatMessage(twoFactorMessages.setupButton) }}
+            </template>
           </button>
         </div>
       </div>
       <div class="adjacent-input">
         <label for="theme-selector">
-          <span class="label__title">Manage authentication providers</span>
+          <span class="label__title">{{ formatMessage(providersMessages.label) }}</span>
           <span class="label__description">
-            Add or remove sign-on methods from your account, including GitHub, GitLab, Microsoft,
-            Discord, Steam, and Google.
+            {{ formatMessage(providersMessages.description) }}
           </span>
         </label>
         <div>
           <button class="iconified-button" @click="$refs.manageProvidersModal.show()">
-            <SettingsIcon /> Manage providers
+            <SettingsIcon /> {{ formatMessage(providersMessages.manageButton) }}
           </button>
         </div>
       </div>
     </section>
 
     <section id="data-export" class="universal-card">
-      <h2>Data export</h2>
+      <h2>{{ formatMessage(dataExportMessages.title) }}</h2>
       <p>
-        Request a copy of all your personal data you have uploaded to Inner Core Mods. This may take
-        several minutes to complete.
+        {{ formatMessage(dataExportMessages.description) }}
       </p>
       <a v-if="generated" class="iconified-button" :href="generated" download="export.json">
         <DownloadIcon />
-        Download export
+        {{ formatMessage(dataExportMessages.downloadButton) }}
       </a>
       <button v-else class="iconified-button" :disabled="generatingExport" @click="exportData">
-        <template v-if="generatingExport"> <UpdatedIcon /> Generating export... </template>
-        <template v-else> <UpdatedIcon /> Generate export </template>
+        <template v-if="generatingExport">
+          <UpdatedIcon /> {{ formatMessage(dataExportMessages.generatingButton) }}
+        </template>
+        <template v-else>
+          <UpdatedIcon /> {{ formatMessage(dataExportMessages.generateButton) }}
+        </template>
       </button>
     </section>
 
     <section id="delete-account" class="universal-card">
-      <h2>Delete account</h2>
+      <h2>{{ formatMessage(deleteAccountMessages.title) }}</h2>
       <p>
-        Once you delete your account, there is no going back. Deleting your account will remove all
-        attached data, excluding projects, from our servers.
+        {{ formatMessage(deleteAccountMessages.description) }}
       </p>
       <button
         type="button"
@@ -399,7 +444,7 @@
         @click="$refs.modal_confirm.show()"
       >
         <TrashIcon />
-        Delete account
+        {{ formatMessage(deleteAccountMessages.button) }}
       </button>
     </section>
   </div>
@@ -420,6 +465,7 @@ import {
   XIcon,
   DownloadIcon,
 } from "@icmods/assets";
+import { commonMessages } from "@icmods/ui";
 import QrcodeVue from "qrcode.vue";
 import GitHubIcon from "assets/icons/auth/sso-github.svg";
 import MicrosoftIcon from "assets/icons/auth/sso-microsoft.svg";
@@ -431,8 +477,289 @@ import GitLabIcon from "assets/icons/auth/sso-gitlab.svg";
 import ModalConfirm from "~/components/ui/ModalConfirm.vue";
 import Modal from "~/components/ui/Modal.vue";
 
+const { formatMessage } = useVIntl();
+
+const messages = defineMessages({
+  pageTitle: {
+    id: "settings.account.page-title",
+    defaultMessage: "Account settings",
+  },
+  securityTitle: {
+    id: "settings.account.security.title",
+    defaultMessage: "Account security",
+  },
+});
+
+const emailMessages = defineMessages({
+  label: {
+    id: "settings.account.email.label",
+    defaultMessage: "Email",
+  },
+  description: {
+    id: "settings.account.email.description",
+    defaultMessage: "Changes the email associated with your account.",
+  },
+  modalDescription: {
+    id: "settings.account.email.modal.description",
+    defaultMessage: "Your account information is not displayed publicly.",
+  },
+  addressLabel: {
+    id: "settings.account.email.modal.address.label",
+    defaultMessage: "Email address",
+  },
+  addressPlaceholder: {
+    id: "settings.account.email.modal.address.placeholder",
+    defaultMessage: "Enter your email address...",
+  },
+  changeEmail: {
+    id: "settings.account.email.action.change",
+    defaultMessage: "Change email",
+  },
+  addEmail: {
+    id: "settings.account.email.action.add",
+    defaultMessage: "Add email",
+  },
+  saveEmail: {
+    id: "settings.account.email.action.save",
+    defaultMessage: "Save email",
+  },
+});
+
+const passwordMessages = defineMessages({
+  changeOrRemoveDescription: {
+    id: "settings.account.password.description.change-or-remove",
+    defaultMessage: "Change or remove the password used to login to your account.",
+  },
+  changeDescription: {
+    id: "settings.account.password.description.change",
+    defaultMessage: "Change the password used to login to your account.",
+  },
+  setDescription: {
+    id: "settings.account.password.description.set",
+    defaultMessage: "Set a permanent password to login to your account.",
+  },
+  changePassword: {
+    id: "settings.account.password.action.change",
+    defaultMessage: "Change password",
+  },
+  addPassword: {
+    id: "settings.account.password.action.add",
+    defaultMessage: "Add password",
+  },
+  removePassword: {
+    id: "settings.account.password.action.remove",
+    defaultMessage: "Remove password",
+  },
+  savePassword: {
+    id: "settings.account.password.action.save",
+    defaultMessage: "Save password",
+  },
+  mismatchError: {
+    id: "settings.account.password.error.mismatch",
+    defaultMessage: "Input passwords do not match!",
+  },
+  confirmLabel: {
+    id: "settings.account.password.confirm.label",
+    defaultMessage: "Confirm password",
+  },
+  confirmDescription: {
+    id: "settings.account.password.confirm.description",
+    defaultMessage: "Please enter your password to proceed.",
+  },
+  oldLabel: {
+    id: "settings.account.password.old.label",
+    defaultMessage: "Old password",
+  },
+  newLabel: {
+    id: "settings.account.password.new.label",
+    defaultMessage: "New password",
+  },
+  confirmNewLabel: {
+    id: "settings.account.password.confirm-new.label",
+    defaultMessage: "Confirm new password",
+  },
+});
+
+const twoFactorMessages = defineMessages({
+  label: {
+    id: "settings.account.2fa.label",
+    defaultMessage: "Two-factor authentication",
+  },
+  description: {
+    id: "settings.account.2fa.description",
+    defaultMessage: "Add an additional layer of security to your account during login.",
+  },
+  removeHeader: {
+    id: "settings.account.2fa.modal.remove.header",
+    defaultMessage: "Remove two-factor authentication",
+  },
+  setupHeader: {
+    id: "settings.account.2fa.modal.setup.header",
+    defaultMessage: "Setup two-factor authentication",
+  },
+  enterCodeLabel: {
+    id: "settings.account.2fa.enter-code.label",
+    defaultMessage: "Enter two-factor code",
+  },
+  enterCodeDescription: {
+    id: "settings.account.2fa.enter-code.description",
+    defaultMessage: "Please enter a two-factor code to proceed.",
+  },
+  codePlaceholder: {
+    id: "settings.account.2fa.code.placeholder",
+    defaultMessage: "Enter code...",
+  },
+  incorrectCode: {
+    id: "settings.account.2fa.error.incorrect-code",
+    defaultMessage: "The code entered is incorrect!",
+  },
+  removeButton: {
+    id: "settings.account.2fa.action.remove",
+    defaultMessage: "Remove 2FA",
+  },
+  setupButton: {
+    id: "settings.account.2fa.action.setup",
+    defaultMessage: "Setup 2FA",
+  },
+  setupIntro: {
+    id: "settings.account.2fa.setup.intro",
+    defaultMessage:
+      "Two-factor authentication keeps your account secure by requiring access to a second device in order to sign in.",
+  },
+  setupScan: {
+    id: "settings.account.2fa.setup.scan",
+    defaultMessage:
+      "Scan the QR code with <authy-link>Authy</authy-link>, <ms-auth-link>Microsoft Authenticator</ms-auth-link>, or any other 2FA app to begin.",
+  },
+  manualSecret: {
+    id: "settings.account.2fa.setup.manual-secret",
+    defaultMessage: "If the QR code does not scan, you can manually enter the secret:",
+  },
+  verifyCodeLabel: {
+    id: "settings.account.2fa.verify-code.label",
+    defaultMessage: "Verify code",
+  },
+  verifyCodeDescription: {
+    id: "settings.account.2fa.verify-code.description",
+    defaultMessage: "Enter the one-time code from authenticator to verify access.",
+  },
+  backupCodesDescription: {
+    id: "settings.account.2fa.backup-codes.description",
+    defaultMessage:
+      "Download and save these back-up codes in a safe place. You can use these in-place of a 2FA code if you ever lose access to your device! You should protect these codes like your password.",
+  },
+  backupCodesOnce: {
+    id: "settings.account.2fa.backup-codes.once",
+    defaultMessage: "Backup codes can only be used once.",
+  },
+  backButton: {
+    id: "settings.account.2fa.action.back",
+    defaultMessage: "Back",
+  },
+  completeSetupButton: {
+    id: "settings.account.2fa.action.complete-setup",
+    defaultMessage: "Complete setup",
+  },
+});
+
+const providersMessages = defineMessages({
+  modalHeader: {
+    id: "settings.account.providers.modal.header",
+    defaultMessage: "Authentication providers",
+  },
+  label: {
+    id: "settings.account.providers.label",
+    defaultMessage: "Manage authentication providers",
+  },
+  description: {
+    id: "settings.account.providers.description",
+    defaultMessage:
+      "Add or remove sign-on methods from your account, including GitHub, GitLab, Microsoft, Discord, Steam, and Google.",
+  },
+  manageButton: {
+    id: "settings.account.providers.action.manage",
+    defaultMessage: "Manage providers",
+  },
+  providerCol: {
+    id: "settings.account.providers.table.provider",
+    defaultMessage: "Provider",
+  },
+  actionsCol: {
+    id: "settings.account.providers.table.actions",
+    defaultMessage: "Actions",
+  },
+  removeButton: {
+    id: "settings.account.providers.action.remove",
+    defaultMessage: "Remove",
+  },
+  addButton: {
+    id: "settings.account.providers.action.add",
+    defaultMessage: "Add",
+  },
+  closeButton: {
+    id: "settings.account.providers.action.close",
+    defaultMessage: "Close",
+  },
+});
+
+const dataExportMessages = defineMessages({
+  title: {
+    id: "settings.account.data-export.title",
+    defaultMessage: "Data export",
+  },
+  description: {
+    id: "settings.account.data-export.description",
+    defaultMessage:
+      "Request a copy of all your personal data you have uploaded to Inner Core Mods. This may take several minutes to complete.",
+  },
+  downloadButton: {
+    id: "settings.account.data-export.action.download",
+    defaultMessage: "Download export",
+  },
+  generatingButton: {
+    id: "settings.account.data-export.action.generating",
+    defaultMessage: "Generating export...",
+  },
+  generateButton: {
+    id: "settings.account.data-export.action.generate",
+    defaultMessage: "Generate export",
+  },
+});
+
+const deleteAccountMessages = defineMessages({
+  title: {
+    id: "settings.account.delete.title",
+    defaultMessage: "Delete account",
+  },
+  description: {
+    id: "settings.account.delete.description",
+    defaultMessage:
+      "Once you delete your account, there is no going back. Deleting your account will remove all attached data, excluding projects, from our servers.",
+  },
+  button: {
+    id: "settings.account.delete.action",
+    defaultMessage: "Delete account",
+  },
+});
+
+const deleteAccountModalMessages = defineMessages({
+  title: {
+    id: "settings.account.delete.modal.title",
+    defaultMessage: "Are you sure you want to delete your account?",
+  },
+  description: {
+    id: "settings.account.delete.modal.description",
+    defaultMessage:
+      "This will **immediately delete all of your user data and follows**. This will not delete your projects. Deleting your account cannot be reversed.\n\nIf you need help with your account, get support on the [Inner Core Discord](https://discord.gg/UbmjP8zeFz).",
+  },
+  proceedLabel: {
+    id: "settings.account.delete.modal.action",
+    defaultMessage: "Delete this account",
+  },
+});
+
 useHead({
-  title: "Account settings — Inner Core Mods",
+  title: () => `${formatMessage(messages.pageTitle)} — Inner Core Mods`,
 });
 
 definePageMeta({
@@ -462,7 +789,7 @@ async function saveEmail() {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(commonMessages.errorNotificationTitle),
       text: err.data.description,
       type: "error",
     });
@@ -494,7 +821,7 @@ async function savePassword() {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(commonMessages.errorNotificationTitle),
       text: err.data.description,
       type: "error",
     });
@@ -531,7 +858,7 @@ async function showTwoFactorModal() {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(commonMessages.errorNotificationTitle),
       text: err.data.description,
       type: "error",
     });
@@ -621,7 +948,7 @@ async function deleteAccount() {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(commonMessages.errorNotificationTitle),
       text: err.data.description,
       type: "error",
     });
@@ -651,7 +978,7 @@ async function exportData() {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(commonMessages.errorNotificationTitle),
       text: err.data.description,
       type: "error",
     });

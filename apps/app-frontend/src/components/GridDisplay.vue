@@ -20,6 +20,88 @@ import {
 import { Button, DropdownSelect } from '@icmods/ui'
 import dayjs from 'dayjs'
 import { computed, ref } from 'vue'
+import { useVIntl, defineMessages } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+  searchPlaceholder: {
+    id: 'grid-display.search.placeholder',
+    defaultMessage: 'Search',
+  },
+  sortDropdownName: {
+    id: 'grid-display.sort.name',
+    defaultMessage: 'Sort Dropdown',
+  },
+  sortPlaceholder: {
+    id: 'grid-display.sort.placeholder',
+    defaultMessage: 'Select...',
+  },
+  sortOptionName: {
+    id: 'grid-display.sort.option.name',
+    defaultMessage: 'Name',
+  },
+  sortOptionLastPlayed: {
+    id: 'grid-display.sort.option.last-played',
+    defaultMessage: 'Last played',
+  },
+  sortOptionDateCreated: {
+    id: 'grid-display.sort.option.date-created',
+    defaultMessage: 'Date created',
+  },
+  sortOptionDateModified: {
+    id: 'grid-display.sort.option.date-modified',
+    defaultMessage: 'Date modified',
+  },
+  ungroup: {
+    id: 'grid-display.group.ungroup',
+    defaultMessage: 'Ungroup',
+  },
+  groupByCategory: {
+    id: 'grid-display.group.by-category',
+    defaultMessage: 'Group by category',
+  },
+  deleteConfirmTitle: {
+    id: 'grid-display.delete.confirm-title',
+    defaultMessage: 'Are you sure you want to delete this modpack?',
+  },
+  deleteConfirmDescription: {
+    id: 'grid-display.delete.confirm-description',
+    defaultMessage:
+      'If you proceed, all data for your modpack will be removed. You will not be able to recover it.',
+  },
+  deleteLabel: {
+    id: 'grid-display.action.delete',
+    defaultMessage: 'Delete',
+  },
+  play: {
+    id: 'grid-display.action.play',
+    defaultMessage: 'Play',
+  },
+  stop: {
+    id: 'grid-display.action.stop',
+    defaultMessage: 'Stop',
+  },
+  addContent: {
+    id: 'grid-display.action.add-content',
+    defaultMessage: 'Add content',
+  },
+  duplicate: {
+    id: 'grid-display.action.duplicate',
+    defaultMessage: 'Duplicate modpack',
+  },
+  copyPath: {
+    id: 'grid-display.action.copy-path',
+    defaultMessage: 'Copy path',
+  },
+})
+
+const sortOptionMessages = {
+  Name: messages.sortOptionName,
+  'Last played': messages.sortOptionLastPlayed,
+  'Date created': messages.sortOptionDateCreated,
+  'Date modified': messages.sortOptionDateModified,
+}
 
 const props = defineProps({
   instances: {
@@ -191,7 +273,7 @@ const filteredResults = computed(() => {
   <div class="flex gap-2">
     <div class="iconified-input flex-1">
       <SearchIcon />
-      <input v-model="search" type="text" placeholder="Search" />
+      <input v-model="search" type="text" :placeholder="formatMessage(messages.searchPlaceholder)" />
       <Button class="r-btn" @click="() => (search = '')">
         <XIcon />
       </Button>
@@ -199,15 +281,22 @@ const filteredResults = computed(() => {
     <DropdownSelect
       v-slot="{ selected }"
       v-model="sortBy"
-      name="Sort Dropdown"
+      :name="formatMessage(messages.sortDropdownName)"
       :options="['Name', 'Last played', 'Date created', 'Date modified']"
-      placeholder="Select..."
+      :display-name="(option) => formatMessage(sortOptionMessages[option] ?? messages.sortOptionName)"
+      :placeholder="formatMessage(messages.sortPlaceholder)"
     >
       <SortAscendingIcon class="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-      <span class="font-semibold text-secondary">{{ selected }}</span>
+      <span class="font-semibold text-secondary">
+        {{ sortOptionMessages[selected] ? formatMessage(sortOptionMessages[selected]) : selected }}
+      </span>
     </DropdownSelect>
     <Button
-      v-tooltip="group === 'Group' ? 'Ungroup' : 'Group by category'"
+      v-tooltip="
+        group === 'Group'
+          ? formatMessage(messages.ungroup)
+          : formatMessage(messages.groupByCategory)
+      "
       icon-only
       toolbar
       @click="group = group === 'Group' ? 'None' : 'Group'"
@@ -240,19 +329,19 @@ const filteredResults = computed(() => {
   </div>
   <ConfirmModalWrapper
     ref="confirmModal"
-    title="Are you sure you want to delete this modpack?"
-    description="If you proceed, all data for your modpack will be removed. You will not be able to recover it."
+    :title="formatMessage(messages.deleteConfirmTitle)"
+    :description="formatMessage(messages.deleteConfirmDescription)"
     :has-to-type="false"
-    proceed-label="Delete"
+    :proceed-label="formatMessage(messages.deleteLabel)"
     @proceed="deleteProfile"
   />
   <ContextMenu ref="instanceOptions" @option-clicked="handleOptionsClick">
-    <template #play> <PlayIcon /> Play </template>
-    <template #stop> <StopCircleIcon /> Stop </template>
-    <template #add_content> <PlusIcon /> Add content </template>
-    <template #duplicate> <CopyIcon /> Duplicate modpack</template>
-    <template #copy_path> <ClipboardCopyIcon /> Copy path </template>
-    <template #delete> <TrashIcon /> Delete </template>
+    <template #play> <PlayIcon /> {{ formatMessage(messages.play) }} </template>
+    <template #stop> <StopCircleIcon /> {{ formatMessage(messages.stop) }} </template>
+    <template #add_content> <PlusIcon /> {{ formatMessage(messages.addContent) }} </template>
+    <template #duplicate> <CopyIcon /> {{ formatMessage(messages.duplicate) }}</template>
+    <template #copy_path> <ClipboardCopyIcon /> {{ formatMessage(messages.copyPath) }} </template>
+    <template #delete> <TrashIcon /> {{ formatMessage(messages.deleteLabel) }} </template>
   </ContextMenu>
 </template>
 <style lang="scss" scoped>

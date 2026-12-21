@@ -5,14 +5,24 @@
 </template>
 
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import ChartDisplay from "~/components/ui/charts/ChartDisplay.vue";
+
+const { formatMessage } = useVIntl();
+
+const messages = defineMessages({
+  pageTitle: {
+    id: "dashboard.analytics.title",
+    defaultMessage: "Analytics — Inner Core Mods",
+  },
+});
 
 definePageMeta({
   middleware: "auth",
 });
 
 useHead({
-  title: "Analytics — Inner Core Mods",
+  title: () => formatMessage(messages.pageTitle),
 });
 
 const auth = await useAuth();

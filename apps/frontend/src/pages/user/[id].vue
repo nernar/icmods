@@ -2,13 +2,13 @@
   <div v-if="user" class="experimental-styles-within">
     <ModalCreation ref="modal_creation" />
     <CollectionCreateModal ref="modal_collection_creation" />
-    <NewModal v-if="auth.user && isStaff(auth.user)" ref="userDetailsModal" header="User details">
+    <NewModal v-if="auth.user && isStaff(auth.user)" ref="userDetailsModal" :header="formatMessage(extraMessages.userDetailsHeader)">
       <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1">
-          <span class="text-lg font-bold text-primary">Email</span>
+          <span class="text-lg font-bold text-primary">{{ formatMessage(extraMessages.email) }}</span>
           <div>
             <span
-              v-tooltip="user.email_verified ? 'Email verified' : 'Email not verified'"
+              v-tooltip="formatMessage(user.email_verified ? extraMessages.emailVerified : extraMessages.emailNotVerified)"
               class="flex w-fit items-center gap-1"
             >
               <span>{{ user.email }}</span>
@@ -19,12 +19,12 @@
         </div>
 
         <div class="flex flex-col gap-1">
-          <span class="text-lg font-bold text-primary"> Auth providers </span>
+          <span class="text-lg font-bold text-primary"> {{ formatMessage(extraMessages.authProviders) }} </span>
           <span>{{ user.auth_providers.join(", ") }}</span>
         </div>
 
         <div class="flex flex-col gap-1">
-          <span class="text-lg font-bold text-primary"> Payment methods</span>
+          <span class="text-lg font-bold text-primary"> {{ formatMessage(extraMessages.paymentMethods) }}</span>
           <span>
             <template v-if="user.payout_data?.paypal_address">
               Paypal ({{ user.payout_data.paypal_address }} - {{ user.payout_data.paypal_country }})
@@ -39,16 +39,16 @@
         </div>
 
         <div class="flex flex-col gap-1">
-          <span class="text-lg font-bold text-primary"> Has password </span>
+          <span class="text-lg font-bold text-primary"> {{ formatMessage(extraMessages.hasPassword) }} </span>
           <span>
-            {{ user.has_password ? "Yes" : "No" }}
+            {{ formatMessage(user.has_password ? extraMessages.yes : extraMessages.no) }}
           </span>
         </div>
 
         <div class="flex flex-col gap-1">
-          <span class="text-lg font-bold text-primary"> Has TOTP </span>
+          <span class="text-lg font-bold text-primary"> {{ formatMessage(extraMessages.hasTotp) }} </span>
           <span>
-            {{ user.has_totp ? "Yes" : "No" }}
+            {{ formatMessage(user.has_totp ? extraMessages.yes : extraMessages.no) }}
           </span>
         </div>
       </div>
@@ -67,8 +67,8 @@
               user.bio
                 ? user.bio
                 : projects.length === 0
-                  ? "User on Inner Core Mods."
-                  : "Creator on Inner Core Mods."
+                  ? formatMessage(extraMessages.defaultUserBio)
+                  : formatMessage(extraMessages.defaultCreatorBio)
             }}
           </template>
           <template #stats>
@@ -77,14 +77,14 @@
             >
               <BoxIcon class="h-6 w-6 text-secondary" />
               {{ formatCompactNumber(projects?.length || 0) }}
-              projects
+              {{ formatMessage(extraMessages.projectsWord) }}
             </div>
             <div
               class="flex items-center gap-2 border-0 border-r border-solid border-divider pr-4 font-semibold"
             >
               <DownloadIcon class="h-6 w-6 text-secondary" />
               {{ formatCompactNumber(sumDownloads) }}
-              downloads
+              {{ formatMessage(extraMessages.downloadsWord) }}
             </div>
             <div
               v-tooltip="
@@ -96,7 +96,7 @@
               class="flex items-center gap-2 font-semibold"
             >
               <CalendarIcon class="h-6 w-6 text-secondary" />
-              Joined
+              {{ formatMessage(extraMessages.joinedWord) }}
               {{ formatRelativeTime(user.created) }}
             </div>
           </template>
@@ -136,7 +136,7 @@
                     shown: auth.user && isStaff(auth.user),
                   },
                 ]"
-                aria-label="More options"
+                :aria-label="formatMessage(extraMessages.moreOptions)"
               >
                 <MoreVerticalIcon aria-hidden="true" />
                 <template #manage-projects>
@@ -235,7 +235,7 @@
                 <h2 class="title">{{ collection.name }}</h2>
                 <div class="stats">
                   <LibraryIcon aria-hidden="true" />
-                  Collection
+                  {{ formatMessage(extraMessages.collectionWord) }}
                 </div>
               </div>
             </div>
@@ -243,23 +243,23 @@
               {{ collection.description }}
             </div>
             <div class="stat-bar">
-              <div class="stats"><BoxIcon /> {{ collection.projects?.length || 0 }} projects</div>
+              <div class="stats"><BoxIcon /> {{ collection.projects?.length || 0 }} {{ formatMessage(extraMessages.projectsWord) }}</div>
               <div class="stats">
                 <template v-if="collection.status === 'listed'">
                   <WorldIcon />
-                  <span> Public </span>
+                  <span> {{ formatMessage(commonMessages.publicLabel) }} </span>
                 </template>
                 <template v-else-if="collection.status === 'unlisted'">
                   <LinkIcon />
-                  <span> Unlisted </span>
+                  <span> {{ formatMessage(commonMessages.unlistedLabel) }} </span>
                 </template>
                 <template v-else-if="collection.status === 'private'">
                   <LockIcon />
-                  <span> Private </span>
+                  <span> {{ formatMessage(commonMessages.privateLabel) }} </span>
                 </template>
                 <template v-else-if="collection.status === 'rejected'">
                   <XIcon />
-                  <span> Rejected </span>
+                  <span> {{ formatMessage(commonMessages.rejectedLabel) }} </span>
                 </template>
               </div>
             </div>
@@ -296,7 +296,7 @@
               class="organization"
               :to="`/organization/${org.slug}`"
             >
-              <Avatar :src="org.icon_url" :alt="'Icon for ' + org.name" size="3rem" />
+              <Avatar :src="org.icon_url" :alt="formatMessage(extraMessages.orgIconAlt, { name: org.name })" size="3rem" />
             </nuxt-link>
           </div>
         </div>
@@ -376,6 +376,27 @@ const { formatMessage } = vintl;
 const formatCompactNumber = useCompactNumber();
 
 const formatRelativeTime = useRelativeTime();
+
+const extraMessages = defineMessages({
+  userDetailsHeader: { id: "profile.details-modal.title", defaultMessage: "User details" },
+  email: { id: "profile.details-modal.email", defaultMessage: "Email" },
+  emailVerified: { id: "profile.details-modal.email-verified", defaultMessage: "Email verified" },
+  emailNotVerified: { id: "profile.details-modal.email-not-verified", defaultMessage: "Email not verified" },
+  authProviders: { id: "profile.details-modal.auth-providers", defaultMessage: "Auth providers" },
+  paymentMethods: { id: "profile.details-modal.payment-methods", defaultMessage: "Payment methods" },
+  hasPassword: { id: "profile.details-modal.has-password", defaultMessage: "Has password" },
+  hasTotp: { id: "profile.details-modal.has-totp", defaultMessage: "Has TOTP" },
+  yes: { id: "profile.common.yes", defaultMessage: "Yes" },
+  no: { id: "profile.common.no", defaultMessage: "No" },
+  defaultUserBio: { id: "profile.bio.default-user", defaultMessage: "User on Inner Core Mods." },
+  defaultCreatorBio: { id: "profile.bio.default-creator", defaultMessage: "Creator on Inner Core Mods." },
+  projectsWord: { id: "profile.stats.projects-word", defaultMessage: "projects" },
+  downloadsWord: { id: "profile.stats.downloads-word", defaultMessage: "downloads" },
+  joinedWord: { id: "profile.stats.joined-word", defaultMessage: "Joined" },
+  moreOptions: { id: "profile.button.more-options", defaultMessage: "More options" },
+  collectionWord: { id: "profile.label.collection", defaultMessage: "Collection" },
+  orgIconAlt: { id: "profile.organization.icon-alt", defaultMessage: "Icon for {name}" },
+});
 
 const messages = defineMessages({
   profileProjectsStats: {
