@@ -19,21 +19,13 @@
           path: breadcrumb.link.replace('{id}', encodeURIComponent($route.params.id)),
           query: breadcrumb.query,
         }"
-        >{{
-          breadcrumb.name.charAt(0) === '?'
-            ? breadcrumbData.getName(breadcrumb.name.slice(1))
-            : breadcrumb.name
-        }}
+        >{{ resolveBreadcrumbName(breadcrumb.name) }}
       </router-link>
       <span
         v-else
         data-icmods-drag-region
         class="text-contrast font-semibold cursor-default select-none"
-        >{{
-          breadcrumb.name.charAt(0) === '?'
-            ? breadcrumbData.getName(breadcrumb.name.slice(1))
-            : breadcrumb.name
-        }}</span
+        >{{ resolveBreadcrumbName(breadcrumb.name) }}</span
       >
       <ChevronRightIcon v-if="breadcrumb.link" data-icmods-drag-region class="w-5 h-5" />
     </template>
@@ -46,6 +38,37 @@ import { Button } from '@icmods/ui'
 import { useBreadcrumbs } from '@/store/breadcrumbs'
 import { useRoute } from 'vue-router'
 import { computed } from 'vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+
+const { formatMessage } = useVIntl()
+const messages = defineMessages({
+  home: { id: 'app.nav.home', defaultMessage: 'Home' },
+  discoverMods: { id: 'app.nav.discover-mods', defaultMessage: 'Discover mods' },
+  modpacks: { id: 'app.nav.modpacks', defaultMessage: 'Modpacks' },
+  logs: { id: 'app.nav.logs', defaultMessage: 'Logs' },
+  versions: { id: 'project.tab.versions', defaultMessage: 'Versions' },
+  gallery: { id: 'project.tab.gallery', defaultMessage: 'Gallery' },
+  config: { id: 'instance.project.config.title', defaultMessage: 'Config' },
+})
+
+const staticBreadcrumbMessages = {
+  Home: messages.home,
+  'Discover mods': messages.discoverMods,
+  Modpacks: messages.modpacks,
+  Logs: messages.logs,
+  Versions: messages.versions,
+  Gallery: messages.gallery,
+  Config: messages.config,
+}
+
+function resolveBreadcrumbName(name) {
+  if (!name) return ''
+  if (name.charAt(0) === '?') {
+    return breadcrumbData.getName(name.slice(1))
+  }
+  const descriptor = staticBreadcrumbMessages[name]
+  return descriptor ? formatMessage(descriptor) : name
+}
 
 const route = useRoute()
 

@@ -61,7 +61,7 @@
             v-html="tag.icon"
           />
           <TagsIcon v-else aria-hidden="true" class="h-4 w-4 shrink-0" />
-          <span>{{ formatCategory(tag.name ?? tag) }}</span>
+          <span>{{ formatLocalizedCategory(formatMessage, tag.name ?? tag) }}</span>
         </span>
       </div>
     </div>
@@ -122,8 +122,8 @@ import {
   ClientIcon,
   ServerIcon,
 } from '@icmods/assets'
-import { ButtonStyled, Avatar } from '@icmods/ui'
-import { formatNumber, formatCategory } from '@icmods/utils'
+import { ButtonStyled, Avatar, formatLocalizedCategory } from '@icmods/ui'
+import { formatNumber } from '@icmods/utils'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { ref, computed } from 'vue'

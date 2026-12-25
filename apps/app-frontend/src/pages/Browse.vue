@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, shallowRef, watch, watchEffect } from 'vue'
 import type { Ref } from 'vue'
 import { SearchIcon, XIcon, ClipboardCopyIcon, GlobeIcon, ExternalIcon, SortAscendingIcon, UpdatedIcon, FilterIcon } from '@icmods/assets'
 import type { Category, GameVersion, Platform, ProjectType, SortType, Tags } from '@icmods/ui'
@@ -272,13 +272,19 @@ window.addEventListener('online', () => {
 })
 
 const breadcrumbs = useBreadcrumbs()
-if (!props.embedded) {
-  breadcrumbs.setContext({ name: formatMessage(messages.discoverMods), link: route.path, query: route.query })
-}
-
 const loading = ref(true)
 
 const projectType = ref(props.forcedProjectType ?? (route.params.projectType as ProjectType) ?? 'mod')
+const lastBrowseQuery = ref<LocationQuery>(route.query)
+watchEffect(() => {
+  if (!props.embedded) {
+    breadcrumbs.setContext({
+      name: formatMessage(messages.discoverMods),
+      link: `/browse/${projectType.value}`,
+      query: lastBrowseQuery.value,
+    })
+  }
+})
 
 watch(projectType, () => {
   loading.value = true
@@ -418,11 +424,7 @@ async function refreshSearch() {
   }
 
   if (!props.embedded) {
-    breadcrumbs.setContext({
-      name: formatMessage(messages.discoverMods),
-      link: `/browse/${projectType.value}`,
-      query: params,
-    })
+    lastBrowseQuery.value = params
   }
   const queryChanged =
     Object.keys(params).length !== Object.keys(route.query).length ||
@@ -459,7 +461,7 @@ watch(
 
     projectType.value = newType
 
-    currentSortType.value = { display: 'Relevance', name: 'relevance' }
+    currentSortType.value = { ...sortTypes.value[0] }
     query.value = ''
   },
 )

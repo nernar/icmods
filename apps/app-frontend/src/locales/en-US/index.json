@@ -1384,5 +1384,11 @@
   },
   "settings.resource-management.purge-cache.confirm-title": {
     "message": "Are you sure you want to purge the cache?"
+  },
+  "app.nav.home": {
+    "message": "Home"
+  },
+  "instance.project.config.title": {
+    "message": "Config"
   }
 }

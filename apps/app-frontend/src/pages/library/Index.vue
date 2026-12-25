@@ -1,5 +1,5 @@
 <script setup>
-import { onUnmounted, ref, shallowRef } from 'vue'
+import { onUnmounted, ref, shallowRef, watchEffect } from 'vue'
 import { list } from '@/helpers/profile.js'
 import { useRoute } from 'vue-router'
 import { defineMessages, useVIntl } from '@vintl/vintl'
@@ -66,7 +66,9 @@ const messages = defineMessages({
 const route = useRoute()
 const breadcrumbs = useBreadcrumbs()
 
-breadcrumbs.setRootContext({ name: formatMessage(messages.modpacks), link: '/library' })
+watchEffect(() => {
+  breadcrumbs.setRootContext({ name: formatMessage(messages.modpacks), link: '/library' })
+})
 
 const instances = shallowRef([])
 const loadingInstances = ref(true)

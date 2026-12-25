@@ -1384,5 +1384,11 @@
   },
   "settings.resource-management.purge-cache.confirm-title": {
     "message": "Вы уверены, что хотите очистить кэш?"
+  },
+  "app.nav.home": {
+    "message": "Главная"
+  },
+  "instance.project.config.title": {
+    "message": "Настройки"
   }
 }
