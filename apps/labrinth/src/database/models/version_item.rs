@@ -18,6 +18,37 @@ use std::iter;
 pub const VERSIONS_NAMESPACE: &str = "versions";
 const VERSION_FILES_NAMESPACE: &str = "versions_files";
 
+pub fn hash_bytes_to_hex(algorithm: &str, bytes: &[u8]) -> String {
+    let is_raw_digest = (algorithm == "sha1" && bytes.len() == 20)
+        || (algorithm == "sha512" && bytes.len() == 64);
+    if is_raw_digest {
+        return hex::encode(bytes);
+    }
+    if let Ok(s) = std::str::from_utf8(bytes) {
+        return s.to_owned();
+    }
+    hex::encode(bytes)
+}
+
+pub fn hash_query_candidates(algorithm: &str, hash: &str) -> Vec<Vec<u8>> {
+    let mut candidates = vec![hash.as_bytes().to_vec()];
+    let lower = hash.to_ascii_lowercase();
+    if lower != hash {
+        candidates.push(lower.as_bytes().to_vec());
+    }
+    if let Ok(raw) = hex::decode(&lower) {
+        let expected_raw_len = match algorithm {
+            "sha1" => Some(20),
+            "sha512" => Some(64),
+            _ => None,
+        };
+        if expected_raw_len.map_or(true, |len| raw.len() == len) {
+            candidates.push(raw);
+        }
+    }
+    candidates
+}
+
 #[derive(Clone)]
 pub struct VersionBuilder {
     pub version_id: VersionId,
@@ -656,28 +687,33 @@ impl Version {
                     }
                     ).await?;
 
-                let hashes: DashMap<VersionId, Vec<Hash>> = sqlx::query!(
+                let file_id_values: Vec<i64> = file_ids.iter().map(|x| x.0).collect();
+                let hashes: DashMap<VersionId, Vec<Hash>> = sqlx::query(
                     "
-                    SELECT DISTINCT file_id, algorithm, encode(hash, 'escape') hash
+                    SELECT DISTINCT file_id, algorithm, hash
                     FROM hashes
-                    WHERE file_id = ANY($1)
+                    WHERE file_id = ANY($1::bigint[])
                     ",
-                    &file_ids.iter().map(|x| x.0).collect::<Vec<_>>()
                 )
+                    .bind(&file_id_values[..])
                     .fetch(&mut *exec)
                     .try_fold(DashMap::new(), |acc: DashMap<VersionId, Vec<Hash>>, m| {
-                        if let Some(found_hash) = m.hash {
+                        let res = (|| -> Result<_, sqlx::Error> {
+                            let file_id: i64 = sqlx::Row::try_get(&m, "file_id")?;
+                            let algorithm: String = sqlx::Row::try_get(&m, "algorithm")?;
+                            let raw_hash: Vec<u8> = sqlx::Row::try_get(&m, "hash")?;
                             let hash = Hash {
-                                file_id: FileId(m.file_id),
-                                algorithm: m.algorithm,
-                                hash: found_hash,
+                                file_id: FileId(file_id),
+                                algorithm: algorithm.clone(),
+                                hash: hash_bytes_to_hex(&algorithm, &raw_hash),
                             };
 
-                            if let Some(version_id) = reverse_file_map.get(&FileId(m.file_id)) {
+                            if let Some(version_id) = reverse_file_map.get(&FileId(file_id)) {
                                 acc.entry(*version_id).or_default().push(hash);
                             }
-                        }
-                        async move { Ok(acc) }
+                            Ok(acc)
+                        })();
+                        async move { res }
                     })
                     .await?;
 
@@ -837,20 +873,33 @@ impl Version {
             VERSION_FILES_NAMESPACE,
             &hashes.iter().map(|x| format!("{algorithm}_{x}")).collect::<Vec<_>>(),
             |file_ids| async move {
-                let files = sqlx::query!(
+                let hash_candidates: Vec<Vec<u8>> = file_ids
+                    .into_iter()
+                    .filter_map(|x| x.split('_').last().map(|h| h.to_owned()))
+                    .flat_map(|h| hash_query_candidates(&algorithm, &h))
+                    .collect();
+                let files = sqlx::query(
                     "
                     SELECT f.id, f.version_id, v.mod_id, f.url, f.filename, f.is_primary, f.size, f.file_type,
-                    JSONB_AGG(DISTINCT jsonb_build_object('algorithm', h.algorithm, 'hash', encode(h.hash, 'escape'))) filter (where h.hash is not null) hashes
+                    JSONB_AGG(DISTINCT jsonb_build_object(
+                        'algorithm', h.algorithm,
+                        'hash', CASE
+                            WHEN (h.algorithm = 'sha1' AND octet_length(h.hash) = 20)
+                              OR (h.algorithm = 'sha512' AND octet_length(h.hash) = 64)
+                            THEN encode(h.hash, 'hex')
+                            ELSE encode(h.hash, 'escape')
+                        END
+                    )) filter (where h.hash is not null) hashes
                     FROM files f
                     INNER JOIN versions v on v.id = f.version_id
                     INNER JOIN hashes h on h.file_id = f.id
-                    WHERE h.algorithm = $1 AND h.hash = ANY($2)
+                    WHERE h.algorithm = $1 AND h.hash = ANY($2::bytea[])
                     GROUP BY f.id, v.mod_id, v.date_published
                     ORDER BY v.date_published
                     ",
-                    algorithm,
-                    &file_ids.into_iter().flat_map(|x| x.split('_').last().map(|x| x.as_bytes().to_vec())).collect::<Vec<_>>(),
                 )
+                    .bind(&algorithm)
+                    .bind(&hash_candidates[..])
                     .fetch(executor)
                     .try_fold(DashMap::new(), |acc, f| {
                         #[derive(Deserialize)]
@@ -859,32 +908,46 @@ impl Version {
                             pub hash: String,
                         }
 
-                        let hashes = serde_json::from_value::<Vec<Hash>>(
-                            f.hashes.unwrap_or_default(),
-                        )
-                            .ok()
-                            .unwrap_or_default().into_iter().map(|x| (x.algorithm, x.hash))
-                            .collect::<HashMap<_, _>>();
+                        let res = (|| -> Result<_, sqlx::Error> {
+                            let f_id: i64 = sqlx::Row::try_get(&f, "id")?;
+                            let f_version_id: i64 = sqlx::Row::try_get(&f, "version_id")?;
+                            let f_mod_id: i64 = sqlx::Row::try_get(&f, "mod_id")?;
+                            let f_url: String = sqlx::Row::try_get(&f, "url")?;
+                            let f_filename: String = sqlx::Row::try_get(&f, "filename")?;
+                            let f_is_primary: bool = sqlx::Row::try_get(&f, "is_primary")?;
+                            let f_size: i32 = sqlx::Row::try_get(&f, "size")?;
+                            let f_file_type: Option<String> = sqlx::Row::try_get(&f, "file_type")?;
+                            let f_hashes: Option<serde_json::Value> = sqlx::Row::try_get(&f, "hashes")?;
 
-                        if let Some(hash) = hashes.get(&algorithm) {
-                            let key = format!("{algorithm}_{hash}");
+                            let hashes = serde_json::from_value::<Vec<Hash>>(
+                                f_hashes.unwrap_or_default(),
+                            )
+                                .ok()
+                                .unwrap_or_default().into_iter().map(|x| (x.algorithm, x.hash))
+                                .collect::<HashMap<_, _>>();
 
-                            let file = SingleFile {
-                                id: FileId(f.id),
-                                version_id: VersionId(f.version_id),
-                                project_id: ProjectId(f.mod_id),
-                                url: f.url,
-                                filename: f.filename,
-                                hashes,
-                                primary: f.is_primary,
-                                size: f.size as u32,
-                                file_type: f.file_type.map(|x| FileType::from_string(&x)),
-                            };
+                            if let Some(hash) = hashes.get(&algorithm) {
+                                let key = format!("{algorithm}_{hash}");
 
-                            acc.insert(key, file);
-                        }
+                                let file = SingleFile {
+                                    id: FileId(f_id),
+                                    version_id: VersionId(f_version_id),
+                                    project_id: ProjectId(f_mod_id),
+                                    url: f_url,
+                                    filename: f_filename,
+                                    hashes,
+                                    primary: f_is_primary,
+                                    size: f_size as u32,
+                                    file_type: f_file_type.map(|x| FileType::from_string(&x)),
+                                };
 
-                        async move { Ok(acc) }
+                                acc.insert(key, file);
+                            }
+
+                            Ok(acc)
+                        })();
+
+                        async move { res }
                     })
                     .await?;
 

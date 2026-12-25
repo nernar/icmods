@@ -225,8 +225,8 @@
         </template>
       </div>
       <div class="preview">
-        <Toggle id="preview" v-model="previewMode" :checked="previewMode" />
-        <label class="label" for="preview"> {{ formatMessage(messages.labelPreview) }} </label>
+        <Toggle :id="previewToggleId" v-model="previewMode" :checked="previewMode" />
+        <label class="label" :for="previewToggleId"> {{ formatMessage(messages.labelPreview) }} </label>
       </div>
     </div>
     <div ref="editorRef" :class="{ hide: previewMode }" />
@@ -263,7 +263,7 @@
 </template>
 
 <script setup lang="ts">
-import { type Component, computed, ref, onMounted, onBeforeUnmount, toRef, watch } from 'vue'
+import { type Component, computed, ref, onMounted, onBeforeUnmount, toRef, watch, useId } from 'vue'
 import { Compartment, EditorState } from '@codemirror/state'
 import { EditorView, keymap, placeholder as cm_placeholder } from '@codemirror/view'
 import { markdown } from '@codemirror/lang-markdown'
@@ -299,6 +299,7 @@ import Chips from './Chips.vue'
 import { defineMessages, useVIntl } from '@vintl/vintl'
 
 const { formatMessage } = useVIntl()
+const previewToggleId = `markdown-editor-preview-${useId()}`
 
 const messages = defineMessages({
   cancel: {

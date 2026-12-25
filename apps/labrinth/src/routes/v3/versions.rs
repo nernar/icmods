@@ -612,17 +612,24 @@ pub async fn version_edit_helper(
 
             if let Some(file_types) = &new_version.file_types {
                 for file_type in file_types {
-                    let result = sqlx::query!(
+                    let hash_candidates =
+                        database::models::version_item::hash_query_candidates(
+                            &file_type.algorithm,
+                            &file_type.hash,
+                        );
+                    let result_id: i64 = sqlx::query(
                         "
                         SELECT f.id id FROM hashes h
                         INNER JOIN files f ON h.file_id = f.id
-                        WHERE h.algorithm = $2 AND h.hash = $1
+                        WHERE h.algorithm = $2 AND h.hash = ANY($1::bytea[])
                         ",
-                        file_type.hash.as_bytes(),
-                        file_type.algorithm
                     )
+                    .bind(&hash_candidates[..])
+                    .bind(&file_type.algorithm)
                     .fetch_optional(&**pool)
                     .await?
+                    .map(|row| sqlx::Row::try_get::<i64, _>(&row, "id"))
+                    .transpose()?
                     .ok_or_else(|| {
                         ApiError::InvalidInput(format!(
                             "Specified file with hash {} does not exist.",
@@ -636,7 +643,7 @@ pub async fn version_edit_helper(
                         SET file_type = $2
                         WHERE (id = $1)
                         ",
-                        result.id,
+                        result_id,
                         file_type.file_type.as_ref().map(|x| x.as_str()),
                     )
                     .execute(&mut *transaction)

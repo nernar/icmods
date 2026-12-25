@@ -834,20 +834,24 @@ pub async fn upload_file(
     ).await?;
 
     let hash = sha1::Sha1::from(&data).hexdigest();
-    let exists = sqlx::query!(
+    let hash_candidates =
+        crate::database::models::version_item::hash_query_candidates(
+            "sha1", &hash,
+        );
+    let exists: bool = sqlx::query(
         "
         SELECT EXISTS(SELECT 1 FROM hashes h
         INNER JOIN files f ON f.id = h.file_id
         INNER JOIN versions v ON v.id = f.version_id
-        WHERE h.algorithm = $2 AND h.hash = $1 AND v.mod_id != $3)
+        WHERE h.algorithm = $2 AND h.hash = ANY($1::bytea[]) AND v.mod_id != $3) AS exists
         ",
-        hash.as_bytes(),
-        "sha1",
-        project_id.0 as i64
     )
+    .bind(&hash_candidates[..])
+    .bind("sha1")
+    .bind(project_id.0 as i64)
     .fetch_one(&mut **transaction)
-    .await?
-    .exists
+    .await
+    .and_then(|row| sqlx::Row::try_get::<Option<bool>, _>(&row, "exists"))?
     .unwrap_or(false);
 
     if exists {
@@ -878,32 +882,50 @@ pub async fn upload_file(
                 .files
                 .iter()
                 .filter_map(|x| x.hashes.get(&PackFileHash::Sha1))
-                .map(|x| x.as_bytes().to_vec())
+                .flat_map(|x| {
+                    crate::database::models::version_item::hash_query_candidates(
+                        "sha1", x,
+                    )
+                })
                 .collect();
 
-            let res = sqlx::query!(
+            let res: Vec<(i64, i64, String)> = sqlx::query(
                 "
                     SELECT v.id version_id, v.mod_id project_id, h.hash hash FROM hashes h
                     INNER JOIN files f on h.file_id = f.id
                     INNER JOIN versions v on f.version_id = v.id
-                    WHERE h.algorithm = 'sha1' AND h.hash = ANY($1)
+                    WHERE h.algorithm = 'sha1' AND h.hash = ANY($1::bytea[])
                     ",
-                &*hashes
             )
+            .bind(&hashes[..])
             .fetch_all(&mut **transaction)
-            .await?;
+            .await?
+            .into_iter()
+            .map(|row| -> Result<_, sqlx::Error> {
+                let version_id: i64 = sqlx::Row::try_get(&row, "version_id")?;
+                let project_id: i64 = sqlx::Row::try_get(&row, "project_id")?;
+                let raw_hash: Vec<u8> = sqlx::Row::try_get(&row, "hash")?;
+                let hex_hash =
+                    crate::database::models::version_item::hash_bytes_to_hex(
+                        "sha1", &raw_hash,
+                    )
+                    .to_ascii_lowercase();
+                Ok((version_id, project_id, hex_hash))
+            })
+            .collect::<Result<Vec<_>, sqlx::Error>>()?;
 
             for file in &format.files {
-                if let Some(dep) = res.iter().find(|x| {
-                    Some(&*x.hash)
-                        == file
-                            .hashes
-                            .get(&PackFileHash::Sha1)
-                            .map(|x| x.as_bytes())
-                }) {
+                let file_sha1 = file
+                    .hashes
+                    .get(&PackFileHash::Sha1)
+                    .map(|x| x.to_ascii_lowercase());
+                if let Some((dep_version_id, dep_project_id, _)) = res
+                    .iter()
+                    .find(|(_, _, h)| file_sha1.as_deref() == Some(h.as_str()))
+                {
                     dependencies.push(DependencyBuilder {
-                        project_id: Some(models::ProjectId(dep.project_id)),
-                        version_id: Some(models::VersionId(dep.version_id)),
+                        project_id: Some(models::ProjectId(*dep_project_id)),
+                        version_id: Some(models::VersionId(*dep_version_id)),
                         file_name: None,
                         dependency_type: DependencyType::Embedded.to_string(),
                     });

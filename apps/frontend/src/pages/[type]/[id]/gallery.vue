@@ -392,20 +392,30 @@ export default defineNuxtComponent({
     },
   },
   mounted() {
-    this._keyListener = function (e) {
-      if (this.expandedGalleryItem) {
+    this._keyListener = (e) => {
+      if (!this.expandedGalleryItem) {
+        return;
+      }
+
+      if (e.key === "Escape") {
         e.preventDefault();
-        if (e.key === "Escape") {
-          this.expandedGalleryItem = null;
-        } else if (e.key === "ArrowLeft") {
-          this.previousImage();
-        } else if (e.key === "ArrowRight") {
-          this.nextImage();
-        }
+        this.expandedGalleryItem = null;
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        this.previousImage();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        this.nextImage();
       }
     };
 
-    document.addEventListener("keydown", this._keyListener.bind(this));
+    document.addEventListener("keydown", this._keyListener);
+  },
+  beforeUnmount() {
+    if (this._keyListener) {
+      document.removeEventListener("keydown", this._keyListener);
+    }
+    this.expandedGalleryItem = null;
   },
   methods: {
     nextImage() {
