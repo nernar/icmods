@@ -1104,7 +1104,7 @@
     "message": "Введите сообщение модерации"
   },
   "moderation.checklist.modpack-permissions": {
-    "message": "Разрешения сборки"
+    "message": "Разрешения модпака"
   },
   "moderation.checklist.next": {
     "message": "Далее"
@@ -2913,7 +2913,7 @@
     "message": "Максимум результатов"
   },
   "search.page.title": {
-    "message": "Поиск ({type}) — Inner Core Mods"
+    "message": "Поиск: {type} — Inner Core Mods"
   },
   "search.results.aria": {
     "message": "Результаты поиска"
@@ -3756,7 +3756,7 @@
     "message": "Политика конфиденциальности"
   },
   "project.comments.disclaimer": {
-    "message": "Все комментарии публикуются открыто и видны каждому посетителю этой страницы; доступ к аккаунту может быть ограничен за нарушение <rules-link>правил контента</rules-link>. Также помните, что комментарии не предназначены для баг-репортов — отправляйте их через ссылку Issues проекта или свяжитесь с автором через соцсети."
+    "message": "Все комментарии публикуются открыто и видны каждому посетителю этой страницы; доступ к аккаунту может быть ограничен за нарушение <rules-link>правил контента</rules-link>. Также помните, что комментарии не предназначены для баг-репортов — отправляйте их через <issues-link>трекер проблем</issues-link> проекта или свяжитесь с автором через соцсети."
   },
   "landing.slides.modpacks.title-prefix": {
     "message": "Собирайте или скачивайте"
@@ -3988,5 +3988,647 @@
   },
   "settings.applications.webhooks.test.fail.text": {
     "message": "{error}"
+  },
+  "project.version.dependencies.version-relation": {
+    "message": "Версия {version} — {type}"
+  },
+  "project.version.dependencies.type.required": {
+    "message": "Обязательная"
+  },
+  "project.version.dependencies.type.optional": {
+    "message": "Опциональная"
+  },
+  "project.version.dependencies.type.incompatible": {
+    "message": "Несовместимая"
+  },
+  "project.version.dependencies.type.embedded": {
+    "message": "Встроенная"
+  },
+  "project.version.dependencies.mode.project": {
+    "message": "Проект"
+  },
+  "project.version.dependencies.mode.version": {
+    "message": "Версия"
+  },
+  "project.version.dependencies.placeholder.project": {
+    "message": "Введите ID или slug проекта"
+  },
+  "project.version.dependencies.placeholder.version": {
+    "message": "Введите ID версии"
+  },
+  "project.download-modal.game-version-selected": {
+    "message": "Версия игры: {version}"
+  },
+  "project.download-modal.no-game-versions": {
+    "message": "Ошибка: версии игры не найдены"
+  },
+  "project.download-modal.only-for-version": {
+    "message": "{title} доступен только для {version}"
+  },
+  "project.download-modal.select-game-version": {
+    "message": "Выберите версию игры"
+  },
+  "project.download-modal.unsupported-version-platform": {
+    "message": "{title} не поддерживает {version} для {platform}"
+  },
+  "project.download-modal.platform-selected": {
+    "message": "Платформа: {platform}"
+  },
+  "project.download-modal.select-platform": {
+    "message": "Выберите платформу"
+  },
+  "project.download-modal.unsupported-platform-version": {
+    "message": "{title} не поддерживает {platform} для {version}"
+  },
+  "project.download-modal.no-versions": {
+    "message": "Нет доступных версий для {version} и {platform}."
+  },
+  "search.page.title.mod": {
+    "message": "Поиск модов — Inner Core Mods"
+  },
+  "search.page.title.modpack": {
+    "message": "Поиск модпаков — Inner Core Mods"
+  },
+  "search.page.title.server": {
+    "message": "Поиск серверов — Inner Core Mods"
+  },
+  "search.page.title.resourcepack": {
+    "message": "Поиск ресурспаков — Inner Core Mods"
+  },
+  "search.page.title.datapack": {
+    "message": "Поиск датапаков — Inner Core Mods"
+  },
+  "search.page.title.shader": {
+    "message": "Поиск шейдеров — Inner Core Mods"
+  },
+  "search.page.title.plugin": {
+    "message": "Поиск плагинов — Inner Core Mods"
+  },
+  "search.input.placeholder.mod": {
+    "message": "Поиск модов..."
+  },
+  "search.input.placeholder.modpack": {
+    "message": "Поиск модпаков..."
+  },
+  "search.input.placeholder.server": {
+    "message": "Поиск серверов..."
+  },
+  "search.input.placeholder.resourcepack": {
+    "message": "Поиск ресурспаков..."
+  },
+  "search.input.placeholder.datapack": {
+    "message": "Поиск датапаков..."
+  },
+  "search.input.placeholder.shader": {
+    "message": "Поиск шейдеров..."
+  },
+  "search.input.placeholder.plugin": {
+    "message": "Поиск плагинов..."
+  },
+  "search.seo.title.mod": {
+    "message": "Поиск модов"
+  },
+  "search.seo.title.modpack": {
+    "message": "Поиск модпаков"
+  },
+  "search.seo.title.server": {
+    "message": "Поиск серверов"
+  },
+  "search.seo.title.resourcepack": {
+    "message": "Поиск ресурспаков"
+  },
+  "search.seo.title.datapack": {
+    "message": "Поиск датапаков"
+  },
+  "search.seo.title.shader": {
+    "message": "Поиск шейдеров"
+  },
+  "search.seo.title.plugin": {
+    "message": "Поиск плагинов"
+  },
+  "search.seo.title-with-query.mod": {
+    "message": "Поиск модов | {query}"
+  },
+  "search.seo.title-with-query.modpack": {
+    "message": "Поиск модпаков | {query}"
+  },
+  "search.seo.title-with-query.server": {
+    "message": "Поиск серверов | {query}"
+  },
+  "search.seo.title-with-query.resourcepack": {
+    "message": "Поиск ресурспаков | {query}"
+  },
+  "search.seo.title-with-query.datapack": {
+    "message": "Поиск датапаков | {query}"
+  },
+  "search.seo.title-with-query.shader": {
+    "message": "Поиск шейдеров | {query}"
+  },
+  "search.seo.title-with-query.plugin": {
+    "message": "Поиск плагинов | {query}"
+  },
+  "search.seo.description.mod": {
+    "message": "Ищите и просматривайте сотни модов для Inner Core на Inner Core Mods с мгновенным и точным поиском. Фильтры помогут быстро найти лучшие моды."
+  },
+  "search.seo.description.modpack": {
+    "message": "Ищите и просматривайте модпаки для Inner Core на Inner Core Mods с мгновенным и точным поиском. Фильтры помогут быстро найти лучшие модпаки."
+  },
+  "search.seo.description.server": {
+    "message": "Ищите и просматривайте серверы Inner Core на Inner Core Mods с мгновенным и точным поиском. Фильтры помогут быстро найти подходящий сервер."
+  },
+  "search.view-mode.grid": {
+    "message": "Сетка"
+  },
+  "search.view-mode.list": {
+    "message": "Список"
+  },
+  "search.view-mode.gallery": {
+    "message": "Галерея"
+  },
+  "project.invite.title": {
+    "message": "Приглашение в проект"
+  },
+  "project.invite.description": {
+    "message": "Вас пригласили стать участником этого проекта с ролью «{role}»."
+  },
+  "project.invite.accept": {
+    "message": "Принять"
+  },
+  "project.invite.decline": {
+    "message": "Отклонить"
+  },
+  "project.publishing.title": {
+    "message": "Чек-лист публикации"
+  },
+  "project.publishing.progress": {
+    "message": "Прогресс:"
+  },
+  "project.publishing.status.required": {
+    "message": "Обязательно"
+  },
+  "project.publishing.status.suggestion": {
+    "message": "Рекомендация"
+  },
+  "project.publishing.status.review": {
+    "message": "Проверка"
+  },
+  "project.publishing.upload-version.title": {
+    "message": "Загрузите версию"
+  },
+  "project.publishing.upload-version.desc": {
+    "message": "Для отправки проекта на проверку нужна хотя бы одна версия."
+  },
+  "project.publishing.upload-version.link": {
+    "message": "Перейти к версиям"
+  },
+  "project.publishing.add-description.title": {
+    "message": "Добавьте описание"
+  },
+  "project.publishing.add-description.desc": {
+    "message": "Требуется описание, которое ясно раскрывает назначение и возможности проекта."
+  },
+  "project.publishing.add-description.link": {
+    "message": "Открыть настройки описания"
+  },
+  "project.publishing.add-icon.title": {
+    "message": "Добавьте иконку"
+  },
+  "project.publishing.add-icon.desc": {
+    "message": "Хорошая иконка поможет сразу узнавать ваш проект среди остальных."
+  },
+  "project.publishing.add-icon.link": {
+    "message": "Открыть общие настройки"
+  },
+  "project.publishing.feature-gallery.title": {
+    "message": "Закрепите изображение в галерее"
+  },
+  "project.publishing.feature-gallery.desc": {
+    "message": "Закрепленное изображение в галерее формирует первое впечатление о проекте."
+  },
+  "project.publishing.feature-gallery.link": {
+    "message": "Перейти в галерею"
+  },
+  "project.publishing.select-tags.title": {
+    "message": "Выберите теги"
+  },
+  "project.publishing.select-tags.desc": {
+    "message": "Выберите все теги, подходящие вашему проекту."
+  },
+  "project.publishing.select-tags.link": {
+    "message": "Открыть настройки тегов"
+  },
+  "project.publishing.add-links.title": {
+    "message": "Добавьте внешние ссылки"
+  },
+  "project.publishing.add-links.desc": {
+    "message": "Добавьте полезные внешние ссылки: исходный код, трекер проблем или приглашение в Discord."
+  },
+  "project.publishing.add-links.link": {
+    "message": "Открыть настройки ссылок"
+  },
+  "project.publishing.select-environments.title": {
+    "message": "Укажите поддерживаемые среды"
+  },
+  "project.publishing.select-environments.desc": {
+    "message": "Укажите, работает ли {type} на клиенте и/или сервере."
+  },
+  "project.publishing.select-license.title": {
+    "message": "Выберите лицензию"
+  },
+  "project.publishing.select-license.desc": {
+    "message": "Выберите лицензию, под которой распространяется ваш {type}."
+  },
+  "project.publishing.select-license.link": {
+    "message": "Открыть настройки лицензии"
+  },
+  "project.publishing.submit.title": {
+    "message": "Отправить на проверку"
+  },
+  "project.publishing.submit.desc": {
+    "message": "Сейчас проект виден только участникам команды. Для публикации его должны проверить модераторы."
+  },
+  "project.publishing.resubmit.title": {
+    "message": "Отправить повторно на проверку"
+  },
+  "project.publishing.resubmit.desc": {
+    "message": "Ваш проект получил статус «{status}» от команды Inner Core Mods. В большинстве случаев его можно повторно отправить на проверку после исправления замечаний модераторов."
+  },
+  "project.publishing.resubmit.link": {
+    "message": "Перейти на страницу модерации"
+  },
+  "project.publishing.type.mod": {
+    "message": "мод"
+  },
+  "project.publishing.type.modpack": {
+    "message": "модпак"
+  },
+  "project.publishing.type.server": {
+    "message": "сервер"
+  },
+  "project.publishing.type.project": {
+    "message": "проект"
+  },
+  "project.publishing.status-value.rejected": {
+    "message": "отклонён"
+  },
+  "project.publishing.status-value.withheld": {
+    "message": "скрыт модерацией"
+  },
+  "project.publishing.status-value.low_quality": {
+    "message": "низкое качество"
+  },
+  "moderation.nav.title": {
+    "message": "Модерация"
+  },
+  "moderation.nav.overview": {
+    "message": "Обзор"
+  },
+  "moderation.nav.review": {
+    "message": "Проверка проектов"
+  },
+  "moderation.nav.reports": {
+    "message": "Жалобы"
+  },
+  "moderation.overview.page-title": {
+    "message": "Обзор модерации — Inner Core Mods"
+  },
+  "moderation.overview.statistics": {
+    "message": "Статистика"
+  },
+  "moderation.overview.projects": {
+    "message": "Проекты"
+  },
+  "moderation.overview.versions": {
+    "message": "Версии"
+  },
+  "moderation.overview.files": {
+    "message": "Файлы"
+  },
+  "moderation.overview.authors": {
+    "message": "Авторы"
+  },
+  "moderation.review.page-title": {
+    "message": "Проверка проектов — Inner Core Mods"
+  },
+  "moderation.review.title": {
+    "message": "Проверка проектов"
+  },
+  "moderation.review.type.all": {
+    "message": "Все"
+  },
+  "moderation.review.type.mod": {
+    "message": "Моды"
+  },
+  "moderation.review.type.modpack": {
+    "message": "Модпаки"
+  },
+  "moderation.review.type.server": {
+    "message": "Серверы"
+  },
+  "moderation.review.sort.oldest": {
+    "message": "Сначала старые"
+  },
+  "moderation.review.sort.newest": {
+    "message": "Сначала новые"
+  },
+  "moderation.review.start": {
+    "message": "Начать проверку"
+  },
+  "moderation.review.count-filtered": {
+    "message": "Показано {shown} из {total} проектов в очереди."
+  },
+  "moderation.review.count-all": {
+    "message": "В очереди {total, plural, one {# проект} few {# проекта} many {# проектов} other {# проектов}}."
+  },
+  "moderation.review.over-24h": {
+    "message": "{count, plural, one {# проект находится} few {# проекта находятся} many {# проектов находятся} other {# проектов находятся}} в очереди более 24 часов."
+  },
+  "moderation.review.over-48h": {
+    "message": "{count, plural, one {# проект находится} few {# проекта находятся} many {# проектов находятся} other {# проектов находятся}} в очереди более 48 часов."
+  },
+  "moderation.review.by": {
+    "message": "от"
+  },
+  "moderation.review.requesting": {
+    "message": "запрашивает статус"
+  },
+  "moderation.review.view-project": {
+    "message": "Открыть проект"
+  },
+  "moderation.review.submitted": {
+    "message": "Отправлен"
+  },
+  "moderation.review.unknown-date": {
+    "message": "Дата отправки неизвестна"
+  },
+  "moderation.review.singular.mod": {
+    "message": "Мод"
+  },
+  "moderation.review.singular.modpack": {
+    "message": "Модпак"
+  },
+  "moderation.review.singular.server": {
+    "message": "Сервер"
+  },
+  "moderation.reports.page-title": {
+    "message": "Жалобы — Inner Core Mods"
+  },
+  "moderation.reports.title": {
+    "message": "Жалобы"
+  },
+  "moderation.report.page-title": {
+    "message": "Жалоба {id} — Inner Core Mods"
+  },
+  "report.list.empty": {
+    "message": "Активных жалоб нет."
+  },
+  "report.info.user": {
+    "message": "Пользователь"
+  },
+  "report.info.of": {
+    "message": "для"
+  },
+  "report.info.unknown-type": {
+    "message": "Неизвестный тип жалобы"
+  },
+  "report.info.reported-for": {
+    "message": "Жалоба: {type}"
+  },
+  "report.info.reported-by": {
+    "message": "Автор жалобы:"
+  },
+  "report.info.you": {
+    "message": "вы"
+  },
+  "report.view.breadcrumb": {
+    "message": "Жалоба {id}"
+  },
+  "report.view.details": {
+    "message": "Детали жалобы"
+  },
+  "report.view.messages": {
+    "message": "Сообщения"
+  },
+  "thread.summary.report-title": {
+    "message": "Обсуждение жалобы"
+  },
+  "thread.summary.title": {
+    "message": "Обсуждение"
+  },
+  "thread.summary.messages": {
+    "message": "{count, plural, one {# сообщение} few {# сообщения} many {# сообщений} other {# сообщений}}"
+  },
+  "thread.summary.empty": {
+    "message": "В этом обсуждении пока нет сообщений."
+  },
+  "moderation.checklist.step.title.question": {
+    "message": "Не содержит ли название лишнюю информацию?"
+  },
+  "moderation.checklist.step.title.rule-1": {
+    "message": "Без лишних данных (загрузчики, версии игры и т.д.)"
+  },
+  "moderation.checklist.step.title.rule-2": {
+    "message": "Без эмодзи и лишних украшений текста"
+  },
+  "moderation.checklist.step.title.exc-1": {
+    "message": "Загрузчики и/или версии игры допустимы, если это порт другого мода (например: Gravestones for 1.20)"
+  },
+  "moderation.checklist.step.title.exc-2": {
+    "message": "Загрузчики допустимы, если проект разделён по платформам (не рекомендуется)"
+  },
+  "moderation.checklist.step.title.opt-1": {
+    "message": "Содержит лишнюю информацию"
+  },
+  "moderation.checklist.step.slug.question": {
+    "message": "Точный ли и уместный slug (URL)?"
+  },
+  "moderation.checklist.step.slug.rule-1": {
+    "message": "Соответствует названию и не вводит в заблуждение (аббревиатуры допустимы)"
+  },
+  "moderation.checklist.step.slug.opt-1": {
+    "message": "Некорректный"
+  },
+  "moderation.checklist.step.summary.question": {
+    "message": "Достаточно ли краткого описания?"
+  },
+  "moderation.checklist.step.summary.rule-1": {
+    "message": "Краткое описание должно понятно знакомить пользователей с проектом."
+  },
+  "moderation.checklist.step.summary.rule-2": {
+    "message": "Не должно полностью повторять название проекта"
+  },
+  "moderation.checklist.step.summary.rule-3": {
+    "message": "Не должно содержать разметку Markdown."
+  },
+  "moderation.checklist.step.opt.insufficient": {
+    "message": "Недостаточно"
+  },
+  "moderation.checklist.step.summary.opt-2": {
+    "message": "Повтор названия"
+  },
+  "moderation.checklist.step.summary.opt-3": {
+    "message": "Разметка"
+  },
+  "moderation.checklist.step.description.question": {
+    "message": "Достаточно ли подробного описания?"
+  },
+  "moderation.checklist.step.description.rule-1": {
+    "message": "Должно объяснять, что именно добавляет или делает проект"
+  },
+  "moderation.checklist.step.description.rule-2": {
+    "message": "Должно объяснять, зачем скачивать этот проект"
+  },
+  "moderation.checklist.step.description.rule-3": {
+    "message": "Должно содержать важную информацию перед скачиванием"
+  },
+  "moderation.checklist.step.description.rule-4": {
+    "message": "Должно быть доступным (без декоративных шрифтов, описаний только из картинок и с английским вариантом)"
+  },
+  "moderation.checklist.step.description.filler-1": {
+    "message": "Поясните, как автор может улучшить описание."
+  },
+  "moderation.checklist.step.description.opt-2": {
+    "message": "Недостаточно (шаблон для модпаков)"
+  },
+  "moderation.checklist.step.description.opt-3": {
+    "message": "Недостаточно (общий шаблон)"
+  },
+  "moderation.checklist.step.description.opt-4": {
+    "message": "Не на английском"
+  },
+  "moderation.checklist.step.description.opt-5": {
+    "message": "Незавершённое"
+  },
+  "moderation.checklist.step.description.opt-6": {
+    "message": "Заголовки вместо обычного текста"
+  },
+  "moderation.checklist.step.description.opt-7": {
+    "message": "Только изображения"
+  },
+  "moderation.checklist.step.description.opt-8": {
+    "message": "Нестандартные символы"
+  },
+  "moderation.checklist.step.links.question": {
+    "message": "Доступны ли ссылки проекта и соответствуют ли они подписям?"
+  },
+  "moderation.checklist.step.links.rule-1": {
+    "message": "Все ссылки должны открываться."
+  },
+  "moderation.checklist.step.links.rule-2": {
+    "message": "Все ссылки должны соответствовать типу (например, ссылка Discord не должна вести на YouTube)"
+  },
+  "moderation.checklist.step.links.opt-1": {
+    "message": "Ссылки используются не по назначению"
+  },
+  "moderation.checklist.step.links.opt-2": {
+    "message": "Недоступна (исходный код)"
+  },
+  "moderation.checklist.step.links.opt-3": {
+    "message": "Недоступна (другая)"
+  },
+  "moderation.checklist.step.links.filler-1": {
+    "message": "Укажите, какая именно ссылка недоступна."
+  },
+  "moderation.checklist.step.categories.question": {
+    "message": "Точны ли теги/категории проекта?"
+  },
+  "moderation.checklist.step.categories.opt-1": {
+    "message": "Неточные"
+  },
+  "moderation.checklist.step.side-types.question": {
+    "message": "Верно ли указана среда (клиент/сервер)?"
+  },
+  "moderation.checklist.step.side-types.opt-1": {
+    "message": "Неверно (модпак)"
+  },
+  "moderation.checklist.step.side-types.opt-2": {
+    "message": "Неверно (мод)"
+  },
+  "moderation.checklist.step.gallery.question": {
+    "message": "Относятся ли изображения галереи к проекту?"
+  },
+  "moderation.checklist.step.gallery.opt-1": {
+    "message": "Не относятся к проекту"
+  },
+  "moderation.checklist.step.versions.question": {
+    "message": "Корректны ли файлы проекта?"
+  },
+  "moderation.checklist.step.versions.rule-1": {
+    "message": "Мультиплатформенный проект не должен класть файлы других загрузчиков в дополнительные"
+  },
+  "moderation.checklist.step.versions.rule-2": {
+    "message": "Модпаки должны загружаться корректным архивом с типом проекта «модпак»"
+  },
+  "moderation.checklist.step.versions.opt-1": {
+    "message": "Неверные доп. файлы"
+  },
+  "moderation.checklist.step.versions.opt-2": {
+    "message": "Неверный тип файла (модпак)"
+  },
+  "moderation.checklist.step.versions.opt-3": {
+    "message": "Неверный тип файла (ресурспак)"
+  },
+  "moderation.checklist.step.copyright.question": {
+    "message": "Есть ли у автора права на публикацию этого проекта?"
+  },
+  "moderation.checklist.step.copyright.rule-1": {
+    "message": "Быстро проверьте поиском, что это не перезалив чужого контента."
+  },
+  "moderation.checklist.step.copyright.rule-2": {
+    "message": "Если авторы не совпадают или это похоже на перезалив, отклоните и запросите подтверждение прав."
+  },
+  "moderation.checklist.step.copyright.opt-1": {
+    "message": "Перезалив"
+  },
+  "moderation.checklist.step.copyright.filler-1": {
+    "message": "Как называется оригинальный проект?"
+  },
+  "moderation.checklist.step.copyright.filler-2": {
+    "message": "Кто автор оригинального проекта?"
+  },
+  "moderation.checklist.step.rules.question": {
+    "message": "Соответствует ли проект правилам контента?"
+  },
+  "moderation.checklist.step.rules.rule-1": {
+    "message": "Не должен быть читом/взломом (без серверного отключения)"
+  },
+  "moderation.checklist.step.rules.rule-2": {
+    "message": "Не должен содержать откровенный или неприемлемый контент"
+  },
+  "moderation.checklist.step.rules.rule-3": {
+    "message": "Не должен содержать чрезмерную ненормативную лексику"
+  },
+  "moderation.checklist.step.rules.rule-4": {
+    "message": "Не должен продвигать незаконную деятельность"
+  },
+  "moderation.checklist.step.rules.rule-5": {
+    "message": "Любые другие нарушения правил контента (пп. 1.1–12, 3.1–3)"
+  },
+  "moderation.checklist.step.rules.opt-1": {
+    "message": "Нет"
+  },
+  "moderation.checklist.step.rules.filler-1": {
+    "message": "Объясните автору, в чём нарушение правил контента."
+  },
+  "moderation.checklist.step.private.question": {
+    "message": "Этот модпак предназначен для приватного сервера?"
+  },
+  "moderation.checklist.step.private.rule-1": {
+    "message": "Выберите этот пункт, если скрываете модпак как сборку для приватного сервера вместо обычного отклонения."
+  },
+  "moderation.checklist.step.private.opt-1": {
+    "message": "Приватный сервер (скрыть)"
+  },
+  "project.about.details.ai_usage.ai_driven": {
+    "message": "При участии ИИ"
+  },
+  "project.about.details.ai_usage.ai_driven.tooltip": {
+    "message": "В разработке этого проекта используются инструменты ИИ."
+  },
+  "project.about.details.ai_usage.vibecode": {
+    "message": "Создано с помощью ИИ"
+  },
+  "project.about.details.ai_usage.vibecode.tooltip": {
+    "message": "Этот проект создан преимущественно с использованием генерации кода ИИ."
   }
 }

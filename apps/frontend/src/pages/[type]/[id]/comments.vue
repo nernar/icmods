@@ -9,6 +9,18 @@
               <component :is="() => children" />
             </nuxt-link>
           </template>
+          <template #issues-link="{ children }">
+            <a
+              v-if="project.issues_url"
+              :href="project.issues_url"
+              class="text-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <component :is="() => children" />
+            </a>
+            <component :is="() => children" v-else />
+          </template>
         </IntlFormatted>
       </p>
       <!-- Kept heading buttons in case user wanted to write on why this mod is worth downloading -->
@@ -40,7 +52,7 @@ const messages = defineMessages({
   commentsDisclaimer: {
     id: "project.comments.disclaimer",
     defaultMessage:
-      "All comments are published publicly and visible to everyone who visits this page, access to your account may be restricted for violating <rules-link>content rules</rules-link>. Remember also that comments are not place for bug reports, you can submit them via Issues project link or contact author via socials.",
+      "All comments are published publicly and visible to everyone who visits this page, access to your account may be restricted for violating <rules-link>content rules</rules-link>. Remember also that comments are not the place for bug reports — submit them via the project's <issues-link>Issues</issues-link> link or contact the author via socials.",
   },
 });
 

@@ -86,6 +86,26 @@ export interface SortType {
   name: string
 }
 
+export function formatLocalizedCategory(
+  formatMessage: (descriptor: { id: string; defaultMessage: string }) => string,
+  name: string,
+): string {
+  return formatMessage({
+    id: `search.category.${name}`,
+    defaultMessage: formatCategory(name),
+  })
+}
+
+export function formatLocalizedCategoryHeader(
+  formatMessage: (descriptor: { id: string; defaultMessage: string }) => string,
+  header: string,
+): string {
+  return formatMessage({
+    id: `search.category_header.${header?.toLowerCase() ?? 'categories'}`,
+    defaultMessage: formatCategoryHeader(header),
+  })
+}
+
 export function useSearch(
   projectTypes: Ref<ProjectType[]>,
   tags: Ref<Tags>,

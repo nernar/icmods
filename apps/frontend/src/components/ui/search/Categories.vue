@@ -4,12 +4,15 @@
     <span
       v-for="category in categoriesFiltered"
       :key="category.name"
-      v-html="category.icon + $formatCategory(category.name)"
+      v-html="category.icon + formatLocalizedCategory(formatMessage, category.name)"
     />
   </div>
 </template>
 
 <script>
+import { useVIntl } from "@vintl/vintl";
+import { formatLocalizedCategory } from "@icmods/ui";
+
 export default {
   props: {
     categories: {
@@ -25,8 +28,9 @@ export default {
   },
   setup() {
     const tags = useTags();
+    const { formatMessage } = useVIntl();
 
-    return { tags };
+    return { tags, formatMessage, formatLocalizedCategory };
   },
   computed: {
     categoriesFiltered() {

@@ -11,7 +11,7 @@
       <SimpleBadge
         v-if="project.is_exclusive"
         :icon="CrownIcon"
-        formatted-name="Exclusive"
+        :formatted-name="formatMessage(messages.exclusive)"
         color="orange"
         class="!text-[var(--color-orange)]"
       />
@@ -22,7 +22,10 @@
     <template #stats>
       <div
         v-tooltip="
-          `${formatNumber(project.downloads, false)} download${project.downloads !== 1 ? 's' : ''}`
+          formatMessage(messages.downloadsTooltip, {
+            count: project.downloads,
+            formatted: formatNumber(project.downloads, false),
+          })
         "
         class="flex items-center gap-2 border-0 border-r border-solid border-divider pr-4 font-semibold cursor-help"
       >
@@ -31,7 +34,10 @@
       </div>
       <div
         v-tooltip="
-          `${formatNumber(project.followers, false)} follower${project.downloads !== 1 ? 's' : ''}`
+          formatMessage(messages.followersTooltip, {
+            count: project.followers,
+            formatted: formatNumber(project.followers, false),
+          })
         "
         class="flex items-center gap-2 border-0 border-solid border-divider pr-4 cursor-help"
         :class="{ 'md:border-r': project.categories.length > 0 }"
@@ -49,7 +55,7 @@
             :key="index"
             :action="() => router.push(`/${project.project_type}s?f=categories:${category}`)"
           >
-            {{ formatCategory(category) }}
+            {{ formatLocalizedCategory(formatMessage, category) }}
           </TagItem>
         </div>
       </div>
@@ -64,10 +70,28 @@ import { CrownIcon, DownloadIcon, HeartIcon, TagsIcon } from '@icmods/assets'
 import SimpleBadge from '../base/SimpleBadge.vue'
 import Avatar from '../base/Avatar.vue'
 import ContentPageHeader from '../base/ContentPageHeader.vue'
-import { formatCategory, formatNumber, type Project } from '@icmods/utils'
+import { formatNumber, type Project } from '@icmods/utils'
+import { defineMessages, useVIntl } from '@vintl/vintl'
 import { useRouter } from 'vue-router'
+import { formatLocalizedCategory } from '../../utils/search'
 import TagItem from '../base/TagItem.vue'
 import ProjectStatusBadge from './ProjectStatusBadge.vue'
+
+const { formatMessage } = useVIntl()
+const messages = defineMessages({
+  exclusive: {
+    id: 'search.filter_type.exclusivity.exclusive',
+    defaultMessage: 'Exclusive',
+  },
+  downloadsTooltip: {
+    id: 'project.header.downloads-tooltip',
+    defaultMessage: '{formatted} {count, plural, one {download} other {downloads}}',
+  },
+  followersTooltip: {
+    id: 'project.header.followers-tooltip',
+    defaultMessage: '{formatted} {count, plural, one {follower} other {followers}}',
+  },
+})
 
 const router = useRouter()
 

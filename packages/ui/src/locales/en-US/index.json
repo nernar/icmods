@@ -880,5 +880,11 @@
   },
   "search.category.worldgen": {
     "defaultMessage": "World Generation"
+  },
+  "project.header.downloads-tooltip": {
+    "defaultMessage": "{formatted} {count, plural, one {download} other {downloads}}"
+  },
+  "project.header.followers-tooltip": {
+    "defaultMessage": "{formatted} {count, plural, one {follower} other {followers}}"
   }
 }

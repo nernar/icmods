@@ -241,11 +241,11 @@
                 <GameIcon aria-hidden="true" />
                 {{
                   currentGameVersion
-                    ? `Game version: ${currentGameVersion}`
-                    : "Error: no game versions found"
+                    ? formatMessage(extraMessages.gameVersionSelected, { version: currentGameVersion })
+                    : formatMessage(extraMessages.noGameVersions)
                 }}
                 <InfoIcon
-                  v-tooltip="`${project.title} is only available for ${currentGameVersion}`"
+                  v-tooltip="formatMessage(extraMessages.onlyForVersion, { title: project.title, version: currentGameVersion })"
                   class="ml-auto size-5"
                 />
               </div>
@@ -265,7 +265,9 @@
               <template #title>
                 <GameIcon aria-hidden="true" />
                 {{
-                  currentGameVersion ? `Game version: ${currentGameVersion}` : "Select game version"
+                  currentGameVersion
+                    ? formatMessage(extraMessages.gameVersionSelected, { version: currentGameVersion })
+                    : formatMessage(extraMessages.selectGameVersion)
                 }}
               </template>
               <ScrollablePanel :class="project.game_versions.length > 4 ? 'h-[15rem]' : ''">
@@ -277,7 +279,11 @@
                   <button
                     v-tooltip="
                       !possibleGameVersions.includes(gameVersion)
-                        ? `${project.title} does not support ${gameVersion} for ${formatCategory(currentPlatform)}`
+                        ? formatMessage(extraMessages.unsupportedVersionPlatform, {
+                            title: project.title,
+                            version: gameVersion,
+                            platform: formatCategory(currentPlatform),
+                          })
                         : null
                     "
                     :class="{
@@ -341,8 +347,8 @@
                 <WrenchIcon aria-hidden="true" />
                 {{
                   currentPlatform
-                    ? `Platform: ${formatCategory(currentPlatform)}`
-                    : "Select platform"
+                    ? formatMessage(extraMessages.platformSelected, { platform: formatCategory(currentPlatform) })
+                    : formatMessage(extraMessages.selectPlatform)
                 }}
               </template>
               <ScrollablePanel :class="project.loaders.length > 4 ? 'h-[15rem]' : ''">
@@ -354,7 +360,11 @@
                   <button
                     v-tooltip="
                       !possiblePlatforms.includes(platform)
-                        ? `${project.title} does not support ${formatCategory(platform)} for ${currentGameVersion}`
+                        ? formatMessage(extraMessages.unsupportedPlatformVersion, {
+                            title: project.title,
+                            platform: formatCategory(platform),
+                            version: currentGameVersion,
+                          })
                         : null
                     "
                     :class="{
@@ -416,8 +426,12 @@
                 !filteredAlpha
               "
             >
-              No versions available for {{ currentGameVersion }} and
-              {{ formatCategory(currentPlatform) }}.
+              {{
+                formatMessage(extraMessages.noVersionsForFilter, {
+                  version: currentGameVersion,
+                  platform: formatCategory(currentPlatform),
+                })
+              }}
             </p>
           </AutomaticAccordion>
         </div>
@@ -956,6 +970,15 @@ const extraMessages = defineMessages({
   installWithHorizon: { id: "project.download-modal.install-horizon", defaultMessage: "Install with Horizon" },
   dontHaveHorizon: { id: "project.download-modal.no-horizon", defaultMessage: "Don't have Horizon?" },
   or: { id: "project.download-modal.or", defaultMessage: "or" },
+  gameVersionSelected: { id: "project.download-modal.game-version-selected", defaultMessage: "Game version: {version}" },
+  noGameVersions: { id: "project.download-modal.no-game-versions", defaultMessage: "Error: no game versions found" },
+  onlyForVersion: { id: "project.download-modal.only-for-version", defaultMessage: "{title} is only available for {version}" },
+  selectGameVersion: { id: "project.download-modal.select-game-version", defaultMessage: "Select game version" },
+  unsupportedVersionPlatform: { id: "project.download-modal.unsupported-version-platform", defaultMessage: "{title} does not support {version} for {platform}" },
+  platformSelected: { id: "project.download-modal.platform-selected", defaultMessage: "Platform: {platform}" },
+  selectPlatform: { id: "project.download-modal.select-platform", defaultMessage: "Select platform" },
+  unsupportedPlatformVersion: { id: "project.download-modal.unsupported-platform-version", defaultMessage: "{title} does not support {platform} for {version}" },
+  noVersionsForFilter: { id: "project.download-modal.no-versions", defaultMessage: "No versions available for {version} and {platform}." },
   download: { id: "project.action.download", defaultMessage: "Download" },
   follow: { id: "project.action.follow", defaultMessage: "Follow" },
   unfollow: { id: "project.action.unfollow", defaultMessage: "Unfollow" },

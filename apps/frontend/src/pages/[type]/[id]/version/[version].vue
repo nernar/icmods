@@ -180,11 +180,15 @@
             {{ dependency.project ? dependency.project.title : formatMessage(messages.unknownProject) }}
           </span>
           <span v-if="dependency.version" class="dep-type" :class="dependency.dependency_type">
-            Version {{ dependency.version.version_number }} is
-            {{ dependency.dependency_type }}
+            {{
+              formatMessage(messages.dependencyVersionRelation, {
+                version: dependency.version.version_number,
+                type: formatDependencyType(dependency.dependency_type),
+              })
+            }}
           </span>
           <span v-else class="dep-type" :class="dependency.dependency_type">
-            {{ dependency.dependency_type }}
+            {{ formatDependencyType(dependency.dependency_type) }}
           </span>
         </nuxt-link>
         <div v-else class="info">
@@ -192,11 +196,15 @@
             {{ dependency.project ? dependency.project.title : formatMessage(messages.unknownProject) }}
           </span>
           <span v-if="dependency.version" class="dep-type" :class="dependency.dependency_type">
-            Version {{ dependency.version.version_number }} is
-            {{ dependency.dependency_type }}
+            {{
+              formatMessage(messages.dependencyVersionRelation, {
+                version: dependency.version.version_number,
+                type: formatDependencyType(dependency.dependency_type),
+              })
+            }}
           </span>
           <span v-else class="dep-type" :class="dependency.dependency_type">
-            {{ dependency.dependency_type }}
+            {{ formatDependencyType(dependency.dependency_type) }}
           </span>
         </div>
         <ButtonStyled v-if="isEditing && project.project_type !== 'modpack'">
@@ -226,7 +234,7 @@
             v-model="dependencyAddMode"
             class="input"
             :options="['project', 'version']"
-            :custom-label="(value) => value.charAt(0).toUpperCase() + value.slice(1)"
+            :custom-label="formatDependencyMode"
             :searchable="false"
             :close-on-select="true"
             :show-labels="false"
@@ -235,16 +243,18 @@
           <input
             v-model="newDependencyId"
             type="text"
-            :placeholder="`Enter the ${dependencyAddMode} ID${
-              dependencyAddMode === 'project' ? '/slug' : ''
-            }`"
+            :placeholder="
+              dependencyAddMode === 'project'
+                ? formatMessage(messages.dependencyPlaceholderProject)
+                : formatMessage(messages.dependencyPlaceholderVersion)
+            "
             @keyup.enter="addDependency(dependencyAddMode, newDependencyId, newDependencyType)"
           />
           <Multiselect
             v-model="newDependencyType"
             class="input"
             :options="['required', 'optional', 'incompatible', 'embedded']"
-            :custom-label="(value) => value.charAt(0).toUpperCase() + value.slice(1)"
+            :custom-label="formatDependencyType"
             :searchable="false"
             :close-on-select="true"
             :show-labels="false"
@@ -419,7 +429,7 @@
             class="input"
             :placeholder="formatMessage(messages.selectOne)"
             :options="['release', 'beta', 'alpha']"
-            :custom-label="(value) => value.charAt(0).toUpperCase() + value.slice(1)"
+            :custom-label="formatReleaseChannel"
             :searchable="false"
             :close-on-select="true"
             :show-labels="false"
@@ -725,6 +735,18 @@ export default defineNuxtComponent({
       publisher: { id: "project.version.metadata.publisher", defaultMessage: "Publisher" },
       archivist: { id: "project.version.metadata.archivist", defaultMessage: "Archivist" },
       versionId: { id: "project.version.metadata.version-id", defaultMessage: "Version ID" },
+      dependencyVersionRelation: { id: "project.version.dependencies.version-relation", defaultMessage: "Version {version} is {type}" },
+      dependencyRequired: { id: "project.version.dependencies.type.required", defaultMessage: "Required" },
+      dependencyOptional: { id: "project.version.dependencies.type.optional", defaultMessage: "Optional" },
+      dependencyIncompatible: { id: "project.version.dependencies.type.incompatible", defaultMessage: "Incompatible" },
+      dependencyEmbedded: { id: "project.version.dependencies.type.embedded", defaultMessage: "Embedded" },
+      dependencyModeProject: { id: "project.version.dependencies.mode.project", defaultMessage: "Project" },
+      dependencyModeVersion: { id: "project.version.dependencies.mode.version", defaultMessage: "Version" },
+      dependencyPlaceholderProject: { id: "project.version.dependencies.placeholder.project", defaultMessage: "Enter the project ID/slug" },
+      dependencyPlaceholderVersion: { id: "project.version.dependencies.placeholder.version", defaultMessage: "Enter the version ID" },
+      channelRelease: { id: "project.versions.channel.release", defaultMessage: "Release" },
+      channelBeta: { id: "project.versions.channel.beta", defaultMessage: "Beta" },
+      channelAlpha: { id: "project.versions.channel.alpha", defaultMessage: "Alpha" },
     });
 
     const data = useNuxtApp();
@@ -1017,6 +1039,24 @@ export default defineNuxtComponent({
     },
     acceptFileFromProjectType,
     renderHighlightedString,
+    formatDependencyType(type) {
+      if (type === "required") return this.formatMessage(this.messages.dependencyRequired);
+      if (type === "optional") return this.formatMessage(this.messages.dependencyOptional);
+      if (type === "incompatible") return this.formatMessage(this.messages.dependencyIncompatible);
+      if (type === "embedded") return this.formatMessage(this.messages.dependencyEmbedded);
+      return type;
+    },
+    formatDependencyMode(mode) {
+      if (mode === "project") return this.formatMessage(this.messages.dependencyModeProject);
+      if (mode === "version") return this.formatMessage(this.messages.dependencyModeVersion);
+      return mode;
+    },
+    formatReleaseChannel(channel) {
+      if (channel === "release") return this.formatMessage(this.messages.channelRelease);
+      if (channel === "beta") return this.formatMessage(this.messages.channelBeta);
+      if (channel === "alpha") return this.formatMessage(this.messages.channelAlpha);
+      return channel;
+    },
     async addDependency(dependencyAddMode, newDependencyId, newDependencyType, hideErrors) {
       try {
         if (dependencyAddMode === "project") {

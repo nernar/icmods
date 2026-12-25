@@ -1,10 +1,10 @@
 <template>
   <nuxt-link :to="link" class="thread-summary" :class="{ raised: raised }">
     <div class="thread-title-row">
-      <span v-if="report" class="thread-title">Report thread</span>
-      <span v-else class="thread-title">Thread</span>
+      <span v-if="report" class="thread-title">{{ formatMessage(messages.reportTitle) }}</span>
+      <span v-else class="thread-title">{{ formatMessage(messages.title) }}</span>
       <span class="thread-messages"
-        >{{ props.thread.messages.length }} messages <ChevronRightIcon
+        >{{ formatMessage(messages.messagesCount, { count: props.thread.messages.length }) }} <ChevronRightIcon
       /></span>
     </div>
     <template v-if="displayMessages.length > 0">
@@ -19,12 +19,21 @@
         no-links
       />
     </template>
-    <span v-else>There are no messages in this thread yet.</span>
+    <span v-else>{{ formatMessage(messages.empty) }}</span>
   </nuxt-link>
 </template>
 
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import ChevronRightIcon from "~/assets/images/utils/chevron-right.svg?component";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  reportTitle: { id: "thread.summary.report-title", defaultMessage: "Report thread" },
+  title: { id: "thread.summary.title", defaultMessage: "Thread" },
+  messagesCount: { id: "thread.summary.messages", defaultMessage: "{count} {count, plural, one {message} other {messages}}" },
+  empty: { id: "thread.summary.empty", defaultMessage: "There are no messages in this thread yet." },
+});
 import ThreadMessage from "~/components/ui/thread/ThreadMessage.vue";
 
 const props = defineProps({

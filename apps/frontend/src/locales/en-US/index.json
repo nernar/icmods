@@ -2805,7 +2805,7 @@
     "message": "Max results"
   },
   "search.page.title": {
-    "message": "Search {type}s — Inner Core Mods"
+    "message": "Search {type} — Inner Core Mods"
   },
   "search.results.aria": {
     "message": "Search results"
@@ -2817,10 +2817,10 @@
     "message": "Search and browse hundreds of Inner Core {type}s on Inner Core Mods with instant, accurate search results. Our filters help you quickly find the best Inner Core {type}s."
   },
   "search.seo.title": {
-    "message": "Search {type}s"
+    "message": "Search {type}"
   },
   "search.seo.title-with-query": {
-    "message": "Search {type}s | {query}"
+    "message": "Search {type} | {query}"
   },
   "search.sort.label": {
     "message": "Sort by:"
@@ -3585,7 +3585,7 @@
     "message": "Privacy Policy"
   },
   "project.comments.disclaimer": {
-    "message": "All comments are published publicly and visible to everyone who visits this page, access to your account may be restricted for violating <rules-link>content rules</rules-link>. Remember also that comments are not place for bug reports, you can submit them via Issues project link or contact author via socials."
+    "message": "All comments are published publicly and visible to everyone who visits this page, access to your account may be restricted for violating <rules-link>content rules</rules-link>. Remember also that comments are not the place for bug reports — submit them via the project's <issues-link>Issues</issues-link> link or contact the author via socials."
   },
   "landing.slides.modpacks.title-prefix": {
     "message": "Build or Download"
@@ -3817,5 +3817,647 @@
   },
   "settings.applications.webhooks.test.fail.text": {
     "message": "{error}"
+  },
+  "project.version.dependencies.version-relation": {
+    "message": "Version {version} is {type}"
+  },
+  "project.version.dependencies.type.required": {
+    "message": "Required"
+  },
+  "project.version.dependencies.type.optional": {
+    "message": "Optional"
+  },
+  "project.version.dependencies.type.incompatible": {
+    "message": "Incompatible"
+  },
+  "project.version.dependencies.type.embedded": {
+    "message": "Embedded"
+  },
+  "project.version.dependencies.mode.project": {
+    "message": "Project"
+  },
+  "project.version.dependencies.mode.version": {
+    "message": "Version"
+  },
+  "project.version.dependencies.placeholder.project": {
+    "message": "Enter the project ID/slug"
+  },
+  "project.version.dependencies.placeholder.version": {
+    "message": "Enter the version ID"
+  },
+  "project.download-modal.game-version-selected": {
+    "message": "Game version: {version}"
+  },
+  "project.download-modal.no-game-versions": {
+    "message": "Error: no game versions found"
+  },
+  "project.download-modal.only-for-version": {
+    "message": "{title} is only available for {version}"
+  },
+  "project.download-modal.select-game-version": {
+    "message": "Select game version"
+  },
+  "project.download-modal.unsupported-version-platform": {
+    "message": "{title} does not support {version} for {platform}"
+  },
+  "project.download-modal.platform-selected": {
+    "message": "Platform: {platform}"
+  },
+  "project.download-modal.select-platform": {
+    "message": "Select platform"
+  },
+  "project.download-modal.unsupported-platform-version": {
+    "message": "{title} does not support {platform} for {version}"
+  },
+  "project.download-modal.no-versions": {
+    "message": "No versions available for {version} and {platform}."
+  },
+  "search.page.title.mod": {
+    "message": "Search mods — Inner Core Mods"
+  },
+  "search.page.title.modpack": {
+    "message": "Search modpacks — Inner Core Mods"
+  },
+  "search.page.title.server": {
+    "message": "Search servers — Inner Core Mods"
+  },
+  "search.page.title.resourcepack": {
+    "message": "Search resource packs — Inner Core Mods"
+  },
+  "search.page.title.datapack": {
+    "message": "Search data packs — Inner Core Mods"
+  },
+  "search.page.title.shader": {
+    "message": "Search shaders — Inner Core Mods"
+  },
+  "search.page.title.plugin": {
+    "message": "Search plugins — Inner Core Mods"
+  },
+  "search.input.placeholder.mod": {
+    "message": "Search mods..."
+  },
+  "search.input.placeholder.modpack": {
+    "message": "Search modpacks..."
+  },
+  "search.input.placeholder.server": {
+    "message": "Search servers..."
+  },
+  "search.input.placeholder.resourcepack": {
+    "message": "Search resource packs..."
+  },
+  "search.input.placeholder.datapack": {
+    "message": "Search data packs..."
+  },
+  "search.input.placeholder.shader": {
+    "message": "Search shaders..."
+  },
+  "search.input.placeholder.plugin": {
+    "message": "Search plugins..."
+  },
+  "search.seo.title.mod": {
+    "message": "Search mods"
+  },
+  "search.seo.title.modpack": {
+    "message": "Search modpacks"
+  },
+  "search.seo.title.server": {
+    "message": "Search servers"
+  },
+  "search.seo.title.resourcepack": {
+    "message": "Search resource packs"
+  },
+  "search.seo.title.datapack": {
+    "message": "Search data packs"
+  },
+  "search.seo.title.shader": {
+    "message": "Search shaders"
+  },
+  "search.seo.title.plugin": {
+    "message": "Search plugins"
+  },
+  "search.seo.title-with-query.mod": {
+    "message": "Search mods | {query}"
+  },
+  "search.seo.title-with-query.modpack": {
+    "message": "Search modpacks | {query}"
+  },
+  "search.seo.title-with-query.server": {
+    "message": "Search servers | {query}"
+  },
+  "search.seo.title-with-query.resourcepack": {
+    "message": "Search resource packs | {query}"
+  },
+  "search.seo.title-with-query.datapack": {
+    "message": "Search data packs | {query}"
+  },
+  "search.seo.title-with-query.shader": {
+    "message": "Search shaders | {query}"
+  },
+  "search.seo.title-with-query.plugin": {
+    "message": "Search plugins | {query}"
+  },
+  "search.seo.description.mod": {
+    "message": "Search and browse hundreds of Inner Core mods on Inner Core Mods with instant, accurate search results. Our filters help you quickly find the best Inner Core mods."
+  },
+  "search.seo.description.modpack": {
+    "message": "Search and browse Inner Core modpacks on Inner Core Mods with instant, accurate search results. Our filters help you quickly find the best Inner Core modpacks."
+  },
+  "search.seo.description.server": {
+    "message": "Search and browse Inner Core servers on Inner Core Mods with instant, accurate search results. Our filters help you quickly find the best Inner Core servers."
+  },
+  "search.view-mode.grid": {
+    "message": "Grid"
+  },
+  "search.view-mode.list": {
+    "message": "List"
+  },
+  "search.view-mode.gallery": {
+    "message": "Gallery"
+  },
+  "project.invite.title": {
+    "message": "Invitation to join project"
+  },
+  "project.invite.description": {
+    "message": "You've been invited to be a member of this project with the role of '{role}'."
+  },
+  "project.invite.accept": {
+    "message": "Accept"
+  },
+  "project.invite.decline": {
+    "message": "Decline"
+  },
+  "project.publishing.title": {
+    "message": "Publishing checklist"
+  },
+  "project.publishing.progress": {
+    "message": "Progress:"
+  },
+  "project.publishing.status.required": {
+    "message": "Required"
+  },
+  "project.publishing.status.suggestion": {
+    "message": "Suggestion"
+  },
+  "project.publishing.status.review": {
+    "message": "Review"
+  },
+  "project.publishing.upload-version.title": {
+    "message": "Upload a version"
+  },
+  "project.publishing.upload-version.desc": {
+    "message": "At least one version is required for a project to be submitted for review."
+  },
+  "project.publishing.upload-version.link": {
+    "message": "Visit versions page"
+  },
+  "project.publishing.add-description.title": {
+    "message": "Add a description"
+  },
+  "project.publishing.add-description.desc": {
+    "message": "A description that clearly describes the project's purpose and function is required."
+  },
+  "project.publishing.add-description.link": {
+    "message": "Visit description settings"
+  },
+  "project.publishing.add-icon.title": {
+    "message": "Add an icon"
+  },
+  "project.publishing.add-icon.desc": {
+    "message": "Your project should have a nice-looking icon to uniquely identify your project at a glance."
+  },
+  "project.publishing.add-icon.link": {
+    "message": "Visit general settings"
+  },
+  "project.publishing.feature-gallery.title": {
+    "message": "Feature a gallery image"
+  },
+  "project.publishing.feature-gallery.desc": {
+    "message": "Featured gallery images may be the first impression of many users."
+  },
+  "project.publishing.feature-gallery.link": {
+    "message": "Visit gallery page"
+  },
+  "project.publishing.select-tags.title": {
+    "message": "Select tags"
+  },
+  "project.publishing.select-tags.desc": {
+    "message": "Select all tags that apply to your project."
+  },
+  "project.publishing.select-tags.link": {
+    "message": "Visit tag settings"
+  },
+  "project.publishing.add-links.title": {
+    "message": "Add external links"
+  },
+  "project.publishing.add-links.desc": {
+    "message": "Add any relevant links targeted outside of Inner Core Mods, such as sources, issues, or a Discord invite."
+  },
+  "project.publishing.add-links.link": {
+    "message": "Visit links settings"
+  },
+  "project.publishing.select-environments.title": {
+    "message": "Select supported environments"
+  },
+  "project.publishing.select-environments.desc": {
+    "message": "Select if the {type} functions on the client-side and/or server-side."
+  },
+  "project.publishing.select-license.title": {
+    "message": "Select license"
+  },
+  "project.publishing.select-license.desc": {
+    "message": "Select the license your {type} is distributed under."
+  },
+  "project.publishing.select-license.link": {
+    "message": "Visit license settings"
+  },
+  "project.publishing.submit.title": {
+    "message": "Submit for review"
+  },
+  "project.publishing.submit.desc": {
+    "message": "Your project is only viewable by members of the project. It must be reviewed by moderators in order to be published."
+  },
+  "project.publishing.resubmit.title": {
+    "message": "Resubmit for review"
+  },
+  "project.publishing.resubmit.desc": {
+    "message": "Your project has been {status} by Inner Core Mods staff. In most cases, you can resubmit for review after addressing the staff's message."
+  },
+  "project.publishing.resubmit.link": {
+    "message": "Visit moderation page"
+  },
+  "project.publishing.type.mod": {
+    "message": "mod"
+  },
+  "project.publishing.type.modpack": {
+    "message": "modpack"
+  },
+  "project.publishing.type.server": {
+    "message": "server"
+  },
+  "project.publishing.type.project": {
+    "message": "project"
+  },
+  "project.publishing.status-value.rejected": {
+    "message": "rejected"
+  },
+  "project.publishing.status-value.withheld": {
+    "message": "withheld"
+  },
+  "project.publishing.status-value.low_quality": {
+    "message": "marked as low quality"
+  },
+  "moderation.nav.title": {
+    "message": "Moderation"
+  },
+  "moderation.nav.overview": {
+    "message": "Overview"
+  },
+  "moderation.nav.review": {
+    "message": "Review projects"
+  },
+  "moderation.nav.reports": {
+    "message": "Reports"
+  },
+  "moderation.overview.page-title": {
+    "message": "Staff overview — Inner Core Mods"
+  },
+  "moderation.overview.statistics": {
+    "message": "Statistics"
+  },
+  "moderation.overview.projects": {
+    "message": "Projects"
+  },
+  "moderation.overview.versions": {
+    "message": "Versions"
+  },
+  "moderation.overview.files": {
+    "message": "Files"
+  },
+  "moderation.overview.authors": {
+    "message": "Authors"
+  },
+  "moderation.review.page-title": {
+    "message": "Review projects — Inner Core Mods"
+  },
+  "moderation.review.title": {
+    "message": "Review projects"
+  },
+  "moderation.review.type.all": {
+    "message": "All"
+  },
+  "moderation.review.type.mod": {
+    "message": "Mods"
+  },
+  "moderation.review.type.modpack": {
+    "message": "Modpacks"
+  },
+  "moderation.review.type.server": {
+    "message": "Servers"
+  },
+  "moderation.review.sort.oldest": {
+    "message": "Sorting by oldest"
+  },
+  "moderation.review.sort.newest": {
+    "message": "Sorting by newest"
+  },
+  "moderation.review.start": {
+    "message": "Start moderating"
+  },
+  "moderation.review.count-filtered": {
+    "message": "Showing {shown} of {total} projects in the queue."
+  },
+  "moderation.review.count-all": {
+    "message": "There are {total} projects in the queue."
+  },
+  "moderation.review.over-24h": {
+    "message": "{count} {count, plural, one {project has} other {projects have}} been in the queue for over 24 hours."
+  },
+  "moderation.review.over-48h": {
+    "message": "{count} {count, plural, one {project has} other {projects have}} been in the queue for over 48 hours."
+  },
+  "moderation.review.by": {
+    "message": "by"
+  },
+  "moderation.review.requesting": {
+    "message": "is requesting to be"
+  },
+  "moderation.review.view-project": {
+    "message": "View project"
+  },
+  "moderation.review.submitted": {
+    "message": "Submitted"
+  },
+  "moderation.review.unknown-date": {
+    "message": "Unknown queue date"
+  },
+  "moderation.review.singular.mod": {
+    "message": "Mod"
+  },
+  "moderation.review.singular.modpack": {
+    "message": "Modpack"
+  },
+  "moderation.review.singular.server": {
+    "message": "Server"
+  },
+  "moderation.reports.page-title": {
+    "message": "Reports — Inner Core Mods"
+  },
+  "moderation.reports.title": {
+    "message": "Reports"
+  },
+  "moderation.report.page-title": {
+    "message": "Report {id} — Inner Core Mods"
+  },
+  "report.list.empty": {
+    "message": "You don't have any active reports."
+  },
+  "report.info.user": {
+    "message": "User"
+  },
+  "report.info.of": {
+    "message": "of"
+  },
+  "report.info.unknown-type": {
+    "message": "Unknown report type"
+  },
+  "report.info.reported-for": {
+    "message": "Reported for {type}"
+  },
+  "report.info.reported-by": {
+    "message": "Reported by"
+  },
+  "report.info.you": {
+    "message": "you"
+  },
+  "report.view.breadcrumb": {
+    "message": "Report {id}"
+  },
+  "report.view.details": {
+    "message": "Report details"
+  },
+  "report.view.messages": {
+    "message": "Messages"
+  },
+  "thread.summary.report-title": {
+    "message": "Report thread"
+  },
+  "thread.summary.title": {
+    "message": "Thread"
+  },
+  "thread.summary.messages": {
+    "message": "{count} {count, plural, one {message} other {messages}}"
+  },
+  "thread.summary.empty": {
+    "message": "There are no messages in this thread yet."
+  },
+  "moderation.checklist.step.title.question": {
+    "message": "Is this title free of useless information?"
+  },
+  "moderation.checklist.step.title.rule-1": {
+    "message": "No unnecessary data (mod loaders, game versions, etc)"
+  },
+  "moderation.checklist.step.title.rule-2": {
+    "message": "No emojis / useless text decorators"
+  },
+  "moderation.checklist.step.title.exc-1": {
+    "message": "Loaders and/or game versions allowed if this project is a port of another mod. (ex: Gravestones for 1.20)"
+  },
+  "moderation.checklist.step.title.exc-2": {
+    "message": "Loaders allowed if they choose to separate their project into Forge and Fabric variants (discouraged)"
+  },
+  "moderation.checklist.step.title.opt-1": {
+    "message": "Contains useless info"
+  },
+  "moderation.checklist.step.slug.question": {
+    "message": "Is the slug accurate and appropriate?"
+  },
+  "moderation.checklist.step.slug.rule-1": {
+    "message": "Matches title / not misleading (acronyms are OK)"
+  },
+  "moderation.checklist.step.slug.opt-1": {
+    "message": "Misused"
+  },
+  "moderation.checklist.step.summary.question": {
+    "message": "Is the project's summary sufficient?"
+  },
+  "moderation.checklist.step.summary.rule-1": {
+    "message": "The summary should provide a brief overview of your project that informs and entices users."
+  },
+  "moderation.checklist.step.summary.rule-2": {
+    "message": "Should not be the exact same as the project's title"
+  },
+  "moderation.checklist.step.summary.rule-3": {
+    "message": "Should not include any markdown formatting."
+  },
+  "moderation.checklist.step.opt.insufficient": {
+    "message": "Insufficient"
+  },
+  "moderation.checklist.step.summary.opt-2": {
+    "message": "Repeat of title"
+  },
+  "moderation.checklist.step.summary.opt-3": {
+    "message": "Formatting"
+  },
+  "moderation.checklist.step.description.question": {
+    "message": "Is the project's description sufficient?"
+  },
+  "moderation.checklist.step.description.rule-1": {
+    "message": "Should answer what the project specifically does or adds"
+  },
+  "moderation.checklist.step.description.rule-2": {
+    "message": "Should answer why someone should want to download the project"
+  },
+  "moderation.checklist.step.description.rule-3": {
+    "message": "Should indicate any other critical information the user must know before downloading"
+  },
+  "moderation.checklist.step.description.rule-4": {
+    "message": "Should be accessible (no fancy characters / non-standard text, no image-only descriptions, must have English component, etc)"
+  },
+  "moderation.checklist.step.description.filler-1": {
+    "message": "Please elaborate on how the author can improve their description."
+  },
+  "moderation.checklist.step.description.opt-2": {
+    "message": "Insufficient (default packs)"
+  },
+  "moderation.checklist.step.description.opt-3": {
+    "message": "Insufficient (default projects)"
+  },
+  "moderation.checklist.step.description.opt-4": {
+    "message": "Non-english"
+  },
+  "moderation.checklist.step.description.opt-5": {
+    "message": "Unfinished"
+  },
+  "moderation.checklist.step.description.opt-6": {
+    "message": "Headers as body text"
+  },
+  "moderation.checklist.step.description.opt-7": {
+    "message": "Image-only"
+  },
+  "moderation.checklist.step.description.opt-8": {
+    "message": "Non-standard text"
+  },
+  "moderation.checklist.step.links.question": {
+    "message": "Are the project's links accessible and not misleading?"
+  },
+  "moderation.checklist.step.links.rule-1": {
+    "message": "All links must be accessible."
+  },
+  "moderation.checklist.step.links.rule-2": {
+    "message": "All links must correspond correctly with a label (ex: Discord link should not go to a YouTube channel)"
+  },
+  "moderation.checklist.step.links.opt-1": {
+    "message": "Links are misused"
+  },
+  "moderation.checklist.step.links.opt-2": {
+    "message": "Not accessible (source)"
+  },
+  "moderation.checklist.step.links.opt-3": {
+    "message": "Not accessible (other)"
+  },
+  "moderation.checklist.step.links.filler-1": {
+    "message": "Please specify the link type that is inaccessible."
+  },
+  "moderation.checklist.step.categories.question": {
+    "message": "Are the project's tags/categories accurate?"
+  },
+  "moderation.checklist.step.categories.opt-1": {
+    "message": "Inaccurate"
+  },
+  "moderation.checklist.step.side-types.question": {
+    "message": "Is the project's environment information accurate?"
+  },
+  "moderation.checklist.step.side-types.opt-1": {
+    "message": "Inaccurate (modpack)"
+  },
+  "moderation.checklist.step.side-types.opt-2": {
+    "message": "Inaccurate (mod)"
+  },
+  "moderation.checklist.step.gallery.question": {
+    "message": "Are the project's gallery images relevant?"
+  },
+  "moderation.checklist.step.gallery.opt-1": {
+    "message": "Not relevant"
+  },
+  "moderation.checklist.step.versions.question": {
+    "message": "Are these project's files correct?"
+  },
+  "moderation.checklist.step.versions.rule-1": {
+    "message": "A multi-loader project should not use additional files for more loaders"
+  },
+  "moderation.checklist.step.versions.rule-2": {
+    "message": "Modpacks must be uploaded as MRPACK files. Be sure to check the project type is modpack (if not their file is malformed)"
+  },
+  "moderation.checklist.step.versions.opt-1": {
+    "message": "Incorrect additional files"
+  },
+  "moderation.checklist.step.versions.opt-2": {
+    "message": "Invalid file type (modpacks)"
+  },
+  "moderation.checklist.step.versions.opt-3": {
+    "message": "Invalid file type (resourcepacks)"
+  },
+  "moderation.checklist.step.copyright.question": {
+    "message": "Does the author have proper permissions to post this project?"
+  },
+  "moderation.checklist.step.copyright.rule-1": {
+    "message": "Perform a quick search to make sure someone is not reuploading content."
+  },
+  "moderation.checklist.step.copyright.rule-2": {
+    "message": "If the authors don't align or it seems like a re-post, reject and ask the user for proof they have permission."
+  },
+  "moderation.checklist.step.copyright.opt-1": {
+    "message": "Re-upload"
+  },
+  "moderation.checklist.step.copyright.filler-1": {
+    "message": "What is the title of the original project?"
+  },
+  "moderation.checklist.step.copyright.filler-2": {
+    "message": "What is the author of the original project?"
+  },
+  "moderation.checklist.step.rules.question": {
+    "message": "Does this project follow our content rules?"
+  },
+  "moderation.checklist.step.rules.rule-1": {
+    "message": "Should not be a cheat/hack (without a server-side opt-out)"
+  },
+  "moderation.checklist.step.rules.rule-2": {
+    "message": "Should not contain sexually explicit / inappropriate content"
+  },
+  "moderation.checklist.step.rules.rule-3": {
+    "message": "Should not be excessively profane"
+  },
+  "moderation.checklist.step.rules.rule-4": {
+    "message": "Should not promote any illegal activity (including illicit drugs + substances)"
+  },
+  "moderation.checklist.step.rules.rule-5": {
+    "message": "Anything else infringing of our content rules (see 1.1-12, 3.1-3)"
+  },
+  "moderation.checklist.step.rules.opt-1": {
+    "message": "No"
+  },
+  "moderation.checklist.step.rules.filler-1": {
+    "message": "Please explain to the user how it infringes on our content rules."
+  },
+  "moderation.checklist.step.private.question": {
+    "message": "Is this pack for a private server?"
+  },
+  "moderation.checklist.step.private.rule-1": {
+    "message": "Select this if you are withholding this pack since it is for a private server (for circumstances you would normally reject for)."
+  },
+  "moderation.checklist.step.private.opt-1": {
+    "message": "Private server (withhold)"
+  },
+  "project.about.details.ai_usage.ai_driven": {
+    "message": "Assisted with AI"
+  },
+  "project.about.details.ai_usage.ai_driven.tooltip": {
+    "message": "Development of this project is assisted by AI tools."
+  },
+  "project.about.details.ai_usage.vibecode": {
+    "message": "Created with AI"
+  },
+  "project.about.details.ai_usage.vibecode.tooltip": {
+    "message": "This project was primarily created using AI code generation."
   }
 }

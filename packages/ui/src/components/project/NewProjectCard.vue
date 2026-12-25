@@ -22,7 +22,7 @@
           :key="tag"
           class="text-sm font-semibold text-secondary flex gap-1 px-[0.375rem] py-0.5 bg-button-bg rounded-md"
         >
-          {{ formatCategory(tag) }}
+          {{ formatLocalizedCategory(formatMessage, tag) }}
         </div>
       </div>
     </div>
@@ -68,7 +68,8 @@
 <script setup>
 import { TagsIcon, DownloadIcon, HeartIcon, HistoryIcon } from '@icmods/assets'
 import Avatar from '../base/Avatar.vue'
-import { formatNumber, formatCategory } from '@icmods/utils'
+import { formatNumber } from '@icmods/utils'
+import { formatLocalizedCategory } from '../../utils/search'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { defineMessages, useVIntl } from '@vintl/vintl'

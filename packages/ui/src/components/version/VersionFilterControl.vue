@@ -10,7 +10,7 @@
         <FilterIcon class="h-5 w-5 text-secondary" />
         {{ formatMessage(messages.platform) }}
         <template #option="{ option }">
-          {{ formatCategory(option) }}
+          {{ formatLocalizedCategory(formatMessage, option) }}
         </template>
       </ManySelect>
       <ManySelect
@@ -51,7 +51,7 @@
         :action="() => toggleFilter('channel', channel)"
       >
         <XIcon />
-        {{ channel.slice(0, 1).toUpperCase() + channel.slice(1) }}
+        {{ channel === 'release' ? formatMessage(messages.release) : channel === 'beta' ? formatMessage(messages.beta) : formatMessage(messages.alpha) }}
       </TagItem>
       <TagItem
         v-for="version in selectedGameVersions"
@@ -68,7 +68,7 @@
         :action="() => toggleFilter('platform', platform)"
       >
         <XIcon />
-        {{ formatCategory(platform) }}
+        {{ formatLocalizedCategory(formatMessage, platform) }}
       </TagItem>
     </div>
   </div>
@@ -77,7 +77,8 @@
 <script setup lang="ts">
 import { FilterIcon, XCircleIcon, XIcon } from '@icmods/assets'
 import { ManySelect } from '../index'
-import { type Version, formatCategory, type GameVersionTag } from '@icmods/utils'
+import { type Version, type GameVersionTag } from '@icmods/utils'
+import { formatLocalizedCategory } from '../../utils/search'
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import TagItem from '../base/TagItem.vue'

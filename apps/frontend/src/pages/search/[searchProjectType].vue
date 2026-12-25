@@ -4,7 +4,7 @@
     :class="{ 'alt-layout': !cosmetics.rightSearchLayout }"
   >
     <Head>
-      <Title>{{ formatMessage(messages.pageTitle, { type: projectType.display }) }}</Title>
+      <Title>{{ localizedPageTitle }}</Title>
     </Head>
     <Teleport v-if="flags.searchBackground" to="#absolute-background-teleport">
       <div class="search-background"></div>
@@ -78,7 +78,7 @@
             autocomplete="off"
             spellcheck="false"
             type="text"
-            :placeholder="formatMessage(messages.searchPlaceholder, { type: projectType.display })"
+            :placeholder="localizedSearchPlaceholder"
             @input="updateSearchResults()"
           />
           <Button v-if="query" class="r-btn" @click="() => (query = '')">
@@ -118,8 +118,8 @@
           </div>
           <ButtonStyled circular>
             <button
-              v-tooltip="formatMessage(messages.viewModeTooltip, { mode: $capitalizeString(cosmetics.searchDisplayMode[projectType.id]) })"
-              :aria-label="formatMessage(messages.viewModeTooltip, { mode: $capitalizeString(cosmetics.searchDisplayMode[projectType.id]) })"
+              v-tooltip="formatMessage(messages.viewModeTooltip, { mode: formatDisplayMode(cosmetics.searchDisplayMode[projectType.id]) })"
+              :aria-label="formatMessage(messages.viewModeTooltip, { mode: formatDisplayMode(cosmetics.searchDisplayMode[projectType.id]) })"
               @click="cycleSearchDisplayMode()"
             >
               <GridIcon v-if="cosmetics.searchDisplayMode[projectType.id] === 'grid'" />
@@ -251,7 +251,58 @@ const messages = defineMessages({
   seoTitle: { id: "search.seo.title", defaultMessage: "Search {type}s" },
   seoTitleWithQuery: { id: "search.seo.title-with-query", defaultMessage: "Search {type}s | {query}" },
   seoDescription: { id: "search.seo.description", defaultMessage: "Search and browse hundreds of Inner Core {type}s on Inner Core Mods with instant, accurate search results. Our filters help you quickly find the best Inner Core {type}s." },
+  viewModeGrid: { id: "search.view-mode.grid", defaultMessage: "Grid" },
+  viewModeList: { id: "search.view-mode.list", defaultMessage: "List" },
+  viewModeGallery: { id: "search.view-mode.gallery", defaultMessage: "Gallery" },
 });
+
+const pageTitleByType = defineMessages({
+  mod: { id: "search.page.title.mod", defaultMessage: "Search mods — Inner Core Mods" },
+  modpack: { id: "search.page.title.modpack", defaultMessage: "Search modpacks — Inner Core Mods" },
+  server: { id: "search.page.title.server", defaultMessage: "Search servers — Inner Core Mods" },
+  resourcepack: { id: "search.page.title.resourcepack", defaultMessage: "Search resource packs — Inner Core Mods" },
+  datapack: { id: "search.page.title.datapack", defaultMessage: "Search data packs — Inner Core Mods" },
+  shader: { id: "search.page.title.shader", defaultMessage: "Search shaders — Inner Core Mods" },
+  plugin: { id: "search.page.title.plugin", defaultMessage: "Search plugins — Inner Core Mods" },
+});
+const placeholderByType = defineMessages({
+  mod: { id: "search.input.placeholder.mod", defaultMessage: "Search mods..." },
+  modpack: { id: "search.input.placeholder.modpack", defaultMessage: "Search modpacks..." },
+  server: { id: "search.input.placeholder.server", defaultMessage: "Search servers..." },
+  resourcepack: { id: "search.input.placeholder.resourcepack", defaultMessage: "Search resource packs..." },
+  datapack: { id: "search.input.placeholder.datapack", defaultMessage: "Search data packs..." },
+  shader: { id: "search.input.placeholder.shader", defaultMessage: "Search shaders..." },
+  plugin: { id: "search.input.placeholder.plugin", defaultMessage: "Search plugins..." },
+});
+const seoTitleByType = defineMessages({
+  mod: { id: "search.seo.title.mod", defaultMessage: "Search mods" },
+  modpack: { id: "search.seo.title.modpack", defaultMessage: "Search modpacks" },
+  server: { id: "search.seo.title.server", defaultMessage: "Search servers" },
+  resourcepack: { id: "search.seo.title.resourcepack", defaultMessage: "Search resource packs" },
+  datapack: { id: "search.seo.title.datapack", defaultMessage: "Search data packs" },
+  shader: { id: "search.seo.title.shader", defaultMessage: "Search shaders" },
+  plugin: { id: "search.seo.title.plugin", defaultMessage: "Search plugins" },
+});
+const seoTitleWithQueryByType = defineMessages({
+  mod: { id: "search.seo.title-with-query.mod", defaultMessage: "Search mods | {query}" },
+  modpack: { id: "search.seo.title-with-query.modpack", defaultMessage: "Search modpacks | {query}" },
+  server: { id: "search.seo.title-with-query.server", defaultMessage: "Search servers | {query}" },
+  resourcepack: { id: "search.seo.title-with-query.resourcepack", defaultMessage: "Search resource packs | {query}" },
+  datapack: { id: "search.seo.title-with-query.datapack", defaultMessage: "Search data packs | {query}" },
+  shader: { id: "search.seo.title-with-query.shader", defaultMessage: "Search shaders | {query}" },
+  plugin: { id: "search.seo.title-with-query.plugin", defaultMessage: "Search plugins | {query}" },
+});
+const seoDescriptionByType = defineMessages({
+  mod: { id: "search.seo.description.mod", defaultMessage: "Search and browse hundreds of Inner Core mods on Inner Core Mods with instant, accurate search results. Our filters help you quickly find the best Inner Core mods." },
+  modpack: { id: "search.seo.description.modpack", defaultMessage: "Search and browse Inner Core modpacks on Inner Core Mods with instant, accurate search results. Our filters help you quickly find the best Inner Core modpacks." },
+  server: { id: "search.seo.description.server", defaultMessage: "Search and browse Inner Core servers on Inner Core Mods with instant, accurate search results. Our filters help you quickly find the best Inner Core servers." },
+});
+
+function formatDisplayMode(mode) {
+  if (mode === "grid") return formatMessage(messages.viewModeGrid);
+  if (mode === "gallery") return formatMessage(messages.viewModeGallery);
+  return formatMessage(messages.viewModeList);
+}
 
 const data = useNuxtApp();
 const route = useNativeRoute();
@@ -403,13 +454,36 @@ function setClosestMaxResults() {
   }
 }
 
-const ogTitle = computed(
-  () => (query.value ? formatMessage(messages.seoTitleWithQuery, { type: projectType.value.display, query: query.value }) : formatMessage(messages.seoTitle, { type: projectType.value.display })),
-);
-const description = computed(
-  () =>
-    formatMessage(messages.seoDescription, { type: projectType.value.display }),
-);
+const localizedPageTitle = computed(() => {
+  const descriptor = pageTitleByType[projectType.value.id];
+  return descriptor
+    ? formatMessage(descriptor)
+    : formatMessage(messages.pageTitle, { type: projectType.value.display });
+});
+const localizedSearchPlaceholder = computed(() => {
+  const descriptor = placeholderByType[projectType.value.id];
+  return descriptor
+    ? formatMessage(descriptor)
+    : formatMessage(messages.searchPlaceholder, { type: projectType.value.display });
+});
+const ogTitle = computed(() => {
+  if (query.value) {
+    const descriptor = seoTitleWithQueryByType[projectType.value.id];
+    return descriptor
+      ? formatMessage(descriptor, { query: query.value })
+      : formatMessage(messages.seoTitleWithQuery, { type: projectType.value.display, query: query.value });
+  }
+  const descriptor = seoTitleByType[projectType.value.id];
+  return descriptor
+    ? formatMessage(descriptor)
+    : formatMessage(messages.seoTitle, { type: projectType.value.display });
+});
+const description = computed(() => {
+  const descriptor = seoDescriptionByType[projectType.value.id];
+  return descriptor
+    ? formatMessage(descriptor)
+    : formatMessage(messages.seoDescription, { type: projectType.value.display });
+});
 
 useSeoMeta({
   description,

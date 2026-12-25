@@ -4,12 +4,15 @@
     <span
       v-for="category in categories"
       :key="category.name"
-      v-html="category.icon + formatCategory(category.name)"
+      v-html="category.icon + formatLocalizedCategory(formatMessage, category.name)"
     />
   </div>
 </template>
 <script setup>
-import { formatCategory } from '@icmods/utils'
+import { useVIntl } from '@vintl/vintl'
+import { formatLocalizedCategory } from '../../utils/search'
+
+const { formatMessage } = useVIntl()
 
 defineProps({
   categories: {

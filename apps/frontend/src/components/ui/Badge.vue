@@ -4,7 +4,9 @@
       'badge flex items-center gap-1 font-semibold text-secondary ' + color + ' type--' + type
     "
   >
-    <template v-if="color"> <span class="circle" /> {{ capitalizeString(type) }}</template>
+    <template v-if="color">
+      <span class="circle" /> {{ channelLabels[type] ? formatMessage(channelLabels[type]) : capitalizeString(type) }}
+    </template>
 
     <!-- User roles -->
     <template v-else-if="type === 'admin'"> <IcmodsIcon /> {{ formatMessage(messages.admin) }}</template>
@@ -86,7 +88,16 @@ const messages = defineMessages({
   pending: { id: "badge.status.pending", defaultMessage: "Pending" },
   success: { id: "badge.status.success", defaultMessage: "Success" },
   closed: { id: "badge.status.closed", defaultMessage: "Closed" },
+  release: { id: "project.versions.channel.release", defaultMessage: "Release" },
+  beta: { id: "project.versions.channel.beta", defaultMessage: "Beta" },
+  alpha: { id: "project.versions.channel.alpha", defaultMessage: "Alpha" },
 });
+
+const channelLabels = {
+  release: messages.release,
+  beta: messages.beta,
+  alpha: messages.alpha,
+};
 
 defineProps({
   type: {

@@ -895,5 +895,11 @@
   },
   "search.category.worldgen": {
     "defaultMessage": "Генерация мира"
+  },
+  "project.header.downloads-tooltip": {
+    "defaultMessage": "{formatted} {count, plural, one {скачивание} few {скачивания} many {скачиваний} other {скачиваний}}"
+  },
+  "project.header.followers-tooltip": {
+    "defaultMessage": "{formatted} {count, plural, one {подписчик} few {подписчика} many {подписчиков} other {подписчиков}}"
   }
 }
