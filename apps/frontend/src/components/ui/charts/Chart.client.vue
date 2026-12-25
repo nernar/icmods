@@ -1,7 +1,41 @@
 <script setup>
-import dayjs from "dayjs";
 import { formatNumber, formatMoney } from "@icmods/utils";
+import { useVIntl } from "@vintl/vintl";
 import VueApexCharts from "vue3-apexcharts";
+
+const vintl = useVIntl();
+
+function buildApexLocale(tag) {
+  const safeTag = tag || "en-US";
+  const monthLong = new Intl.DateTimeFormat(safeTag, { month: "long", timeZone: "UTC" });
+  const monthShort = new Intl.DateTimeFormat(safeTag, { month: "short", timeZone: "UTC" });
+  const dayLong = new Intl.DateTimeFormat(safeTag, { weekday: "long", timeZone: "UTC" });
+  const dayShort = new Intl.DateTimeFormat(safeTag, { weekday: "short", timeZone: "UTC" });
+
+  return {
+    name: safeTag,
+    options: {
+      months: Array.from({ length: 12 }, (_, m) => monthLong.format(new Date(Date.UTC(2024, m, 1)))),
+      shortMonths: Array.from({ length: 12 }, (_, m) =>
+        monthShort.format(new Date(Date.UTC(2024, m, 1))),
+      ),
+      days: Array.from({ length: 7 }, (_, d) => dayLong.format(new Date(Date.UTC(2024, 0, 7 + d)))),
+      shortDays: Array.from({ length: 7 }, (_, d) =>
+        dayShort.format(new Date(Date.UTC(2024, 0, 7 + d))),
+      ),
+    },
+  };
+}
+
+function defaultFormatLabel(label) {
+  if (label == null || label === "") return "";
+  const date = new Date(label);
+  if (Number.isNaN(date.getTime())) return String(label);
+  return new Intl.DateTimeFormat(vintl.locale || "en-US", {
+    day: "numeric",
+    month: "short",
+  }).format(date);
+}
 
 const props = defineProps({
   name: {
@@ -18,7 +52,7 @@ const props = defineProps({
   },
   formatLabels: {
     type: Function,
-    default: (label) => dayjs(label).format("MMM D"),
+    default: null,
   },
   colors: {
     type: Array,
@@ -99,7 +133,7 @@ function generateListEntry(value, index, _, w, props) {
 function generateTooltip({ series, seriesIndex, dataPointIndex, w }, props) {
   const label = w.globals.lastXAxis.categories?.[dataPointIndex];
 
-  const formattedLabel = props.formatLabels(label);
+  const formattedLabel = (props.formatLabels ?? defaultFormatLabel)(label);
 
   let tooltip = `<div class="bar-tooltip">
     <div class="seperated-entry title">
@@ -153,10 +187,15 @@ function generateTooltip({ series, seriesIndex, dataPointIndex, w }, props) {
   return tooltip;
 }
 
+const activeLocale = computed(() => vintl.locale || "en-US");
+const apexLocales = computed(() => [buildApexLocale(activeLocale.value)]);
+
 const chartOptions = computed(() => {
   return {
     chart: {
       id: props.name,
+      defaultLocale: activeLocale.value,
+      locales: apexLocales.value,
       fontFamily:
         "Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Oxygen, Ubuntu, Roboto, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif",
       foreColor: "var(--color-base)",
@@ -289,6 +328,10 @@ const resetChart = () => {
   if (!chart.value) return;
   chart.value.updateSeries([...props.data]);
   chart.value.updateOptions({
+    chart: {
+      defaultLocale: activeLocale.value,
+      locales: apexLocales.value,
+    },
     xaxis: {
       categories: props.labels,
     },
@@ -306,7 +349,14 @@ defineExpose({
 </script>
 
 <template>
-  <VueApexCharts ref="chart" :type="type" :options="chartOptions" :series="data" class="chart" />
+  <VueApexCharts
+    :key="activeLocale"
+    ref="chart"
+    :type="type"
+    :options="chartOptions"
+    :series="data"
+    class="chart"
+  />
 </template>
 
 <style scoped lang="scss">

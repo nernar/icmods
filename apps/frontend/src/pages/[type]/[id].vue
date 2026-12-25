@@ -496,6 +496,7 @@
               <ButtonStyled size="large" circular>
                 <PopoutMenu
                   v-if="auth.user"
+                  ref="savePopoutMenu"
                   :tooltip="
                     collections.some((x) => x.projects.includes(project.id)) ? formatMessage(extraMessages.saved) : formatMessage(extraMessages.save)
                   "
@@ -536,7 +537,12 @@
                     </div>
                     <button
                       class="btn collection-button"
-                      @click="(event) => $refs.modal_collection.show(event)"
+                      @click="
+                        (event) => {
+                          $refs.savePopoutMenu?.hide();
+                          $refs.modal_collection.show(event);
+                        }
+                      "
                     >
                       <PlusIcon aria-hidden="true" />
                       {{ formatMessage(extraMessages.createNewCollection) }}

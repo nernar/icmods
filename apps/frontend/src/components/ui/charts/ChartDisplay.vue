@@ -14,7 +14,7 @@
           <CompactChart
             v-if="analytics.formattedData.value.downloads"
             ref="tinyDownloadChart"
-            :title="formatMessage(messages.downloadsSince, { date: dayjs(startDate).format('MMM D, YYYY') })"
+            :title="formatMessage(messages.downloadsSince, { date: formatShortDate(startDate) })"
             color="var(--color-brand)"
             :value="formatNumber(analytics.formattedData.value.downloads.sum, false)"
             :data="analytics.formattedData.value.downloads.chart.sumData"
@@ -33,7 +33,7 @@
           <CompactChart
             v-if="analytics.formattedData.value.views"
             ref="tinyViewChart"
-            :title="formatMessage(messages.viewsSince, { date: dayjs(startDate).format('MMM D, YYYY') })"
+            :title="formatMessage(messages.viewsSince, { date: formatShortDate(startDate) })"
             color="var(--color-blue)"
             :value="formatNumber(analytics.formattedData.value.views.sum, false)"
             :data="analytics.formattedData.value.views.chart.sumData"
@@ -50,7 +50,7 @@
           <CompactChart
             v-if="analytics.formattedData.value.revenue"
             ref="tinyRevenueChart"
-            :title="formatMessage(messages.revenueSince, { date: dayjs(startDate).format('MMM D, YYYY') })"
+            :title="formatMessage(messages.revenueSince, { date: formatShortDate(startDate) })"
             color="var(--color-purple)"
             :value="formatMoney(analytics.formattedData.value.revenue.sum, false)"
             :data="analytics.formattedData.value.revenue.chart.sumData"
@@ -297,10 +297,16 @@ import { Button, Card, DropdownSelect } from "@icmods/ui";
 import { formatMoney, formatNumber } from "@icmods/utils";
 import { UpdatedIcon, DownloadIcon, GlobeIcon } from "@icmods/assets";
 import { defineMessages, useVIntl } from "@vintl/vintl";
-import dayjs from "dayjs";
 import { computed } from "vue";
 
-const { formatMessage } = useVIntl();
+const vintl = useVIntl();
+const { formatMessage } = vintl;
+
+function formatShortDate(value: number | string | Date) {
+  return new Intl.DateTimeFormat(vintl.locale || "en-US", {
+    dateStyle: "medium",
+  }).format(new Date(value));
+}
 const messages = defineMessages({
   error: { id: "analytics.error", defaultMessage: "Error" },
   downloadsSince: { id: "analytics.downloads-since", defaultMessage: "Downloads since {date}" },
