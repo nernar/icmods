@@ -32,5 +32,15 @@ export const useBaseFetch = async (url, options = {}, skipAuth = false) => {
     delete options.apiVersion;
   }
 
-  return await $fetch(`${base}${url}`, options);
+  const fullUrl = `${base}${url}`;
+  try {
+    return await $fetch(fullUrl, options);
+  } catch (err) {
+    const status = err?.statusCode ?? err?.response?.status;
+    const desc = err?.data?.description ?? err?.data?.error;
+    if (import.meta.server) {
+      console.error(`[useBaseFetch] ${options.method || "GET"} ${fullUrl} -> ${status ?? "ERR"}`, desc || err?.message || err);
+    }
+    throw err;
+  }
 };

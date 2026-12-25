@@ -231,6 +231,161 @@
         </Button>
       </div>
     </div>
+
+    <template v-if="isModerator">
+      <ConfirmModal
+        ref="webhookDeleteModal"
+        :title="formatMessage(webhookMessages.deleteTitle)"
+        :description="formatMessage(webhookMessages.deleteDesc)"
+        :proceed-label="formatMessage(webhookMessages.deleteAction)"
+        @proceed="removeWebhook"
+      />
+      <Modal ref="webhookModal" :header="formatMessage(webhookMessages.modalTitle)">
+        <div class="universal-modal">
+          <label for="webhook-name">
+            <span class="label__title">{{ formatMessage(webhookMessages.nameLabel) }}</span>
+          </label>
+          <input
+            id="webhook-name"
+            v-model="webhookName"
+            maxlength="128"
+            type="text"
+            autocomplete="off"
+            :placeholder="formatMessage(webhookMessages.namePlaceholder)"
+          />
+          <label for="webhook-url">
+            <span class="label__title">{{ formatMessage(webhookMessages.urlLabel) }}</span>
+          </label>
+          <input
+            id="webhook-url"
+            v-model="webhookUrl"
+            maxlength="2048"
+            type="url"
+            autocomplete="off"
+            placeholder="https://modbot.inner-core.org/webhooks/icmods"
+          />
+          <label for="webhook-events">
+            <span class="label__title">{{ formatMessage(webhookMessages.eventsLabel) }}</span>
+          </label>
+          <div id="webhook-events" class="checkboxes">
+            <Checkbox
+              v-for="ev in webhookEventOptions"
+              :key="ev.id"
+              :label="formatMessage(ev.label)"
+              :model-value="webhookEvents.includes(ev.id)"
+              @update:model-value="() => toggleWebhookEvent(ev.id)"
+            />
+          </div>
+          <label v-if="editingWebhookId" class="mt-2 flex items-center gap-2">
+            <Checkbox
+              :label="formatMessage(webhookMessages.enabledLabel)"
+              :model-value="webhookEnabled"
+              @update:model-value="(v) => (webhookEnabled = v)"
+            />
+          </label>
+          <div class="submit-row input-group push-right">
+            <button class="iconified-button" @click="$refs.webhookModal.hide()">
+              <XIcon />
+              {{ formatMessage(commonMessages.cancelButton) }}
+            </button>
+            <button
+              :disabled="!canSubmitWebhook"
+              type="button"
+              class="iconified-button brand-button"
+              @click="editingWebhookId ? saveWebhook() : createWebhook()"
+            >
+              <SaveIcon v-if="editingWebhookId" />
+              <PlusIcon v-else />
+              {{
+                editingWebhookId
+                  ? formatMessage(commonMessages.saveChangesButton)
+                  : formatMessage(webhookMessages.createAction)
+              }}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      <div class="mt-8 border-0 border-t border-solid border-divider pt-6">
+        <div class="header__row">
+          <div class="header__title">
+            <h2 class="text-2xl">{{ formatMessage(webhookMessages.sectionTitle) }}</h2>
+          </div>
+          <button class="btn btn-primary" @click="openCreateWebhookModal">
+            <PlusIcon /> {{ formatMessage(webhookMessages.newWebhook) }}
+          </button>
+        </div>
+        <p>{{ formatMessage(webhookMessages.sectionDescription) }}</p>
+
+        <div
+          v-for="hook in modWebhooks"
+          :key="hook.id"
+          class="universal-card recessed token mt-4"
+        >
+          <div class="token-info">
+            <h2 class="token-title">{{ hook.name }}</h2>
+            <div class="webhook-url">{{ hook.url }}</div>
+            <div class="webhook-events-row">
+              <span
+                class="webhook-badge"
+                :class="hook.enabled ? 'webhook-badge--on' : 'webhook-badge--off'"
+              >
+                {{
+                  hook.enabled
+                    ? formatMessage(webhookMessages.statusEnabled)
+                    : formatMessage(webhookMessages.statusDisabled)
+                }}
+              </span>
+              <span v-for="ev in hook.events" :key="ev" class="webhook-badge">
+                {{ formatWebhookEventLabel(ev) }}
+              </span>
+            </div>
+            <div v-if="hook.last_delivery_at" class="secret_disclaimer">
+              {{
+                formatMessage(webhookMessages.lastDelivery, {
+                  date: new Date(hook.last_delivery_at).toLocaleString(),
+                  status: hook.last_status_code ?? "ERR",
+                })
+              }}
+            </div>
+            <div v-if="webhookSecrets[hook.id]">
+              <div>
+                {{ formatMessage(webhookMessages.secretLabel) }}
+                <CopyCode :text="webhookSecrets[hook.id]" />
+              </div>
+              <div class="secret_disclaimer">
+                <i>{{ formatMessage(webhookMessages.secretDisclaimer) }}</i>
+              </div>
+            </div>
+          </div>
+          <div class="input-group flex-wrap">
+            <Button icon-only @click="sendTestWebhook(hook.id)">
+              {{ formatMessage(webhookMessages.testAction) }}
+            </Button>
+            <Button icon-only @click="rotateWebhookSecret(hook.id)">
+              {{ formatMessage(webhookMessages.rotateAction) }}
+            </Button>
+            <Button icon-only @click="openEditWebhookModal(hook)">
+              <EditIcon />
+              {{ formatMessage(commonMessages.editButton) }}
+            </Button>
+            <Button
+              color="danger"
+              icon-only
+              @click="
+                () => {
+                  editingWebhookId = hook.id;
+                  $refs.webhookDeleteModal.show();
+                }
+              "
+            >
+              <TrashIcon />
+              {{ formatMessage(commonMessages.deleteLabel) }}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </template>
   </div>
 </template>
 <script setup>
@@ -367,6 +522,118 @@ const iconUpdatedMessages = defineMessages({
   text: {
     id: "settings.applications.notification.icon-updated.text",
     defaultMessage: "Your application icon has been updated.",
+  },
+});
+
+const webhookMessages = defineMessages({
+  sectionTitle: {
+    id: "settings.applications.webhooks.title",
+    defaultMessage: "Moderation webhooks",
+  },
+  sectionDescription: {
+    id: "settings.applications.webhooks.description",
+    defaultMessage:
+      "Receive signed HTTP POST notifications (X-ICMods-Signature-256) when projects enter review, reports are created, or AutoMod rejects a project.",
+  },
+  newWebhook: {
+    id: "settings.applications.webhooks.action.new",
+    defaultMessage: "New Webhook",
+  },
+  modalTitle: {
+    id: "settings.applications.webhooks.modal.title",
+    defaultMessage: "Moderation webhook",
+  },
+  nameLabel: {
+    id: "settings.applications.webhooks.modal.name.label",
+    defaultMessage: "Name",
+  },
+  namePlaceholder: {
+    id: "settings.applications.webhooks.modal.name.placeholder",
+    defaultMessage: "Telegram moderation bot",
+  },
+  urlLabel: {
+    id: "settings.applications.webhooks.modal.url.label",
+    defaultMessage: "Payload URL",
+  },
+  eventsLabel: {
+    id: "settings.applications.webhooks.modal.events.label",
+    defaultMessage: "Events",
+  },
+  eventProjectReview: {
+    id: "settings.applications.webhooks.event.project-review",
+    defaultMessage: "Project submitted for review",
+  },
+  eventReportCreated: {
+    id: "settings.applications.webhooks.event.report-created",
+    defaultMessage: "Report created",
+  },
+  eventAutomodRejected: {
+    id: "settings.applications.webhooks.event.automod-rejected",
+    defaultMessage: "AutoMod rejected",
+  },
+  enabledLabel: {
+    id: "settings.applications.webhooks.modal.enabled",
+    defaultMessage: "Enabled",
+  },
+  createAction: {
+    id: "settings.applications.webhooks.action.create",
+    defaultMessage: "Create Webhook",
+  },
+  deleteTitle: {
+    id: "settings.applications.webhooks.modal.delete.title",
+    defaultMessage: "Delete this moderation webhook?",
+  },
+  deleteDesc: {
+    id: "settings.applications.webhooks.modal.delete.description",
+    defaultMessage: "Notifications will immediately stop being sent to this URL.",
+  },
+  deleteAction: {
+    id: "settings.applications.webhooks.modal.delete.action",
+    defaultMessage: "Delete webhook",
+  },
+  statusEnabled: {
+    id: "settings.applications.webhooks.status.enabled",
+    defaultMessage: "Active",
+  },
+  statusDisabled: {
+    id: "settings.applications.webhooks.status.disabled",
+    defaultMessage: "Paused",
+  },
+  lastDelivery: {
+    id: "settings.applications.webhooks.last-delivery",
+    defaultMessage: "Last delivery: {date} (status: {status})",
+  },
+  secretLabel: {
+    id: "settings.applications.webhooks.secret.label",
+    defaultMessage: "Webhook Secret",
+  },
+  secretDisclaimer: {
+    id: "settings.applications.webhooks.secret.disclaimer",
+    defaultMessage: "Save this secret now — it will be hidden after you leave this page!",
+  },
+  testAction: {
+    id: "settings.applications.webhooks.action.test",
+    defaultMessage: "Test",
+  },
+  rotateAction: {
+    id: "settings.applications.webhooks.action.rotate",
+    defaultMessage: "Rotate secret",
+  },
+  testSuccessTitle: {
+    id: "settings.applications.webhooks.test.success.title",
+    defaultMessage: "Test webhook delivered",
+  },
+  testSuccessText: {
+    id: "settings.applications.webhooks.test.success.text",
+    defaultMessage: "Endpoint responded with HTTP {status}.",
+  },
+  testFailTitle: {
+    id: "settings.applications.webhooks.test.fail.title",
+    defaultMessage: "Test webhook failed",
+  },
+  testFailText: {
+    id: "settings.applications.webhooks.test.fail.text",
+    defaultMessage: "{error}",
   },
 });
 
@@ -609,6 +876,213 @@ async function removeApp() {
   }
   stopLoading();
 }
+
+const isModerator = computed(() => {
+  const role = auth.value?.user?.role;
+  return role === "moderator" || role === "admin";
+});
+
+const webhookEventOptions = [
+  { id: "project_review", label: webhookMessages.eventProjectReview },
+  { id: "report_created", label: webhookMessages.eventReportCreated },
+  { id: "automod_rejected", label: webhookMessages.eventAutomodRejected },
+];
+
+const formatWebhookEventLabel = (id) => {
+  const match = webhookEventOptions.find((ev) => ev.id === id);
+  return match ? formatMessage(match.label) : id;
+};
+
+const webhookModal = ref();
+const webhookDeleteModal = ref();
+const editingWebhookId = ref(null);
+const webhookName = ref("");
+const webhookUrl = ref("");
+const webhookEvents = ref(["project_review", "report_created"]);
+const webhookEnabled = ref(true);
+const webhookSecrets = ref({});
+
+const { data: modWebhooks, refresh: refreshWebhooks } = await useAsyncData(
+  "moderationWebhooks",
+  () =>
+    isModerator.value
+      ? useBaseFetch("moderation/webhooks", { internal: true }).catch(() => [])
+      : Promise.resolve([]),
+  {
+    watch: [auth],
+    default: () => [],
+  },
+);
+
+const canSubmitWebhook = computed(() => {
+  if (!webhookName.value.trim() || webhookEvents.value.length === 0) return false;
+  try {
+    const parsed = new URL(webhookUrl.value.trim());
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+});
+
+function toggleWebhookEvent(evId) {
+  if (webhookEvents.value.includes(evId)) {
+    webhookEvents.value = webhookEvents.value.filter((x) => x !== evId);
+  } else {
+    webhookEvents.value = [...webhookEvents.value, evId];
+  }
+}
+
+function openCreateWebhookModal() {
+  editingWebhookId.value = null;
+  webhookName.value = "";
+  webhookUrl.value = "";
+  webhookEvents.value = ["project_review", "report_created"];
+  webhookEnabled.value = true;
+  webhookModal.value.show();
+}
+
+function openEditWebhookModal(hook) {
+  editingWebhookId.value = hook.id;
+  webhookName.value = hook.name;
+  webhookUrl.value = hook.url;
+  webhookEvents.value = [...hook.events];
+  webhookEnabled.value = hook.enabled;
+  webhookModal.value.show();
+}
+
+async function createWebhook() {
+  startLoading();
+  try {
+    const created = await useBaseFetch("moderation/webhooks", {
+      method: "POST",
+      internal: true,
+      body: {
+        name: webhookName.value.trim(),
+        url: webhookUrl.value.trim(),
+        events: webhookEvents.value,
+      },
+    });
+    if (created?.id && created?.secret) {
+      webhookSecrets.value = { ...webhookSecrets.value, [created.id]: created.secret };
+    }
+    webhookModal.value.hide();
+    await refreshWebhooks();
+  } catch (err) {
+    data.$notify({
+      group: "main",
+      title: formatMessage(commonMessages.errorNotificationTitle),
+      text: err?.data?.description || err?.message || err,
+      type: "error",
+    });
+  }
+  stopLoading();
+}
+
+async function saveWebhook() {
+  startLoading();
+  try {
+    await useBaseFetch(`moderation/webhooks/${editingWebhookId.value}`, {
+      method: "PATCH",
+      internal: true,
+      body: {
+        name: webhookName.value.trim(),
+        url: webhookUrl.value.trim(),
+        events: webhookEvents.value,
+        enabled: webhookEnabled.value,
+      },
+    });
+    webhookModal.value.hide();
+    editingWebhookId.value = null;
+    await refreshWebhooks();
+  } catch (err) {
+    data.$notify({
+      group: "main",
+      title: formatMessage(commonMessages.errorNotificationTitle),
+      text: err?.data?.description || err?.message || err,
+      type: "error",
+    });
+  }
+  stopLoading();
+}
+
+async function removeWebhook() {
+  if (!editingWebhookId.value) return;
+  startLoading();
+  try {
+    await useBaseFetch(`moderation/webhooks/${editingWebhookId.value}`, {
+      method: "DELETE",
+      internal: true,
+    });
+    editingWebhookId.value = null;
+    await refreshWebhooks();
+  } catch (err) {
+    data.$notify({
+      group: "main",
+      title: formatMessage(commonMessages.errorNotificationTitle),
+      text: err?.data?.description || err?.message || err,
+      type: "error",
+    });
+  }
+  stopLoading();
+}
+
+async function rotateWebhookSecret(id) {
+  startLoading();
+  try {
+    const updated = await useBaseFetch(`moderation/webhooks/${id}/rotate`, {
+      method: "POST",
+      internal: true,
+    });
+    if (updated?.secret) {
+      webhookSecrets.value = { ...webhookSecrets.value, [id]: updated.secret };
+    }
+    await refreshWebhooks();
+  } catch (err) {
+    data.$notify({
+      group: "main",
+      title: formatMessage(commonMessages.errorNotificationTitle),
+      text: err?.data?.description || err?.message || err,
+      type: "error",
+    });
+  }
+  stopLoading();
+}
+
+async function sendTestWebhook(id) {
+  startLoading();
+  try {
+    const res = await useBaseFetch(`moderation/webhooks/${id}/test`, {
+      method: "POST",
+      internal: true,
+    });
+    if (res?.ok) {
+      data.$notify({
+        group: "main",
+        title: formatMessage(webhookMessages.testSuccessTitle),
+        text: formatMessage(webhookMessages.testSuccessText, { status: res.status_code ?? 200 }),
+        type: "success",
+      });
+    } else {
+      data.$notify({
+        group: "main",
+        title: formatMessage(webhookMessages.testFailTitle),
+        text: formatMessage(webhookMessages.testFailText, {
+          error: res?.error || `HTTP ${res?.status_code ?? "ERR"}`,
+        }),
+        type: "error",
+      });
+    }
+    await refreshWebhooks();
+  } catch (err) {
+    data.$notify({
+      group: "main",
+      title: formatMessage(commonMessages.errorNotificationTitle),
+      text: err?.data?.description || err?.message || err,
+      type: "error",
+    });
+  }
+  stopLoading();
+}
 </script>
 <style lang="scss" scoped>
 .description-textarea {
@@ -703,6 +1177,39 @@ async function removeApp() {
 
   @media screen and (min-width: 800px) {
     flex-direction: row;
+  }
+}
+.webhook-url {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--font-size-sm);
+  color: var(--color-secondary);
+  word-break: break-all;
+}
+
+.webhook-events-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.webhook-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-xs, 0.35rem);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: 600;
+  background: var(--color-button-bg);
+  color: var(--color-base);
+
+  &--on {
+    background: var(--color-brand-highlight);
+    color: var(--color-brand);
+  }
+
+  &--off {
+    background: var(--color-red-highlight, rgba(255, 73, 110, 0.18));
+    color: var(--color-red, #ff496e);
   }
 }
 </style>

@@ -268,6 +268,7 @@ pub async fn project_create(
 ) -> Result<HttpResponse, CreateError> {
     let mut transaction = client.begin().await?;
     let mut uploaded_files = Vec::new();
+    let mut submitted_review_project_id: Option<ProjectId> = None;
 
     let result = project_create_inner(
         req,
@@ -278,6 +279,7 @@ pub async fn project_create(
         &client,
         &redis,
         &session_queue,
+        &mut submitted_review_project_id,
     )
     .await;
 
@@ -291,6 +293,15 @@ pub async fn project_create(
         }
     } else {
         transaction.commit().await?;
+        if let Some(pid) = submitted_review_project_id {
+            crate::util::webhook::spawn_project_moderation_webhooks(
+                client.get_ref().clone(),
+                redis.get_ref().clone(),
+                "project_review",
+                pid,
+                Some("New project submitted for review".to_string()),
+            );
+        }
     }
 
     result
@@ -335,6 +346,7 @@ async fn project_create_inner(
     pool: &PgPool,
     redis: &RedisPool,
     session_queue: &AuthQueue,
+    submitted_review_project_id: &mut Option<ProjectId>,
 ) -> Result<HttpResponse, CreateError> {
     // The base URL for files uploaded to backblaze
     let cdn_url = dotenvy::var("CDN_URL")?;
@@ -704,6 +716,7 @@ async fn project_create_inner(
             status = ProjectStatus::Draft;
         } else {
             status = ProjectStatus::Processing;
+            *submitted_review_project_id = Some(project_id);
             if project_create_data.initial_versions.is_empty() {
                 return Err(CreateError::InvalidInput(String::from(
                     "Project submitted for review with no initial versions",

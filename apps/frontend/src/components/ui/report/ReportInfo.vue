@@ -91,6 +91,7 @@
 </template>
 
 <script setup>
+import { useVIntl } from "@vintl/vintl";
 import { commonMessages } from "@icmods/ui";
 import { renderHighlightedString } from "~/helpers/highlight.js";
 import Avatar from "~/components/ui/Avatar.vue";
@@ -128,6 +129,7 @@ defineProps({
   },
 });
 
+const { formatMessage } = useVIntl();
 const flags = useFeatureFlags();
 </script>
 

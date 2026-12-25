@@ -315,6 +315,7 @@
 </template>
 
 <script setup>
+import { useVIntl } from "@vintl/vintl";
 import { commonMessages } from "@icmods/ui";
 import { renderString } from "@icmods/utils";
 import InvitationIcon from "~/assets/images/utils/user-plus.svg?component";
@@ -337,6 +338,7 @@ import Badge from "~/components/ui/Badge.vue";
 import CopyCode from "~/components/ui/CopyCode.vue";
 import Categories from "~/components/ui/search/Categories.vue";
 
+const { formatMessage } = useVIntl();
 const app = useNuxtApp();
 const emit = defineEmits(["update:notifications"]);
 

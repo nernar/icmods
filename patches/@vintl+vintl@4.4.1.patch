@@ -1,0 +1,70 @@
+diff --git a/dist/controller.mjs b/dist/controller.mjs
+--- a/dist/controller.mjs
++++ b/dist/controller.mjs
+@@ -1,5 +1,5 @@
+ import { match } from '@formatjs/intl-localematcher';
+-import { isRef, watch, shallowRef, computed, toRaw, reactive, shallowReadonly, ref } from 'vue';
++import { isRef, watch, shallowRef, computed, toRaw, reactive, shallowReadonly, ref, triggerRef } from 'vue';
+ import { c as createHashMap, i as isAsyncEvent, E as ErrorEvent, a as isCanceled, A as AfterLocaleChangeEvent, L as LocaleLoadEvent, b as LocaleChangeEvent, d as AutomaticStateChangeEvent } from './shared/vintl.0169721f.mjs';
+ import { createIntlCache, createIntl } from '@formatjs/intl';
+ import { asyncComputed } from '@braw/async-computed';
+@@ -549,9 +549,7 @@
+     const event = new LocaleLoadEvent(descriptor, locale);
+     async function callEventAndGetResult() {
+       if (!await eventTarget.dispatchEvent(event)) {
+-        throw new Error(
+-          `Cannot load locale data for the locale "${descriptor.tag}": load event is cancelled`
+-        );
++        return null;
+       }
+       return event.collect();
+     }
+@@ -569,12 +567,19 @@
+       const [locale, descriptor] = $defaultLocale.value;
+       const [localeData, cancelLoading] = loadLocale(locale, descriptor);
+       this.onCancel(cancelLoading);
+-      Object.assign(locale, await localeData);
++      const loadedDefaultData = await localeData;
++      if (loadedDefaultData == null)
++        return;
++      Object.assign(locale, loadedDefaultData);
++      triggerRef($locales);
+       lastDefaultLocale = defaultLocale;
+     }
+   );
+   observe($locales, () => {
+-    $pendingLocaleChange.value = computeInitialChange();
++    const nextChange = computeInitialChange();
++    if (!shallowEqual(nextChange, $pendingLocaleChange.value)) {
++      $pendingLocaleChange.value = nextChange;
++    }
+   });
+   let lastLocaleChange = null;
+   const $loading = asyncComputed({
+@@ -591,7 +596,11 @@
+         if (!shallowEqual(pendingLocale, [lastLocale, lastDescriptor])) {
+           const [localeData, cancelLoading] = loadLocale(locale, descriptor);
+           this.onCancel(cancelLoading);
+-          Object.assign(locale, await localeData);
++          const loadedLocaleData = await localeData;
++          if (loadedLocaleData == null)
++            return;
++          Object.assign(locale, loadedLocaleData);
++          triggerRef($locales);
+         }
+       }
+       $config.locale = descriptor.tag;
+@@ -620,9 +629,12 @@
+       if (!isEnabled)
+         return;
+       const [locale, descriptor] = getLocaleByTagAssertive(localeTag);
++      const nextChange = [locale, descriptor, true];
++      if (shallowEqual(nextChange, $pendingLocaleChange.value))
++        return;
+       if (!canChangeLocale(descriptor, true))
+         return;
+-      $pendingLocaleChange.value = [locale, descriptor, true];
++      $pendingLocaleChange.value = nextChange;
+     }
+   );
+   function addLocale(descriptor, force) {

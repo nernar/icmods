@@ -3736,5 +3736,86 @@
   },
   "project.changelog.download-version": {
     "message": "Download {name}"
+  },
+  "settings.applications.webhooks.title": {
+    "message": "Moderation webhooks"
+  },
+  "settings.applications.webhooks.description": {
+    "message": "Receive signed HTTP POST notifications (X-ICMods-Signature-256) when projects enter review, reports are created, or AutoMod rejects a project."
+  },
+  "settings.applications.webhooks.action.new": {
+    "message": "New Webhook"
+  },
+  "settings.applications.webhooks.modal.title": {
+    "message": "Moderation webhook"
+  },
+  "settings.applications.webhooks.modal.name.label": {
+    "message": "Name"
+  },
+  "settings.applications.webhooks.modal.name.placeholder": {
+    "message": "Telegram moderation bot"
+  },
+  "settings.applications.webhooks.modal.url.label": {
+    "message": "Payload URL"
+  },
+  "settings.applications.webhooks.modal.events.label": {
+    "message": "Events"
+  },
+  "settings.applications.webhooks.event.project-review": {
+    "message": "Project submitted for review"
+  },
+  "settings.applications.webhooks.event.report-created": {
+    "message": "Report created"
+  },
+  "settings.applications.webhooks.event.automod-rejected": {
+    "message": "AutoMod rejected"
+  },
+  "settings.applications.webhooks.modal.enabled": {
+    "message": "Enabled"
+  },
+  "settings.applications.webhooks.action.create": {
+    "message": "Create Webhook"
+  },
+  "settings.applications.webhooks.modal.delete.title": {
+    "message": "Delete this moderation webhook?"
+  },
+  "settings.applications.webhooks.modal.delete.description": {
+    "message": "Notifications will immediately stop being sent to this URL."
+  },
+  "settings.applications.webhooks.modal.delete.action": {
+    "message": "Delete webhook"
+  },
+  "settings.applications.webhooks.status.enabled": {
+    "message": "Active"
+  },
+  "settings.applications.webhooks.status.disabled": {
+    "message": "Paused"
+  },
+  "settings.applications.webhooks.last-delivery": {
+    "message": "Last delivery: {date} (status: {status})"
+  },
+  "settings.applications.webhooks.secret.label": {
+    "message": "Webhook Secret"
+  },
+  "settings.applications.webhooks.secret.disclaimer": {
+    "message": "Save this secret now — it will be hidden after you leave this page!"
+  },
+  "settings.applications.webhooks.action.test": {
+    "message": "Test"
+  },
+  "settings.applications.webhooks.action.rotate": {
+    "message": "Rotate secret"
+  },
+  "settings.applications.webhooks.test.success.title": {
+    "message": "Test webhook delivered"
+  },
+  "settings.applications.webhooks.test.success.text": {
+    "message": "Endpoint responded with HTTP {status}."
+  },
+  "settings.applications.webhooks.test.fail.title": {
+    "message": "Test webhook failed"
+  },
+  "settings.applications.webhooks.test.fail.text": {
+    "message": "{error}"
   }
 }

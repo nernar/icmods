@@ -660,6 +660,17 @@ impl AutomatedModerationQueue {
                                         .insert_many(members.into_iter().map(|x| x.user_id).collect(), &mut transaction, &redis)
                                         .await?;
 
+                                    crate::util::webhook::spawn_project_moderation_webhooks(
+                                        pool.clone(),
+                                        redis.clone(),
+                                        "automod_rejected",
+                                        project.inner.id.into(),
+                                        Some(format!(
+                                            "AutoMod changed project status from {} to Rejected",
+                                            &project.inner.status.as_friendly_str()
+                                        )),
+                                    );
+
                                     if let Ok(webhook_url) = dotenvy::var("MODERATION_SLACK_WEBHOOK") {
                                         crate::util::webhook::send_slack_webhook(
                                             project.inner.id.into(),

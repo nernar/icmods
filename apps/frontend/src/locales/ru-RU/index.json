@@ -3907,5 +3907,86 @@
   },
   "project.changelog.download-version": {
     "message": "Скачать {name}"
+  },
+  "settings.applications.webhooks.title": {
+    "message": "Вебхуки модерации"
+  },
+  "settings.applications.webhooks.description": {
+    "message": "Получайте подписанные HTTP POST уведомления (X-ICMods-Signature-256), когда проекты отправляются на проверку, создаются жалобы или AutoMod отклоняет проект."
+  },
+  "settings.applications.webhooks.action.new": {
+    "message": "Новый вебхук"
+  },
+  "settings.applications.webhooks.modal.title": {
+    "message": "Вебхук модерации"
+  },
+  "settings.applications.webhooks.modal.name.label": {
+    "message": "Название"
+  },
+  "settings.applications.webhooks.modal.name.placeholder": {
+    "message": "Telegram-бот модерации"
+  },
+  "settings.applications.webhooks.modal.url.label": {
+    "message": "URL получателя"
+  },
+  "settings.applications.webhooks.modal.events.label": {
+    "message": "События"
+  },
+  "settings.applications.webhooks.event.project-review": {
+    "message": "Проект на проверке"
+  },
+  "settings.applications.webhooks.event.report-created": {
+    "message": "Новая жалоба"
+  },
+  "settings.applications.webhooks.event.automod-rejected": {
+    "message": "Отклонено AutoMod"
+  },
+  "settings.applications.webhooks.modal.enabled": {
+    "message": "Включён"
+  },
+  "settings.applications.webhooks.action.create": {
+    "message": "Создать вебхук"
+  },
+  "settings.applications.webhooks.modal.delete.title": {
+    "message": "Удалить этот вебхук модерации?"
+  },
+  "settings.applications.webhooks.modal.delete.description": {
+    "message": "Уведомления сразу перестанут отправляться на этот URL."
+  },
+  "settings.applications.webhooks.modal.delete.action": {
+    "message": "Удалить вебхук"
+  },
+  "settings.applications.webhooks.status.enabled": {
+    "message": "Активен"
+  },
+  "settings.applications.webhooks.status.disabled": {
+    "message": "Приостановлен"
+  },
+  "settings.applications.webhooks.last-delivery": {
+    "message": "Последняя отправка: {date} (статус: {status})"
+  },
+  "settings.applications.webhooks.secret.label": {
+    "message": "Секретный ключ"
+  },
+  "settings.applications.webhooks.secret.disclaimer": {
+    "message": "Сохраните секретный ключ сейчас — после ухода со страницы он будет скрыт!"
+  },
+  "settings.applications.webhooks.action.test": {
+    "message": "Тест"
+  },
+  "settings.applications.webhooks.action.rotate": {
+    "message": "Сменить ключ"
+  },
+  "settings.applications.webhooks.test.success.title": {
+    "message": "Тестовый вебхук доставлен"
+  },
+  "settings.applications.webhooks.test.success.text": {
+    "message": "Сервер ответил статусом HTTP {status}."
+  },
+  "settings.applications.webhooks.test.fail.title": {
+    "message": "Ошибка доставки тестового вебхука"
+  },
+  "settings.applications.webhooks.test.fail.text": {
+    "message": "{error}"
   }
 }

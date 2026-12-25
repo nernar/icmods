@@ -182,6 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
+  '@vintl/vintl@4.4.1': 87f30e119951f130cd0bee9b2298a35d0da9fb57707a42d253b6d7425406127d
   readable-stream@2.3.8: 3045f7adf989b4e668a4a13819b7285b0de186b79bbf22408acaf2a41c6eaa86
 
 importers:
@@ -214,7 +215,7 @@ importers:
         version: 8.27.0(vue@3.5.13(typescript@5.5.4))
       '@vintl/vintl':
         specifier: ^4.4.1
-        version: 4.4.1(typescript@5.5.4)(vue@3.5.13(typescript@5.5.4))
+        version: 4.4.1(patch_hash=87f30e119951f130cd0bee9b2298a35d0da9fb57707a42d253b6d7425406127d)(typescript@5.5.4)(vue@3.5.13(typescript@5.5.4))
       dayjs:
         specifier: ^1.11.10
         version: 1.11.11
@@ -317,7 +318,7 @@ importers:
         version: 0.5.1(magicast@0.3.5)(rollup@4.28.1)(supports-color@9.4.0)(typescript@5.5.4)(vue@3.5.13(typescript@5.5.4))
       '@vintl/vintl':
         specifier: ^4.4.1
-        version: 4.4.1(typescript@5.5.4)(vue@3.5.13(typescript@5.5.4))
+        version: 4.4.1(patch_hash=87f30e119951f130cd0bee9b2298a35d0da9fb57707a42d253b6d7425406127d)(typescript@5.5.4)(vue@3.5.13(typescript@5.5.4))
       '@vueuse/core':
         specifier: ^11.1.0
         version: 11.1.0(vue@3.5.13(typescript@5.5.4))
@@ -552,7 +553,7 @@ importers:
         version: 1.5.2(@vue/compiler-core@3.5.13)(vue@3.5.13(typescript@5.5.4))
       '@vintl/vintl':
         specifier: ^4.4.1
-        version: 4.4.1(typescript@5.5.4)(vue@3.5.13(typescript@5.5.4))
+        version: 4.4.1(patch_hash=87f30e119951f130cd0bee9b2298a35d0da9fb57707a42d253b6d7425406127d)(typescript@5.5.4)(vue@3.5.13(typescript@5.5.4))
       eslint:
         specifier: ^8.57.0
         version: 8.57.0(supports-color@9.4.0)
@@ -7416,7 +7417,7 @@ snapshots:
       '@formatjs/intl-localematcher': 0.5.4
       '@nuxt/kit': 3.14.1592(magicast@0.3.5)(rollup@4.28.1)(supports-color@9.4.0)
       '@vintl/unplugin': 2.0.0(@vue/compiler-core@3.5.13)(rollup@4.28.1)(vite@5.4.11(@types/node@20.14.11)(sass@1.77.6)(terser@5.31.6))(vue@3.5.13(typescript@5.5.4))
-      '@vintl/vintl': 4.4.1(typescript@5.5.4)(vue@3.5.13(typescript@5.5.4))
+      '@vintl/vintl': 4.4.1(patch_hash=87f30e119951f130cd0bee9b2298a35d0da9fb57707a42d253b6d7425406127d)(typescript@5.5.4)(vue@3.5.13(typescript@5.5.4))
       astring: 1.8.6
       consola: 3.2.3
       hash-sum: 2.0.0
@@ -7485,7 +7486,7 @@ snapshots:
       - ts-jest
       - vue
 
-  '@vintl/vintl@4.4.1(typescript@5.5.4)(vue@3.5.13(typescript@5.5.4))':
+  '@vintl/vintl@4.4.1(patch_hash=87f30e119951f130cd0bee9b2298a35d0da9fb57707a42d253b6d7425406127d)(typescript@5.5.4)(vue@3.5.13(typescript@5.5.4))':
     dependencies:
       '@braw/async-computed': 5.0.2(vue@3.5.13(typescript@5.5.4))
       '@formatjs/icu-messageformat-parser': 2.7.8

@@ -293,6 +293,7 @@ pub async fn project_edit(
 
         if let Some(perms) = permissions {
             let mut transaction = pool.begin().await?;
+            let mut submitted_for_review = false;
 
             if let Some(name) = &new_project.name {
                 if !perms.contains(ProjectPermissions::EDIT_DETAILS) {
@@ -377,6 +378,9 @@ pub async fn project_edit(
                     moderation_queue
                         .projects
                         .insert(project_item.inner.id.into());
+                    if project_item.inner.status != ProjectStatus::Processing {
+                        submitted_for_review = true;
+                    }
                 }
 
                 if status.is_approved()
@@ -1036,6 +1040,16 @@ pub async fn project_edit(
                 &redis,
             )
             .await?;
+
+            if submitted_for_review {
+                crate::util::webhook::spawn_project_moderation_webhooks(
+                    pool.get_ref().clone(),
+                    redis.get_ref().clone(),
+                    "project_review",
+                    project_item.inner.id.into(),
+                    Some(format!("Submitted for review by {}", user.username)),
+                );
+            }
 
             Ok(HttpResponse::NoContent().body(""))
         } else {

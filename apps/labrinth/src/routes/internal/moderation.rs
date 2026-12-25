@@ -15,6 +15,12 @@ pub fn config(cfg: &mut web::ServiceConfig) {
     cfg.route("moderation/projects", web::get().to(get_projects));
     cfg.route("moderation/project/{id}", web::get().to(get_project_meta));
     cfg.route("moderation/project", web::post().to(set_project_meta));
+    cfg.route("moderation/webhooks", web::get().to(list_webhooks));
+    cfg.route("moderation/webhooks", web::post().to(create_webhook));
+    cfg.route("moderation/webhooks/{id}", web::patch().to(update_webhook));
+    cfg.route("moderation/webhooks/{id}", web::delete().to(delete_webhook));
+    cfg.route("moderation/webhooks/{id}/test", web::post().to(test_webhook));
+    cfg.route("moderation/webhooks/{id}/rotate", web::post().to(rotate_webhook_secret));
 }
 
 #[derive(Deserialize)]
@@ -313,4 +319,308 @@ pub async fn set_project_meta(
     transaction.commit().await?;
 
     Ok(HttpResponse::NoContent().finish())
+}
+
+
+#[derive(serde::Serialize)]
+pub struct ModerationWebhookResponse {
+    pub id: String,
+    pub name: String,
+    pub url: String,
+    pub events: Vec<String>,
+    pub enabled: bool,
+    pub created: chrono::DateTime<chrono::Utc>,
+    pub last_delivery_at: Option<chrono::DateTime<chrono::Utc>>,
+    pub last_status_code: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub secret: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct CreateModerationWebhook {
+    pub name: String,
+    pub url: String,
+    pub events: Vec<String>,
+}
+
+#[derive(Deserialize)]
+pub struct UpdateModerationWebhook {
+    pub name: Option<String>,
+    pub url: Option<String>,
+    pub events: Option<Vec<String>>,
+    pub enabled: Option<bool>,
+}
+
+fn row_to_webhook(row: &sqlx::postgres::PgRow, include_secret: bool) -> ModerationWebhookResponse {
+    use sqlx::Row;
+    let id: i64 = row.get("id");
+    ModerationWebhookResponse {
+        id: crate::models::ids::base62_impl::to_base62(id as u64),
+        name: row.get("name"),
+        url: row.get("url"),
+        events: row.get("events"),
+        enabled: row.get("enabled"),
+        created: row.get("created"),
+        last_delivery_at: row.get("last_delivery_at"),
+        last_status_code: row.get("last_status_code"),
+        secret: if include_secret {
+            Some(row.get("secret"))
+        } else {
+            None
+        },
+    }
+}
+
+pub async fn list_webhooks(
+    req: HttpRequest,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<HttpResponse, ApiError> {
+    let user = check_is_moderator_from_headers(&req, &**pool, &redis, &session_queue, None).await?;
+    let rows = if user.role.is_admin() {
+        sqlx::query(
+            "SELECT id, name, url, secret, events, enabled, created, last_delivery_at, last_status_code FROM moderation_webhooks ORDER BY created DESC",
+        )
+        .fetch_all(&**pool)
+        .await?
+    } else {
+        sqlx::query(
+            "SELECT id, name, url, secret, events, enabled, created, last_delivery_at, last_status_code FROM moderation_webhooks WHERE owner_id = $1 ORDER BY created DESC",
+        )
+        .bind(user.id.0 as i64)
+        .fetch_all(&**pool)
+        .await?
+    };
+
+    let list: Vec<ModerationWebhookResponse> =
+        rows.iter().map(|r| row_to_webhook(r, false)).collect();
+    Ok(HttpResponse::Ok().json(list))
+}
+
+pub async fn create_webhook(
+    req: HttpRequest,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+    body: web::Json<CreateModerationWebhook>,
+) -> Result<HttpResponse, ApiError> {
+    let user = check_is_moderator_from_headers(&req, &**pool, &redis, &session_queue, None).await?;
+    let name = body.name.trim();
+    if name.is_empty() || name.len() > 128 {
+        return Err(ApiError::InvalidInput(
+            "Webhook name must be between 1 and 128 characters".to_string(),
+        ));
+    }
+    let url = crate::util::webhook::validate_webhook_url(&body.url)?;
+    let events = crate::util::webhook::normalize_webhook_events(&body.events)?;
+    let secret = crate::util::webhook::generate_webhook_secret();
+    let id = random_base62(8) as i64;
+
+    let row = sqlx::query(
+        "
+        INSERT INTO moderation_webhooks (id, owner_id, name, url, secret, events, enabled)
+        VALUES ($1, $2, $3, $4, $5, $6, TRUE)
+        RETURNING id, name, url, secret, events, enabled, created, last_delivery_at, last_status_code
+        ",
+    )
+    .bind(id)
+    .bind(user.id.0 as i64)
+    .bind(name)
+    .bind(&url)
+    .bind(&secret)
+    .bind(&events)
+    .fetch_one(&**pool)
+    .await?;
+
+    Ok(HttpResponse::Ok().json(row_to_webhook(&row, true)))
+}
+
+pub async fn update_webhook(
+    req: HttpRequest,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+    info: web::Path<(String,)>,
+    body: web::Json<UpdateModerationWebhook>,
+) -> Result<HttpResponse, ApiError> {
+    use sqlx::Row;
+    let user = check_is_moderator_from_headers(&req, &**pool, &redis, &session_queue, None).await?;
+    let webhook_id =
+        crate::models::ids::base62_impl::parse_base62(&info.into_inner().0).map_err(|_| {
+            ApiError::InvalidInput("Invalid webhook ID".to_string())
+        })? as i64;
+
+    let existing = sqlx::query(
+        "SELECT id, owner_id, name, url, secret, events, enabled FROM moderation_webhooks WHERE id = $1",
+    )
+    .bind(webhook_id)
+    .fetch_optional(&**pool)
+    .await?
+    .ok_or(ApiError::NotFound)?;
+
+    let owner_id: i64 = existing.get("owner_id");
+    if !user.role.is_admin() && owner_id != user.id.0 as i64 {
+        return Err(ApiError::NotFound);
+    }
+
+    let name = match &body.name {
+        Some(n) => {
+            let trimmed = n.trim();
+            if trimmed.is_empty() || trimmed.len() > 128 {
+                return Err(ApiError::InvalidInput(
+                    "Webhook name must be between 1 and 128 characters".to_string(),
+                ));
+            }
+            trimmed.to_string()
+        }
+        None => existing.get("name"),
+    };
+    let url = match &body.url {
+        Some(u) => crate::util::webhook::validate_webhook_url(u)?,
+        None => existing.get("url"),
+    };
+    let events: Vec<String> = match &body.events {
+        Some(ev) => crate::util::webhook::normalize_webhook_events(ev)?,
+        None => existing.get("events"),
+    };
+    let enabled: bool = body.enabled.unwrap_or_else(|| existing.get("enabled"));
+
+    let row = sqlx::query(
+        "
+        UPDATE moderation_webhooks
+        SET name = $1, url = $2, events = $3, enabled = $4
+        WHERE id = $5
+        RETURNING id, name, url, secret, events, enabled, created, last_delivery_at, last_status_code
+        ",
+    )
+    .bind(&name)
+    .bind(&url)
+    .bind(&events)
+    .bind(enabled)
+    .bind(webhook_id)
+    .fetch_one(&**pool)
+    .await?;
+
+    Ok(HttpResponse::Ok().json(row_to_webhook(&row, false)))
+}
+
+pub async fn delete_webhook(
+    req: HttpRequest,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+    info: web::Path<(String,)>,
+) -> Result<HttpResponse, ApiError> {
+    let user = check_is_moderator_from_headers(&req, &**pool, &redis, &session_queue, None).await?;
+    let webhook_id =
+        crate::models::ids::base62_impl::parse_base62(&info.into_inner().0).map_err(|_| {
+            ApiError::InvalidInput("Invalid webhook ID".to_string())
+        })? as i64;
+
+    let result = if user.role.is_admin() {
+        sqlx::query("DELETE FROM moderation_webhooks WHERE id = $1")
+            .bind(webhook_id)
+            .execute(&**pool)
+            .await?
+    } else {
+        sqlx::query("DELETE FROM moderation_webhooks WHERE id = $1 AND owner_id = $2")
+            .bind(webhook_id)
+            .bind(user.id.0 as i64)
+            .execute(&**pool)
+            .await?
+    };
+
+    if result.rows_affected() == 0 {
+        return Err(ApiError::NotFound);
+    }
+    Ok(HttpResponse::NoContent().finish())
+}
+
+pub async fn rotate_webhook_secret(
+    req: HttpRequest,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+    info: web::Path<(String,)>,
+) -> Result<HttpResponse, ApiError> {
+    let user = check_is_moderator_from_headers(&req, &**pool, &redis, &session_queue, None).await?;
+    let webhook_id =
+        crate::models::ids::base62_impl::parse_base62(&info.into_inner().0).map_err(|_| {
+            ApiError::InvalidInput("Invalid webhook ID".to_string())
+        })? as i64;
+    let new_secret = crate::util::webhook::generate_webhook_secret();
+
+    let row = if user.role.is_admin() {
+        sqlx::query(
+            "UPDATE moderation_webhooks SET secret = $1 WHERE id = $2 RETURNING id, name, url, secret, events, enabled, created, last_delivery_at, last_status_code",
+        )
+        .bind(&new_secret)
+        .bind(webhook_id)
+        .fetch_optional(&**pool)
+        .await?
+    } else {
+        sqlx::query(
+            "UPDATE moderation_webhooks SET secret = $1 WHERE id = $2 AND owner_id = $3 RETURNING id, name, url, secret, events, enabled, created, last_delivery_at, last_status_code",
+        )
+        .bind(&new_secret)
+        .bind(webhook_id)
+        .bind(user.id.0 as i64)
+        .fetch_optional(&**pool)
+        .await?
+    }
+    .ok_or(ApiError::NotFound)?;
+
+    Ok(HttpResponse::Ok().json(row_to_webhook(&row, true)))
+}
+
+pub async fn test_webhook(
+    req: HttpRequest,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+    info: web::Path<(String,)>,
+) -> Result<HttpResponse, ApiError> {
+    use sqlx::Row;
+    let user = check_is_moderator_from_headers(&req, &**pool, &redis, &session_queue, None).await?;
+    let webhook_id =
+        crate::models::ids::base62_impl::parse_base62(&info.into_inner().0).map_err(|_| {
+            ApiError::InvalidInput("Invalid webhook ID".to_string())
+        })? as i64;
+
+    let row = if user.role.is_admin() {
+        sqlx::query("SELECT id, name, url, secret FROM moderation_webhooks WHERE id = $1")
+            .bind(webhook_id)
+            .fetch_optional(&**pool)
+            .await?
+    } else {
+        sqlx::query("SELECT id, name, url, secret FROM moderation_webhooks WHERE id = $1 AND owner_id = $2")
+            .bind(webhook_id)
+            .bind(user.id.0 as i64)
+            .fetch_optional(&**pool)
+            .await?
+    }
+    .ok_or(ApiError::NotFound)?;
+
+    let id: i64 = row.get("id");
+    let name: String = row.get("name");
+    let url: String = row.get("url");
+    let secret: String = row.get("secret");
+
+    let payload = serde_json::json!({
+        "event": "ping",
+        "timestamp": chrono::Utc::now().to_rfc3339(),
+        "webhook_name": name,
+        "triggered_by": user.username,
+    });
+
+    let (ok, status_code, error) =
+        crate::util::webhook::send_signed_webhook(id, &url, &secret, "ping", &payload, &**pool)
+            .await;
+
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "ok": ok,
+        "status_code": status_code,
+        "error": error,
+    })))
 }

@@ -104,6 +104,7 @@
   </section>
 </template>
 <script setup>
+import { useVIntl } from "@vintl/vintl";
 import { commonMessages } from "@icmods/ui";
 import Chips from "~/components/ui/Chips.vue";
 import Avatar from "~/components/ui/Avatar.vue";
@@ -120,6 +121,7 @@ useHead({
   title: "Review projects — Inner Core Mods",
 });
 
+const { formatMessage } = useVIntl();
 const app = useNuxtApp();
 
 const router = useRouter();

@@ -618,3 +618,241 @@ fn get_gv_range(
 
     output
 }
+
+
+pub const MODERATION_WEBHOOK_EVENTS: &[&str] = &[
+    "project_review",
+    "report_created",
+    "automod_rejected",
+];
+
+pub fn generate_webhook_secret() -> String {
+    use rand::RngCore;
+    let mut bytes = [0u8; 32];
+    rand::rngs::OsRng.fill_bytes(&mut bytes);
+    hex::encode(bytes)
+}
+
+pub fn validate_webhook_url(raw_url: &str) -> Result<String, ApiError> {
+    let trimmed = raw_url.trim();
+    if trimmed.is_empty() || trimmed.len() > 2048 {
+        return Err(ApiError::InvalidInput(
+            "Webhook URL must be between 1 and 2048 characters".to_string(),
+        ));
+    }
+    let parsed = url::Url::parse(trimmed).map_err(|_| {
+        ApiError::InvalidInput("Webhook URL must be a valid URL".to_string())
+    })?;
+    match parsed.scheme() {
+        "http" | "https" => Ok(parsed.to_string()),
+        _ => Err(ApiError::InvalidInput(
+            "Webhook URL must use http:// or https://".to_string(),
+        )),
+    }
+}
+
+pub fn normalize_webhook_events(events: &[String]) -> Result<Vec<String>, ApiError> {
+    let mut out = Vec::new();
+    for event in events {
+        let key = event.trim();
+        if !MODERATION_WEBHOOK_EVENTS.contains(&key) {
+            return Err(ApiError::InvalidInput(format!(
+                "Unsupported webhook event: {}",
+                key
+            )));
+        }
+        if !out.iter().any(|x: &String| x == key) {
+            out.push(key.to_string());
+        }
+    }
+    if out.is_empty() {
+        return Err(ApiError::InvalidInput(
+            "At least one webhook event must be selected".to_string(),
+        ));
+    }
+    Ok(out)
+}
+
+pub async fn send_signed_webhook(
+    webhook_id: i64,
+    webhook_url: &str,
+    secret: &str,
+    event_type: &str,
+    payload: &serde_json::Value,
+    pool: &PgPool,
+) -> (bool, Option<i32>, Option<String>) {
+    use hmac::{Hmac, Mac, NewMac};
+    use sha2::Sha256;
+
+    type HmacSha256 = Hmac<Sha256>;
+
+    let body = match serde_json::to_vec(payload) {
+        Ok(b) => b,
+        Err(err) => return (false, None, Some(format!("Serialization error: {err}"))),
+    };
+
+    let mut mac = match HmacSha256::new_from_slice(secret.as_bytes()) {
+        Ok(m) => m,
+        Err(err) => return (false, None, Some(format!("HMAC error: {err}"))),
+    };
+    mac.update(&body);
+    let signature = format!("sha256={}", hex::encode(mac.finalize().into_bytes()));
+    let delivery_id = uuid::Uuid::new_v4().to_string();
+
+    let client = match reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(5))
+        .build()
+    {
+        Ok(c) => c,
+        Err(err) => return (false, None, Some(format!("Client init error: {err}"))),
+    };
+
+    let send_result = client
+        .post(webhook_url)
+        .header("Content-Type", "application/json")
+        .header("User-Agent", "icmods-labrinth-webhook/1.0")
+        .header("X-ICMods-Event", event_type)
+        .header("X-ICMods-Delivery", &delivery_id)
+        .header("X-ICMods-Signature-256", &signature)
+        .body(body)
+        .send()
+        .await;
+
+    let (ok, status_code, error_msg) = match send_result {
+        Ok(resp) => {
+            let code = resp.status().as_u16() as i32;
+            let ok = resp.status().is_success();
+            let err = if ok {
+                None
+            } else {
+                Some(format!("HTTP {code}"))
+            };
+            (ok, Some(code), err)
+        }
+        Err(err) => (false, None, Some(err.to_string())),
+    };
+
+    let _ = sqlx::query(
+        "UPDATE moderation_webhooks SET last_delivery_at = NOW(), last_status_code = $1 WHERE id = $2",
+    )
+    .bind(status_code)
+    .bind(webhook_id)
+    .execute(pool)
+    .await;
+
+    (ok, status_code, error_msg)
+}
+
+pub fn spawn_moderation_webhooks(
+    pool: PgPool,
+    event_type: &'static str,
+    payload: serde_json::Value,
+) {
+    actix_rt::spawn(async move {
+        use sqlx::Row;
+        let rows = match sqlx::query(
+            "SELECT id, url, secret FROM moderation_webhooks WHERE enabled = TRUE AND $1 = ANY(events)",
+        )
+        .bind(event_type)
+        .fetch_all(&pool)
+        .await
+        {
+            Ok(r) => r,
+            Err(err) => {
+                log::warn!("Failed to query moderation_webhooks for {event_type}: {err}");
+                return;
+            }
+        };
+
+        for row in rows {
+            let id: i64 = row.get("id");
+            let url: String = row.get("url");
+            let secret: String = row.get("secret");
+            let (ok, status_code, err) =
+                send_signed_webhook(id, &url, &secret, event_type, &payload, &pool).await;
+            if !ok {
+                log::warn!(
+                    "Moderation webhook {id} ({event_type}) delivery failed: status={status_code:?} err={err:?}"
+                );
+            }
+        }
+    });
+}
+
+pub async fn build_project_moderation_payload(
+    event_type: &str,
+    project_id: ProjectId,
+    actor_note: Option<String>,
+    pool: &PgPool,
+    redis: &RedisPool,
+) -> Option<serde_json::Value> {
+    let metadata = get_webhook_metadata(project_id, pool, redis, false)
+        .await
+        .ok()
+        .flatten()?;
+    let project_id_b62 = to_base62(project_id.0);
+    Some(serde_json::json!({
+        "event": event_type,
+        "timestamp": Utc::now().to_rfc3339(),
+        "note": actor_note,
+        "project": {
+            "id": project_id_b62,
+            "title": metadata.project_title,
+            "summary": metadata.project_summary,
+            "type": metadata.display_project_type,
+            "url": metadata.project_url,
+            "moderation_url": format!("{}/moderation", metadata.project_url),
+            "icon_url": metadata.project_icon_url,
+            "categories": metadata.categories_formatted,
+            "loaders": metadata.loaders_formatted,
+            "versions": metadata.versions_formatted,
+            "author": metadata.author.map(|a| serde_json::json!({
+                "name": a.name,
+                "url": a.url,
+                "icon_url": a.icon_url,
+            })),
+        }
+    }))
+}
+
+pub fn spawn_project_moderation_webhooks(
+    pool: PgPool,
+    redis: RedisPool,
+    event_type: &'static str,
+    project_id: ProjectId,
+    actor_note: Option<String>,
+) {
+    actix_rt::spawn(async move {
+        if let Some(payload) =
+            build_project_moderation_payload(event_type, project_id, actor_note, &pool, &redis)
+                .await
+        {
+            use sqlx::Row;
+            let rows = match sqlx::query(
+                "SELECT id, url, secret FROM moderation_webhooks WHERE enabled = TRUE AND $1 = ANY(events)",
+            )
+            .bind(event_type)
+            .fetch_all(&pool)
+            .await
+            {
+                Ok(r) => r,
+                Err(err) => {
+                    log::warn!("Failed to query moderation_webhooks for {event_type}: {err}");
+                    return;
+                }
+            };
+            for row in rows {
+                let id: i64 = row.get("id");
+                let url: String = row.get("url");
+                let secret: String = row.get("secret");
+                let (ok, status_code, err) =
+                    send_signed_webhook(id, &url, &secret, event_type, &payload, &pool).await;
+                if !ok {
+                    log::warn!(
+                        "Moderation webhook {id} ({event_type}) delivery failed: status={status_code:?} err={err:?}"
+                    );
+                }
+            }
+        }
+    });
+}

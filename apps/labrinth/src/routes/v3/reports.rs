@@ -216,6 +216,28 @@ pub async fn report_create(
 
     transaction.commit().await?;
 
+    let site_url = dotenvy::var("SITE_URL").unwrap_or_default();
+    let report_id_b62 = crate::models::ids::base62_impl::to_base62(id.0 as u64);
+    let report_payload = serde_json::json!({
+        "event": "report_created",
+        "timestamp": Utc::now().to_rfc3339(),
+        "report": {
+            "id": report_id_b62,
+            "report_type": new_report.report_type,
+            "item_type": new_report.item_type.as_str(),
+            "item_id": new_report.item_id,
+            "body": new_report.body,
+            "reporter": current_user.username,
+            "reporter_url": format!("{}/user/{}", site_url, current_user.username),
+            "url": format!("{}/moderation/report/{}", site_url, report_id_b62),
+        }
+    });
+    crate::util::webhook::spawn_moderation_webhooks(
+        pool.get_ref().clone(),
+        "report_created",
+        report_payload,
+    );
+
     Ok(HttpResponse::Ok().json(Report {
         id: id.into(),
         report_type: new_report.report_type.clone(),
