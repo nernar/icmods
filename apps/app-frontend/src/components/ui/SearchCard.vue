@@ -120,6 +120,7 @@ import {
   CheckIcon,
   GlobeIcon,
   ClientIcon,
+  MonitorSmartphoneIcon,
   ServerIcon,
 } from '@icmods/assets'
 import { ButtonStyled, Avatar, formatLocalizedCategory } from '@icmods/ui'
@@ -251,10 +252,10 @@ const environment = computed(() => {
   const { project_type: type, client_side: client, server_side: server } = props.project
   if (type !== 'mod' && type !== 'modpack') return null
   if (client === 'optional' && server === 'optional') {
-    return { label: formatMessage(messages.envClientOrServer), icon: GlobeIcon }
+    return { label: formatMessage(messages.envClientOrServer), icon: MonitorSmartphoneIcon }
   }
   if (client === 'required' && server === 'required') {
-    return { label: formatMessage(messages.envClientAndServer), icon: GlobeIcon }
+    return { label: formatMessage(messages.envClientAndServer), icon: MonitorSmartphoneIcon }
   }
   if (
     (client === 'optional' || client === 'required') &&

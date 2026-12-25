@@ -820,6 +820,8 @@
       :project="project"
       :future-projects="futureProjects"
       :reset-project="resetProject"
+      :opened-from-queue="openedFromModerationQueue"
+      @close="showModerationChecklist = false"
     />
   </div>
 </template>
@@ -1539,10 +1541,12 @@ async function copyId() {
 const collapsedChecklist = ref(false);
 
 const showModerationChecklist = ref(false);
+const openedFromModerationQueue = ref(false);
 const futureProjects = ref([]);
 if (import.meta.client && history && history.state && history.state.showChecklist) {
   showModerationChecklist.value = true;
-  futureProjects.value = history.state.projects;
+  openedFromModerationQueue.value = true;
+  futureProjects.value = history.state.projects ?? [];
 }
 
 function closeDownloadModal(event) {

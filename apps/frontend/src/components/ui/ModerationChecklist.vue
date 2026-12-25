@@ -214,24 +214,24 @@
       </p>
       <p v-if="steps[currentStepIndex].id === 'links'">
         <template v-if="project.issues_url">
-          <strong>{{ formatMessage(messages.stepIssuesLabel) }} </strong>
+          <strong>{{ formatMessage(messages.stepIssuesLabel) }}</strong>{{ " " }}
           <a class="text-link" :href="project.issues_url">{{ project.issues_url }}</a> <br />
         </template>
         <template v-if="project.source_url">
-          <strong>{{ formatMessage(messages.stepSourceLabel) }} </strong>
+          <strong>{{ formatMessage(messages.stepSourceLabel) }}</strong>{{ " " }}
           <a class="text-link" :href="project.source_url">{{ project.source_url }}</a> <br />
         </template>
         <template v-if="project.wiki_url">
-          <strong>{{ formatMessage(messages.stepWikiLabel) }} </strong>
+          <strong>{{ formatMessage(messages.stepWikiLabel) }}</strong>{{ " " }}
           <a class="text-link" :href="project.wiki_url">{{ project.wiki_url }}</a> <br />
         </template>
         <template v-if="project.discord_url">
-          <strong>{{ formatMessage(messages.stepDiscordLabel) }} </strong>
+          <strong>{{ formatMessage(messages.stepDiscordLabel) }}</strong>{{ " " }}
           <a class="text-link" :href="project.discord_url">{{ project.discord_url }}</a>
           <br />
         </template>
         <template v-for="(donation, index) in project.donation_urls" :key="index">
-          <strong>{{ donation.platform }}: </strong>
+          <strong>{{ donation.platform }}:</strong>{{ " " }}
           <a class="text-link" :href="donation.url">{{ donation.url }}</a>
           <br />
         </template>
@@ -245,9 +245,9 @@
         />
       </p>
       <p v-if="steps[currentStepIndex].id === 'side-types'">
-        <strong>{{ formatMessage(messages.stepClientSideLabel) }}</strong> {{ project.client_side }}
+        <strong>{{ formatMessage(messages.stepClientSideLabel) }}</strong>{{ " " }}{{ formatSideStatus(project.client_side) }}
         <br />
-        <strong>{{ formatMessage(messages.stepServerSideLabel) }}</strong> {{ project.server_side }}
+        <strong>{{ formatMessage(messages.stepServerSideLabel) }}</strong>{{ " " }}{{ formatSideStatus(project.server_side) }}
       </p>
       <div class="options input-group">
         <button
@@ -567,7 +567,33 @@ const messages = defineMessages({
     id: "moderation.checklist.error-title",
     defaultMessage: "An error occurred",
   },
+  sideRequired: {
+    id: "moderation.checklist.side.required",
+    defaultMessage: "Required",
+  },
+  sideOptional: {
+    id: "moderation.checklist.side.optional",
+    defaultMessage: "Optional",
+  },
+  sideUnsupported: {
+    id: "moderation.checklist.side.unsupported",
+    defaultMessage: "Unsupported",
+  },
+  sideUnknown: {
+    id: "moderation.checklist.side.unknown",
+    defaultMessage: "Unknown",
+  },
 });
+
+function formatSideStatus(status) {
+  if (status === "required") return formatMessage(messages.sideRequired);
+  if (status === "optional") return formatMessage(messages.sideOptional);
+  if (status === "unsupported") return formatMessage(messages.sideUnsupported);
+  if (status === "unknown") return formatMessage(messages.sideUnknown);
+  return status;
+}
+
+const emit = defineEmits(["close"]);
 
 const props = defineProps({
   project: {
@@ -582,6 +608,10 @@ const props = defineProps({
     type: Function,
     required: true,
     default: () => {},
+  },
+  openedFromQueue: {
+    type: Boolean,
+    default: false,
   },
 });
 
@@ -1229,7 +1259,12 @@ async function goToNextProject() {
   const project = props.futureProjects[0];
 
   if (!project) {
-    await navigateTo("/moderation/review");
+    if (props.openedFromQueue) {
+      await navigateTo("/moderation/review");
+    } else {
+      emit("close");
+    }
+    return;
   }
 
   await router.push({

@@ -1,19 +1,19 @@
 <template>
   <span v-if="typeOnly" class="environment">
     <InfoIcon aria-hidden="true" />
-    A {{ type }}
+    {{ formatMessage(messages.typeLabel, { type }) }}
   </span>
   <span
     v-else-if="!categories.some((x) => tags.loaderData.behaviorPackLoaders.includes(x))"
     class="environment"
   >
     <template v-if="clientSide === 'optional' && serverSide === 'optional'">
-      <GlobeIcon aria-hidden="true" />
-      Client or server
+      <MonitorSmartphoneIcon aria-hidden="true" />
+      {{ formatMessage(messages.clientOrServerLabel) }}
     </template>
     <template v-else-if="clientSide === 'required' && serverSide === 'required'">
-      <GlobeIcon aria-hidden="true" />
-      Client and server
+      <MonitorSmartphoneIcon aria-hidden="true" />
+      {{ formatMessage(messages.clientAndServerLabel) }}
     </template>
     <template
       v-else-if="
@@ -22,7 +22,7 @@
       "
     >
       <ClientIcon aria-hidden="true" />
-      Client
+      {{ formatMessage(messages.clientLabel) }}
     </template>
     <template
       v-else-if="
@@ -31,23 +31,49 @@
       "
     >
       <ServerIcon aria-hidden="true" />
-      Server
+      {{ formatMessage(messages.serverLabel) }}
     </template>
     <template v-else-if="serverSide === 'unsupported' && clientSide === 'unsupported'">
       <GlobeIcon aria-hidden="true" />
-      Unsupported
+      {{ formatMessage(messages.unsupportedLabel) }}
     </template>
     <template v-else-if="alwaysShow">
       <InfoIcon aria-hidden="true" />
-      A {{ type }}
+      {{ formatMessage(messages.typeLabel, { type }) }}
     </template>
   </span>
 </template>
 <script setup>
-import InfoIcon from "~/assets/images/utils/info.svg?component";
-import ClientIcon from "~/assets/images/utils/client.svg?component";
-import GlobeIcon from "~/assets/images/utils/globe.svg?component";
-import ServerIcon from "~/assets/images/utils/server.svg?component";
+import { ClientIcon, GlobeIcon, InfoIcon, MonitorSmartphoneIcon, ServerIcon } from "@icmods/assets";
+import { defineMessages, useVIntl } from "@vintl/vintl";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  clientLabel: {
+    id: "omorphia.component.environment-indicator.label.client",
+    defaultMessage: "Client",
+  },
+  clientAndServerLabel: {
+    id: "omorphia.component.environment-indicator.label.client-and-server",
+    defaultMessage: "Client and server",
+  },
+  clientOrServerLabel: {
+    id: "omorphia.component.environment-indicator.label.client-or-server",
+    defaultMessage: "Client or server",
+  },
+  serverLabel: {
+    id: "omorphia.component.environment-indicator.label.server",
+    defaultMessage: "Server",
+  },
+  typeLabel: {
+    id: "omorphia.component.environment-indicator.label.type",
+    defaultMessage: "A {type}",
+  },
+  unsupportedLabel: {
+    id: "omorphia.component.environment-indicator.label.unsupported",
+    defaultMessage: "Unsupported",
+  },
+});
 
 defineProps({
   type: {
@@ -93,9 +119,12 @@ const tags = useTags();
 <style lang="scss" scoped>
 .environment {
   display: flex;
+  align-items: center;
   color: var(--color-text) !important;
   font-weight: bold;
   svg {
+    width: 1rem;
+    height: 1rem;
     margin-right: 0.2rem;
   }
 }

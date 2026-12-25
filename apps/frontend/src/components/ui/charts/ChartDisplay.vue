@@ -2,7 +2,7 @@
   <div>
     <div v-if="analytics.error.value" class="universal-card">
       <h2>
-        <span class="label__title">Error</span>
+        <span class="label__title">{{ formatMessage(messages.error) }}</span>
       </h2>
       <div>
         {{ analytics.error.value }}
@@ -14,7 +14,7 @@
           <CompactChart
             v-if="analytics.formattedData.value.downloads"
             ref="tinyDownloadChart"
-            :title="`Downloads since ${dayjs(startDate).format('MMM D, YYYY')}`"
+            :title="formatMessage(messages.downloadsSince, { date: dayjs(startDate).format('MMM D, YYYY') })"
             color="var(--color-brand)"
             :value="formatNumber(analytics.formattedData.value.downloads.sum, false)"
             :data="analytics.formattedData.value.downloads.chart.sumData"
@@ -33,7 +33,7 @@
           <CompactChart
             v-if="analytics.formattedData.value.views"
             ref="tinyViewChart"
-            :title="`Page views since ${dayjs(startDate).format('MMM D, YYYY')}`"
+            :title="formatMessage(messages.viewsSince, { date: dayjs(startDate).format('MMM D, YYYY') })"
             color="var(--color-blue)"
             :value="formatNumber(analytics.formattedData.value.views.sum, false)"
             :data="analytics.formattedData.value.views.chart.sumData"
@@ -50,7 +50,7 @@
           <CompactChart
             v-if="analytics.formattedData.value.revenue"
             ref="tinyRevenueChart"
-            :title="`Revenue since ${dayjs(startDate).format('MMM D, YYYY')}`"
+            :title="formatMessage(messages.revenueSince, { date: dayjs(startDate).format('MMM D, YYYY') })"
             color="var(--color-purple)"
             :value="formatMoney(analytics.formattedData.value.revenue.sum, false)"
             :data="analytics.formattedData.value.revenue.chart.sumData"
@@ -69,25 +69,26 @@
           <div class="chart-controls">
             <h2>
               <span class="label__title">
-                {{ formatCategoryHeader(selectedChart) }}
+                {{ formatChartMetric(selectedChart) }}
               </span>
             </h2>
             <div class="chart-controls__buttons">
-              <Button v-tooltip="'Toggle project colors'" icon-only @click="onToggleColors">
+              <Button v-tooltip="formatMessage(messages.toggleColors)" icon-only @click="onToggleColors">
                 <PaletteIcon />
               </Button>
-              <Button v-tooltip="'Download this data as CSV'" icon-only @click="onDownloadSetAsCSV">
+              <Button v-tooltip="formatMessage(messages.downloadCsv)" icon-only @click="onDownloadSetAsCSV">
                 <DownloadIcon />
               </Button>
-              <Button v-tooltip="'Refresh the chart'" icon-only @click="resetCharts">
+              <Button v-tooltip="formatMessage(messages.refreshChart)" icon-only @click="resetCharts">
                 <UpdatedIcon />
               </Button>
               <DropdownSelect
                 v-model="selectedRange"
                 :options="selectableRanges"
-                name="Time range"
+                :name="formatMessage(messages.timeRange)"
                 :display-name="
-                  (o: (typeof selectableRanges)[number] | undefined) => o?.label || 'Custom'
+                  (o: { label: string } | undefined) =>
+                    o?.label || formatMessage(messages.rangeCustom)
                 "
               />
             </div>
@@ -99,7 +100,7 @@
                   v-if="analytics.formattedData.value.downloads && selectedChart === 'downloads'"
                   ref="downloadsChart"
                   type="line"
-                  name="Download data"
+                  :name="formatMessage(messages.downloadData)"
                   :hide-legend="true"
                   :data="analytics.formattedData.value.downloads.chart.data"
                   :labels="analytics.formattedData.value.downloads.chart.labels"
@@ -114,7 +115,7 @@
                   v-if="analytics.formattedData.value.views && selectedChart === 'views'"
                   ref="viewsChart"
                   type="line"
-                  name="View data"
+                  :name="formatMessage(messages.viewData)"
                   :hide-legend="true"
                   :data="analytics.formattedData.value.views.chart.data"
                   :labels="analytics.formattedData.value.views.chart.labels"
@@ -129,7 +130,7 @@
                   v-if="analytics.formattedData.value.revenue && selectedChart === 'revenue'"
                   ref="revenueChart"
                   type="line"
-                  name="Revenue data"
+                  :name="formatMessage(messages.revenueData)"
                   :hide-legend="true"
                   :data="analytics.formattedData.value.revenue.chart.data"
                   :labels="analytics.formattedData.value.revenue.chart.labels"
@@ -183,7 +184,7 @@
             class="country-downloads"
           >
             <label>
-              <span class="label__title">Downloads by region</span>
+              <span class="label__title">{{ formatMessage(messages.downloadsByRegion) }}</span>
             </label>
             <div class="country-values">
               <div
@@ -193,23 +194,19 @@
               >
                 <div class="country-flag-container">
                   <template v-if="name.toLowerCase() === 'xx' || !name">
-                    <img
-                      src="https://cdn.inner-core.org/artwork/placeholder-banner.svg"
-                      alt="Placeholder flag"
-                      class="country-flag"
-                    />
+                    <GlobeIcon class="h-4 w-4 text-secondary" aria-hidden="true" />
                   </template>
                   <template v-else>
                     <img
                       :src="countryCodeToFlag(name)"
-                      :alt="`${countryCodeToName(name)}'s flag`"
+                      :alt="formatMessage(messages.flagAlt, { country: countryCodeToName(name) })"
                       class="country-flag"
                     />
                   </template>
                 </div>
                 <div class="country-text">
                   <strong class="country-name"
-                    ><template v-if="name.toLowerCase() === 'xx' || !name">Hidden</template>
+                    ><template v-if="name.toLowerCase() === 'xx' || !name">{{ formatMessage(messages.hiddenRegion) }}</template>
                     <template v-else>{{ countryCodeToName(name) }}</template>
                   </strong>
                   <span class="data-point">{{ formatNumber(count) }}</span>
@@ -242,7 +239,7 @@
             class="country-downloads"
           >
             <label>
-              <span class="label__title">Page views by region</span>
+              <span class="label__title">{{ formatMessage(messages.viewsByRegion) }}</span>
             </label>
             <div class="country-values">
               <div
@@ -252,23 +249,19 @@
               >
                 <div class="country-flag-container">
                   <template v-if="name.toLowerCase() === 'xx' || !name">
-                    <img
-                      src="https://cdn.inner-core.org/artwork/placeholder-banner.svg"
-                      alt="Placeholder flag"
-                      class="country-flag"
-                    />
+                    <GlobeIcon class="h-4 w-4 text-secondary" aria-hidden="true" />
                   </template>
                   <template v-else>
                     <img
                       :src="countryCodeToFlag(name)"
-                      :alt="`${countryCodeToName(name)}'s flag`"
+                      :alt="formatMessage(messages.flagAlt, { country: countryCodeToName(name) })"
                       class="country-flag"
                     />
                   </template>
                 </div>
                 <div class="country-text">
                   <strong class="country-name">
-                    <template v-if="name.toLowerCase() === 'xx' || !name">Hidden</template>
+                    <template v-if="name.toLowerCase() === 'xx' || !name">{{ formatMessage(messages.hiddenRegion) }}</template>
                     <template v-else>{{ countryCodeToName(name) }}</template>
                   </strong>
                   <span class="data-point">{{ formatNumber(count) }}</span>
@@ -301,10 +294,63 @@
 
 <script setup lang="ts">
 import { Button, Card, DropdownSelect } from "@icmods/ui";
-import { formatMoney, formatNumber, formatCategoryHeader } from "@icmods/utils";
-import { UpdatedIcon, DownloadIcon } from "@icmods/assets";
+import { formatMoney, formatNumber } from "@icmods/utils";
+import { UpdatedIcon, DownloadIcon, GlobeIcon } from "@icmods/assets";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import dayjs from "dayjs";
 import { computed } from "vue";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  error: { id: "analytics.error", defaultMessage: "Error" },
+  downloadsSince: { id: "analytics.downloads-since", defaultMessage: "Downloads since {date}" },
+  viewsSince: { id: "analytics.views-since", defaultMessage: "Page views since {date}" },
+  revenueSince: { id: "analytics.revenue-since", defaultMessage: "Revenue since {date}" },
+  metricDownloads: { id: "analytics.metric.downloads", defaultMessage: "Downloads" },
+  metricViews: { id: "analytics.metric.views", defaultMessage: "Page views" },
+  metricRevenue: { id: "analytics.metric.revenue", defaultMessage: "Revenue" },
+  downloadData: { id: "analytics.data.downloads", defaultMessage: "Download data" },
+  viewData: { id: "analytics.data.views", defaultMessage: "View data" },
+  revenueData: { id: "analytics.data.revenue", defaultMessage: "Revenue data" },
+  toggleColors: { id: "analytics.tooltip.toggle-colors", defaultMessage: "Toggle project colors" },
+  downloadCsv: { id: "analytics.tooltip.download-csv", defaultMessage: "Download this data as CSV" },
+  refreshChart: { id: "analytics.tooltip.refresh", defaultMessage: "Refresh the chart" },
+  timeRange: { id: "analytics.range.name", defaultMessage: "Time range" },
+  rangeCustom: { id: "analytics.range.custom", defaultMessage: "Custom" },
+  range30: { id: "analytics.range.30", defaultMessage: "Last 30 minutes" },
+  range60: { id: "analytics.range.60", defaultMessage: "Last hour" },
+  range720: { id: "analytics.range.720", defaultMessage: "Last 12 hours" },
+  range1440: { id: "analytics.range.1440", defaultMessage: "Last day" },
+  range10080: { id: "analytics.range.10080", defaultMessage: "Last week" },
+  range43200: { id: "analytics.range.43200", defaultMessage: "Last month" },
+  range129600: { id: "analytics.range.129600", defaultMessage: "Last quarter" },
+  range525600: { id: "analytics.range.525600", defaultMessage: "Last year" },
+  range1051200: { id: "analytics.range.1051200", defaultMessage: "Last two years" },
+  downloadsByRegion: { id: "analytics.region.downloads", defaultMessage: "Downloads by region" },
+  viewsByRegion: { id: "analytics.region.views", defaultMessage: "Page views by region" },
+  hiddenRegion: { id: "analytics.region.hidden", defaultMessage: "Hidden" },
+  placeholderFlag: { id: "analytics.region.placeholder-flag", defaultMessage: "Placeholder flag" },
+  flagAlt: { id: "analytics.region.flag-alt", defaultMessage: "{country}'s flag" },
+});
+
+const rangeMessagesByDuration: Record<string, any> = {
+  "30": messages.range30,
+  "60": messages.range60,
+  "720": messages.range720,
+  "1440": messages.range1440,
+  "10080": messages.range10080,
+  "43200": messages.range43200,
+  "129600": messages.range129600,
+  "525600": messages.range525600,
+  "1051200": messages.range1051200,
+};
+
+function formatChartMetric(chart: string) {
+  if (chart === "downloads") return formatMessage(messages.metricDownloads);
+  if (chart === "views") return formatMessage(messages.metricViews);
+  if (chart === "revenue") return formatMessage(messages.metricRevenue);
+  return chart;
+}
 
 import { analyticsSetToCSVString, intToRgba } from "~/utils/analytics.js";
 
@@ -335,11 +381,17 @@ const props = withDefaults(
 
 const projects = ref(props.projects || []);
 
-const selectableRanges = Object.entries(props.ranges).map(([duration, extra]) => ({
-  label: typeof extra === "string" ? extra : extra[0],
-  value: Number(duration),
-  res: typeof extra === "string" ? Number(duration) : extra[1],
-}));
+const selectableRanges = computed(() =>
+  Object.entries(props.ranges).map(([duration, extra]) => ({
+    label: rangeMessagesByDuration[duration]
+      ? formatMessage(rangeMessagesByDuration[duration])
+      : typeof extra === "string"
+        ? extra
+        : extra[0],
+    value: Number(duration),
+    res: typeof extra === "string" ? Number(duration) : extra[1],
+  })),
+);
 
 // const selectedChart = ref('downloads')
 const selectedChart = computed({
@@ -425,8 +477,8 @@ const { startDate, endDate, timeRange, timeResolution } = analytics;
 const selectedRange = computed({
   get: () => {
     return (
-      selectableRanges.find((option) => option.value === timeRange.value) || {
-        label: "Custom",
+      selectableRanges.value.find((option) => option.value === timeRange.value) || {
+        label: formatMessage(messages.rangeCustom),
         value: timeRange.value,
       }
     );
@@ -510,6 +562,7 @@ const defaultRanges: Record<number, [string, number] | string> = {
 .chart-controls {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--gap-md);
@@ -517,6 +570,7 @@ const defaultRanges: Record<number, [string, number] | string> = {
   .chart-controls__buttons {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     gap: var(--gap-xs);
 
     * {
@@ -530,12 +584,16 @@ const defaultRanges: Record<number, [string, number] | string> = {
   display: flex;
   flex-direction: row;
   gap: var(--gap-md);
+  min-width: 0;
+  max-width: 100%;
 
   height: 100%;
 
   .chart {
     flex-grow: 1;
     flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
 
     display: flex;
     flex-direction: column;
@@ -545,14 +603,17 @@ const defaultRanges: Record<number, [string, number] | string> = {
   .legend {
     margin-top: 24px;
     overflow: hidden;
+    flex-shrink: 0;
+    min-width: 0;
 
-    max-width: 26ch;
+    max-width: 14rem;
     width: fit-content;
 
     .legend__items {
       display: flex;
       flex-direction: column;
       gap: var(--gap-xs);
+      min-width: 0;
 
       .legend__item {
         display: flex;
@@ -561,10 +622,13 @@ const defaultRanges: Record<number, [string, number] | string> = {
         gap: var(--gap-xs);
         font-size: var(--font-size-sm);
         width: 100%;
+        min-width: 0;
 
         .legend__item__text {
           white-space: nowrap;
+          overflow: hidden;
           text-overflow: ellipsis;
+          min-width: 0;
         }
 
         .legend__item__color {
@@ -611,19 +675,36 @@ const defaultRanges: Record<number, [string, number] | string> = {
 }
 
 .graphs {
-  // Pages clip so we need to add a margin
-  margin-left: 0.25rem;
-  margin-top: 0.25rem;
+  // Pages clip so we need to add a small padding for active box-shadow
+  padding: 2px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 
   display: flex;
   flex-direction: column;
 
   .graphs__vertical-bar {
-    flex-grow: 0;
-    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(10.5rem, 1fr));
     gap: 0.75rem;
-    display: flex;
-    margin-right: 0.1rem;
+    width: 100%;
+    min-width: 0;
+    padding: 2px;
+    margin: -2px;
+    overflow-x: auto;
+  }
+
+  .graphs__main-graph {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+
+    > .universal-card {
+      min-width: 0;
+      max-width: 100%;
+    }
   }
 }
 
@@ -703,6 +784,30 @@ const defaultRanges: Record<number, [string, number] | string> = {
   }
 }
 
+@media (max-width: 1100px) {
+  .chart-area {
+    flex-direction: column;
+    gap: var(--gap-md);
+
+    .legend {
+      margin-top: 0;
+      width: 100%;
+      max-width: 100%;
+
+      .legend__items {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: var(--gap-xs) var(--gap-md);
+
+        .legend__item {
+          width: auto;
+          max-width: 16rem;
+        }
+      }
+    }
+  }
+}
+
 @media (max-width: 768px) {
   .chart-area {
     flex-direction: column;
@@ -726,13 +831,14 @@ const defaultRanges: Record<number, [string, number] | string> = {
   }
 
   .graphs {
-    margin-left: 0px;
-    margin-top: 0px;
+    padding: 0;
 
     .graphs__vertical-bar {
-      flex-direction: column;
+      grid-template-columns: 1fr;
       gap: 0;
-      margin-right: 0px;
+      padding: 0;
+      margin: 0;
+      overflow-x: visible;
     }
   }
 

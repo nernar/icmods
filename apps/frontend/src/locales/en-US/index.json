@@ -4459,5 +4459,158 @@
   },
   "project.about.details.ai_usage.vibecode.tooltip": {
     "message": "This project was primarily created using AI code generation."
+  },
+  "dashboard.nav.title": {
+    "message": "Dashboard"
+  },
+  "dashboard.nav.overview": {
+    "message": "Overview"
+  },
+  "dashboard.nav.notifications": {
+    "message": "Notifications"
+  },
+  "dashboard.nav.active-reports": {
+    "message": "Active reports"
+  },
+  "dashboard.nav.analytics": {
+    "message": "Analytics"
+  },
+  "dashboard.nav.manage": {
+    "message": "Manage"
+  },
+  "dashboard.nav.projects": {
+    "message": "Projects"
+  },
+  "dashboard.nav.organizations": {
+    "message": "Organizations"
+  },
+  "dashboard.nav.revenue": {
+    "message": "Revenue"
+  },
+  "moderation.checklist.side.required": {
+    "message": "Required"
+  },
+  "moderation.checklist.side.optional": {
+    "message": "Optional"
+  },
+  "moderation.checklist.side.unsupported": {
+    "message": "Unsupported"
+  },
+  "moderation.checklist.side.unknown": {
+    "message": "Unknown"
+  },
+  "analytics.error": {
+    "message": "Error"
+  },
+  "analytics.downloads-since": {
+    "message": "Downloads since {date}"
+  },
+  "analytics.views-since": {
+    "message": "Page views since {date}"
+  },
+  "analytics.revenue-since": {
+    "message": "Revenue since {date}"
+  },
+  "analytics.metric.downloads": {
+    "message": "Downloads"
+  },
+  "analytics.metric.views": {
+    "message": "Page views"
+  },
+  "analytics.metric.revenue": {
+    "message": "Revenue"
+  },
+  "analytics.data.downloads": {
+    "message": "Download data"
+  },
+  "analytics.data.views": {
+    "message": "View data"
+  },
+  "analytics.data.revenue": {
+    "message": "Revenue data"
+  },
+  "analytics.tooltip.toggle-colors": {
+    "message": "Toggle project colors"
+  },
+  "analytics.tooltip.download-csv": {
+    "message": "Download this data as CSV"
+  },
+  "analytics.tooltip.refresh": {
+    "message": "Refresh the chart"
+  },
+  "analytics.range.name": {
+    "message": "Time range"
+  },
+  "analytics.range.custom": {
+    "message": "Custom"
+  },
+  "analytics.range.30": {
+    "message": "Last 30 minutes"
+  },
+  "analytics.range.60": {
+    "message": "Last hour"
+  },
+  "analytics.range.720": {
+    "message": "Last 12 hours"
+  },
+  "analytics.range.1440": {
+    "message": "Last day"
+  },
+  "analytics.range.10080": {
+    "message": "Last week"
+  },
+  "analytics.range.43200": {
+    "message": "Last month"
+  },
+  "analytics.range.129600": {
+    "message": "Last quarter"
+  },
+  "analytics.range.525600": {
+    "message": "Last year"
+  },
+  "analytics.range.1051200": {
+    "message": "Last two years"
+  },
+  "analytics.region.downloads": {
+    "message": "Downloads by region"
+  },
+  "analytics.region.views": {
+    "message": "Page views by region"
+  },
+  "analytics.region.hidden": {
+    "message": "Hidden"
+  },
+  "analytics.region.placeholder-flag": {
+    "message": "Placeholder flag"
+  },
+  "analytics.region.flag-alt": {
+    "message": "{country}'s flag"
+  },
+  "collection.create.header": {
+    "message": "Creating a collection"
+  },
+  "collection.create.name": {
+    "message": "Name"
+  },
+  "collection.create.name-placeholder": {
+    "message": "Enter collection name..."
+  },
+  "collection.create.summary": {
+    "message": "Summary"
+  },
+  "collection.create.summary-description": {
+    "message": "A sentence or two that describes your collection."
+  },
+  "collection.create.public-notice": {
+    "message": "Your new collection will be created as a public collection with {count, plural, =0 {no projects} one {# project} other {# projects}}."
+  },
+  "collection.create.submit": {
+    "message": "Create collection"
+  },
+  "collection.create.cancel": {
+    "message": "Cancel"
+  },
+  "collection.create.error-title": {
+    "message": "An error occurred"
   }
 }

@@ -4630,5 +4630,158 @@
   },
   "project.about.details.ai_usage.vibecode.tooltip": {
     "message": "Этот проект создан преимущественно с использованием генерации кода ИИ."
+  },
+  "dashboard.nav.title": {
+    "message": "Панель управления"
+  },
+  "dashboard.nav.overview": {
+    "message": "Обзор"
+  },
+  "dashboard.nav.notifications": {
+    "message": "Уведомления"
+  },
+  "dashboard.nav.active-reports": {
+    "message": "Активные жалобы"
+  },
+  "dashboard.nav.analytics": {
+    "message": "Аналитика"
+  },
+  "dashboard.nav.manage": {
+    "message": "Управление"
+  },
+  "dashboard.nav.projects": {
+    "message": "Проекты"
+  },
+  "dashboard.nav.organizations": {
+    "message": "Организации"
+  },
+  "dashboard.nav.revenue": {
+    "message": "Доход"
+  },
+  "moderation.checklist.side.required": {
+    "message": "Обязательно"
+  },
+  "moderation.checklist.side.optional": {
+    "message": "Необязательно"
+  },
+  "moderation.checklist.side.unsupported": {
+    "message": "Не поддерживается"
+  },
+  "moderation.checklist.side.unknown": {
+    "message": "Неизвестно"
+  },
+  "analytics.error": {
+    "message": "Ошибка"
+  },
+  "analytics.downloads-since": {
+    "message": "Загрузки с {date}"
+  },
+  "analytics.views-since": {
+    "message": "Просмотры с {date}"
+  },
+  "analytics.revenue-since": {
+    "message": "Доход с {date}"
+  },
+  "analytics.metric.downloads": {
+    "message": "Загрузки"
+  },
+  "analytics.metric.views": {
+    "message": "Просмотры"
+  },
+  "analytics.metric.revenue": {
+    "message": "Доход"
+  },
+  "analytics.data.downloads": {
+    "message": "Данные загрузок"
+  },
+  "analytics.data.views": {
+    "message": "Данные просмотров"
+  },
+  "analytics.data.revenue": {
+    "message": "Данные дохода"
+  },
+  "analytics.tooltip.toggle-colors": {
+    "message": "Переключить цвета проектов"
+  },
+  "analytics.tooltip.download-csv": {
+    "message": "Скачать данные в CSV"
+  },
+  "analytics.tooltip.refresh": {
+    "message": "Обновить график"
+  },
+  "analytics.range.name": {
+    "message": "Период"
+  },
+  "analytics.range.custom": {
+    "message": "Свой период"
+  },
+  "analytics.range.30": {
+    "message": "За последние 30 минут"
+  },
+  "analytics.range.60": {
+    "message": "За последний час"
+  },
+  "analytics.range.720": {
+    "message": "За последние 12 часов"
+  },
+  "analytics.range.1440": {
+    "message": "За последний день"
+  },
+  "analytics.range.10080": {
+    "message": "За последнюю неделю"
+  },
+  "analytics.range.43200": {
+    "message": "За последний месяц"
+  },
+  "analytics.range.129600": {
+    "message": "За последний квартал"
+  },
+  "analytics.range.525600": {
+    "message": "За последний год"
+  },
+  "analytics.range.1051200": {
+    "message": "За последние 2 года"
+  },
+  "analytics.region.downloads": {
+    "message": "Загрузки по странам"
+  },
+  "analytics.region.views": {
+    "message": "Просмотры по странам"
+  },
+  "analytics.region.hidden": {
+    "message": "Скрыто"
+  },
+  "analytics.region.placeholder-flag": {
+    "message": "Заглушка флага"
+  },
+  "analytics.region.flag-alt": {
+    "message": "Флаг: {country}"
+  },
+  "collection.create.header": {
+    "message": "Создание коллекции"
+  },
+  "collection.create.name": {
+    "message": "Название"
+  },
+  "collection.create.name-placeholder": {
+    "message": "Введите название коллекции..."
+  },
+  "collection.create.summary": {
+    "message": "Краткое описание"
+  },
+  "collection.create.summary-description": {
+    "message": "Одно или два предложения, описывающие вашу коллекцию."
+  },
+  "collection.create.public-notice": {
+    "message": "Новая коллекция будет создана как публичная: {count, plural, =0 {без проектов} one {# проект} few {# проекта} many {# проектов} other {# проектов}}."
+  },
+  "collection.create.submit": {
+    "message": "Создать коллекцию"
+  },
+  "collection.create.cancel": {
+    "message": "Отмена"
+  },
+  "collection.create.error-title": {
+    "message": "Произошла ошибка"
   }
 }

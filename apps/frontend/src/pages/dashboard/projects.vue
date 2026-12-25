@@ -278,7 +278,7 @@
             </div>
 
             <div>
-              {{ $formatProjectType($getProjectTypeForUrl(project.project_type, project.loaders)) }}
+              {{ getProjectTypeLabel(project) }}
             </div>
 
             <div>
@@ -492,6 +492,26 @@ const messages = defineMessages({
     id: "dashboard.projects.notify.error-title",
     defaultMessage: "An error occurred",
   },
+  typeMod: {
+    id: "project-type.mod.singular",
+    defaultMessage: "Mod",
+  },
+  typeModpack: {
+    id: "project-type.modpack.singular",
+    defaultMessage: "Modpack",
+  },
+  typeServer: {
+    id: "project-type.server.singular",
+    defaultMessage: "Server",
+  },
+  typeBehaviorpack: {
+    id: "project-type.behaviorpack.singular",
+    defaultMessage: "Behavior Pack",
+  },
+  typeProject: {
+    id: "project-type.project.singular",
+    defaultMessage: "Project",
+  },
 });
 
 export default defineNuxtComponent({
@@ -516,13 +536,17 @@ export default defineNuxtComponent({
   async setup() {
     const { formatMessage } = useVIntl();
 
+    useHead({
+      title: () => formatMessage(messages.pageTitle),
+    });
+
     const user = await useUser();
     await initUserProjects();
-    return { formatMessage, messages, user: ref(user) };
+    return { formatMessage, messages, user };
   },
   data() {
     return {
-      projects: this.updateSort(this.user.projects, "Name"),
+      projects: this.updateSort(this.user?.projects ?? [], "Name"),
       versions: [],
       selectedProjects: [],
       sortBy: "Name",
@@ -549,11 +573,6 @@ export default defineNuxtComponent({
       commonMessages,
     };
   },
-  head() {
-    return {
-      title: this.formatMessage(this.messages.pageTitle),
-    };
-  },
   created() {
     this.UPLOAD_VERSION = 1 << 0;
     this.DELETE_VERSION = 1 << 1;
@@ -565,6 +584,17 @@ export default defineNuxtComponent({
     this.DELETE_PROJECT = 1 << 7;
   },
   methods: {
+    getProjectTypeLabel(project) {
+      const resolved = this.$getProjectTypeForUrl(project.project_type, project.loaders);
+      const map = {
+        mod: this.messages.typeMod,
+        modpack: this.messages.typeModpack,
+        server: this.messages.typeServer,
+        behaviorpack: this.messages.typeBehaviorpack,
+        project: this.messages.typeProject,
+      };
+      return map[resolved] ? this.formatMessage(map[resolved]) : this.$formatProjectType(resolved);
+    },
     getSortLabel(option) {
       if (option === "Name") return this.formatMessage(this.messages.sortName);
       if (option === "Status") return this.formatMessage(this.messages.sortStatus);
@@ -576,15 +606,16 @@ export default defineNuxtComponent({
       this.projects = this.updateSort(this.projects, this.sortBy, this.descending);
     },
     updateSort(projects, sort, descending) {
-      let sortedArray = projects;
+      const list = Array.isArray(projects) ? projects : [];
+      let sortedArray = list;
       switch (sort) {
         case "Name":
-          sortedArray = projects.slice().sort((a, b) => {
+          sortedArray = list.slice().sort((a, b) => {
             return a.title.localeCompare(b.title);
           });
           break;
         case "Status":
-          sortedArray = projects.slice().sort((a, b) => {
+          sortedArray = list.slice().sort((a, b) => {
             if (a.status < b.status) {
               return -1;
             }
@@ -595,7 +626,7 @@ export default defineNuxtComponent({
           });
           break;
         case "Type":
-          sortedArray = projects.slice().sort((a, b) => {
+          sortedArray = list.slice().sort((a, b) => {
             if (a.project_type < b.project_type) {
               return -1;
             }

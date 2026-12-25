@@ -168,18 +168,37 @@ defineExpose({
   font-size: var(--font-size-nm);
 
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
 
   padding-top: var(--gap-xl);
   padding-bottom: 0;
 
   .value {
     margin: 0;
+    font-size: clamp(1.35rem, 2vw, 2rem);
+  }
+
+  .subtitle {
+    font-size: var(--font-size-sm);
+    overflow-wrap: break-word;
+  }
+
+  @media (max-width: 1280px) {
+    padding-left: var(--gap-md);
+    padding-right: var(--gap-md);
+    padding-top: var(--gap-lg);
   }
 }
 
 .chart {
   // width: calc(100% + 3rem);
   margin: 0 -1.5rem 0.25rem -1.5rem;
+
+  @media (max-width: 1280px) {
+    margin: 0 calc(-1 * var(--gap-md)) 0.25rem;
+  }
 }
 
 svg {

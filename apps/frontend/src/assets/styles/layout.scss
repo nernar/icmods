@@ -115,6 +115,7 @@
   }
 
   .normal-page__content {
+    min-width: 0;
     max-width: calc(80rem - 18.75rem - 1.5rem);
     //overflow-x: hidden;
   }
@@ -162,6 +163,7 @@
 
   .normal-page__content {
     grid-area: content;
+    min-width: 0;
     max-width: calc(80rem - 18.75rem - 1.5rem);
     //overflow-x: hidden;
   }

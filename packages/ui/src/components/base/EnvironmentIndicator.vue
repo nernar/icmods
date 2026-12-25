@@ -5,11 +5,11 @@
   </span>
   <span v-else-if="!categories.includes('behaviorpack')" class="environment">
     <template v-if="clientSide === 'optional' && serverSide === 'optional'">
-      <GlobeIcon aria-hidden="true" />
+      <MonitorSmartphoneIcon aria-hidden="true" />
       {{ formatMessage(messages.clientOrServerLabel) }}
     </template>
     <template v-else-if="clientSide === 'required' && serverSide === 'required'">
-      <GlobeIcon aria-hidden="true" />
+      <MonitorSmartphoneIcon aria-hidden="true" />
       {{ formatMessage(messages.clientAndServerLabel) }}
     </template>
     <template
@@ -41,7 +41,7 @@
   </span>
 </template>
 <script setup lang="ts">
-import { GlobeIcon, ClientIcon, ServerIcon, InfoIcon } from '@icmods/assets'
+import { GlobeIcon, ClientIcon, MonitorSmartphoneIcon, ServerIcon, InfoIcon } from '@icmods/assets'
 import { useVIntl, defineMessages } from '@vintl/vintl'
 
 const messages = defineMessages({
