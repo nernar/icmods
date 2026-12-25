@@ -1,38 +1,35 @@
 <template>
   <section class="universal-card">
-    <h2>Review projects</h2>
+    <h2>{{ formatMessage(messages.title) }}</h2>
     <div class="input-group">
       <Chips
         v-model="projectType"
         :items="projectTypes"
-        :format-label="(x) => (x === 'all' ? 'All' : $formatProjectType(x) + 's')"
+        :format-label="formatTypeChip"
       />
       <button v-if="oldestFirst" class="iconified-button push-right" @click="oldestFirst = false">
-        <SortDescIcon />Sorting by oldest
+        <SortDescIcon />{{ formatMessage(messages.sortOldest) }}
       </button>
       <button v-else class="iconified-button push-right" @click="oldestFirst = true">
-        <SortAscIcon />Sorting by newest
+        <SortAscIcon />{{ formatMessage(messages.sortNewest) }}
       </button>
       <button
         class="btn btn-highlight"
         :disabled="projectsFiltered.length === 0"
         @click="goToProjects()"
       >
-        <ModerationIcon /> Start moderating
+        <ModerationIcon /> {{ formatMessage(messages.startModerating) }}
       </button>
     </div>
     <p v-if="projectType !== 'all'" class="project-count">
-      Showing {{ projectsFiltered.length }} {{ projectTypePlural }} of {{ projects.length }} total
-      projects in the queue.
+      {{ formatMessage(messages.countFiltered, { shown: projectsFiltered.length, total: projects.length }) }}
     </p>
-    <p v-else class="project-count">There are {{ projects.length }} projects in the queue.</p>
+    <p v-else class="project-count">{{ formatMessage(messages.countAll, { total: projects.length }) }}</p>
     <p v-if="projectsOver24Hours.length > 0" class="warning project-count">
-      <WarningIcon /> {{ projectsOver24Hours.length }} {{ projectTypePlural }}
-      have been in the queue for over 24 hours.
+      <WarningIcon /> {{ formatMessage(messages.over24h, { count: projectsOver24Hours.length }) }}
     </p>
     <p v-if="projectsOver48Hours.length > 0" class="danger project-count">
-      <WarningIcon /> {{ projectsOver48Hours.length }} {{ projectTypePlural }}
-      have been in the queue for over 48 hours.
+      <WarningIcon /> {{ formatMessage(messages.over48h, { count: projectsOver48Hours.length }) }}
     </p>
     <div
       v-for="project in projectsFiltered.sort((a, b) => {
@@ -54,12 +51,12 @@
             <Avatar :src="project.icon_url" size="xs" no-shadow raised />
             <span class="stacked">
               <span class="title">{{ project.name }}</span>
-              <span>{{ $formatProjectType(project.inferred_project_type) }}</span>
+              <span>{{ formatTypeSingular(project.inferred_project_type) }}</span>
             </span>
           </nuxt-link>
         </div>
         <div class="mobile-row">
-          by
+          {{ formatMessage(messages.by) }}
           <nuxt-link
             v-if="project.owner"
             :to="`/user/${project.owner.user.username}`"
@@ -78,7 +75,7 @@
           </nuxt-link>
         </div>
         <div class="mobile-row">
-          is requesting to be
+          {{ formatMessage(messages.requesting) }}
           <Badge :type="project.requested_status ? project.requested_status : 'approved'" />
         </div>
       </div>
@@ -86,12 +83,12 @@
         <nuxt-link
           :to="`/${project.inferred_project_type}/${project.slug}`"
           class="iconified-button raised-button"
-          ><EyeIcon /> View project</nuxt-link
+          ><EyeIcon /> {{ formatMessage(messages.viewProject) }}</nuxt-link
         >
       </div>
       <span v-if="project.queued" :class="`submitter-info ${project.age_warning}`">
         <WarningIcon v-if="project.age_warning" />
-        Submitted
+        {{ formatMessage(messages.submitted) }}
         <span v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
           date: new Date(project.queued),
           time: new Date(project.queued),
@@ -99,12 +96,12 @@
           fromNow(project.queued)
         }}</span>
       </span>
-      <span v-else class="submitter-info"><UnknownIcon /> Unknown queue date</span>
+      <span v-else class="submitter-info"><UnknownIcon /> {{ formatMessage(messages.unknownDate) }}</span>
     </div>
   </section>
 </template>
 <script setup>
-import { useVIntl } from "@vintl/vintl";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { commonMessages } from "@icmods/ui";
 import Chips from "~/components/ui/Chips.vue";
 import Avatar from "~/components/ui/Avatar.vue";
@@ -117,11 +114,49 @@ import ModerationIcon from "~/assets/images/sidebar/admin.svg?component";
 import Badge from "~/components/ui/Badge.vue";
 import { formatProjectType } from "~/plugins/shorthands.js";
 
-useHead({
-  title: "Review projects — Inner Core Mods",
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  pageTitle: { id: "moderation.review.page-title", defaultMessage: "Review projects — Inner Core Mods" },
+  title: { id: "moderation.review.title", defaultMessage: "Review projects" },
+  typeAll: { id: "moderation.review.type.all", defaultMessage: "All" },
+  typeMod: { id: "moderation.review.type.mod", defaultMessage: "Mods" },
+  typeModpack: { id: "moderation.review.type.modpack", defaultMessage: "Modpacks" },
+  typeServer: { id: "moderation.review.type.server", defaultMessage: "Servers" },
+  singularMod: { id: "moderation.review.singular.mod", defaultMessage: "Mod" },
+  singularModpack: { id: "moderation.review.singular.modpack", defaultMessage: "Modpack" },
+  singularServer: { id: "moderation.review.singular.server", defaultMessage: "Server" },
+  sortOldest: { id: "moderation.review.sort.oldest", defaultMessage: "Sorting by oldest" },
+  sortNewest: { id: "moderation.review.sort.newest", defaultMessage: "Sorting by newest" },
+  startModerating: { id: "moderation.review.start", defaultMessage: "Start moderating" },
+  countFiltered: { id: "moderation.review.count-filtered", defaultMessage: "Showing {shown} of {total} projects in the queue." },
+  countAll: { id: "moderation.review.count-all", defaultMessage: "There are {total} projects in the queue." },
+  over24h: { id: "moderation.review.over-24h", defaultMessage: "{count} {count, plural, one {project has} other {projects have}} been in the queue for over 24 hours." },
+  over48h: { id: "moderation.review.over-48h", defaultMessage: "{count} {count, plural, one {project has} other {projects have}} been in the queue for over 48 hours." },
+  by: { id: "moderation.review.by", defaultMessage: "by" },
+  requesting: { id: "moderation.review.requesting", defaultMessage: "is requesting to be" },
+  viewProject: { id: "moderation.review.view-project", defaultMessage: "View project" },
+  submitted: { id: "moderation.review.submitted", defaultMessage: "Submitted" },
+  unknownDate: { id: "moderation.review.unknown-date", defaultMessage: "Unknown queue date" },
 });
 
-const { formatMessage } = useVIntl();
+function formatTypeChip(type) {
+  if (type === "all") return formatMessage(messages.typeAll);
+  if (type === "mod") return formatMessage(messages.typeMod);
+  if (type === "modpack") return formatMessage(messages.typeModpack);
+  if (type === "server") return formatMessage(messages.typeServer);
+  return formatProjectType(type) + "s";
+}
+
+function formatTypeSingular(type) {
+  if (type === "mod") return formatMessage(messages.singularMod);
+  if (type === "modpack") return formatMessage(messages.singularModpack);
+  if (type === "server") return formatMessage(messages.singularServer);
+  return formatProjectType(type);
+}
+
+useHead({
+  title: () => formatMessage(messages.pageTitle),
+});
 const app = useNuxtApp();
 
 const router = useRouter();

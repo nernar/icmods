@@ -3,14 +3,14 @@
     <section class="universal-card">
       <Breadcrumbs
         v-if="breadcrumbsStack"
-        :current-title="`Report ${reportId}`"
+        :current-title="formatMessage(messages.breadcrumb, { id: reportId })"
         :link-stack="breadcrumbsStack"
       />
-      <h2>Report details</h2>
+      <h2>{{ formatMessage(messages.details) }}</h2>
       <ReportInfo :report="report" :show-thread="false" :show-message="false" :auth="auth" />
     </section>
     <section class="universal-card">
-      <h2>Messages</h2>
+      <h2>{{ formatMessage(messages.messages) }}</h2>
       <ConversationThread
         :thread="thread"
         :report="report"
@@ -21,7 +21,15 @@
   </div>
 </template>
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import Breadcrumbs from "~/components/ui/Breadcrumbs.vue";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  breadcrumb: { id: "report.view.breadcrumb", defaultMessage: "Report {id}" },
+  details: { id: "report.view.details", defaultMessage: "Report details" },
+  messages: { id: "report.view.messages", defaultMessage: "Messages" },
+});
 import ConversationThread from "~/components/ui/thread/ConversationThread.vue";
 import ReportInfo from "~/components/ui/report/ReportInfo.vue";
 import { addReportMessage } from "~/helpers/threads.js";

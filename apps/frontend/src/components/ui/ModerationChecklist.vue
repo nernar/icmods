@@ -589,11 +589,11 @@ const steps = computed(() =>
   [
     {
       id: "title",
-      question: "Is this title free of useless information?",
+      question: formatMessage({ id: "moderation.checklist.step.title.question", defaultMessage: "Is this title free of useless information?" }),
       shown: true,
       rules: [
-        "No unnecessary data (mod loaders, game versions, etc)",
-        "No emojis / useless text decorators",
+        formatMessage({ id: "moderation.checklist.step.title.rule-1", defaultMessage: "No unnecessary data (mod loaders, game versions, etc)" }),
+        formatMessage({ id: "moderation.checklist.step.title.rule-2", defaultMessage: "No emojis / useless text decorators" }),
       ],
       examples: [
         "✅ NoobMod [1.8+] • Kill all noobs in your world!",
@@ -601,12 +601,12 @@ const steps = computed(() =>
         "[1.17-1.20.4] LagFixer ⚡️ Best Performance Solution! ⭕ Well optimized ✅ Folia supported! (BETA)",
       ],
       exceptions: [
-        "Loaders and/or game versions allowed if this project is a port of another mod. (ex: Gravestones for 1.20)",
-        "Loaders allowed if they choose to separate their project into Forge and Fabric variants (discouraged)",
+        formatMessage({ id: "moderation.checklist.step.title.exc-1", defaultMessage: "Loaders and/or game versions allowed if this project is a port of another mod. (ex: Gravestones for 1.20)" }),
+        formatMessage({ id: "moderation.checklist.step.title.exc-2", defaultMessage: "Loaders allowed if they choose to separate their project into Forge and Fabric variants (discouraged)" }),
       ],
       options: [
         {
-          name: "Contains useless info",
+          name: formatMessage({ id: "moderation.checklist.step.title.opt-1", defaultMessage: "Contains useless info" }),
           resultingMessage: `## Misuse of Title
 Per section 5.2 of [Inner Core Content Rules](https://inner-core.org/legal/rules#miscellaneous) we ask that you limit the title to just the name of your project. Additional information, such as themes, tags, supported versions or loaders, etc. should be saved for the Summary or Description. When changing your project title, remember to also ensure that your project slug (URL) matches and accurately represents your project.`,
         },
@@ -614,12 +614,12 @@ Per section 5.2 of [Inner Core Content Rules](https://inner-core.org/legal/rules
     },
     {
       id: "slug",
-      question: "Is the slug accurate and appropriate?",
+      question: formatMessage({ id: "moderation.checklist.step.slug.question", defaultMessage: "Is the slug accurate and appropriate?" }),
       shown: true,
-      rules: ["Matches title / not misleading (acronyms are OK)"],
+      rules: [formatMessage({ id: "moderation.checklist.step.slug.rule-1", defaultMessage: "Matches title / not misleading (acronyms are OK)" })],
       options: [
         {
-          name: "Misused",
+          name: formatMessage({ id: "moderation.checklist.step.slug.opt-1", defaultMessage: "Misused" }),
           resultingMessage: `## Misuse of Slug
 Per section 5.2 of [Inner Core Content Rules](https://inner-core.org/legal/rules#miscellaneous) your project slug (URL) must accurately represent your project. `,
         },
@@ -627,28 +627,28 @@ Per section 5.2 of [Inner Core Content Rules](https://inner-core.org/legal/rules
     },
     {
       id: "summary",
-      question: `Is the project's summary sufficient?`,
+      question: formatMessage({ id: "moderation.checklist.step.summary.question", defaultMessage: "Is the project's summary sufficient?" }),
       shown: true,
       rules: [
-        "The summary should provide a brief overview of your project that informs and entices users.",
-        `Should not be the exact same as the project's title`,
-        "Should not include any markdown formatting.",
+        formatMessage({ id: "moderation.checklist.step.summary.rule-1", defaultMessage: "The summary should provide a brief overview of your project that informs and entices users." }),
+        formatMessage({ id: "moderation.checklist.step.summary.rule-2", defaultMessage: "Should not be the exact same as the project's title" }),
+        formatMessage({ id: "moderation.checklist.step.summary.rule-3", defaultMessage: "Should not include any markdown formatting." }),
       ],
       options: [
         {
-          name: "Insufficient",
+          name: formatMessage({ id: "moderation.checklist.step.opt.insufficient", defaultMessage: "Insufficient" }),
           resultingMessage: `## Insufficient Summary
 Per section 5.3 of [Inner Core Content Rules](https://inner-core.org/legal/rules#miscellaneous) Your project summary should provide a brief overview of your project that informs and entices users.
 This is the first thing most people will see about your mod other than the Logo, so it's important it be accurate, reasonably detailed, and exciting.`,
         },
         {
-          name: "Repeat of title",
+          name: formatMessage({ id: "moderation.checklist.step.summary.opt-2", defaultMessage: "Repeat of title" }),
           resultingMessage: `## Insufficient Summary
 Per section 5.3 of [Inner Core Content Rules](https://inner-core.org/legal/rules#miscellaneous) your Summary can not be the same as your project's Title. Your project summary should provide a brief overview of your project that informs and entices users.
 This is the first thing most people will see about your mod other than the Logo, so it's important it be accurate, reasonably detailed, and exciting.`,
         },
         {
-          name: "Formatting",
+          name: formatMessage({ id: "moderation.checklist.step.summary.opt-3", defaultMessage: "Formatting" }),
           resultingMessage: `## Insufficient Summary
 Per section 5.3 of [Inner Core Content Rules](https://inner-core.org/legal/rules#miscellaneous) your Summary can not include any extra formatting such as lists, or links. Your project summary should provide a brief overview of your project that informs and entices users.
 This is the first thing most people will see about your mod other than the Logo, so it's important it be accurate, reasonably detailed, and exciting.`,
@@ -657,18 +657,18 @@ This is the first thing most people will see about your mod other than the Logo,
     },
     {
       id: "description",
-      question: `Is the project's description sufficient?`,
+      question: formatMessage({ id: "moderation.checklist.step.description.question", defaultMessage: "Is the project's description sufficient?" }),
       navigate: `/${props.project.project_type}/${props.project.slug}`,
       shown: true,
       rules: [
-        "Should answer what the project specifically does or adds ",
-        "Should answer why someone should want to download the project ",
-        "Should indicate any other critical information the user must know before downloading",
-        "Should be accessible (no fancy characters / non-standard text, no image-only descriptions, must have English component, etc)",
+        formatMessage({ id: "moderation.checklist.step.description.rule-1", defaultMessage: "Should answer what the project specifically does or adds" }),
+        formatMessage({ id: "moderation.checklist.step.description.rule-2", defaultMessage: "Should answer why someone should want to download the project" }),
+        formatMessage({ id: "moderation.checklist.step.description.rule-3", defaultMessage: "Should indicate any other critical information the user must know before downloading" }),
+        formatMessage({ id: "moderation.checklist.step.description.rule-4", defaultMessage: "Should be accessible (no fancy characters / non-standard text, no image-only descriptions, must have English component, etc)" }),
       ],
       options: [
         {
-          name: "Insufficient",
+          name: formatMessage({ id: "moderation.checklist.step.opt.insufficient", defaultMessage: "Insufficient" }),
           resultingMessage: `## Insufficient Description
 Per section 2.1 of [Inner Core Content Rules](https://inner-core.org/legal/rules#general-expectations) your project's Description should clearly inform the reader of the content, purpose, and appeal of your project.
 Currently, it looks like there are some missing details.
@@ -676,13 +676,13 @@ Currently, it looks like there are some missing details.
           fillers: [
             {
               id: "EXPLAINER",
-              question: "Please elaborate on how the author can improve their description.",
+              question: formatMessage({ id: "moderation.checklist.step.description.filler-1", defaultMessage: "Please elaborate on how the author can improve their description." }),
               large: true,
             },
           ],
         },
         {
-          name: "Insufficient (default packs)",
+          name: formatMessage({ id: "moderation.checklist.step.description.opt-2", defaultMessage: "Insufficient (default packs)" }),
           resultingMessage: `## Insufficient Description
 Per section 2.1 of [Inner Core Content Rules](https://inner-core.org/legal/rules#general-expectations) your project's Description should clearly inform the reader of the content, purpose, and appeal of your project.
 Currently, it looks like there are some missing details.
@@ -691,7 +691,7 @@ See descriptions like [Simply Optimized](https://inner-core.org/modpack/sop) or 
 `,
         },
         {
-          name: "Insufficient (default projects)",
+          name: formatMessage({ id: "moderation.checklist.step.description.opt-3", defaultMessage: "Insufficient (default projects)" }),
           resultingMessage: `## Insufficient Description
 Per section 2.1 of [Inner Core Content Rules](https://inner-core.org/legal/rules#general-expectations) your project's Description should clearly inform the reader of the content, purpose, and appeal of your project.
 Currently, it looks like there are some missing details.
@@ -699,28 +699,28 @@ What does your project add? What features does it have? Why would a user want to
 `,
         },
         {
-          name: "Non-english",
+          name: formatMessage({ id: "moderation.checklist.step.description.opt-4", defaultMessage: "Non-english" }),
           resultingMessage: `## No English Description
 Per section 2.2 of [Inner Core Content Rules](https://inner-core.org/legal/rules#accessibility) a project's Summary and Description must be in English, unless meant exclusively for non-English use, such as translations.  You may include your non-English Description if you would like but we ask that you also add an English translation of the Description to your Description page, if you would like to use an online translator to do this, we recommend [DeepL](https://www.deepl.com/translator).`,
         },
         {
-          name: "Unfinished",
+          name: formatMessage({ id: "moderation.checklist.step.description.opt-5", defaultMessage: "Unfinished" }),
           resultingMessage: `## Unfinished Description
 It looks like your project Description is still a WIP seeing as %REASON%. Please remember to submit only when ready, as it is important your project meets the requirements of Section 2.1 of [Inner Core Content Rules](https://inner-core.org/legal/rules#general-expectations), if you have any questions on this feel free to reach out!`,
         },
         {
-          name: "Headers as body text",
+          name: formatMessage({ id: "moderation.checklist.step.description.opt-6", defaultMessage: "Headers as body text" }),
           resultingMessage: `## Description Accessibility
 In accordance with section 2.2 of [Inner Core Content Rules](https://inner-core.org/legal/rules) we request that \`# header\`s not be used as body text. Headers are interpreted differently by screen-readers and thus should generally only be used for things like separating sections of your Description. If you would like to emphasize a particular sentence or paragraph, instead consider using \`**bold**\` text using the **B** button above the text editor.`,
         },
         {
-          name: "Image-only",
+          name: formatMessage({ id: "moderation.checklist.step.description.opt-7", defaultMessage: "Image-only" }),
           resultingMessage: `## Image Descriptions
 In accordance with section 2.2 of [Inner Core Content Rules](https://inner-core.org/legal/rules) we ask that you provide a text alternative to your current Description. It is important that your Description contains enough detail about your project that a user can have a full understanding of it from text alone. A text-based transcription allows for those using screen readers, and users with slow internet connections unable to load images to be able to access the contents of your Description. This also acts as a backup in case the image in your Description ever goes offline for some reason.
 We appreciate how much effort you put into your Description, but accessibility is important to us at Inner Core Mods, if you would like you could put the transcription of your Description entirely in a \`details\` tag, so as to not spoil the visuals of your Description.`,
         },
         {
-          name: "Non-standard text",
+          name: formatMessage({ id: "moderation.checklist.step.description.opt-8", defaultMessage: "Non-standard text" }),
           resultingMessage: `## Description Accessibility
 Per section 2 of [Inner Core Content Rules](https://inner-core.org/legal/rules#clear-and-honest-function) your description must be plainly readable and accessible. Using non-standard text characters like Zalgo or "fancy text" in place of text anywhere in your project, including the Description, Summary, or Title can make your project pages inaccessible. This is important for users who rely on Screen Readers and for search engines in order to provide relevant results to users. Please remove any instances of this type of text.`,
         },
@@ -728,7 +728,7 @@ Per section 2 of [Inner Core Content Rules](https://inner-core.org/legal/rules#c
     },
     {
       id: "links",
-      question: `Are the project's links accessible and not misleading?`,
+      question: formatMessage({ id: "moderation.checklist.step.links.question", defaultMessage: "Are the project's links accessible and not misleading?" }),
       shown:
         props.project.issues_url ||
         props.project.source_url ||
@@ -736,30 +736,30 @@ Per section 2 of [Inner Core Content Rules](https://inner-core.org/legal/rules#c
         props.project.discord_url ||
         props.project.donation_urls.length > 0,
       rules: [
-        `All links must be accessible.`,
-        `All links must correspond correctly with a label (ex: Discord link should not go to a YouTube channel)`,
+        formatMessage({ id: "moderation.checklist.step.links.rule-1", defaultMessage: "All links must be accessible." }),
+        formatMessage({ id: "moderation.checklist.step.links.rule-2", defaultMessage: "All links must correspond correctly with a label (ex: Discord link should not go to a YouTube channel)" }),
       ],
       options: [
         {
-          name: "Links are misused",
+          name: formatMessage({ id: "moderation.checklist.step.links.opt-1", defaultMessage: "Links are misused" }),
           resultingMessage: `## Misuse of External Resources
 Per section 5.4 of [Inner Core Content Rules](https://inner-core.org/legal/rules#miscellaneous) all links must lead to correctly labeled publicly available resources that are directly related to your project.`,
         },
         {
-          name: "Not accessible (source)",
+          name: formatMessage({ id: "moderation.checklist.step.links.opt-2", defaultMessage: "Not accessible (source)" }),
           resultingMessage: `## Unreachable Links
 Per section 5.4 of [Inner Core Content Rules](https://inner-core.org/legal/rules#miscellaneous) all links must lead to correctly labeled publicly available resources that are directly related to your project.
 Currently, your Source link directs to a Page Not Found error, likely because your repository is private, make sure to make your repository public before resubmitting your project!`,
         },
         {
-          name: "Not accessible (other)",
+          name: formatMessage({ id: "moderation.checklist.step.links.opt-3", defaultMessage: "Not accessible (other)" }),
           resultingMessage: `## Unreachable Links
 Per section 5.4 of [Inner Core Content Rules](https://inner-core.org/legal/rules#miscellaneous) all links must lead to correctly labeled publicly available resources that are directly related to your project.
 Currently, your %LINK% link is inaccessible!`,
           fillers: [
             {
               id: "LINK",
-              question: "Please specify the link type that is inaccessible.",
+              question: formatMessage({ id: "moderation.checklist.step.links.filler-1", defaultMessage: "Please specify the link type that is inaccessible." }),
             },
           ],
         },
@@ -767,11 +767,11 @@ Currently, your %LINK% link is inaccessible!`,
     },
     {
       id: "categories",
-      question: `Are the project's tags/categories accurate?`,
+      question: formatMessage({ id: "moderation.checklist.step.categories.question", defaultMessage: "Are the project's tags/categories accurate?" }),
       shown: props.project.categories.length > 0 || props.project.additional_categories.length > 0,
       options: [
         {
-          name: "Inaccurate",
+          name: formatMessage({ id: "moderation.checklist.step.categories.opt-1", defaultMessage: "Inaccurate" }),
           resultingMessage: `## Misuse of Tags
 Per section 5.1 of [Inner Core Content Rules](https://inner-core.org/legal/rules#miscellaneous), it is important that the metadata of your projects is accurate. Including that selected tags honestly represent your project.`,
         },
@@ -779,11 +779,11 @@ Per section 5.1 of [Inner Core Content Rules](https://inner-core.org/legal/rules
     },
     {
       id: "side-types",
-      question: `Is the project's environment information accurate?`,
+      question: formatMessage({ id: "moderation.checklist.step.side-types.question", defaultMessage: "Is the project's environment information accurate?" }),
       shown: ["mod", "modpack"].includes(props.project.project_type),
       options: [
         {
-          name: "Inaccurate (modpack)",
+          name: formatMessage({ id: "moderation.checklist.step.side-types.opt-1", defaultMessage: "Inaccurate (modpack)" }),
           resultingMessage: `## Incorrect Environment Information
 Per section 5.1 of [Inner Core Content Rules](https://inner-core.org/legal/rules#miscellaneous), it is important that the metadata of your projects is accurate, including whether the project runs on the client or server side.
 For a brief rundown of how this works:
@@ -792,7 +792,7 @@ Most other modpacks that change how the game is played are going to be required 
 When in doubt, test for yourself or check the requirements of the mods in your pack.`,
         },
         {
-          name: "Inaccurate (mod)",
+          name: formatMessage({ id: "moderation.checklist.step.side-types.opt-2", defaultMessage: "Inaccurate (mod)" }),
           resultingMessage: `## Environment Information
 Per section 5.1 of [Inner Core Content Rules](https://inner-core.org/legal/rules#miscellaneous), it is important that the metadata of your projects is accurate, including whether the project runs on the client or server side.
 For a brief rundown of how this works:
@@ -805,11 +805,11 @@ A mod that adds features, entities, or new blocks and items, generally will be r
     {
       id: "gallery",
       navigate: `/${props.project.project_type}/${props.project.slug}/gallery`,
-      question: `Are the project's gallery images relevant?`,
+      question: formatMessage({ id: "moderation.checklist.step.gallery.question", defaultMessage: "Are the project's gallery images relevant?" }),
       shown: props.project.gallery.length > 0,
       options: [
         {
-          name: "Not relevant",
+          name: formatMessage({ id: "moderation.checklist.step.gallery.opt-1", defaultMessage: "Not relevant" }),
           resultingMessage: `## Unrelated Gallery Images
 Per section 5.5 of [Inner Core Content Rules](https://inner-core.org/legal/rules#miscellaneous) any images in your project's Gallery must be relevant to the project and also include a Title.`,
         },
@@ -818,26 +818,26 @@ Per section 5.5 of [Inner Core Content Rules](https://inner-core.org/legal/rules
     {
       id: "versions",
       navigate: `/${props.project.project_type}/${props.project.slug}/versions`,
-      question: `Are these project's files correct?`,
+      question: formatMessage({ id: "moderation.checklist.step.versions.question", defaultMessage: "Are these project's files correct?" }),
       shown: !["modpack"].includes(props.project.project_type),
       rules: [
-        "A multi-loader project should not use additional files for more loaders",
-        "Modpacks must be uploaded as MRPACK files. Be sure to check the project type is modpack (if not their file is malformed)",
+        formatMessage({ id: "moderation.checklist.step.versions.rule-1", defaultMessage: "A multi-loader project should not use additional files for more loaders" }),
+        formatMessage({ id: "moderation.checklist.step.versions.rule-2", defaultMessage: "Modpacks must be uploaded as MRPACK files. Be sure to check the project type is modpack (if not their file is malformed)" }),
       ],
       options: [
         {
-          name: "Incorrect additional files",
+          name: formatMessage({ id: "moderation.checklist.step.versions.opt-1", defaultMessage: "Incorrect additional files" }),
           resultingMessage: `## Incorrect Use of Additional Files
 It looks like you've uploaded multiple \`mod.icmod\` files to one Version as Additional Files. Per section 5.7 of [Inner Core Content Rules](https://inner-core.org/legal/rules#miscellaneous) each Version of your project must include only one \`mod.icmod\` that corresponds to its respective Minecraft and loader versions. This allows users to easily find and download the file they need for the version they're on with ease. The Additional Files feature can be used for things like a \`Sources.zip\`.
 Please upload each version of your mod separately, thank you.`,
         },
         {
-          name: "Invalid file type (modpacks)",
+          name: formatMessage({ id: "moderation.checklist.step.versions.opt-2", defaultMessage: "Invalid file type (modpacks)" }),
           resultingMessage: `## Modpacks on Inner Core Mods
 It looks like you've uploaded your Modpack as a \`.zip\`, unfortunately, this is invalid and is why your project type is "Mod". I recommend taking a look at our support page about [Modrinth Modpacks](https://support.modrinth.com/en/articles/8802250-modpacks-on-modrinth), and once you're ready feel free to resubmit your project as a \`.mrpack\`. Don't forget to delete the old files from your Versions!`,
         },
         {
-          name: "Invalid file type (resourcepacks)",
+          name: formatMessage({ id: "moderation.checklist.step.versions.opt-3", defaultMessage: "Invalid file type (resourcepacks)" }),
           resultingMessage: `## Resource Packs on Inner Core Mods
 It looks like you've selected loaders for your Resource Pack that are causing it to be marked as a different project type. Resource Packs must only be uploaded with the "Resource Pack" loader selected. Please re-upload all versions of your resource pack and make sure to only select "Resource Pack" as the loader.`,
         },
@@ -845,15 +845,15 @@ It looks like you've selected loaders for your Resource Pack that are causing it
     },
     {
       id: "copyright",
-      question: `Does the author have proper permissions to post this project?`,
+      question: formatMessage({ id: "moderation.checklist.step.copyright.question", defaultMessage: "Does the author have proper permissions to post this project?" }),
       shown: true,
       rules: [
-        `Perform a quick search to make sure someone is not reuploading content.`,
-        `If the authors don't align or it seems like a re-post, reject and ask the user for proof they have permission.`,
+        formatMessage({ id: "moderation.checklist.step.copyright.rule-1", defaultMessage: "Perform a quick search to make sure someone is not reuploading content." }),
+        formatMessage({ id: "moderation.checklist.step.copyright.rule-2", defaultMessage: "If the authors don't align or it seems like a re-post, reject and ask the user for proof they have permission." }),
       ],
       options: [
         {
-          name: "Re-upload",
+          name: formatMessage({ id: "moderation.checklist.step.copyright.opt-1", defaultMessage: "Re-upload" }),
           resultingMessage: `## Reuploads are forbidden
 This project appears to contain content from %ORIGINAL_PROJECT% by %ORIGINAL_AUTHOR%.
 Per section 4 of [Inner Core Content Rules](https://inner-core.org/legal/rules) this is strictly forbidden.
@@ -861,12 +861,12 @@ If you believe this is an error, or you can verify you are the creator and right
           fillers: [
             {
               id: "ORIGINAL_PROJECT",
-              question: "What is the title of the original project?",
+              question: formatMessage({ id: "moderation.checklist.step.copyright.filler-1", defaultMessage: "What is the title of the original project?" }),
               required: true,
             },
             {
               id: "ORIGINAL_AUTHOR",
-              question: "What is the author of the original project?",
+              question: formatMessage({ id: "moderation.checklist.step.copyright.filler-2", defaultMessage: "What is the author of the original project?" }),
               required: true,
             },
           ],
@@ -875,24 +875,24 @@ If you believe this is an error, or you can verify you are the creator and right
     },
     {
       id: "rule-following",
-      question: `Does this project follow our content rules?`,
+      question: formatMessage({ id: "moderation.checklist.step.rules.question", defaultMessage: "Does this project follow our content rules?" }),
       navigate: `/${props.project.project_type}/${props.project.slug}`,
       shown: true,
       rules: [
-        "Should not be a cheat/hack (without a server-side opt-out)",
-        "Should not contain sexually explicit / inappropriate content",
-        "Should not be excessively profane",
-        "Should not promote any illegal activity (including illicit drugs + substances)",
-        "Anything else infringing of our content rules (see 1.1-12, 3.1-3)",
+        formatMessage({ id: "moderation.checklist.step.rules.rule-1", defaultMessage: "Should not be a cheat/hack (without a server-side opt-out)" }),
+        formatMessage({ id: "moderation.checklist.step.rules.rule-2", defaultMessage: "Should not contain sexually explicit / inappropriate content" }),
+        formatMessage({ id: "moderation.checklist.step.rules.rule-3", defaultMessage: "Should not be excessively profane" }),
+        formatMessage({ id: "moderation.checklist.step.rules.rule-4", defaultMessage: "Should not promote any illegal activity (including illicit drugs + substances)" }),
+        formatMessage({ id: "moderation.checklist.step.rules.rule-5", defaultMessage: "Anything else infringing of our content rules (see 1.1-12, 3.1-3)" }),
       ],
       options: [
         {
-          name: "No",
+          name: formatMessage({ id: "moderation.checklist.step.rules.opt-1", defaultMessage: "No" }),
           resultingMessage: `%MESSAGE%`,
           fillers: [
             {
               id: "MESSAGE",
-              question: "Please explain to the user how it infringes on our content rules.",
+              question: formatMessage({ id: "moderation.checklist.step.rules.filler-1", defaultMessage: "Please explain to the user how it infringes on our content rules." }),
               large: true,
             },
           ],
@@ -901,20 +901,20 @@ If you believe this is an error, or you can verify you are the creator and right
     },
     {
       id: "modpack-permissions",
-      question: "Modpack permissions",
+      question: formatMessage({ id: "moderation.checklist.modpack-permissions", defaultMessage: "Modpack permissions" }),
       shown: ["modpack"].includes(props.project.project_type),
       options: [],
     },
     {
       id: "private-server",
-      question: `Is this pack for a private server?`,
+      question: formatMessage({ id: "moderation.checklist.step.private.question", defaultMessage: "Is this pack for a private server?" }),
       shown: ["modpack"].includes(props.project.project_type),
       rules: [
-        "Select this if you are withholding this pack since it is for a private server (for circumstances you would normally reject for).",
+        formatMessage({ id: "moderation.checklist.step.private.rule-1", defaultMessage: "Select this if you are withholding this pack since it is for a private server (for circumstances you would normally reject for)." }),
       ],
       options: [
         {
-          name: "Private server (withhold)",
+          name: formatMessage({ id: "moderation.checklist.step.private.opt-1", defaultMessage: "Private server (withhold)" }),
           resultingMessage: `## Private Server
 Under normal circumstances, your project would be rejected due to the issues listed above. However, since your project is intended for a specific server and not for general use, these requirements will be waived and your project will be withheld. This means it will be unlisted and accessible only through a direct link, without appearing in public search results. If you're fine with this, no further action is needed. Otherwise, feel free to resubmit once all issues have been addressed. `,
         },

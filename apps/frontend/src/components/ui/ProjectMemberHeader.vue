@@ -1,15 +1,15 @@
 <template>
   <div v-if="showInvitation" class="universal-card information invited">
-    <h2>Invitation to join project</h2>
+    <h2>{{ formatMessage(messages.inviteTitle) }}</h2>
     <p>
-      You've been invited be a member of this project with the role of '{{ currentMember.role }}'.
+      {{ formatMessage(messages.inviteDesc, { role: currentMember.role }) }}
     </p>
     <div class="input-group">
       <button class="iconified-button brand-button" @click="acceptInvite()">
-        <CheckIcon />Accept
+        <CheckIcon />{{ formatMessage(messages.inviteAccept) }}
       </button>
       <button class="iconified-button danger-button" @click="declineInvite()">
-        <CrossIcon />Decline
+        <CrossIcon />{{ formatMessage(messages.inviteDecline) }}
       </button>
     </div>
   </div>
@@ -23,9 +23,9 @@
   >
     <div class="header__row">
       <div class="header__title">
-        <h2>Publishing checklist</h2>
+        <h2>{{ formatMessage(messages.checklistTitle) }}</h2>
         <div class="checklist">
-          <span class="checklist__title">Progress:</span>
+          <span class="checklist__title">{{ formatMessage(messages.progressLabel) }}</span>
           <div class="checklist__items">
             <div
               v-for="nag in nags"
@@ -62,20 +62,20 @@
         <span class="label">
           <RequiredIcon
             v-if="nag.status === 'required'"
-            v-tooltip="'Required'"
-            aria-label="Required"
+            v-tooltip="formatMessage(messages.statusRequired)"
+            :aria-label="formatMessage(messages.statusRequired)"
             :class="nag.status"
           />
           <SuggestionIcon
             v-else-if="nag.status === 'suggestion'"
-            v-tooltip="'Suggestion'"
-            aria-label="Suggestion"
+            v-tooltip="formatMessage(messages.statusSuggestion)"
+            :aria-label="formatMessage(messages.statusSuggestion)"
             :class="nag.status"
           />
           <ModerationIcon
             v-else-if="nag.status === 'review'"
-            v-tooltip="'Review'"
-            aria-label="Review"
+            v-tooltip="formatMessage(messages.statusReview)"
+            :aria-label="formatMessage(messages.statusReview)"
             :class="nag.status"
           />{{ nag.title }}</span
         >
@@ -106,7 +106,70 @@
 </template>
 
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { formatProjectType } from "~/plugins/shorthands.js";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  inviteTitle: { id: "project.invite.title", defaultMessage: "Invitation to join project" },
+  inviteDesc: { id: "project.invite.description", defaultMessage: "You've been invited to be a member of this project with the role of '{role}'." },
+  inviteAccept: { id: "project.invite.accept", defaultMessage: "Accept" },
+  inviteDecline: { id: "project.invite.decline", defaultMessage: "Decline" },
+  checklistTitle: { id: "project.publishing.title", defaultMessage: "Publishing checklist" },
+  progressLabel: { id: "project.publishing.progress", defaultMessage: "Progress:" },
+  statusRequired: { id: "project.publishing.status.required", defaultMessage: "Required" },
+  statusSuggestion: { id: "project.publishing.status.suggestion", defaultMessage: "Suggestion" },
+  statusReview: { id: "project.publishing.status.review", defaultMessage: "Review" },
+  uploadVersionTitle: { id: "project.publishing.upload-version.title", defaultMessage: "Upload a version" },
+  uploadVersionDesc: { id: "project.publishing.upload-version.desc", defaultMessage: "At least one version is required for a project to be submitted for review." },
+  uploadVersionLink: { id: "project.publishing.upload-version.link", defaultMessage: "Visit versions page" },
+  addDescriptionTitle: { id: "project.publishing.add-description.title", defaultMessage: "Add a description" },
+  addDescriptionDesc: { id: "project.publishing.add-description.desc", defaultMessage: "A description that clearly describes the project's purpose and function is required." },
+  addDescriptionLink: { id: "project.publishing.add-description.link", defaultMessage: "Visit description settings" },
+  addIconTitle: { id: "project.publishing.add-icon.title", defaultMessage: "Add an icon" },
+  addIconDesc: { id: "project.publishing.add-icon.desc", defaultMessage: "Your project should have a nice-looking icon to uniquely identify your project at a glance." },
+  addIconLink: { id: "project.publishing.add-icon.link", defaultMessage: "Visit general settings" },
+  featureGalleryTitle: { id: "project.publishing.feature-gallery.title", defaultMessage: "Feature a gallery image" },
+  featureGalleryDesc: { id: "project.publishing.feature-gallery.desc", defaultMessage: "Featured gallery images may be the first impression of many users." },
+  featureGalleryLink: { id: "project.publishing.feature-gallery.link", defaultMessage: "Visit gallery page" },
+  selectTagsTitle: { id: "project.publishing.select-tags.title", defaultMessage: "Select tags" },
+  selectTagsDesc: { id: "project.publishing.select-tags.desc", defaultMessage: "Select all tags that apply to your project." },
+  selectTagsLink: { id: "project.publishing.select-tags.link", defaultMessage: "Visit tag settings" },
+  addLinksTitle: { id: "project.publishing.add-links.title", defaultMessage: "Add external links" },
+  addLinksDesc: { id: "project.publishing.add-links.desc", defaultMessage: "Add any relevant links targeted outside of Inner Core Mods, such as sources, issues, or a Discord invite." },
+  addLinksLink: { id: "project.publishing.add-links.link", defaultMessage: "Visit links settings" },
+  selectEnvTitle: { id: "project.publishing.select-environments.title", defaultMessage: "Select supported environments" },
+  selectEnvDesc: { id: "project.publishing.select-environments.desc", defaultMessage: "Select if the {type} functions on the client-side and/or server-side." },
+  selectLicenseTitle: { id: "project.publishing.select-license.title", defaultMessage: "Select license" },
+  selectLicenseDesc: { id: "project.publishing.select-license.desc", defaultMessage: "Select the license your {type} is distributed under." },
+  selectLicenseLink: { id: "project.publishing.select-license.link", defaultMessage: "Visit license settings" },
+  submitTitle: { id: "project.publishing.submit.title", defaultMessage: "Submit for review" },
+  submitDesc: { id: "project.publishing.submit.desc", defaultMessage: "Your project is only viewable by members of the project. It must be reviewed by moderators in order to be published." },
+  resubmitTitle: { id: "project.publishing.resubmit.title", defaultMessage: "Resubmit for review" },
+  resubmitDesc: { id: "project.publishing.resubmit.desc", defaultMessage: "Your project has been {status} by Inner Core Mods staff. In most cases, you can resubmit for review after addressing the staff's message." },
+  resubmitLink: { id: "project.publishing.resubmit.link", defaultMessage: "Visit moderation page" },
+  typeMod: { id: "project.publishing.type.mod", defaultMessage: "mod" },
+  typeModpack: { id: "project.publishing.type.modpack", defaultMessage: "modpack" },
+  typeServer: { id: "project.publishing.type.server", defaultMessage: "server" },
+  typeProject: { id: "project.publishing.type.project", defaultMessage: "project" },
+  statusRejected: { id: "project.publishing.status-value.rejected", defaultMessage: "rejected" },
+  statusWithheld: { id: "project.publishing.status-value.withheld", defaultMessage: "withheld" },
+  statusLowQuality: { id: "project.publishing.status-value.low_quality", defaultMessage: "marked as low quality" },
+});
+
+function localizedProjectTypeWord(type) {
+  if (type === "mod") return formatMessage(messages.typeMod);
+  if (type === "modpack") return formatMessage(messages.typeModpack);
+  if (type === "server") return formatMessage(messages.typeServer);
+  return formatMessage(messages.typeProject) || formatProjectType(type).toLowerCase();
+}
+
+function localizedStatusWord(status) {
+  if (status === "rejected") return formatMessage(messages.statusRejected);
+  if (status === "withheld") return formatMessage(messages.statusWithheld);
+  if (status === "low_quality") return formatMessage(messages.statusLowQuality);
+  return status;
+}
 
 import ChevronRightIcon from "~/assets/images/utils/chevron-right.svg?component";
 import DropdownIcon from "~/assets/images/utils/dropdown.svg?component";
@@ -203,65 +266,63 @@ const featuredGalleryImage = computed(() => props.project.gallery.find((img) => 
 const nags = computed(() => [
   {
     condition: props.versions.length < 1,
-    title: "Upload a version",
+    title: formatMessage(messages.uploadVersionTitle),
     id: "upload-version",
-    description: "At least one version is required for a project to be submitted for review.",
+    description: formatMessage(messages.uploadVersionDesc),
     status: "required",
     link: {
       path: "versions",
-      title: "Visit versions page",
+      title: formatMessage(messages.uploadVersionLink),
       hide: props.routeName === "type-id-versions",
     },
   },
   {
     condition:
       props.project.body === "" || props.project.body.startsWith("# Placeholder description"),
-    title: "Add a description",
+    title: formatMessage(messages.addDescriptionTitle),
     id: "add-description",
-    description:
-      "A description that clearly describes the project's purpose and function is required.",
+    description: formatMessage(messages.addDescriptionDesc),
     status: "required",
     link: {
       path: "settings/description",
-      title: "Visit description settings",
+      title: formatMessage(messages.addDescriptionLink),
       hide: props.routeName === "type-id-settings-description",
     },
   },
   {
     condition: !props.project.icon_url,
-    title: "Add an icon",
+    title: formatMessage(messages.addIconTitle),
     id: "add-icon",
-    description:
-      "Your project should have a nice-looking icon to uniquely identify your project at a glance.",
+    description: formatMessage(messages.addIconDesc),
     status: "suggestion",
     link: {
       path: "settings",
-      title: "Visit general settings",
+      title: formatMessage(messages.addIconLink),
       hide: props.routeName === "type-id-settings",
     },
   },
   {
     condition: props.project.gallery.length === 0 || !featuredGalleryImage,
-    title: "Feature a gallery image",
+    title: formatMessage(messages.featureGalleryTitle),
     id: "feature-gallery-image",
-    description: "Featured gallery images may be the first impression of many users.",
+    description: formatMessage(messages.featureGalleryDesc),
     status: "suggestion",
     link: {
       path: "gallery",
-      title: "Visit gallery page",
+      title: formatMessage(messages.featureGalleryLink),
       hide: props.routeName === "type-id-gallery",
     },
   },
   {
     hide: props.project.versions.length === 0,
     condition: props.project.categories.length < 1,
-    title: "Select tags",
+    title: formatMessage(messages.selectTagsTitle),
     id: "select-tags",
-    description: "Select all tags that apply to your project.",
+    description: formatMessage(messages.selectTagsDesc),
     status: "suggestion",
     link: {
       path: "settings/tags",
-      title: "Visit tag settings",
+      title: formatMessage(messages.selectTagsLink),
       hide: props.routeName === "type-id-settings-tags",
     },
   },
@@ -273,14 +334,13 @@ const nags = computed(() => [
       props.project.discord_url ||
       props.project.donation_urls.length > 0
     ),
-    title: "Add external links",
+    title: formatMessage(messages.addLinksTitle),
     id: "add-links",
-    description:
-      "Add any relevant links targeted outside of Inner Core Mods, such as sources, issues, or a Discord invite.",
+    description: formatMessage(messages.addLinksDesc),
     status: "suggestion",
     link: {
       path: "settings/links",
-      title: "Visit links settings",
+      title: formatMessage(messages.addLinksLink),
       hide: props.routeName === "type-id-settings-links",
     },
   },
@@ -290,57 +350,56 @@ const nags = computed(() => [
       props.project.client_side === "unknown" ||
       props.project.server_side === "unknown" ||
       (props.project.client_side === "unsupported" && props.project.server_side === "unsupported"),
-    title: "Select supported environments",
+    title: formatMessage(messages.selectEnvTitle),
     id: "select-environments",
-    description: `Select if the ${formatProjectType(
-      props.project.project_type,
-    ).toLowerCase()} functions on the client-side and/or server-side.`,
+    description: formatMessage(messages.selectEnvDesc, {
+      type: localizedProjectTypeWord(props.project.project_type),
+    }),
     status: "required",
     link: {
       path: "settings",
-      title: "Visit general settings",
+      title: formatMessage(messages.addIconLink),
       hide: props.routeName === "type-id-settings",
     },
   },
   {
     condition: props.project.license.id === "LicenseRef-Unknown",
-    title: "Select license",
+    title: formatMessage(messages.selectLicenseTitle),
     id: "select-license",
-    description: `Select the license your ${formatProjectType(
-      props.project.project_type,
-    ).toLowerCase()} is distributed under.`,
+    description: formatMessage(messages.selectLicenseDesc, {
+      type: localizedProjectTypeWord(props.project.project_type),
+    }),
     status: "required",
     link: {
       path: "settings/license",
-      title: "Visit license settings",
+      title: formatMessage(messages.selectLicenseLink),
       hide: props.routeName === "type-id-settings-license",
     },
   },
   {
     condition: props.project.status === "draft",
-    title: "Submit for review",
+    title: formatMessage(messages.submitTitle),
     id: "submit-for-review",
-    description:
-      "Your project is only viewable by members of the project. It must be reviewed by moderators in order to be published.",
+    description: formatMessage(messages.submitDesc),
     status: "review",
     link: null,
     action: {
       onClick: submitForReview,
-      title: "Submit for review",
+      title: formatMessage(messages.submitTitle),
       disabled: () => nags.value.filter((x) => x.condition && x.status === "required").length > 0,
     },
   },
   {
     condition: props.tags.rejectedStatuses.includes(props.project.status),
-    title: "Resubmit for review",
+    title: formatMessage(messages.resubmitTitle),
     id: "resubmit-for-review",
-    description: `Your project has been ${props.project.status} by
-            Inner Core Mods staff. In most cases, you can resubmit for review after
-            addressing the staff's message.`,
+    description: formatMessage(messages.resubmitDesc, {
+      status: localizedStatusWord(props.project.status),
+    }),
     status: "review",
     link: {
       path: "moderation",
-      title: "Visit moderation page",
+      title: formatMessage(messages.resubmitLink),
       hide: props.routeName === "type-id-moderation",
     },
   },

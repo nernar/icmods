@@ -23,7 +23,7 @@
         <Avatar :src="report.user.avatar_url" circle size="xs" no-shadow :raised="raised" />
         <div class="stacked">
           <span class="title">{{ report.user.username }}</span>
-          <span>User</span>
+          <span>{{ formatMessage(messages.user) }}</span>
         </div>
       </nuxt-link>
     </div>
@@ -35,7 +35,7 @@
         <div class="backed-svg" :class="{ raised: raised }"><VersionIcon /></div>
         <span class="title">{{ report.version.name }}</span>
       </nuxt-link>
-      of
+      {{ formatMessage(messages.of) }}
       <nuxt-link :to="`/project/${report.project.slug}`" class="iconified-stacked-link">
         <Avatar :src="report.project.icon_url" size="xs" no-shadow :raised="raised" />
         <div class="stacked">
@@ -50,11 +50,11 @@
     </div>
     <div v-else class="item-info">
       <div class="backed-svg" :class="{ raised: raised }"><UnknownIcon /></div>
-      <span>Unknown report type</span>
+      <span>{{ formatMessage(messages.unknownType) }}</span>
     </div>
     <div class="report-type">
       <Badge v-if="report.closed" type="closed" />
-      <Badge :type="`Reported for ${report.report_type}`" color="orange" />
+      <Badge :type="formatMessage(messages.reportedFor, { type: report.report_type })" color="orange" />
     </div>
     <div v-if="showMessage" class="markdown-body" v-html="renderHighlightedString(report.body)" />
     <ThreadSummary
@@ -66,8 +66,8 @@
       :auth="auth"
     />
     <div class="reporter-info">
-      <ReportIcon class="inline-svg" /> Reported by
-      <span v-if="auth.user.id === report.reporterUser.id">you</span>
+      <ReportIcon class="inline-svg" /> {{ formatMessage(messages.reportedBy) }}
+      <span v-if="auth.user.id === report.reporterUser.id">{{ formatMessage(messages.you) }}</span>
       <nuxt-link v-else :to="`/user/${report.reporterUser.username}`" class="iconified-link">
         <Avatar
           :src="report.reporterUser.avatar_url"
@@ -91,7 +91,7 @@
 </template>
 
 <script setup>
-import { useVIntl } from "@vintl/vintl";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { commonMessages } from "@icmods/ui";
 import { renderHighlightedString } from "~/helpers/highlight.js";
 import Avatar from "~/components/ui/Avatar.vue";
@@ -130,6 +130,14 @@ defineProps({
 });
 
 const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  user: { id: "report.info.user", defaultMessage: "User" },
+  of: { id: "report.info.of", defaultMessage: "of" },
+  unknownType: { id: "report.info.unknown-type", defaultMessage: "Unknown report type" },
+  reportedFor: { id: "report.info.reported-for", defaultMessage: "Reported for {type}" },
+  reportedBy: { id: "report.info.reported-by", defaultMessage: "Reported by" },
+  you: { id: "report.info.you", defaultMessage: "you" },
+});
 const flags = useFeatureFlags();
 </script>
 

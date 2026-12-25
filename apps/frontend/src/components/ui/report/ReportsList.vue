@@ -14,10 +14,16 @@
     :auth="auth"
     class="universal-card recessed"
   />
-  <p v-if="reports.length === 0">You don't have any active reports.</p>
+  <p v-if="reports.length === 0">{{ formatMessage(messages.empty) }}</p>
 </template>
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import Chips from "~/components/ui/Chips.vue";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  empty: { id: "report.list.empty", defaultMessage: "You don't have any active reports." },
+});
 import ReportInfo from "~/components/ui/report/ReportInfo.vue";
 import { addReportMessage } from "~/helpers/threads.js";
 
