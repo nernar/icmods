@@ -95,10 +95,6 @@ import { UserIcon, SaveIcon, UploadIcon, UndoIcon, XIcon } from "@icmods/assets"
 import { Avatar, FileInput, Button, commonMessages } from "@icmods/ui";
 import { sanitizeUsername } from "@icmods/utils";
 
-useHead({
-  title: () => `${formatMessage(messages.pageTitle)} — Inner Core Mods`,
-});
-
 definePageMeta({
   middleware: "auth",
 });
@@ -143,6 +139,10 @@ const messages = defineMessages({
     id: "settings.profile.bio.description",
     defaultMessage: "A short description to tell everyone a little bit about you.",
   },
+});
+
+useHead({
+  title: () => `${formatMessage(messages.pageTitle)} — Inner Core Mods`,
 });
 
 const auth = await useAuth();

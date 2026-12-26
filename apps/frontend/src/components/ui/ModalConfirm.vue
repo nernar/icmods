@@ -4,9 +4,9 @@
       <div class="markdown-body" v-html="renderString(description)" />
       <label v-if="hasToType" for="confirmation" class="confirmation-label">
         <span>
-          <strong>To verify, type</strong>
+          <strong>{{ formatMessage(confirmMessages.verifyPrefix) }}</strong>
           <em class="confirmation-text">{{ confirmationText }}</em>
-          <strong>below:</strong>
+          <strong>{{ formatMessage(confirmMessages.verifySuffix) }}</strong>
         </span>
       </label>
       <div class="confirmation-input">
@@ -15,14 +15,14 @@
           id="confirmation"
           v-model="confirmation_typed"
           type="text"
-          placeholder="Type here..."
+          :placeholder="formatMessage(confirmMessages.placeholder)"
           @input="type"
         />
       </div>
       <div class="button-group">
         <button class="iconified-button" @click="cancel">
           <CrossIcon />
-          Cancel
+          {{ formatMessage(confirmMessages.cancel) }}
         </button>
         <button class="iconified-button danger-button" :disabled="action_disabled" @click="proceed">
           <TrashIcon />
@@ -34,10 +34,18 @@
 </template>
 
 <script>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { renderString } from "@icmods/utils";
 import CrossIcon from "~/assets/images/utils/x.svg?component";
 import TrashIcon from "~/assets/images/utils/trash.svg?component";
 import Modal from "~/components/ui/Modal.vue";
+
+const confirmMessages = defineMessages({
+  verifyPrefix: { id: "modal.confirm.verify-prefix", defaultMessage: "To verify, type" },
+  verifySuffix: { id: "modal.confirm.verify-suffix", defaultMessage: "below:" },
+  placeholder: { id: "modal.confirm.placeholder", defaultMessage: "Type here..." },
+  cancel: { id: "modal.confirm.cancel", defaultMessage: "Cancel" },
+});
 
 export default {
   components: {
@@ -70,6 +78,10 @@ export default {
     },
   },
   emits: ["proceed"],
+  setup() {
+    const { formatMessage } = useVIntl();
+    return { formatMessage, confirmMessages };
+  },
   data() {
     return {
       action_disabled: this.hasToType,

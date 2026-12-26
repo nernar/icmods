@@ -1,10 +1,10 @@
 <template>
-  <NewModal ref="modal" header="Creating an organization">
+  <NewModal ref="modal" :header="formatMessage(messages.header)">
     <div class="flex flex-col gap-3">
       <div class="flex flex-col gap-2">
         <label for="name">
           <span class="text-lg font-semibold text-contrast">
-            Name
+            {{ formatMessage(messages.nameLabel) }}
             <span class="text-brand-red">*</span>
           </span>
         </label>
@@ -13,7 +13,7 @@
           v-model="name"
           type="text"
           maxlength="64"
-          :placeholder="`Enter organization name...`"
+          :placeholder="formatMessage(messages.namePlaceholder)"
           autocomplete="off"
           @input="updateSlug()"
         />
@@ -21,7 +21,7 @@
       <div class="flex flex-col gap-2">
         <label for="slug">
           <span class="text-lg font-semibold text-contrast">
-            URL
+            {{ formatMessage(messages.urlLabel) }}
             <span class="text-brand-red">*</span>
           </span>
         </label>
@@ -40,30 +40,29 @@
       <div class="flex flex-col gap-2">
         <label for="additional-information" class="flex flex-col gap-1">
           <span class="text-lg font-semibold text-contrast">
-            Summary
+            {{ formatMessage(messages.summaryLabel) }}
             <span class="text-brand-red">*</span>
           </span>
-          <span>A sentence or two that describes your organization.</span>
+          <span>{{ formatMessage(messages.summaryDescription) }}</span>
         </label>
         <div class="textarea-wrapper">
           <textarea id="additional-information" v-model="description" maxlength="256" />
         </div>
       </div>
       <p class="m-0 max-w-[30rem]">
-        You will be the owner of this organization, but you can invite other members and transfer
-        ownership at any time.
+        {{ formatMessage(messages.ownerNotice) }}
       </p>
       <div class="flex gap-2">
         <ButtonStyled color="brand">
           <button @click="createOrganization">
             <PlusIcon aria-hidden="true" />
-            Create organization
+            {{ formatMessage(messages.submitButton) }}
           </button>
         </ButtonStyled>
         <ButtonStyled>
           <button @click="modal.hide()">
             <XIcon aria-hidden="true" />
-            Cancel
+            {{ formatMessage(messages.cancelButton) }}
           </button>
         </ButtonStyled>
       </div>
@@ -71,9 +70,31 @@
   </NewModal>
 </template>
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { XIcon, PlusIcon } from "@icmods/assets";
 import { ButtonStyled, NewModal } from "@icmods/ui";
 import { slugify } from "@icmods/utils";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  header: { id: "organization.create.header", defaultMessage: "Creating an organization" },
+  nameLabel: { id: "organization.create.name", defaultMessage: "Name" },
+  namePlaceholder: { id: "organization.create.name-placeholder", defaultMessage: "Enter organization name..." },
+  urlLabel: { id: "organization.create.url", defaultMessage: "URL" },
+  summaryLabel: { id: "organization.create.summary", defaultMessage: "Summary" },
+  summaryDescription: {
+    id: "organization.create.summary-description",
+    defaultMessage: "A sentence or two that describes your organization.",
+  },
+  ownerNotice: {
+    id: "organization.create.owner-notice",
+    defaultMessage:
+      "You will be the owner of this organization, but you can invite other members and transfer ownership at any time.",
+  },
+  submitButton: { id: "organization.create.submit", defaultMessage: "Create organization" },
+  cancelButton: { id: "organization.create.cancel", defaultMessage: "Cancel" },
+  errorTitle: { id: "organization.create.error-title", defaultMessage: "An error occurred" },
+});
 
 const router = useNativeRouter();
 
@@ -106,7 +127,7 @@ async function createOrganization() {
     console.error(err);
     addNotification({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(messages.errorTitle),
       text: err.data.description,
       type: "error",
     });

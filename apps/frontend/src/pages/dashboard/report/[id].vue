@@ -25,9 +25,8 @@ const messages = defineMessages({
 });
 
 const route = useNativeRoute();
-const auth = await useAuth();
-
 useHead({
   title: () => formatMessage(messages.pageTitle, { id: route.params.id }),
 });
+const auth = await useAuth();
 </script>

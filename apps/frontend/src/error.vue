@@ -9,24 +9,24 @@
         </h1>
         <p class="error-message">{{ displayMessage }}</p>
         <p v-if="apiDescription" class="error-detail">{{ apiDescription }}</p>
-        <p v-if="errorPath" class="error-meta">Path: <code>{{ errorPath }}</code></p>
+        <p v-if="errorPath" class="error-meta">{{ t(errorMessages.path, "Path:") }} <code>{{ errorPath }}</code></p>
         <details v-if="canViewTechnicalDetails && technicalDetails" class="error-details">
-          <summary>Technical details</summary>
+          <summary>{{ t(errorMessages.technicalDetails, "Technical details") }}</summary>
           <pre>{{ technicalDetails }}</pre>
         </details>
         <div class="button-group">
           <button type="button" class="iconified-button raised-button brand-button" @click="retry">
-            Try again
+            {{ t(errorMessages.tryAgain, "Try again") }}
           </button>
           <nuxt-link to="/" class="iconified-button raised-button">
-            Go home
+            {{ t(errorMessages.goHome, "Go home") }}
           </nuxt-link>
           <a
             href="https://discord.gg/UbmjP8zeFz"
             class="iconified-button raised-button"
             rel="noopener"
           >
-            Get help on Discord
+            {{ t(errorMessages.getHelp, "Get help on Discord") }}
           </a>
         </div>
       </div>
@@ -35,7 +35,32 @@
 </template>
 
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import Logo404 from "~/assets/images/404.svg";
+
+const errorMessages = defineMessages({
+  heading: { id: "error.heading", defaultMessage: "An error occurred!" },
+  unknown: { id: "error.unknown", defaultMessage: "Unknown error" },
+  path: { id: "error.path", defaultMessage: "Path:" },
+  technicalDetails: { id: "error.technical-details", defaultMessage: "Technical details" },
+  tryAgain: { id: "error.try-again", defaultMessage: "Try again" },
+  goHome: { id: "error.go-home", defaultMessage: "Go home" },
+  getHelp: { id: "error.get-help", defaultMessage: "Get help on Discord" },
+});
+
+let t = (_descriptor, fallback) => fallback;
+try {
+  const { formatMessage } = useVIntl();
+  t = (descriptor, fallback) => {
+    try {
+      return formatMessage(descriptor);
+    } catch {
+      return fallback;
+    }
+  };
+} catch {
+  // vintl may be unavailable during early SSR failure
+}
 
 const props = defineProps({
   error: {
@@ -75,7 +100,7 @@ const headingText = computed(() => {
   if (statusMessage && statusMessage !== "Server Error" && statusMessage !== "Internal Server Error") {
     return statusMessage;
   }
-  return "An error occurred!";
+  return t(errorMessages.heading, "An error occurred!");
 });
 
 const displayMessage = computed(() => {
@@ -86,7 +111,7 @@ const displayMessage = computed(() => {
   if (apiDescription.value) {
     return apiDescription.value;
   }
-  return props.error?.statusMessage || msg || "Unknown error";
+  return props.error?.statusMessage || msg || t(errorMessages.unknown, "Unknown error");
 });
 
 const errorPath = computed(() => props.error?.url || "");

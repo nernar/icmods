@@ -4,7 +4,7 @@
       :class="{ disabled: page === 1 }"
       :tabindex="page === 1 ? -1 : 0"
       class="left-arrow paginate has-icon"
-      aria-label="Previous Page"
+      :aria-label="formatMessage(paginationMessages.previous)"
       :href="linkFunction(page - 1)"
       @click.prevent="page !== 1 ? switchPage(page - 1) : null"
     >
@@ -41,7 +41,7 @@
       }"
       :tabindex="page === pages[pages.length - 1] ? -1 : 0"
       class="right-arrow paginate has-icon"
-      aria-label="Next Page"
+      :aria-label="formatMessage(paginationMessages.next)"
       :href="linkFunction(page + 1)"
       @click.prevent="page !== pages[pages.length - 1] ? switchPage(page + 1) : null"
     >
@@ -51,9 +51,15 @@
 </template>
 
 <script>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import GapIcon from "~/assets/images/utils/gap.svg?component";
 import LeftArrowIcon from "~/assets/images/utils/left-arrow.svg?component";
 import RightArrowIcon from "~/assets/images/utils/right-arrow.svg?component";
+
+const paginationMessages = defineMessages({
+  previous: { id: "pagination.previous", defaultMessage: "Previous Page" },
+  next: { id: "pagination.next", defaultMessage: "Next Page" },
+});
 
 export default {
   components: {
@@ -78,6 +84,10 @@ export default {
     },
   },
   emits: ["switch-page"],
+  setup() {
+    const { formatMessage } = useVIntl();
+    return { formatMessage, paginationMessages };
+  },
   computed: {
     pages() {
       let pages = [];

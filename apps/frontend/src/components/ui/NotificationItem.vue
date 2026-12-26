@@ -48,9 +48,9 @@
     </DoubleIcon>
     <div class="notification__title">
       <template v-if="type === 'project_update' && project && version">
-        A project you follow,
+        {{ formatMessage(messages.followedUpdatedPrefix) }}
         <nuxt-link :to="getProjectLink(project)" class="title-link">{{ project.title }}</nuxt-link
-        >, has been updated:
+        >{{ formatMessage(messages.followedUpdatedSuffix) }}
       </template>
       <template v-else-if="type === 'team_invite' && project">
         <nuxt-link
@@ -69,7 +69,7 @@
           <span>{{ invitedBy.username }}</span>
         </nuxt-link>
         <span>
-          has invited you to join
+          {{ formatMessage(messages.invitedToJoin) }}
           <nuxt-link :to="getProjectLink(project)" class="title-link">
             {{ project.title }} </nuxt-link
           >.
@@ -92,7 +92,7 @@
           <span>{{ invitedBy.username }}</span>
         </nuxt-link>
         <span>
-          has invited you to join
+          {{ formatMessage(messages.invitedToJoin) }}
           <nuxt-link :to="`/organization/${organization.slug}`" class="title-link">
             {{ organization.name }} </nuxt-link
           >.
@@ -103,32 +103,33 @@
           {{ project.title }}
         </nuxt-link>
         <template v-if="tags.rejectedStatuses.includes(notification.body.new_status)">
-          has been <Badge :type="notification.body.new_status" />
+          {{ formatMessage(messages.statusRejectedPrefix) }} <Badge :type="notification.body.new_status" />
         </template>
         <template v-else>
-          updated from
+          {{ formatMessage(messages.statusUpdatedFrom) }}
           <Badge :type="notification.body.old_status" />
-          to
+          {{ formatMessage(messages.statusTo) }}
           <Badge :type="notification.body.new_status" />
         </template>
-        by the moderators.
+        {{ formatMessage(messages.statusByModerators) }}
       </template>
       <template v-else-if="type === 'moderator_message' && thread && project && !report">
-        Your project,
+        {{ formatMessage(messages.modMessagePrefix) }}
         <nuxt-link :to="getProjectLink(project)" class="title-link">{{ project.title }}</nuxt-link
-        >, has received
-        <template v-if="notification.grouped_notifs"> messages </template>
-        <template v-else>a message</template>
-        from the moderators.
+        >{{
+          notification.grouped_notifs
+            ? formatMessage(messages.modMessageReceivedMany)
+            : formatMessage(messages.modMessageReceivedOne)
+        }}
       </template>
       <template v-else-if="type === 'moderator_message' && thread && report">
-        A moderator replied to your report of
+        {{ formatMessage(messages.reportReplyPrefix) }}
         <template v-if="version">
-          version
+          {{ formatMessage(messages.reportReplyVersion) }}
           <nuxt-link :to="getVersionLink(project, version)" class="title-link">
             {{ version.name }}
           </nuxt-link>
-          of project
+          {{ formatMessage(messages.reportReplyOfProject) }}
         </template>
         <nuxt-link v-if="project" :to="getProjectLink(project)" class="title-link">
           {{ project.title }}
@@ -169,7 +170,7 @@
             {{ notif.extra_data.version.name }}
           </nuxt-link>
           <span class="version-info">
-            for
+            {{ formatMessage(messages.versionFor) }}
             <Categories
               :categories="notif.extra_data.version.loaders"
               :type="notif.extra_data.project.project_type"
@@ -193,7 +194,7 @@
       </template>
     </div>
     <span class="notification__date">
-      <span v-if="notification.read" class="read-badge inline-flex"> <ReadIcon /> Read </span>
+      <span v-if="notification.read" class="read-badge inline-flex"> <ReadIcon /> {{ formatMessage(messages.read) }} </span>
       <span
         v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
           date: new Date(notification.created),
@@ -201,13 +202,13 @@
         })"
         class="inline-flex"
       >
-        <CalendarIcon class="mr-1" /> Received {{ fromNow(notification.created) }}
+        <CalendarIcon class="mr-1" /> {{ formatMessage(messages.received, { ago: fromNow(notification.created) }) }}
       </span>
     </span>
     <div v-if="compact" class="notification__actions">
       <template v-if="type === 'team_invite' || type === 'organization_invite'">
         <button
-          v-tooltip="`Accept`"
+          v-tooltip="formatMessage(messages.accept)"
           class="iconified-button square-button brand-button button-transparent"
           @click="
             () => {
@@ -219,7 +220,7 @@
           <CheckIcon />
         </button>
         <button
-          v-tooltip="`Decline`"
+          v-tooltip="formatMessage(messages.decline)"
           class="iconified-button square-button danger-button button-transparent"
           @click="
             () => {
@@ -233,7 +234,7 @@
       </template>
       <button
         v-else-if="!notification.read"
-        v-tooltip="`Mark as read`"
+        v-tooltip="formatMessage(messages.markRead)"
         class="iconified-button square-button button-transparent"
         @click="read()"
       >
@@ -254,7 +255,7 @@
               }
             "
           >
-            <CheckIcon /> Accept
+            <CheckIcon /> {{ formatMessage(messages.accept) }}
           </button>
           <button
             class="iconified-button danger-button"
@@ -265,7 +266,7 @@
               }
             "
           >
-            <CrossIcon /> Decline
+            <CrossIcon /> {{ formatMessage(messages.decline) }}
           </button>
         </template>
         <button
@@ -274,7 +275,7 @@
           :class="{ 'raised-button': raised }"
           @click="read()"
         >
-          <CheckIcon /> Mark as read
+          <CheckIcon /> {{ formatMessage(messages.markRead) }}
         </button>
         <CopyCode v-if="flags.developerMode" :text="notification.id" />
       </div>
@@ -287,7 +288,7 @@
           target="_blank"
         >
           <ExternalIcon />
-          Open link
+          {{ formatMessage(messages.openLink) }}
         </nuxt-link>
         <button
           v-for="(action, actionIndex) in notification.actions"
@@ -306,7 +307,7 @@
           :class="{ 'raised-button': raised }"
           @click="performAction(notification, null)"
         >
-          <CheckIcon /> Mark as read
+          <CheckIcon /> {{ formatMessage(messages.markRead) }}
         </button>
         <CopyCode v-if="flags.developerMode" :text="notification.id" />
       </div>
@@ -315,7 +316,7 @@
 </template>
 
 <script setup>
-import { useVIntl } from "@vintl/vintl";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { commonMessages } from "@icmods/ui";
 import { renderString } from "@icmods/utils";
 import InvitationIcon from "~/assets/images/utils/user-plus.svg?component";
@@ -339,6 +340,30 @@ import CopyCode from "~/components/ui/CopyCode.vue";
 import Categories from "~/components/ui/search/Categories.vue";
 
 const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  followedUpdatedPrefix: { id: "notification.followed-updated.prefix", defaultMessage: "A project you follow," },
+  followedUpdatedSuffix: { id: "notification.followed-updated.suffix", defaultMessage: ", has been updated:" },
+  invitedToJoin: { id: "notification.invited-to-join", defaultMessage: "has invited you to join" },
+  statusRejectedPrefix: { id: "notification.status.rejected-prefix", defaultMessage: "has been" },
+  statusUpdatedFrom: { id: "notification.status.updated-from", defaultMessage: "updated from" },
+  statusTo: { id: "notification.status.to", defaultMessage: "to" },
+  statusByModerators: { id: "notification.status.by-moderators", defaultMessage: "by the moderators." },
+  modMessagePrefix: { id: "notification.mod-message.prefix", defaultMessage: "Your project," },
+  modMessageReceivedMany: { id: "notification.mod-message.received-many", defaultMessage: ", has received messages from the moderators." },
+  modMessageReceivedOne: { id: "notification.mod-message.received-one", defaultMessage: ", has received a message from the moderators." },
+  reportReplyPrefix: { id: "notification.report-reply.prefix", defaultMessage: "A moderator replied to your report of" },
+  reportReplyVersion: { id: "notification.report-reply.version", defaultMessage: "version" },
+  reportReplyOfProject: { id: "notification.report-reply.of-project", defaultMessage: "of project" },
+  versionFor: { id: "notification.version.for", defaultMessage: "for" },
+  read: { id: "notification.read", defaultMessage: "Read" },
+  received: { id: "notification.received", defaultMessage: "Received {ago}" },
+  accept: { id: "notification.action.accept", defaultMessage: "Accept" },
+  decline: { id: "notification.action.decline", defaultMessage: "Decline" },
+  markRead: { id: "notification.action.mark-read", defaultMessage: "Mark as read" },
+  openLink: { id: "notification.action.open-link", defaultMessage: "Open link" },
+  errorMarkRead: { id: "notification.error.mark-read", defaultMessage: "Error marking notification as read" },
+  errorGeneric: { id: "notification.error.generic", defaultMessage: "An error occurred" },
+});
 const app = useNuxtApp();
 const emit = defineEmits(["update:notifications"]);
 
@@ -406,7 +431,7 @@ async function read() {
   } catch (err) {
     app.$notify({
       group: "main",
-      title: "Error marking notification as read",
+      title: formatMessage(messages.errorMarkRead),
       text: err.data ? err.data.description : err,
       type: "error",
     });
@@ -426,7 +451,7 @@ async function performAction(notification, actionIndex) {
   } catch (err) {
     app.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(messages.errorGeneric),
       text: err.data.description,
       type: "error",
     });

@@ -539,7 +539,7 @@
                       class="btn collection-button"
                       @click="
                         (event) => {
-                          $refs.savePopoutMenu?.hide();
+                          $refs.savePopoutMenu?.hide({ restoreFocus: false });
                           $refs.modal_collection.show(event);
                         }
                       "
@@ -557,8 +557,8 @@
                 <ButtonStyled size="large" circular>
                   <button
                     v-if="auth.user"
-                    v-tooltip="`Follow`"
-                    :aria-label="`Follow`"
+                    v-tooltip="formatMessage(extraMessages.follow)"
+                    :aria-label="formatMessage(extraMessages.follow)"
                     @click="userFollowProject(project)"
                   >
                     <HeartIcon aria-hidden="true" />
@@ -568,7 +568,7 @@
                   </nuxt-link>
                 </ButtonStyled>
                 <ButtonStyled size="large" circular>
-                  <nuxt-link v-tooltip="'Save'" to="/auth/sign-in" aria-label="Save">
+                  <nuxt-link v-tooltip="formatMessage(extraMessages.save)" to="/auth/sign-in" :aria-label="formatMessage(extraMessages.save)">
                     <BookmarkIcon aria-hidden="true" />
                   </nuxt-link>
                 </ButtonStyled>
@@ -905,6 +905,9 @@ import { reportProject } from "~/utils/report-helpers.ts";
 
 const data = useNuxtApp();
 const route = useNativeRoute();
+const { formatMessage } = useVIntl();
+const formatRelativeTime = useRelativeTime();
+const baseId = useId();
 
 const auth = await useAuth();
 const user = await useUser();
@@ -913,16 +916,12 @@ const tags = useTags();
 const flags = useFeatureFlags();
 const cosmetics = useCosmetics();
 
-const { formatMessage } = useVIntl();
-
 const settingsModal = ref();
 const downloadModal = ref();
 const overTheTopDownloadAnimation = ref();
 
 const userSelectedGameVersion = ref(null);
 const userSelectedPlatform = ref(null);
-
-const baseId = useId();
 
 const currentGameVersion = computed(() => {
   return (
@@ -958,8 +957,6 @@ function installWithApp() {
 const gameVersionAccordion = ref();
 const platformAccordion = ref();
 const getHorizonAccordion = ref();
-
-const formatRelativeTime = useRelativeTime();
 
 const extraMessages = defineMessages({
   settings: { id: "project.nav.settings", defaultMessage: "Settings" },

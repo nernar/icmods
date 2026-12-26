@@ -23,8 +23,8 @@ const messages = defineMessages({
   },
 });
 
-const auth = await useAuth();
 useHead({
   title: () => formatMessage(messages.pageTitle),
 });
+const auth = await useAuth();
 </script>

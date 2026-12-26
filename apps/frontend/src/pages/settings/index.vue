@@ -199,10 +199,6 @@ import { formatProjectType } from "~/plugins/shorthands.js";
 import { isDarkTheme, type Theme } from "~/plugins/theme/index.ts";
 import { normalizeChildren } from "~/utils/vue-children";
 
-useHead({
-  title: () => `${formatMessage(pageMessages.pageTitle)} — Inner Core Mods`,
-});
-
 const { formatMessage } = useVIntl();
 
 const pageMessages = defineMessages({
@@ -210,6 +206,10 @@ const pageMessages = defineMessages({
     id: "settings.display.title",
     defaultMessage: "Display settings",
   },
+});
+
+useHead({
+  title: () => `${formatMessage(pageMessages.pageTitle)} — Inner Core Mods`,
 });
 
 const developerModeBanner = defineMessages({

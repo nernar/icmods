@@ -10,6 +10,7 @@
         </label>
         <input
           id="name"
+          ref="nameInput"
           v-model="name"
           type="text"
           maxlength="64"
@@ -80,6 +81,7 @@ const name = ref("");
 const description = ref("");
 
 const modal = ref();
+const nameInput = ref();
 
 const props = defineProps({
   projectIds: {
@@ -121,6 +123,9 @@ function show(event) {
   name.value = "";
   description.value = "";
   modal.value.show(event);
+  nextTick(() => {
+    nameInput.value?.focus();
+  });
 }
 
 defineExpose({

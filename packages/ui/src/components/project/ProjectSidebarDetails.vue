@@ -82,6 +82,49 @@ import dayjs from 'dayjs'
 
 const { formatMessage } = useVIntl()
 
+const messages = defineMessages({
+  title: {
+    id: 'project.about.details.title',
+    defaultMessage: 'Details',
+  },
+  licensed: {
+    id: 'project.about.details.licensed',
+    defaultMessage: 'Licensed {license}',
+  },
+  created: {
+    id: 'project.about.details.created',
+    defaultMessage: 'Created {date}',
+  },
+  submitted: {
+    id: 'project.about.details.submitted',
+    defaultMessage: 'Submitted {date}',
+  },
+  published: {
+    id: 'project.about.details.published',
+    defaultMessage: 'Published {date}',
+  },
+  updated: {
+    id: 'project.about.details.updated',
+    defaultMessage: 'Updated {date}',
+  },
+  aiDriven: {
+    id: 'project.about.details.ai_usage.ai_driven',
+    defaultMessage: 'Assisted with AI',
+  },
+  aiDrivenTooltip: {
+    id: 'project.about.details.ai_usage.ai_driven.tooltip',
+    defaultMessage: 'Development of this project is assisted by AI tools.',
+  },
+  vibecode: {
+    id: 'project.about.details.ai_usage.vibecode',
+    defaultMessage: 'Created with AI',
+  },
+  vibecodeTooltip: {
+    id: 'project.about.details.ai_usage.vibecode.tooltip',
+    defaultMessage: 'This project was primarily created using AI code generation.',
+  },
+})
+
 const props = defineProps<{
   project: {
     id: string
@@ -157,48 +200,5 @@ const licenseIdDisplay = computed(() => {
   } else {
     return id
   }
-})
-
-const messages = defineMessages({
-  title: {
-    id: 'project.about.details.title',
-    defaultMessage: 'Details',
-  },
-  licensed: {
-    id: 'project.about.details.licensed',
-    defaultMessage: 'Licensed {license}',
-  },
-  created: {
-    id: 'project.about.details.created',
-    defaultMessage: 'Created {date}',
-  },
-  submitted: {
-    id: 'project.about.details.submitted',
-    defaultMessage: 'Submitted {date}',
-  },
-  published: {
-    id: 'project.about.details.published',
-    defaultMessage: 'Published {date}',
-  },
-  updated: {
-    id: 'project.about.details.updated',
-    defaultMessage: 'Updated {date}',
-  },
-  aiDriven: {
-    id: 'project.about.details.ai_usage.ai_driven',
-    defaultMessage: 'Assisted with AI',
-  },
-  aiDrivenTooltip: {
-    id: 'project.about.details.ai_usage.ai_driven.tooltip',
-    defaultMessage: 'Development of this project is assisted by AI tools.',
-  },
-  vibecode: {
-    id: 'project.about.details.ai_usage.vibecode',
-    defaultMessage: 'Created with AI',
-  },
-  vibecodeTooltip: {
-    id: 'project.about.details.ai_usage.vibecode.tooltip',
-    defaultMessage: 'This project was primarily created using AI code generation.',
-  },
 })
 </script>

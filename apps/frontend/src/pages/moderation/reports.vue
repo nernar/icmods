@@ -16,8 +16,8 @@ const messages = defineMessages({
   title: { id: "moderation.reports.title", defaultMessage: "Reports" },
 });
 
-const auth = await useAuth();
 useHead({
   title: () => formatMessage(messages.pageTitle),
 });
+const auth = await useAuth();
 </script>

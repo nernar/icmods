@@ -365,17 +365,15 @@ import AdPlaceholder from "~/components/ui/AdPlaceholder.vue";
 
 const data = useNuxtApp();
 const route = useNativeRoute();
+const vintl = useVIntl();
+const { formatMessage } = vintl;
+const formatCompactNumber = useCompactNumber();
+const formatRelativeTime = useRelativeTime();
+
 const auth = await useAuth();
 const cosmetics = useCosmetics();
 const tags = useTags();
 const flags = useFeatureFlags();
-
-const vintl = useVIntl();
-const { formatMessage } = vintl;
-
-const formatCompactNumber = useCompactNumber();
-
-const formatRelativeTime = useRelativeTime();
 
 const extraMessages = defineMessages({
   userDetailsHeader: { id: "profile.details-modal.title", defaultMessage: "User details" },

@@ -4783,5 +4783,296 @@
   },
   "collection.create.error-title": {
     "message": "Произошла ошибка"
+  },
+  "project.create.header": {
+    "message": "Создание проекта"
+  },
+  "project.create.name": {
+    "message": "Название"
+  },
+  "project.create.name-placeholder": {
+    "message": "Введите название проекта..."
+  },
+  "project.create.url": {
+    "message": "URL"
+  },
+  "project.create.visibility": {
+    "message": "Видимость"
+  },
+  "project.create.visibility-description": {
+    "message": "Видимость вашего проекта после одобрения модерацией."
+  },
+  "project.create.visibility.public": {
+    "message": "Публичный"
+  },
+  "project.create.visibility.unlisted": {
+    "message": "По ссылке"
+  },
+  "project.create.visibility.private": {
+    "message": "Приватный"
+  },
+  "project.create.summary": {
+    "message": "Краткое описание"
+  },
+  "project.create.summary-description": {
+    "message": "Одно или два предложения, описывающие ваш проект."
+  },
+  "project.create.submit": {
+    "message": "Создать проект"
+  },
+  "project.create.cancel": {
+    "message": "Отмена"
+  },
+  "project.create.error-title": {
+    "message": "Произошла ошибка"
+  },
+  "report.submit.page-title": {
+    "message": "Отправить жалобу — Inner Core Mods"
+  },
+  "report.submit.title": {
+    "message": "Отправить жалобу"
+  },
+  "report.submit.intro-1": {
+    "message": "Моддинг должен быть безопасным для всех, поэтому команда Inner Core Mods серьёзно относится к нарушениям и вредоносному контенту. Если вы столкнулись с материалами, нарушающими наши <terms-link>Условия использования</terms-link> или <rules-link>Правила</rules-link>, сообщите о них здесь."
+  },
+  "report.submit.intro-2": {
+    "message": "Эта форма предназначена исключительно для жалоб на нарушения и вредный контент администрации Inner Core Mods. Об ошибках в конкретных проектах сообщайте через трекер проблем проекта или его канал в Discord."
+  },
+  "report.submit.intro-3": {
+    "message": "Ваша конфиденциальность важна для нас: ваши личные данные останутся закрытыми."
+  },
+  "report.submit.item-type": {
+    "message": "Тип объекта жалобы"
+  },
+  "report.submit.item-type.placeholder": {
+    "message": "Выберите тип объекта"
+  },
+  "report.submit.item-type.project": {
+    "message": "Проект"
+  },
+  "report.submit.item-type.version": {
+    "message": "Версия"
+  },
+  "report.submit.item-type.user": {
+    "message": "Пользователь"
+  },
+  "report.submit.item-id": {
+    "message": "ID объекта"
+  },
+  "report.submit.item-id.placeholder": {
+    "message": "например, ID проекта"
+  },
+  "report.submit.reason": {
+    "message": "Причина жалобы"
+  },
+  "report.submit.reason.placeholder": {
+    "message": "Выберите причину"
+  },
+  "report.submit.type.spam": {
+    "message": "Спам"
+  },
+  "report.submit.type.copyright": {
+    "message": "Нарушение авторских прав"
+  },
+  "report.submit.type.inappropriate": {
+    "message": "Неприемлемый контент"
+  },
+  "report.submit.type.malicious": {
+    "message": "Вредоносный контент"
+  },
+  "report.submit.type.name-squatting": {
+    "message": "Захват названия"
+  },
+  "report.submit.body-hint": {
+    "message": "Опишите проблему подробнее, по возможности приложите ссылки и изображения. <strong>Пустые жалобы будут закрыты.</strong>"
+  },
+  "report.submit.button": {
+    "message": "Отправить"
+  },
+  "report.submit.error.title": {
+    "message": "Произошла ошибка"
+  },
+  "report.submit.error.all-fields": {
+    "message": "Заполните все обязательные поля"
+  },
+  "report.submit.error.item-type": {
+    "message": "Выберите тип объекта жалобы"
+  },
+  "report.submit.error.item-id": {
+    "message": "Укажите ID объекта жалобы"
+  },
+  "report.submit.error.reason": {
+    "message": "Выберите причину жалобы"
+  },
+  "report.submit.error.body": {
+    "message": "Опишите причину жалобы"
+  },
+  "organization.create.header": {
+    "message": "Создание организации"
+  },
+  "organization.create.name": {
+    "message": "Название"
+  },
+  "organization.create.name-placeholder": {
+    "message": "Введите название организации..."
+  },
+  "organization.create.url": {
+    "message": "URL"
+  },
+  "organization.create.summary": {
+    "message": "Краткое описание"
+  },
+  "organization.create.summary-description": {
+    "message": "Одно или два предложения, описывающие вашу организацию."
+  },
+  "organization.create.owner-notice": {
+    "message": "Вы станете владельцем организации, но в любой момент сможете пригласить участников и передать владение."
+  },
+  "organization.create.submit": {
+    "message": "Создать организацию"
+  },
+  "organization.create.cancel": {
+    "message": "Отмена"
+  },
+  "organization.create.error-title": {
+    "message": "Произошла ошибка"
+  },
+  "organization.transfer.header": {
+    "message": "Перенос проектов"
+  },
+  "organization.transfer.button": {
+    "message": "Перенести проекты"
+  },
+  "organization.transfer.column.icon": {
+    "message": "Иконка"
+  },
+  "organization.transfer.column.name": {
+    "message": "Название"
+  },
+  "organization.transfer.column.id": {
+    "message": "ID"
+  },
+  "organization.transfer.column.type": {
+    "message": "Тип"
+  },
+  "organization.transfer.icon-alt": {
+    "message": "Иконка для {name}"
+  },
+  "organization.transfer.cancel": {
+    "message": "Отмена"
+  },
+  "organization.transfer.submit-all": {
+    "message": "Перенести все ({count})"
+  },
+  "organization.transfer.submit-count": {
+    "message": "Перенести {count, plural, one {# проект} few {# проекта} many {# проектов} other {# проектов}}"
+  },
+  "modal.confirm.verify-prefix": {
+    "message": "Для подтверждения введите"
+  },
+  "modal.confirm.verify-suffix": {
+    "message": "ниже:"
+  },
+  "modal.confirm.placeholder": {
+    "message": "Введите здесь..."
+  },
+  "modal.confirm.cancel": {
+    "message": "Отмена"
+  },
+  "pagination.previous": {
+    "message": "Предыдущая страница"
+  },
+  "pagination.next": {
+    "message": "Следующая страница"
+  },
+  "copy-code.title": {
+    "message": "Скопировать код в буфер обмена"
+  },
+  "notification.followed-updated.prefix": {
+    "message": "Проект из ваших подписок,"
+  },
+  "notification.followed-updated.suffix": {
+    "message": ", обновился:"
+  },
+  "notification.invited-to-join": {
+    "message": "пригласил(а) вас присоединиться к"
+  },
+  "notification.status.rejected-prefix": {
+    "message": "получил статус"
+  },
+  "notification.status.updated-from": {
+    "message": "изменён со статуса"
+  },
+  "notification.status.to": {
+    "message": "на"
+  },
+  "notification.status.by-moderators": {
+    "message": "модераторами."
+  },
+  "notification.mod-message.prefix": {
+    "message": "Ваш проект,"
+  },
+  "notification.mod-message.received-many": {
+    "message": ", получил сообщения от модераторов."
+  },
+  "notification.mod-message.received-one": {
+    "message": ", получил сообщение от модераторов."
+  },
+  "notification.report-reply.prefix": {
+    "message": "Модератор ответил на вашу жалобу на"
+  },
+  "notification.report-reply.version": {
+    "message": "версию"
+  },
+  "notification.report-reply.of-project": {
+    "message": "проекта"
+  },
+  "notification.version.for": {
+    "message": "для"
+  },
+  "notification.read": {
+    "message": "Прочитано"
+  },
+  "notification.received": {
+    "message": "Получено {ago}"
+  },
+  "notification.action.accept": {
+    "message": "Принять"
+  },
+  "notification.action.decline": {
+    "message": "Отклонить"
+  },
+  "notification.action.mark-read": {
+    "message": "Отметить прочитанным"
+  },
+  "notification.action.open-link": {
+    "message": "Открыть ссылку"
+  },
+  "notification.error.mark-read": {
+    "message": "Не удалось отметить уведомление прочитанным"
+  },
+  "notification.error.generic": {
+    "message": "Произошла ошибка"
+  },
+  "error.heading": {
+    "message": "Произошла ошибка!"
+  },
+  "error.unknown": {
+    "message": "Неизвестная ошибка"
+  },
+  "error.path": {
+    "message": "Путь:"
+  },
+  "error.technical-details": {
+    "message": "Технические подробности"
+  },
+  "error.try-again": {
+    "message": "Повторить"
+  },
+  "error.go-home": {
+    "message": "На главную"
+  },
+  "error.get-help": {
+    "message": "Помощь в Discord"
   }
 }

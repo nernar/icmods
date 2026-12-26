@@ -1,10 +1,10 @@
 <template>
-  <NewModal ref="modal" header="Creating a project">
+  <NewModal ref="modal" :header="formatMessage(messages.header)">
     <div class="flex flex-col gap-3">
       <div class="flex flex-col gap-2">
         <label for="name">
           <span class="text-lg font-semibold text-contrast">
-            Name
+            {{ formatMessage(messages.nameLabel) }}
             <span class="text-brand-red">*</span>
           </span>
         </label>
@@ -13,7 +13,7 @@
           v-model="name"
           type="text"
           maxlength="64"
-          placeholder="Enter project name..."
+          :placeholder="formatMessage(messages.namePlaceholder)"
           autocomplete="off"
           @input="updatedName()"
         />
@@ -21,7 +21,7 @@
       <div class="flex flex-col gap-2">
         <label for="slug">
           <span class="text-lg font-semibold text-contrast">
-            URL
+            {{ formatMessage(messages.urlLabel) }}
             <span class="text-brand-red">*</span>
           </span>
         </label>
@@ -40,26 +40,26 @@
       <div class="flex flex-col gap-2">
         <label for="visibility" class="flex flex-col gap-1">
           <span class="text-lg font-semibold text-contrast">
-            Visibility
+            {{ formatMessage(messages.visibilityLabel) }}
             <span class="text-brand-red">*</span>
           </span>
-          <span> The visibility of your project after it has been approved. </span>
+          <span>{{ formatMessage(messages.visibilityDescription) }}</span>
         </label>
         <DropdownSelect
           id="visibility"
           v-model="visibility"
           :options="visibilities"
           :display-name="(x) => x.display"
-          name="Visibility"
+          :name="formatMessage(messages.visibilityLabel)"
         />
       </div>
       <div class="flex flex-col gap-2">
         <label for="additional-information" class="flex flex-col gap-1">
           <span class="text-lg font-semibold text-contrast">
-            Summary
+            {{ formatMessage(messages.summaryLabel) }}
             <span class="text-brand-red">*</span>
           </span>
-          <span> A sentence or two that describes your project. </span>
+          <span>{{ formatMessage(messages.summaryDescription) }}</span>
         </label>
         <div class="textarea-wrapper">
           <textarea id="additional-information" v-model="description" maxlength="256" />
@@ -69,13 +69,13 @@
         <ButtonStyled color="brand">
           <button @click="createProject">
             <PlusIcon aria-hidden="true" />
-            Create project
+            {{ formatMessage(messages.submitButton) }}
           </button>
         </ButtonStyled>
         <ButtonStyled>
           <button @click="cancel">
             <XIcon aria-hidden="true" />
-            Cancel
+            {{ formatMessage(messages.cancelButton) }}
           </button>
         </ButtonStyled>
       </div>
@@ -84,9 +84,34 @@
 </template>
 
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { NewModal, ButtonStyled, DropdownSelect } from "@icmods/ui";
 import { slugify } from "@icmods/utils";
 import { XIcon, PlusIcon } from "@icmods/assets";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  header: { id: "project.create.header", defaultMessage: "Creating a project" },
+  nameLabel: { id: "project.create.name", defaultMessage: "Name" },
+  namePlaceholder: { id: "project.create.name-placeholder", defaultMessage: "Enter project name..." },
+  urlLabel: { id: "project.create.url", defaultMessage: "URL" },
+  visibilityLabel: { id: "project.create.visibility", defaultMessage: "Visibility" },
+  visibilityDescription: {
+    id: "project.create.visibility-description",
+    defaultMessage: "The visibility of your project after it has been approved.",
+  },
+  visibilityPublic: { id: "project.create.visibility.public", defaultMessage: "Public" },
+  visibilityUnlisted: { id: "project.create.visibility.unlisted", defaultMessage: "Unlisted" },
+  visibilityPrivate: { id: "project.create.visibility.private", defaultMessage: "Private" },
+  summaryLabel: { id: "project.create.summary", defaultMessage: "Summary" },
+  summaryDescription: {
+    id: "project.create.summary-description",
+    defaultMessage: "A sentence or two that describes your project.",
+  },
+  submitButton: { id: "project.create.submit", defaultMessage: "Create project" },
+  cancelButton: { id: "project.create.cancel", defaultMessage: "Cancel" },
+  errorTitle: { id: "project.create.error-title", defaultMessage: "An error occurred" },
+});
 
 const router = useRouter();
 const app = useNuxtApp();
@@ -105,23 +130,28 @@ const name = ref("");
 const slug = ref("");
 const description = ref("");
 const manualSlug = ref(false);
-const visibilities = ref([
+const visibilities = computed(() => [
   {
     actual: "approved",
-    display: "Public",
+    display: formatMessage(messages.visibilityPublic),
   },
   {
     actual: "unlisted",
-    display: "Unlisted",
+    display: formatMessage(messages.visibilityUnlisted),
   },
   {
     actual: "private",
-    display: "Private",
+    display: formatMessage(messages.visibilityPrivate),
   },
 ]);
-const visibility = ref({
-  actual: "approved",
-  display: "Public",
+const visibilityKey = ref("approved");
+const visibility = computed({
+  get: () => visibilities.value.find((x) => x.actual === visibilityKey.value) ?? visibilities.value[0],
+  set: (val) => {
+    if (val?.actual) {
+      visibilityKey.value = val.actual;
+    }
+  },
 });
 
 const cancel = () => {
@@ -183,7 +213,7 @@ async function createProject() {
   } catch (err) {
     app.$notify({
       group: "main",
-      title: "An error occurred",
+      title: formatMessage(messages.errorTitle),
       text: err.data.description,
       type: "error",
     });

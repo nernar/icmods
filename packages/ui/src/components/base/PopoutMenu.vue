@@ -27,6 +27,7 @@ import { ref } from 'vue'
 const trigger = ref()
 const menu = ref()
 const dropdown = ref()
+let skipNextFocusTrigger = false
 
 defineProps({
   dropdownId: {
@@ -55,15 +56,22 @@ function hideAndFocusTrigger(hide) {
 }
 
 function focusTrigger() {
-  trigger.value.focus()
+  if (skipNextFocusTrigger) {
+    skipNextFocusTrigger = false
+    return
+  }
+  trigger.value?.focus()
 }
 
 defineOptions({
   inheritAttrs: false,
 })
 
-function hide() {
-  dropdown.value.hide()
+function hide({ restoreFocus = true } = {}) {
+  if (!restoreFocus) {
+    skipNextFocusTrigger = true
+  }
+  dropdown.value?.hide()
 }
 
 function show() {

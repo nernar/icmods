@@ -4612,5 +4612,296 @@
   },
   "collection.create.error-title": {
     "message": "An error occurred"
+  },
+  "project.create.header": {
+    "message": "Creating a project"
+  },
+  "project.create.name": {
+    "message": "Name"
+  },
+  "project.create.name-placeholder": {
+    "message": "Enter project name..."
+  },
+  "project.create.url": {
+    "message": "URL"
+  },
+  "project.create.visibility": {
+    "message": "Visibility"
+  },
+  "project.create.visibility-description": {
+    "message": "The visibility of your project after it has been approved."
+  },
+  "project.create.visibility.public": {
+    "message": "Public"
+  },
+  "project.create.visibility.unlisted": {
+    "message": "Unlisted"
+  },
+  "project.create.visibility.private": {
+    "message": "Private"
+  },
+  "project.create.summary": {
+    "message": "Summary"
+  },
+  "project.create.summary-description": {
+    "message": "A sentence or two that describes your project."
+  },
+  "project.create.submit": {
+    "message": "Create project"
+  },
+  "project.create.cancel": {
+    "message": "Cancel"
+  },
+  "project.create.error-title": {
+    "message": "An error occurred"
+  },
+  "report.submit.page-title": {
+    "message": "Submit a Report — Inner Core Mods"
+  },
+  "report.submit.title": {
+    "message": "Submit a Report"
+  },
+  "report.submit.intro-1": {
+    "message": "Modding should be safe for everyone, so we take abuse and malicious intent seriously at Inner Core Mods. If you encounter content that violates our <terms-link>Terms of Service</terms-link> or our <rules-link>Rules</rules-link>, please report it to us here."
+  },
+  "report.submit.intro-2": {
+    "message": "This form is intended exclusively for reporting abuse or harmful content to Inner Core Mods staff. For bugs related to specific projects, please use the project's designated Issues link or Discord channel."
+  },
+  "report.submit.intro-3": {
+    "message": "Your privacy is important to us; rest assured that your identifying information will be kept confidential."
+  },
+  "report.submit.item-type": {
+    "message": "Item type to report"
+  },
+  "report.submit.item-type.placeholder": {
+    "message": "Choose report item"
+  },
+  "report.submit.item-type.project": {
+    "message": "Project"
+  },
+  "report.submit.item-type.version": {
+    "message": "Version"
+  },
+  "report.submit.item-type.user": {
+    "message": "User"
+  },
+  "report.submit.item-id": {
+    "message": "Item ID"
+  },
+  "report.submit.item-id.placeholder": {
+    "message": "ex. project ID"
+  },
+  "report.submit.reason": {
+    "message": "Reason for report"
+  },
+  "report.submit.reason.placeholder": {
+    "message": "Choose report type"
+  },
+  "report.submit.type.spam": {
+    "message": "Spam"
+  },
+  "report.submit.type.copyright": {
+    "message": "Copyright"
+  },
+  "report.submit.type.inappropriate": {
+    "message": "Inappropriate"
+  },
+  "report.submit.type.malicious": {
+    "message": "Malicious"
+  },
+  "report.submit.type.name-squatting": {
+    "message": "Name squatting"
+  },
+  "report.submit.body-hint": {
+    "message": "Please provide additional context about your report. Include links and images if possible. <strong>Empty reports will be closed.</strong>"
+  },
+  "report.submit.button": {
+    "message": "Submit"
+  },
+  "report.submit.error.title": {
+    "message": "An error occurred"
+  },
+  "report.submit.error.all-fields": {
+    "message": "Please fill out all required fields"
+  },
+  "report.submit.error.item-type": {
+    "message": "Please select a report item"
+  },
+  "report.submit.error.item-id": {
+    "message": "Please enter a report item ID"
+  },
+  "report.submit.error.reason": {
+    "message": "Please select a report type"
+  },
+  "report.submit.error.body": {
+    "message": "Please enter a report body"
+  },
+  "organization.create.header": {
+    "message": "Creating an organization"
+  },
+  "organization.create.name": {
+    "message": "Name"
+  },
+  "organization.create.name-placeholder": {
+    "message": "Enter organization name..."
+  },
+  "organization.create.url": {
+    "message": "URL"
+  },
+  "organization.create.summary": {
+    "message": "Summary"
+  },
+  "organization.create.summary-description": {
+    "message": "A sentence or two that describes your organization."
+  },
+  "organization.create.owner-notice": {
+    "message": "You will be the owner of this organization, but you can invite other members and transfer ownership at any time."
+  },
+  "organization.create.submit": {
+    "message": "Create organization"
+  },
+  "organization.create.cancel": {
+    "message": "Cancel"
+  },
+  "organization.create.error-title": {
+    "message": "An error occurred"
+  },
+  "organization.transfer.header": {
+    "message": "Transfer Projects"
+  },
+  "organization.transfer.button": {
+    "message": "Transfer projects"
+  },
+  "organization.transfer.column.icon": {
+    "message": "Icon"
+  },
+  "organization.transfer.column.name": {
+    "message": "Name"
+  },
+  "organization.transfer.column.id": {
+    "message": "ID"
+  },
+  "organization.transfer.column.type": {
+    "message": "Type"
+  },
+  "organization.transfer.icon-alt": {
+    "message": "Icon for {name}"
+  },
+  "organization.transfer.cancel": {
+    "message": "Cancel"
+  },
+  "organization.transfer.submit-all": {
+    "message": "Transfer all ({count})"
+  },
+  "organization.transfer.submit-count": {
+    "message": "Transfer {count, plural, one {# project} other {# projects}}"
+  },
+  "modal.confirm.verify-prefix": {
+    "message": "To verify, type"
+  },
+  "modal.confirm.verify-suffix": {
+    "message": "below:"
+  },
+  "modal.confirm.placeholder": {
+    "message": "Type here..."
+  },
+  "modal.confirm.cancel": {
+    "message": "Cancel"
+  },
+  "pagination.previous": {
+    "message": "Previous Page"
+  },
+  "pagination.next": {
+    "message": "Next Page"
+  },
+  "copy-code.title": {
+    "message": "Copy code to clipboard"
+  },
+  "notification.followed-updated.prefix": {
+    "message": "A project you follow,"
+  },
+  "notification.followed-updated.suffix": {
+    "message": ", has been updated:"
+  },
+  "notification.invited-to-join": {
+    "message": "has invited you to join"
+  },
+  "notification.status.rejected-prefix": {
+    "message": "has been"
+  },
+  "notification.status.updated-from": {
+    "message": "updated from"
+  },
+  "notification.status.to": {
+    "message": "to"
+  },
+  "notification.status.by-moderators": {
+    "message": "by the moderators."
+  },
+  "notification.mod-message.prefix": {
+    "message": "Your project,"
+  },
+  "notification.mod-message.received-many": {
+    "message": ", has received messages from the moderators."
+  },
+  "notification.mod-message.received-one": {
+    "message": ", has received a message from the moderators."
+  },
+  "notification.report-reply.prefix": {
+    "message": "A moderator replied to your report of"
+  },
+  "notification.report-reply.version": {
+    "message": "version"
+  },
+  "notification.report-reply.of-project": {
+    "message": "of project"
+  },
+  "notification.version.for": {
+    "message": "for"
+  },
+  "notification.read": {
+    "message": "Read"
+  },
+  "notification.received": {
+    "message": "Received {ago}"
+  },
+  "notification.action.accept": {
+    "message": "Accept"
+  },
+  "notification.action.decline": {
+    "message": "Decline"
+  },
+  "notification.action.mark-read": {
+    "message": "Mark as read"
+  },
+  "notification.action.open-link": {
+    "message": "Open link"
+  },
+  "notification.error.mark-read": {
+    "message": "Error marking notification as read"
+  },
+  "notification.error.generic": {
+    "message": "An error occurred"
+  },
+  "error.heading": {
+    "message": "An error occurred!"
+  },
+  "error.unknown": {
+    "message": "Unknown error"
+  },
+  "error.path": {
+    "message": "Path:"
+  },
+  "error.technical-details": {
+    "message": "Technical details"
+  },
+  "error.try-again": {
+    "message": "Try again"
+  },
+  "error.go-home": {
+    "message": "Go home"
+  },
+  "error.get-help": {
+    "message": "Get help on Discord"
   }
 }

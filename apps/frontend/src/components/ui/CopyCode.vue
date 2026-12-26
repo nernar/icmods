@@ -1,5 +1,5 @@
 <template>
-  <button class="code" :class="{ copied }" title="Copy code to clipboard" @click="copyText">
+  <button class="code" :class="{ copied }" :title="formatMessage(copyCodeMessages.copy)" @click="copyText">
     <span>{{ text }}</span>
     <CheckIcon v-if="copied" />
     <ClipboardCopyIcon v-else />
@@ -7,8 +7,13 @@
 </template>
 
 <script>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import CheckIcon from "~/assets/images/utils/check.svg?component";
 import ClipboardCopyIcon from "~/assets/images/utils/clipboard-copy.svg?component";
+
+const copyCodeMessages = defineMessages({
+  copy: { id: "copy-code.title", defaultMessage: "Copy code to clipboard" },
+});
 
 export default {
   components: {
@@ -20,6 +25,10 @@ export default {
       type: String,
       required: true,
     },
+  },
+  setup() {
+    const { formatMessage } = useVIntl();
+    return { formatMessage, copyCodeMessages };
   },
   data() {
     return {

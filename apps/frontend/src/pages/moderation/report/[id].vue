@@ -15,10 +15,9 @@ const messages = defineMessages({
   pageTitle: { id: "moderation.report.page-title", defaultMessage: "Report {id} — Inner Core Mods" },
 });
 
-const auth = await useAuth();
 const route = useNativeRoute();
-
 useHead({
   title: () => formatMessage(messages.pageTitle, { id: route.params.id }),
 });
+const auth = await useAuth();
 </script>

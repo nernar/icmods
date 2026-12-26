@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Modal ref="modalOpen" header="Transfer Projects">
+    <Modal ref="modalOpen" :header="formatMessage(messages.header)">
       <div class="universal-modal items">
         <div class="table">
           <div class="table-head table-row">
@@ -10,10 +10,10 @@
                 @update:model-value="toggleSelectedProjects()"
               />
             </div>
-            <div class="table-cell">Icon</div>
-            <div class="table-cell">Name</div>
-            <div class="table-cell">ID</div>
-            <div class="table-cell">Type</div>
+            <div class="table-cell">{{ formatMessage(messages.colIcon) }}</div>
+            <div class="table-cell">{{ formatMessage(messages.colName) }}</div>
+            <div class="table-cell">{{ formatMessage(messages.colId) }}</div>
+            <div class="table-cell">{{ formatMessage(messages.colType) }}</div>
             <div class="table-cell" />
           </div>
           <div v-for="project in props.projects" :key="`project-${project.id}`" class="table-row">
@@ -33,7 +33,7 @@
                 <Avatar
                   :src="project.icon_url"
                   aria-hidden="true"
-                  :alt="'Icon for ' + project.name"
+                  :alt="formatMessage(messages.iconAlt, { name: project.title || project.name })"
                   no-shadow
                 />
               </nuxt-link>
@@ -79,23 +79,16 @@
         <div class="push-right input-group">
           <Button @click="$refs.modalOpen?.hide()">
             <XIcon />
-            Cancel
+            {{ formatMessage(messages.cancel) }}
           </Button>
           <Button :disabled="!selectedProjects?.length" color="primary" @click="onSubmitHandler()">
             <TransferIcon />
             <span>
-              Transfer
-              <span>
-                {{
-                  selectedProjects.length === props.projects.length
-                    ? "All"
-                    : selectedProjects.length
-                }}
-              </span>
-              <span>
-                {{ " " }}
-                {{ selectedProjects.length === 1 ? "project" : "projects" }}
-              </span>
+              {{
+                selectedProjects.length === props.projects.length && props.projects.length > 0
+                  ? formatMessage(messages.submitAll, { count: selectedProjects.length })
+                  : formatMessage(messages.submitCount, { count: selectedProjects.length })
+              }}
             </span>
           </Button>
         </div>
@@ -103,14 +96,32 @@
     </Modal>
     <Button @click="$refs.modalOpen?.show()">
       <TransferIcon />
-      <span>Transfer projects</span>
+      <span>{{ formatMessage(messages.button) }}</span>
     </Button>
   </div>
 </template>
 
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { BoxIcon, SettingsIcon, TransferIcon, XIcon } from "@icmods/assets";
 import { Button, Modal, Checkbox, CopyCode, Avatar } from "@icmods/ui";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  header: { id: "organization.transfer.header", defaultMessage: "Transfer Projects" },
+  button: { id: "organization.transfer.button", defaultMessage: "Transfer projects" },
+  colIcon: { id: "organization.transfer.column.icon", defaultMessage: "Icon" },
+  colName: { id: "organization.transfer.column.name", defaultMessage: "Name" },
+  colId: { id: "organization.transfer.column.id", defaultMessage: "ID" },
+  colType: { id: "organization.transfer.column.type", defaultMessage: "Type" },
+  iconAlt: { id: "organization.transfer.icon-alt", defaultMessage: "Icon for {name}" },
+  cancel: { id: "organization.transfer.cancel", defaultMessage: "Cancel" },
+  submitAll: { id: "organization.transfer.submit-all", defaultMessage: "Transfer all ({count})" },
+  submitCount: {
+    id: "organization.transfer.submit-count",
+    defaultMessage: "Transfer {count, plural, one {# project} other {# projects}}",
+  },
+});
 
 const modalOpen = ref(null);
 

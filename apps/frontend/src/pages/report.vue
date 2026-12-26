@@ -3,55 +3,55 @@
     <Card>
       <div class="content">
         <div>
-          <h1 class="card-title-adjustments">Submit a Report</h1>
+          <h1 class="card-title-adjustments">{{ formatMessage(messages.title) }}</h1>
           <div>
             <p>
-              Modding should be safe for everyone, so we take abuse and malicious intent seriously
-              at Inner Core Mods. If you encounter content that violates our
-              <nuxt-link class="text-link" to="/legal/terms">Terms of Service</nuxt-link> or our
-              <nuxt-link class="text-link" to="/legal/rules">Rules</nuxt-link>, please report it to
-              us here.
+              <IntlFormatted :message-id="messages.intro1">
+                <template #terms-link="{ children }">
+                  <nuxt-link class="text-link" to="/legal/terms">
+                    <component :is="() => children" />
+                  </nuxt-link>
+                </template>
+                <template #rules-link="{ children }">
+                  <nuxt-link class="text-link" to="/legal/rules">
+                    <component :is="() => children" />
+                  </nuxt-link>
+                </template>
+              </IntlFormatted>
             </p>
-            <p>
-              This form is intended exclusively for reporting abuse or harmful content to Inner Core
-              Mods staff. For bugs related to specific projects, please use the project's designated
-              Issues link or Discord channel.
-            </p>
-            <p>
-              Your privacy is important to us; rest assured that your identifying information will
-              be kept confidential.
-            </p>
+            <p>{{ formatMessage(messages.intro2) }}</p>
+            <p>{{ formatMessage(messages.intro3) }}</p>
           </div>
         </div>
         <div class="report-info-section">
           <div class="report-info-item">
-            <label for="report-item">Item type to report</label>
+            <label for="report-item">{{ formatMessage(messages.itemTypeLabel) }}</label>
             <DropdownSelect
               id="report-item"
               v-model="reportItem"
               name="report-item"
               :options="reportItems"
-              :display-name="capitalizeString"
+              :display-name="formatReportItem"
               :multiple="false"
               :searchable="false"
               :show-no-results="false"
               :show-labels="false"
-              placeholder="Choose report item"
+              :placeholder="formatMessage(messages.itemTypePlaceholder)"
             />
           </div>
           <div class="report-info-item">
-            <label for="report-item-id">Item ID</label>
+            <label for="report-item-id">{{ formatMessage(messages.itemIdLabel) }}</label>
             <input
               id="report-item-id"
               v-model="reportItemID"
               type="text"
-              placeholder="ex. project ID"
+              :placeholder="formatMessage(messages.itemIdPlaceholder)"
               autocomplete="off"
               :disabled="reportItem === ''"
             />
           </div>
           <div class="report-info-item">
-            <label for="report-type">Reason for report</label>
+            <label for="report-type">{{ formatMessage(messages.reasonLabel) }}</label>
             <DropdownSelect
               id="report-type"
               v-model="reportType"
@@ -61,16 +61,21 @@
               :searchable="false"
               :show-no-results="false"
               :show-labels="false"
-              :display-name="capitalizeString"
-              placeholder="Choose report type"
+              :display-name="formatReportType"
+              :placeholder="formatMessage(messages.reasonPlaceholder)"
             />
           </div>
         </div>
         <div class="report-submission-section">
           <div>
             <p>
-              Please provide additional context about your report. Include links and images if
-              possible. <strong>Empty reports will be closed.</strong>
+              <IntlFormatted :message-id="messages.bodyHint">
+                <template #strong="{ children }">
+                  <strong>
+                    <component :is="() => children" />
+                  </strong>
+                </template>
+              </IntlFormatted>
             </p>
           </div>
           <MarkdownEditor v-model="reportBody" placeholder="" :on-image-upload="onImageUpload" />
@@ -83,7 +88,7 @@
             @click="submitReport"
           >
             <SaveIcon aria-hidden="true" />
-            Submit
+            {{ formatMessage(messages.submitButton) }}
           </Button>
         </div>
       </div>
@@ -92,9 +97,61 @@
 </template>
 
 <script setup lang="ts">
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { Card, Button, MarkdownEditor, DropdownSelect } from "@icmods/ui";
 import { SaveIcon } from "@icmods/assets";
 import { useImageUpload } from "~/composables/image-upload.ts";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  pageTitle: { id: "report.submit.page-title", defaultMessage: "Submit a Report — Inner Core Mods" },
+  title: { id: "report.submit.title", defaultMessage: "Submit a Report" },
+  intro1: {
+    id: "report.submit.intro-1",
+    defaultMessage:
+      "Modding should be safe for everyone, so we take abuse and malicious intent seriously at Inner Core Mods. If you encounter content that violates our <terms-link>Terms of Service</terms-link> or our <rules-link>Rules</rules-link>, please report it to us here.",
+  },
+  intro2: {
+    id: "report.submit.intro-2",
+    defaultMessage:
+      "This form is intended exclusively for reporting abuse or harmful content to Inner Core Mods staff. For bugs related to specific projects, please use the project's designated Issues link or Discord channel.",
+  },
+  intro3: {
+    id: "report.submit.intro-3",
+    defaultMessage:
+      "Your privacy is important to us; rest assured that your identifying information will be kept confidential.",
+  },
+  itemTypeLabel: { id: "report.submit.item-type", defaultMessage: "Item type to report" },
+  itemTypePlaceholder: { id: "report.submit.item-type.placeholder", defaultMessage: "Choose report item" },
+  itemProject: { id: "report.submit.item-type.project", defaultMessage: "Project" },
+  itemVersion: { id: "report.submit.item-type.version", defaultMessage: "Version" },
+  itemUser: { id: "report.submit.item-type.user", defaultMessage: "User" },
+  itemIdLabel: { id: "report.submit.item-id", defaultMessage: "Item ID" },
+  itemIdPlaceholder: { id: "report.submit.item-id.placeholder", defaultMessage: "ex. project ID" },
+  reasonLabel: { id: "report.submit.reason", defaultMessage: "Reason for report" },
+  reasonPlaceholder: { id: "report.submit.reason.placeholder", defaultMessage: "Choose report type" },
+  typeSpam: { id: "report.submit.type.spam", defaultMessage: "Spam" },
+  typeCopyright: { id: "report.submit.type.copyright", defaultMessage: "Copyright" },
+  typeInappropriate: { id: "report.submit.type.inappropriate", defaultMessage: "Inappropriate" },
+  typeMalicious: { id: "report.submit.type.malicious", defaultMessage: "Malicious" },
+  typeNameSquatting: { id: "report.submit.type.name-squatting", defaultMessage: "Name squatting" },
+  bodyHint: {
+    id: "report.submit.body-hint",
+    defaultMessage:
+      "Please provide additional context about your report. Include links and images if possible. <strong>Empty reports will be closed.</strong>",
+  },
+  submitButton: { id: "report.submit.button", defaultMessage: "Submit" },
+  errorTitle: { id: "report.submit.error.title", defaultMessage: "An error occurred" },
+  errorAllFields: { id: "report.submit.error.all-fields", defaultMessage: "Please fill out all required fields" },
+  errorItemType: { id: "report.submit.error.item-type", defaultMessage: "Please select a report item" },
+  errorItemId: { id: "report.submit.error.item-id", defaultMessage: "Please enter a report item ID" },
+  errorReason: { id: "report.submit.error.reason", defaultMessage: "Please select a report type" },
+  errorBody: { id: "report.submit.error.body", defaultMessage: "Please enter a report body" },
+});
+
+useHead({
+  title: () => formatMessage(messages.pageTitle),
+});
 
 const tags = useTags();
 const route = useNativeRoute();
@@ -133,23 +190,23 @@ const canSubmit = computed(() => {
 
 const submissionValidation = () => {
   if (!canSubmit.value) {
-    throw new Error("Please fill out all required fields");
+    throw new Error(formatMessage(messages.errorAllFields));
   }
 
   if (reportItem.value === "") {
-    throw new Error("Please select a report item");
+    throw new Error(formatMessage(messages.errorItemType));
   }
 
   if (reportItemID.value === "") {
-    throw new Error("Please enter a report item ID");
+    throw new Error(formatMessage(messages.errorItemId));
   }
 
   if (reportType.value === "") {
-    throw new Error("Please select a report type");
+    throw new Error(formatMessage(messages.errorReason));
   }
 
   if (reportBody.value === "") {
-    throw new Error("Please enter a report body");
+    throw new Error(formatMessage(messages.errorBody));
   }
 
   return true;
@@ -158,6 +215,22 @@ const submissionValidation = () => {
 const capitalizeString = (value?: string) => {
   if (!value) return "";
   return value?.charAt(0).toUpperCase() + value?.slice(1);
+};
+
+const formatReportItem = (value?: string) => {
+  if (value === "project") return formatMessage(messages.itemProject);
+  if (value === "version") return formatMessage(messages.itemVersion);
+  if (value === "user") return formatMessage(messages.itemUser);
+  return capitalizeString(value);
+};
+
+const formatReportType = (value?: string) => {
+  if (value === "spam") return formatMessage(messages.typeSpam);
+  if (value === "copyright") return formatMessage(messages.typeCopyright);
+  if (value === "inappropriate") return formatMessage(messages.typeInappropriate);
+  if (value === "malicious") return formatMessage(messages.typeMalicious);
+  if (value === "name-squatting") return formatMessage(messages.typeNameSquatting);
+  return capitalizeString(value);
 };
 
 const submitReport = async () => {
@@ -191,7 +264,7 @@ const submitReport = async () => {
     if (error instanceof Error) {
       addNotification({
         group: "main",
-        title: "An error occurred",
+        title: formatMessage(messages.errorTitle),
         text: error.message,
         type: "error",
       });
@@ -217,7 +290,7 @@ const submitReport = async () => {
     if (error instanceof Error) {
       addNotification({
         group: "main",
-        title: "An error occurred",
+        title: formatMessage(messages.errorTitle),
         text: error.message,
         type: "error",
       });
