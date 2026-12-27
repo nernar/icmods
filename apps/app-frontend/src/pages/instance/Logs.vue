@@ -1,91 +1,90 @@
 <template>
   <div :class="instance ? '' : 'p-6 h-full box-border'">
     <Card class="log-card" :class="{ 'standalone-log-card': !instance }">
-    <div class="button-row">
-      <DropdownSelect
-        v-model="selectedLogIndex"
-        :default-value="0"
-        :name="formatMessage(messages.logDate)"
-        :options="logs.map((_, index) => index)"
-        :display-name="(option) => logs[option]?.name"
-        :disabled="logs.length === 0"
-      />
-      <div class="button-group">
-        <Button :disabled="!logs[selectedLogIndex]" @click="copyLog()">
-          <ClipboardCopyIcon v-if="!copied" />
-          <CheckIcon v-else />
-          {{ copied ? formatMessage(messages.copied) : formatMessage(messages.copy) }}
-        </Button>
-        <Button color="primary" :disabled="offline || !logs[selectedLogIndex]" @click="share">
-          <ShareIcon aria-hidden="true" />
-          {{ formatMessage(messages.share) }}
-        </Button>
-        <Button
-          v-if="logs[selectedLogIndex] && logs[selectedLogIndex].live === true"
-          @click="clearLiveLog()"
-        >
-          <TrashIcon aria-hidden="true" />
-          {{ formatMessage(messages.clear) }}
-        </Button>
-
-        <Button
-          v-else
-          :disabled="!logs[selectedLogIndex] || logs[selectedLogIndex].live === true"
-          color="danger"
-          @click="deleteLog()"
-        >
-          <TrashIcon aria-hidden="true" />
-          {{ formatMessage(messages.delete) }}
-        </Button>
-      </div>
-    </div>
-    <div class="button-row">
-      <input
-        id="text-filter"
-        v-model="searchFilter"
-        autocomplete="off"
-        type="text"
-        class="text-filter"
-        :placeholder="formatMessage(messages.filterPlaceholder)"
-      />
-      <div class="filter-group">
-        <Checkbox
-          v-for="level in levels"
-          :key="level.toLowerCase()"
-          v-model="levelFilters[level.toLowerCase()]"
-          class="filter-checkbox"
-        >
-          {{ level }}
-        </Checkbox>
-      </div>
-    </div>
-    <div class="log-text">
-      <RecycleScroller
-        v-slot="{ item }"
-        ref="logContainer"
-        class="scroller"
-        :items="displayProcessedLogs"
-        direction="vertical"
-        :item-size="20"
-        key-field="id"
-      >
-        <div class="user no-wrap">
-          <span :style="{ color: item.prefixColor, 'font-weight': item.weight }">{{
-            item.prefix
-          }}</span>
-          <span :style="{ color: item.textColor }">{{ item.text }}</span>
+      <div class="button-row">
+        <DropdownSelect
+          v-model="selectedLogIndex"
+          :default-value="0"
+          :name="formatMessage(messages.logDate)"
+          :options="logs.map((_, index) => index)"
+          :display-name="(option) => logs[option]?.name"
+          :disabled="logs.length === 0"
+        />
+        <div class="button-group">
+          <Button :disabled="!logs[selectedLogIndex]" @click="copyLog()">
+            <ClipboardCopyIcon v-if="!copied" />
+            <CheckIcon v-else />
+            {{ copied ? formatMessage(messages.copied) : formatMessage(messages.copy) }}
+          </Button>
+          <Button color="primary" :disabled="offline || !logs[selectedLogIndex]" @click="share">
+            <ShareIcon aria-hidden="true" />
+            {{ formatMessage(messages.share) }}
+          </Button>
+          <Button
+            v-if="logs[selectedLogIndex] && logs[selectedLogIndex].live === true"
+            @click="clearLiveLog()"
+          >
+            <TrashIcon aria-hidden="true" />
+            {{ formatMessage(messages.clear) }}
+          </Button>
+          <Button
+            v-else
+            :disabled="!logs[selectedLogIndex] || logs[selectedLogIndex].live === true"
+            color="danger"
+            @click="deleteLog()"
+          >
+            <TrashIcon aria-hidden="true" />
+            {{ formatMessage(messages.delete) }}
+          </Button>
         </div>
-      </RecycleScroller>
-    </div>
-    <ShareModalWrapper
-      ref="shareModal"
-      :header="formatMessage(messages.shareHeader)"
-      :share-title="formatMessage(messages.shareTitle)"
-      :share-text="formatMessage(messages.shareText)"
-      :open-in-new-tab="false"
-      link
-    />
-  </Card>
+      </div>
+      <div class="button-row">
+        <input
+          id="text-filter"
+          v-model="searchFilter"
+          autocomplete="off"
+          type="text"
+          class="text-filter"
+          :placeholder="formatMessage(messages.filterPlaceholder)"
+        />
+        <div class="filter-group">
+          <Checkbox
+            v-for="level in levels"
+            :key="level.toLowerCase()"
+            v-model="levelFilters[level.toLowerCase()]"
+            class="filter-checkbox"
+          >
+            {{ formatLevelLabel(level) }}
+          </Checkbox>
+        </div>
+      </div>
+      <div class="log-text">
+        <RecycleScroller
+          v-slot="{ item }"
+          ref="logContainer"
+          class="scroller"
+          :items="displayProcessedLogs"
+          direction="vertical"
+          :item-size="20"
+          key-field="id"
+        >
+          <div class="log-row no-wrap">
+            <span v-if="item.prefix" :style="{ color: item.prefixColor, 'font-weight': item.weight }">{{
+              item.prefix
+            }}</span>
+            <span :style="{ color: item.textColor }">{{ item.text }}</span>
+          </div>
+        </RecycleScroller>
+      </div>
+      <ShareModalWrapper
+        ref="shareModal"
+        :header="formatMessage(messages.shareHeader)"
+        :share-title="formatMessage(messages.shareTitle)"
+        :share-text="formatMessage(messages.shareText)"
+        :open-in-new-tab="false"
+        link
+      />
+    </Card>
   </div>
 </template>
 
@@ -99,22 +98,19 @@ import {
   get_output_by_filename,
   get_latest_log_cursor,
 } from '@/helpers/logs.js'
+import {
+  HORIZON_LOG_LEVELS,
+  detectHorizonLogKind,
+  parseHorizonLogs,
+} from '@/helpers/horizonLogs.js'
 import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue'
 import { defineMessages, useVIntl } from '@vintl/vintl'
-import dayjs from 'dayjs'
-import isToday from 'dayjs/plugin/isToday'
-import isYesterday from 'dayjs/plugin/isYesterday'
-import { get_by_profile_path } from '@/helpers/process.js'
-import { useRoute } from 'vue-router'
 import { process_listener } from '@/helpers/events.js'
 import { handleError } from '@/store/notifications.js'
 import { ofetch } from 'ofetch'
 import { RecycleScroller } from 'vue-virtual-scroller'
 import 'vue-virtual-scroller/dist/vue-virtual-scroller.css'
 import ShareModalWrapper from '@/components/ui/modal/ShareModalWrapper.vue'
-
-dayjs.extend(isToday)
-dayjs.extend(isYesterday)
 
 const { formatMessage } = useVIntl()
 const messages = defineMessages({
@@ -170,9 +166,45 @@ const messages = defineMessages({
     id: 'common.loading',
     defaultMessage: 'Loading...',
   },
+  levelFatal: {
+    id: 'instance.logs.level.fatal',
+    defaultMessage: 'Fatal',
+  },
+  levelError: {
+    id: 'instance.logs.level.error',
+    defaultMessage: 'Error',
+  },
+  levelWarn: {
+    id: 'instance.logs.level.warn',
+    defaultMessage: 'Warn',
+  },
+  levelInfo: {
+    id: 'instance.logs.level.info',
+    defaultMessage: 'Info',
+  },
+  levelDebug: {
+    id: 'instance.logs.level.debug',
+    defaultMessage: 'Debug',
+  },
+  levelVerbose: {
+    id: 'instance.logs.level.verbose',
+    defaultMessage: 'Verbose',
+  },
 })
 
-const route = useRoute()
+const levelMessageMap = {
+  Fatal: messages.levelFatal,
+  Error: messages.levelError,
+  Warn: messages.levelWarn,
+  Info: messages.levelInfo,
+  Debug: messages.levelDebug,
+  Verbose: messages.levelVerbose,
+}
+
+function formatLevelLabel(level) {
+  const descriptor = levelMessageMap[level]
+  return descriptor ? formatMessage(descriptor) : level
+}
 
 const props = defineProps({
   instance: {
@@ -189,51 +221,27 @@ const props = defineProps({
   },
 })
 
-const currentLiveLog = ref(null)
+const currentLiveLog = ref('')
 const currentLiveLogCursor = ref(0)
-const emptyText = ['No live game detected.', 'Start your game to proceed.']
 
 const logs = ref([])
-
-
 const logsColored = true
 
 const selectedLogIndex = ref(0)
 const copied = ref(false)
+let copyTimer = null
 const logContainer = ref(null)
 const interval = ref(null)
 const userScrolled = ref(false)
 const isAutoScrolling = ref(false)
 const shareModal = ref(null)
 
-const levels = ['Comment', 'Error', 'Warn', 'Info', 'Debug', 'Trace']
+const levels = HORIZON_LOG_LEVELS
 const levelFilters = ref({})
 levels.forEach((level) => {
   levelFilters.value[level.toLowerCase()] = true
 })
 const searchFilter = ref('')
-
-function shouldDisplay(processedLine) {
-  if (!processedLine.level) {
-    return true
-  }
-
-  if (!levelFilters.value[processedLine.level.toLowerCase()]) {
-    return false
-  }
-  if (searchFilter.value !== '') {
-    if (!processedLine.text.toLowerCase().includes(searchFilter.value.toLowerCase())) {
-      return false
-    }
-  }
-  return true
-}
-
-// Selects from the processed logs which ones should be displayed (shouldDisplay)
-// In addition, splits each line by \n. Each split line is given the same properties as the original line
-const displayProcessedLogs = computed(() => {
-  return processedLogs.value.filter((l) => shouldDisplay(l))
-})
 
 const MAX_LOG_CHARS = 250000
 const MAX_DISPLAY_LINES = 5000
@@ -247,65 +255,33 @@ function clampLogTail(text) {
     : text.slice(start)
 }
 
-function getLineMeta(text) {
-  if (text.trimStart()[0] === '#') {
-    return { level: 'Comment', weight: 'normal', prefixColor: 'var(--color-green)', textColor: 'var(--color-green)' }
-  }
-  if (text.includes('/ERROR') || text.includes('Exception:') || text.includes(':?]') || text.includes('Error') || text.includes('[thread') || text.includes('\tat')) {
-    return { level: 'Error', weight: 'bold', prefixColor: 'var(--color-red)', textColor: 'var(--color-red)' }
-  }
-  if (text.includes('/WARN')) {
-    return { level: 'Warn', weight: 'bold', prefixColor: 'var(--color-orange)', textColor: 'var(--color-orange)' }
-  }
-  if (text.includes('[System] [CHAT]')) {
-    return { level: 'Info', weight: 'normal', prefixColor: 'var(--color-white)', textColor: 'var(--color-white)' }
-  }
-  if (text.includes('/INFO')) {
-    return { level: 'Info', weight: 'normal', prefixColor: 'var(--color-blue)', textColor: undefined }
-  }
-  if (text.includes('/DEBUG')) {
-    return { level: 'Debug', weight: 'normal', prefixColor: 'var(--color-blue)', textColor: undefined }
-  }
-  if (text.includes('/TRACE')) {
-    return { level: 'Trace', weight: 'normal', prefixColor: 'var(--color-blue)', textColor: undefined }
-  }
-  return { level: undefined, weight: undefined, prefixColor: undefined, textColor: undefined }
-}
-
 const processedLogs = computed(() => {
-  // split based on newline and timestamp lookahead
-  // (not just newline because of multiline messages)
-  const raw = logs.value[selectedLogIndex.value]?.stdout
+  const activeLog = logs.value[selectedLogIndex.value]
+  const raw = activeLog?.stdout
   if (!raw) return []
-  const splitPattern = /\n(?=(?:#|\[\d\d:\d\d:\d\d\]))/
-  const lines = raw.split(splitPattern)
-  const startIdx = Math.max(0, lines.length - MAX_DISPLAY_LINES)
-  const processed = []
-  let id = 0
-  for (let i = startIdx; i < lines.length; i++) {
-    const chunk = lines[i]
-    const sepIdx = chunk.indexOf(']:')
-    const prefix = sepIdx !== -1 ? chunk.slice(0, sepIdx + 2) : null
-    const text = sepIdx !== -1 ? chunk.slice(sepIdx + 2) : chunk
-    const { level, weight, prefixColor, textColor } = logsColored
-      ? getLineMeta(chunk)
-      : { level: getLineMeta(chunk).level, weight: 'normal', prefixColor: 'var(--color-white)', textColor: 'var(--color-white)' }
-    const subLines = text.split('\n')
-    for (let index = 0; index < subLines.length; index++) {
-      processed.push({
-        id: id++,
-        text: subLines[index],
-        prefix: index === 0 ? prefix : null,
-        prefixColor,
-        textColor,
-        weight,
-        level,
-      })
+  const kind = activeLog.live ? 'horizon' : detectHorizonLogKind(activeLog.filename)
+  return parseHorizonLogs(raw, {
+    kind,
+    maxLines: MAX_DISPLAY_LINES,
+    colored: logsColored,
+  })
+})
+
+const displayProcessedLogs = computed(() => {
+  const needle = searchFilter.value.trim().toLowerCase()
+  return processedLogs.value.filter((entry) => {
+    if (entry.level && entry.level !== 'Meta' && !levelFilters.value[entry.level.toLowerCase()]) {
+      return false
     }
-  }
-  return processed.length > MAX_DISPLAY_LINES
-    ? processed.slice(processed.length - MAX_DISPLAY_LINES)
-    : processed
+    if (needle !== '') {
+      const hayPrefix = entry.prefix ? entry.prefix.toLowerCase() : ''
+      const hayText = entry.text ? entry.text.toLowerCase() : ''
+      if (!hayPrefix.includes(needle) && !hayText.includes(needle)) {
+        return false
+      }
+    }
+    return true
+  })
 })
 
 async function getLiveStdLog() {
@@ -328,14 +304,18 @@ async function getLiveStdLog() {
   }
   return {
     changed,
-    log: { name: formatMessage(messages.liveLog), stdout: currentLiveLog.value || '', live: true },
+    log: {
+      name: formatMessage(messages.liveLog),
+      filename: 'log.txt',
+      stdout: currentLiveLog.value || '',
+      live: true,
+    },
   }
 }
 
 async function getLogs() {
   return ((await get_logs(props.instance?.path ?? '', true).catch(handleError)) ?? [])
     .filter(
-      // filter out latest_stdout.log or anything without .log in it
       (log) =>
         log &&
         log.filename &&
@@ -359,6 +339,10 @@ const copyLog = () => {
   if (logs.value.length > 0 && logs.value[selectedLogIndex.value]) {
     navigator.clipboard.writeText(logs.value[selectedLogIndex.value].stdout)
     copied.value = true
+    if (copyTimer) clearTimeout(copyTimer)
+    copyTimer = setTimeout(() => {
+      copied.value = false
+    }, 2000)
   }
 }
 
@@ -372,7 +356,9 @@ const share = async () => {
       body: `content=${encodeURIComponent(logs.value[selectedLogIndex.value].stdout)}`,
     }).catch(handleError)
 
-    shareModal.value.show(url.url)
+    if (url?.url) {
+      shareModal.value?.show(url.url)
+    }
   }
 }
 
@@ -380,14 +366,18 @@ watch(selectedLogIndex, async (newIndex) => {
   copied.value = false
   userScrolled.value = false
 
-  if (logs.value.length > 1 && newIndex !== 0) {
-    logs.value[newIndex].stdout = formatMessage(messages.loading)
-    logs.value[newIndex].stdout =
+  if (logs.value.length > 1 && newIndex !== 0 && logs.value[newIndex]) {
+    const targetLog = logs.value[newIndex]
+    targetLog.stdout = formatMessage(messages.loading)
+    const contents =
       (await get_output_by_filename(
         props.instance?.path ?? '',
-        logs.value[newIndex].log_type,
-        logs.value[newIndex].filename,
+        targetLog.log_type,
+        targetLog.filename,
       ).catch(handleError)) || ''
+    if (logs.value[newIndex]?.filename === targetLog.filename) {
+      logs.value[newIndex].stdout = clampLogTail(contents)
+    }
   }
 })
 
@@ -403,107 +393,18 @@ const deleteLog = async () => {
       logs.value[deleteIndex].filename,
     ).catch(handleError)
     await setLogs()
-    
   }
 }
 
 const clearLiveLog = async () => {
   currentLiveLog.value = ''
   if (logs.value.length > 0 && logs.value[0]?.live) {
-    logs.value[0] = { name: formatMessage(messages.liveLog), stdout: '', live: true }
-  }
-  // does not reset cursor
-}
-
-const isLineLevel = (text, level) => {
-  if ((text.includes('/INFO') || text.includes('[System] [CHAT]')) && level === 'info') {
-    return true
-  }
-
-  if (text.includes('/WARN') && level === 'warn') {
-    return true
-  }
-
-  if (text.includes('/DEBUG') && level === 'debug') {
-    return true
-  }
-
-  if (text.includes('/TRACE') && level === 'trace') {
-    return true
-  }
-
-  const errorTriggers = ['/ERROR', 'Exception:', ':?]', 'Error', '[thread', '	at']
-  if (level === 'error') {
-    for (const trigger of errorTriggers) {
-      if (text.includes(trigger)) return true
+    logs.value[0] = {
+      name: formatMessage(messages.liveLog),
+      filename: 'log.txt',
+      stdout: '',
+      live: true,
     }
-  }
-
-  if (text.trim()[0] === '#' && level === 'comment') {
-    return true
-  }
-  return false
-}
-
-const getLineWeight = (text) => {
-  if (
-    !logsColored ||
-    isLineLevel(text, 'info') ||
-    isLineLevel(text, 'debug') ||
-    isLineLevel(text, 'trace')
-  ) {
-    return 'normal'
-  }
-
-  if (isLineLevel(text, 'error') || isLineLevel(text, 'warn')) {
-    return 'bold'
-  }
-}
-
-const getLineLevel = (text) => {
-  for (const level of levels) {
-    if (isLineLevel(text, level.toLowerCase())) {
-      return level
-    }
-  }
-}
-
-const getLineColor = (text, prefix) => {
-  if (isLineLevel(text, 'comment')) {
-    return 'var(--color-green)'
-  }
-
-  if (!logsColored || text.includes('[System] [CHAT]')) {
-    return 'var(--color-white)'
-  }
-  if (
-    (isLineLevel(text, 'info') || isLineLevel(text, 'debug') || isLineLevel(text, 'trace')) &&
-    prefix
-  ) {
-    return 'var(--color-blue)'
-  }
-  if (isLineLevel(text, 'warn')) {
-    return 'var(--color-orange)'
-  }
-  if (isLineLevel(text, 'error')) {
-    return 'var(--color-red)'
-  }
-}
-
-const getLinePrefix = (text) => {
-  if (text.includes(']:')) {
-    return text.split(']:')[0] + ']:'
-  }
-}
-
-const getLineText = (text) => {
-  if (text.includes(']:')) {
-    if (text.split(']:').length > 2) {
-      return text.split(']:').slice(1).join(']:')
-    }
-    return text.split(']:')[1]
-  } else {
-    return text
   }
 }
 
@@ -524,7 +425,6 @@ interval.value = setInterval(async () => {
     const scroll = logContainer.value?.getScroll()
     if (!scroll || !logContainer.value) return
 
-    // Allow resetting of userScrolled if the user scrolls to the bottom
     if (scroll.end >= logContainer.value.$el.scrollHeight - 10) userScrolled.value = false
     if (!userScrolled.value) {
       await nextTick()
@@ -540,16 +440,20 @@ interval.value = setInterval(async () => {
 const unlistenProcesses = process_listener(async (e) => {
   if (e.event === 'launched') {
     currentLiveLog.value = ''
-  if (logs.value.length > 0 && logs.value[0]?.live) {
-    logs.value[0] = { name: formatMessage(messages.liveLog), stdout: '', live: true }
-  }
+    if (logs.value.length > 0 && logs.value[0]?.live) {
+      logs.value[0] = {
+        name: formatMessage(messages.liveLog),
+        filename: 'log.txt',
+        stdout: '',
+        live: true,
+      }
+    }
     currentLiveLogCursor.value = 0
     selectedLogIndex.value = 0
   }
   if (e.event === 'finished') {
     userScrolled.value = false
     await setLogs()
-    
   }
 })
 
@@ -561,8 +465,10 @@ onMounted(() => {
 onBeforeUnmount(() => {
   logContainer.value?.$el?.removeEventListener('scroll', handleUserScroll)
 })
+
 onUnmounted(() => {
   clearInterval(interval.value)
+  if (copyTimer) clearTimeout(copyTimer)
   Promise.resolve(unlistenProcesses).then((unlisten) => unlisten?.()).catch(() => {})
 })
 </script>
@@ -582,6 +488,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
@@ -594,21 +501,21 @@ onUnmounted(() => {
 .log-text {
   width: 100%;
   height: 100%;
+  min-height: 0;
   font-family: var(--mono-font);
+  font-size: 0.85rem;
   background-color: var(--color-accent-contrast);
   color: var(--color-contrast);
   border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  overflow-x: auto; /* Enables horizontal scrolling */
-  overflow-y: hidden; /* Disables vertical scrolling on this wrapper */
-  white-space: nowrap; /* Keeps content on a single line */
-  white-space: normal;
+  padding: 0.75rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
   color-scheme: dark;
 }
 
 .filter-checkbox {
-  margin-bottom: 0.3rem;
-  font-size: 1rem;
+  margin-bottom: 0.1rem;
+  font-size: 0.9rem;
 
   svg {
     display: flex;
@@ -619,10 +526,11 @@ onUnmounted(() => {
 
 .filter-group {
   display: flex;
-  padding: 0.6rem;
+  padding: 0.4rem 0.2rem;
   flex-direction: row;
+  flex-wrap: wrap;
   overflow: auto;
-  gap: 0.5rem;
+  gap: 0.65rem;
 
   &::-webkit-scrollbar-track,
   &::-webkit-scrollbar-thumb {
@@ -631,7 +539,7 @@ onUnmounted(() => {
 }
 
 :deep(.vue-recycle-scroller__item-wrapper) {
-  overflow: visible; /* Enables horizontal scrolling */
+  overflow: visible;
 }
 
 :deep(.vue-recycle-scroller) {
@@ -645,11 +553,12 @@ onUnmounted(() => {
   height: 100%;
 }
 
-.user {
-  height: 32%;
+.log-row {
+  height: 20px;
+  line-height: 20px;
   padding: 0 12px;
   display: flex;
-
   align-items: center;
+  white-space: pre;
 }
 </style>
