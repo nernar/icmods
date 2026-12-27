@@ -22,6 +22,8 @@ use argon2::password_hash::SaltString;
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 use base64::Engine;
 use chrono::{Duration, Utc};
+use rand::distributions::Alphanumeric;
+use rand::Rng;
 use rand_chacha::rand_core::SeedableRng;
 use rand_chacha::ChaCha20Rng;
 use reqwest::header::AUTHORIZATION;
@@ -41,6 +43,9 @@ pub fn config(cfg: &mut ServiceConfig) {
             .service(create_account_with_password)
             .service(login_password)
             .service(login_2fa)
+            .service(app_login_init)
+            .service(app_login_approve)
+            .service(app_login_poll)
             .service(begin_2fa_flow)
             .service(finish_2fa_flow)
             .service(remove_2fa)
@@ -2336,4 +2341,145 @@ fn send_email_verify(
         "Please visit the following link below to verify your email. If the button does not work, you can copy the link and paste it into your browser. This link expires in 24 hours.",
         Some(("Verify email", &format!("{}/{}?flow={}", dotenvy::var("SITE_URL")?,  dotenvy::var("SITE_VERIFY_EMAIL_PATH")?, flow))),
     )
+}
+
+#[derive(Deserialize)]
+pub struct AppLoginApprove {
+    pub flow: String,
+}
+
+#[derive(Deserialize)]
+pub struct AppLoginPoll {
+    pub flow: String,
+    pub secret: String,
+}
+
+fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (x, y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
+#[post("app/init")]
+pub async fn app_login_init(
+    redis: Data<RedisPool>,
+) -> Result<HttpResponse, ApiError> {
+    let secret = ChaCha20Rng::from_entropy()
+        .sample_iter(&Alphanumeric)
+        .take(48)
+        .map(char::from)
+        .collect::<String>();
+
+    let flow = Flow::AppLogin {
+        secret: secret.clone(),
+        session: None,
+        user_id: None,
+        expires: None,
+    }
+    .insert(Duration::minutes(10), &redis)
+    .await?;
+
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "flow": flow,
+        "secret": secret,
+        "expires_in": 600,
+    })))
+}
+
+#[post("app/approve")]
+pub async fn app_login_approve(
+    req: HttpRequest,
+    pool: Data<PgPool>,
+    redis: Data<RedisPool>,
+    session_queue: Data<AuthQueue>,
+    body: web::Json<AppLoginApprove>,
+) -> Result<HttpResponse, ApiError> {
+    let current_user = get_user_from_headers(
+        &req,
+        &**pool,
+        &redis,
+        &session_queue,
+        None,
+    )
+    .await?
+    .1;
+
+    let flow = Flow::get(&body.flow, &redis)
+        .await?
+        .ok_or_else(|| ApiError::Authentication(AuthenticationError::InvalidCredentials))?;
+
+    if let Flow::AppLogin {
+        secret, session, ..
+    } = flow
+    {
+        if session.is_some() {
+            return Err(ApiError::InvalidInput(
+                "This sign-in request has already been approved.".to_string(),
+            ));
+        }
+
+        let mut transaction = pool.begin().await?;
+        let new_session =
+            issue_session(req, current_user.id.into(), &mut transaction, &redis)
+                .await?;
+        transaction.commit().await?;
+
+        Flow::AppLogin {
+            secret,
+            session: Some(new_session.session),
+            user_id: Some(current_user.id.into()),
+            expires: Some(new_session.expires.to_rfc3339()),
+        }
+        .update(&body.flow, Duration::minutes(5), &redis)
+        .await?;
+
+        Ok(HttpResponse::Ok().json(serde_json::json!({ "ok": true })))
+    } else {
+        Err(ApiError::Authentication(
+            AuthenticationError::InvalidCredentials,
+        ))
+    }
+}
+
+#[post("app/poll")]
+pub async fn app_login_poll(
+    redis: Data<RedisPool>,
+    body: web::Json<AppLoginPoll>,
+) -> Result<HttpResponse, ApiError> {
+    let flow = Flow::get(&body.flow, &redis).await?;
+
+    match flow {
+        None => Ok(HttpResponse::Ok().json(serde_json::json!({ "status": "expired" }))),
+        Some(Flow::AppLogin {
+            secret,
+            session,
+            user_id,
+            expires,
+        }) => {
+            if !constant_time_eq(secret.as_bytes(), body.secret.as_bytes()) {
+                return Err(ApiError::Authentication(
+                    AuthenticationError::InvalidCredentials,
+                ));
+            }
+            if let (Some(session), Some(user_id)) = (session, user_id) {
+                Flow::remove(&body.flow, &redis).await?;
+                Ok(HttpResponse::Ok().json(serde_json::json!({
+                    "status": "approved",
+                    "session": session,
+                    "user_id": crate::models::ids::UserId::from(user_id),
+                    "expires": expires.unwrap_or_default(),
+                })))
+            } else {
+                Ok(HttpResponse::Ok().json(serde_json::json!({ "status": "pending" })))
+            }
+        }
+        Some(_) => Err(ApiError::Authentication(
+            AuthenticationError::InvalidCredentials,
+        )),
+    }
 }

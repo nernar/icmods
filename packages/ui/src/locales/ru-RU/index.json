@@ -901,5 +901,161 @@
   },
   "project.header.followers-tooltip": {
     "defaultMessage": "{formatted} {count, plural, one {подписчик} few {подписчика} many {подписчиков} other {подписчиков}}"
+  },
+  "thread.conversation.add-private-note": {
+    "defaultMessage": "Добавить приватную заметку"
+  },
+  "thread.conversation.approve": {
+    "defaultMessage": "Одобрить"
+  },
+  "thread.conversation.approve-with-reply": {
+    "defaultMessage": "Одобрить с ответом"
+  },
+  "thread.conversation.close-thread": {
+    "defaultMessage": "Закрыть ветку"
+  },
+  "thread.conversation.close-with-reply": {
+    "defaultMessage": "Закрыть с ответом"
+  },
+  "thread.conversation.closed": {
+    "defaultMessage": "Эта ветка закрыта, отправка новых сообщений невозможна."
+  },
+  "thread.conversation.confirm-addressed": {
+    "defaultMessage": "Я подтверждаю, что должным образом учел замечания модераторов."
+  },
+  "thread.conversation.confirm-addressed-desc": {
+    "defaultMessage": "Подтвердить, что я учел сообщения от модераторов"
+  },
+  "thread.conversation.error-closing": {
+    "defaultMessage": "Ошибка при закрытии жалобы"
+  },
+  "thread.conversation.error-reopening": {
+    "defaultMessage": "Ошибка при повторном открытии жалобы"
+  },
+  "thread.conversation.error-sending": {
+    "defaultMessage": "Ошибка при отправке сообщения"
+  },
+  "thread.conversation.make-sure-addressed": {
+    "defaultMessage": "Убедитесь, что вы учли все замечания команды модерации."
+  },
+  "thread.conversation.placeholder-comment": {
+    "defaultMessage": "Опубликовать комментарий..."
+  },
+  "thread.conversation.placeholder-reply": {
+    "defaultMessage": "Ответить в ветке..."
+  },
+  "thread.conversation.placeholder-send": {
+    "defaultMessage": "Отправить сообщение..."
+  },
+  "thread.conversation.publish": {
+    "defaultMessage": "Опубликовать"
+  },
+  "thread.conversation.reject": {
+    "defaultMessage": "Отклонить"
+  },
+  "thread.conversation.reject-with-reply": {
+    "defaultMessage": "Отклонить с ответом"
+  },
+  "thread.conversation.reopen": {
+    "defaultMessage": "Открыть ветку снова"
+  },
+  "thread.conversation.repeated-warning": {
+    "defaultMessage": "Повторная отправка без учета замечаний модераторов может привести к блокировке аккаунта."
+  },
+  "thread.conversation.reply": {
+    "defaultMessage": "Ответить"
+  },
+  "thread.conversation.resubmit-header": {
+    "defaultMessage": "Отправить повторно на проверку"
+  },
+  "thread.conversation.resubmit-with-reply": {
+    "defaultMessage": "Отправить повторно с ответом"
+  },
+  "thread.conversation.send": {
+    "defaultMessage": "Отправить"
+  },
+  "thread.conversation.sign-in-link": {
+    "defaultMessage": "Войдите"
+  },
+  "thread.conversation.sign-in-prompt": {
+    "defaultMessage": "Хотите поделиться впечатлениями или поддержать разработчика?"
+  },
+  "thread.conversation.sign-in-suffix": {
+    "defaultMessage": "чтобы оставить комментарий."
+  },
+  "thread.conversation.submit-header": {
+    "defaultMessage": "Отправить на проверку"
+  },
+  "thread.conversation.submitting-intro": {
+    "defaultMessage": "Вы отправляете {title} на повторную проверку модераторам."
+  },
+  "thread.conversation.thread-id": {
+    "defaultMessage": "ID ветки:"
+  },
+  "thread.conversation.withhold": {
+    "defaultMessage": "Скрыть"
+  },
+  "thread.conversation.withhold-with-reply": {
+    "defaultMessage": "Скрыть с ответом"
+  },
+  "thread.message.changed-status-prefix": {
+    "defaultMessage": "изменил статус проекта с"
+  },
+  "thread.message.changed-status-to": {
+    "defaultMessage": "на"
+  },
+  "thread.message.closed-thread": {
+    "defaultMessage": "закрыл ветку."
+  },
+  "thread.message.delete": {
+    "defaultMessage": "Удалить"
+  },
+  "thread.message.deleted": {
+    "defaultMessage": "отправил сообщение, которое было удалено."
+  },
+  "thread.message.horizon-team": {
+    "defaultMessage": "Команда Horizon"
+  },
+  "thread.message.moderator": {
+    "defaultMessage": "Модератор"
+  },
+  "thread.message.only-moderators": {
+    "defaultMessage": "Видно только модераторам"
+  },
+  "thread.message.reopened-thread": {
+    "defaultMessage": "снова открыл ветку."
+  },
+  "thread.message.reporter": {
+    "defaultMessage": "Автор жалобы"
+  },
+  "thread.message.sent-image": {
+    "defaultMessage": "отправил изображение."
+  },
+  "thread.message.sent-message": {
+    "defaultMessage": "отправил сообщение."
+  },
+  "thread.message.submitted-for-review": {
+    "defaultMessage": "отправил проект на проверку."
+  },
+  "thread.summary.report-title": {
+    "defaultMessage": "Обсуждение жалобы"
+  },
+  "thread.summary.title": {
+    "defaultMessage": "Обсуждение"
+  },
+  "thread.summary.messages": {
+    "defaultMessage": "{count, plural, one {# сообщение} few {# сообщения} many {# сообщений} other {# сообщений}}"
+  },
+  "thread.summary.empty": {
+    "defaultMessage": "В этом обсуждении пока нет сообщений."
+  },
+  "thread.conversation.read-only": {
+    "defaultMessage": "Комментарии в приложении пока доступны только для чтения."
+  },
+  "project.about.details.licensed-label": {
+    "defaultMessage": "Лицензия"
+  },
+  "project.about.details.unknown-date": {
+    "defaultMessage": "неизвестно"
   }
 }

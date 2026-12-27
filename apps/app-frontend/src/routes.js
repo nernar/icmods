@@ -121,7 +121,40 @@ export default new createRouter({
             breadcrumb: [{ name: '?Project', link: '/project/{id}/' }, { name: 'Gallery' }],
           },
         },
+        {
+          path: 'comments',
+          name: 'Comments',
+          component: Project.Comments,
+          meta: {
+            useContext: true,
+            breadcrumb: [{ name: '?Project', link: '/project/{id}/' }, { name: 'Comments' }],
+          },
+        },
       ],
+    },
+    {
+      path: '/user/:id',
+      name: 'User',
+      component: Pages.User,
+      meta: {
+        breadcrumb: [{ name: '?User' }],
+      },
+    },
+    {
+      path: '/organization/:id',
+      name: 'Organization',
+      component: Pages.Organization,
+      meta: {
+        breadcrumb: [{ name: '?Organization' }],
+      },
+    },
+    {
+      path: '/collection/:id',
+      name: 'Collection',
+      component: Pages.Collection,
+      meta: {
+        breadcrumb: [{ name: '?Collection' }],
+      },
     },
     {
       path: '/logs',

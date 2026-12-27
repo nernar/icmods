@@ -886,5 +886,173 @@
   },
   "project.header.followers-tooltip": {
     "defaultMessage": "{formatted} {count, plural, one {follower} other {followers}}"
+  },
+  "thread.conversation.add-private-note": {
+    "defaultMessage": "Add private note"
+  },
+  "thread.conversation.approve": {
+    "defaultMessage": "Approve"
+  },
+  "thread.conversation.approve-with-reply": {
+    "defaultMessage": "Approve with reply"
+  },
+  "thread.conversation.close-thread": {
+    "defaultMessage": "Close thread"
+  },
+  "thread.conversation.close-with-reply": {
+    "defaultMessage": "Close with reply"
+  },
+  "thread.conversation.closed": {
+    "defaultMessage": "This thread is closed and new messages cannot be sent to it."
+  },
+  "thread.conversation.confirm-addressed": {
+    "defaultMessage": "I confirm that I have properly addressed the moderators' comments."
+  },
+  "thread.conversation.confirm-addressed-desc": {
+    "defaultMessage": "Confirm I have addressed the messages from the moderators"
+  },
+  "thread.conversation.error-closing": {
+    "defaultMessage": "Error closing report"
+  },
+  "thread.conversation.error-reopening": {
+    "defaultMessage": "Error reopening report"
+  },
+  "thread.conversation.error-sending": {
+    "defaultMessage": "Error sending message"
+  },
+  "thread.conversation.make-sure-addressed": {
+    "defaultMessage": "Make sure you have addressed the comments from the moderation team."
+  },
+  "thread.conversation.placeholder-comment": {
+    "defaultMessage": "Publish a comment..."
+  },
+  "thread.conversation.placeholder-reply": {
+    "defaultMessage": "Reply to thread..."
+  },
+  "thread.conversation.placeholder-send": {
+    "defaultMessage": "Send a message..."
+  },
+  "thread.conversation.publish": {
+    "defaultMessage": "Publish"
+  },
+  "thread.conversation.reject": {
+    "defaultMessage": "Reject"
+  },
+  "thread.conversation.reject-with-reply": {
+    "defaultMessage": "Reject with reply"
+  },
+  "thread.conversation.reopen": {
+    "defaultMessage": "Reopen thread"
+  },
+  "thread.conversation.repeated-warning": {
+    "defaultMessage": "Repeated submissions without addressing the moderators' comments may result in an account suspension."
+  },
+  "thread.conversation.reply": {
+    "defaultMessage": "Reply"
+  },
+  "thread.conversation.resubmit-header": {
+    "defaultMessage": "Resubmit for review"
+  },
+  "thread.conversation.resubmit-with-reply": {
+    "defaultMessage": "Resubmit for review with reply"
+  },
+  "thread.conversation.send": {
+    "defaultMessage": "Send"
+  },
+  "thread.conversation.sign-in-link": {
+    "defaultMessage": "Sign in"
+  },
+  "thread.conversation.sign-in-prompt": {
+    "defaultMessage": "Would you like to share your impressions or support developer?"
+  },
+  "thread.conversation.sign-in-suffix": {
+    "defaultMessage": "to leave a comment."
+  },
+  "thread.conversation.submit-header": {
+    "defaultMessage": "Submit for review"
+  },
+  "thread.conversation.submitting-intro": {
+    "defaultMessage": "You're submitting {title} to be reviewed again by the moderators."
+  },
+  "thread.conversation.thread-id": {
+    "defaultMessage": "Thread ID:"
+  },
+  "thread.conversation.withhold": {
+    "defaultMessage": "Withhold"
+  },
+  "thread.conversation.withhold-with-reply": {
+    "defaultMessage": "Withhold with reply"
+  },
+  "thread.message.changed-status-prefix": {
+    "defaultMessage": "changed the project's status from"
+  },
+  "thread.message.changed-status-to": {
+    "defaultMessage": "to"
+  },
+  "thread.message.closed-thread": {
+    "defaultMessage": "closed the thread."
+  },
+  "thread.message.delete": {
+    "defaultMessage": "Delete"
+  },
+  "thread.message.deleted": {
+    "defaultMessage": "posted a message that has been deleted."
+  },
+  "thread.message.horizon-team": {
+    "defaultMessage": "Horizon Team"
+  },
+  "thread.message.moderator": {
+    "defaultMessage": "Moderator"
+  },
+  "thread.message.only-moderators": {
+    "defaultMessage": "Only visible to moderators"
+  },
+  "thread.message.reopened-thread": {
+    "defaultMessage": "reopened the thread."
+  },
+  "thread.message.reporter": {
+    "defaultMessage": "Reporter"
+  },
+  "thread.message.sent-image": {
+    "defaultMessage": "sent an image."
+  },
+  "thread.message.sent-message": {
+    "defaultMessage": "sent a message."
+  },
+  "thread.message.submitted-for-review": {
+    "defaultMessage": "submitted the project for review."
+  },
+  "thread.summary.report-title": {
+    "defaultMessage": "Report thread"
+  },
+  "thread.summary.title": {
+    "defaultMessage": "Thread"
+  },
+  "thread.summary.messages": {
+    "defaultMessage": "{count} {count, plural, one {message} other {messages}}"
+  },
+  "thread.summary.empty": {
+    "defaultMessage": "There are no messages in this thread yet."
+  },
+  "thread.conversation.read-only": {
+    "defaultMessage": "Comments are read-only in the app for now."
+  },
+  "project.about.details.licensed-label": {
+    "defaultMessage": "Licensed"
+  },
+  "project.about.details.unknown-date": {
+    "defaultMessage": "unknown"
+  },
+  "project.about.details.ai_usage.ai_driven": {
+    "defaultMessage": "Assisted with AI"
+  },
+  "project.about.details.ai_usage.ai_driven.tooltip": {
+    "defaultMessage": "Development of this project is assisted by AI tools."
+  },
+  "project.about.details.ai_usage.vibecode": {
+    "defaultMessage": "Created with AI"
+  },
+  "project.about.details.ai_usage.vibecode.tooltip": {
+    "defaultMessage": "This project was primarily created using AI code generation."
   }
 }

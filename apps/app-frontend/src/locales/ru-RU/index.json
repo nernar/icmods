@@ -1212,7 +1212,7 @@
     "message": "Несовместимо с архитектурой вашего процессора"
   },
   "search-card.by-author": {
-    "message": "от {author}"
+    "message": "от <author-link>{author}</author-link>"
   },
   "search-card.env.client": {
     "message": "Клиент"
@@ -1390,5 +1390,197 @@
   },
   "instance.project.config.title": {
     "message": "Настройки"
+  },
+  "project.tab.comments": {
+    "message": "Комментарии"
+  },
+  "project.comments.title": {
+    "message": "Комментарии"
+  },
+  "project.comments.disclaimer": {
+    "message": "Все комментарии публикуются на Inner Core Mods. Также помните, что комментарии не предназначены для баг-репортов — отправляйте их через ссылку <issues-link>Issues</issues-link> проекта или свяжитесь с автором через соцсети."
+  },
+  "project.comments.load-failed": {
+    "message": "Не удалось загрузить комментарии."
+  },
+  "profile.bio.default-user": {
+    "message": "Пользователь Inner Core Mods"
+  },
+  "profile.bio.default-creator": {
+    "message": "Автор Inner Core Mods"
+  },
+  "profile.stats.projects-word": {
+    "message": "проектов"
+  },
+  "profile.stats.downloads-word": {
+    "message": "скачиваний"
+  },
+  "profile.stats.joined-word": {
+    "message": "С нами"
+  },
+  "profile.tab.projects": {
+    "message": "Проекты"
+  },
+  "profile.tab.collections": {
+    "message": "Коллекции"
+  },
+  "profile.label.collection": {
+    "message": "Коллекция"
+  },
+  "profile.label.no-projects": {
+    "message": "У этого пользователя пока нет проектов."
+  },
+  "profile.label.no-collections": {
+    "message": "У этого пользователя пока нет коллекций."
+  },
+  "profile.error.not-found": {
+    "message": "Пользователь не найден."
+  },
+  "profile.load-failed": {
+    "message": "Не удалось загрузить профиль пользователя."
+  },
+  "organization.label": {
+    "message": "Организация"
+  },
+  "organization.members": {
+    "message": "Участники"
+  },
+  "organization.stats.members-word": {
+    "message": "участников"
+  },
+  "organization.stats.projects-word": {
+    "message": "проектов"
+  },
+  "organization.stats.downloads-word": {
+    "message": "скачиваний"
+  },
+  "organization.member.default-role": {
+    "message": "Участник"
+  },
+  "organization.member.owner-tooltip": {
+    "message": "Владелец организации"
+  },
+  "organization.empty.no-projects": {
+    "message": "У этой организации пока нет проектов."
+  },
+  "organization.error.not-found": {
+    "message": "Организация не найдена."
+  },
+  "organization.load-failed": {
+    "message": "Не удалось загрузить организацию."
+  },
+  "collection.label.collection": {
+    "message": "Коллекция"
+  },
+  "collection.label.curated-by": {
+    "message": "Автор коллекции"
+  },
+  "collection.label.owner": {
+    "message": "Владелец"
+  },
+  "collection.label.no-projects": {
+    "message": "В этой коллекции пока нет проектов."
+  },
+  "collection.label.projects-word": {
+    "message": "проектов"
+  },
+  "collection.label.created-at": {
+    "message": "Создана {date}"
+  },
+  "collection.label.updated-at": {
+    "message": "Обновлена {date}"
+  },
+  "collection.error.not-found": {
+    "message": "Коллекция не найдена."
+  },
+  "collection.load-failed": {
+    "message": "Не удалось загрузить коллекцию."
+  },
+  "app.auth.sign-in": {
+    "message": "Войти"
+  },
+  "app.auth.sign-out": {
+    "message": "Выйти"
+  },
+  "app.auth.profile": {
+    "message": "Профиль"
+  },
+  "app.auth.account": {
+    "message": "Аккаунт"
+  },
+  "instance.logs.level.fatal": {
+    "message": "Фатально"
+  },
+  "instance.logs.level.error": {
+    "message": "Ошибки"
+  },
+  "instance.logs.level.warn": {
+    "message": "Предупр."
+  },
+  "instance.logs.level.info": {
+    "message": "Инфо"
+  },
+  "instance.logs.level.debug": {
+    "message": "Отладка"
+  },
+  "instance.logs.level.verbose": {
+    "message": "Подробно"
+  },
+  "common.cancel": {
+    "message": "Отмена"
+  },
+  "app.auth.modal.header": {
+    "message": "Вход в аккаунт"
+  },
+  "app.auth.modal.description": {
+    "message": "Безопасный вход через браузер. Поддерживаются Google, Discord, GitHub, почта/пароль и 2FA."
+  },
+  "app.auth.modal.open-browser": {
+    "message": "Продолжить в браузере"
+  },
+  "app.auth.modal.waiting-title": {
+    "message": "Ожидание подтверждения в браузере..."
+  },
+  "app.auth.modal.waiting-hint": {
+    "message": "Завершите вход в открывшейся вкладке браузера и вернитесь сюда."
+  },
+  "app.auth.modal.reopen-browser": {
+    "message": "Открыть браузер снова"
+  },
+  "app.auth.modal.expired": {
+    "message": "Время ожидания входа истекло. Попробуйте снова."
+  },
+  "app.auth.modal.start-failed": {
+    "message": "Не удалось начать вход. Проверьте подключение к интернету и попробуйте снова."
+  },
+  "app.auth.modal.browser-hint": {
+    "message": "Google, Discord, GitHub, сохранённые пароли или 2FA"
+  },
+  "app.auth.modal.or-password": {
+    "message": "Или по паролю"
+  },
+  "app.auth.modal.email-username": {
+    "message": "Email или имя пользователя"
+  },
+  "app.auth.modal.password": {
+    "message": "Пароль"
+  },
+  "app.auth.modal.2fa-title": {
+    "message": "Введите код двухфакторной аутентификации"
+  },
+  "app.auth.modal.2fa-description": {
+    "message": "Введите код из приложения-аутентификатора или резервный код."
+  },
+  "app.auth.modal.2fa-placeholder": {
+    "message": "Введите код..."
+  },
+  "app.auth.modal.back": {
+    "message": "Назад"
+  },
+  "app.auth.modal.captcha-error": {
+    "message": "Не удалось пройти капчу внутри приложения. Используйте «Продолжить в браузере»."
+  },
+  "app.auth.modal.invalid-credentials": {
+    "message": "Неверный логин, email, пароль или код."
   }
 }

@@ -25,7 +25,17 @@
           {{ project.title }}
         </span>
         <span v-if="project.author" class="text-secondary">
-          {{ formatMessage(messages.byAuthor, { author: project.author }) }}
+          <IntlFormatted :message-id="messages.byAuthor" :values="{ author: project.author }">
+            <template #author-link="{ children }">
+              <router-link
+                :to="`/user/${encodeURIComponent(project.author)}`"
+                class="text-secondary hover:text-primary hover:underline"
+                @click.stop
+              >
+                <component :is="() => children" />
+              </router-link>
+            </template>
+          </IntlFormatted>
         </span>
         <span
           v-if="project.is_exclusive"
@@ -129,6 +139,7 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { ref, computed } from 'vue'
 import { useVIntl, defineMessages } from '@vintl/vintl'
+import { IntlFormatted } from '@vintl/vintl/components'
 import { install as installVersion } from '@/store/install.js'
 dayjs.extend(relativeTime)
 
@@ -137,7 +148,7 @@ const { formatMessage } = useVIntl()
 const messages = defineMessages({
   byAuthor: {
     id: 'search-card.by-author',
-    defaultMessage: 'by {author}',
+    defaultMessage: 'by <author-link>{author}</author-link>',
   },
   exclusive: {
     id: 'search-card.exclusive',

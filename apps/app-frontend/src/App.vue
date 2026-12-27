@@ -45,9 +45,9 @@ import { renderString } from '@icmods/utils'
 import { useFetch } from '@/helpers/fetch.js'
 import { checkUpdates as check_updates } from '@/helpers/utils'
 import NavButton from '@/components/ui/NavButton.vue'
-import { get as getCreds, login, logout } from '@/helpers/auth.js'
-import { get_user } from '@/helpers/cache.js'
+import { useAuthStore } from '@/store/auth.js'
 import AppSettingsModal from '@/components/ui/modal/AppSettingsModal.vue'
+import SignInModal from '@/components/ui/modal/SignInModal.vue'
 import dayjs from 'dayjs'
 // import PromotionWrapper from '@/components/ui/PromotionWrapper.vue'
 import { hide_ads_window } from '@/helpers/ads.js'
@@ -103,6 +103,22 @@ const messages = defineMessages({
   newsThumbnail: {
     id: 'app.news.thumbnail-alt',
     defaultMessage: 'News thumbnail',
+  },
+  signIn: {
+    id: 'app.auth.sign-in',
+    defaultMessage: 'Sign in',
+  },
+  signOut: {
+    id: 'app.auth.sign-out',
+    defaultMessage: 'Sign out',
+  },
+  profile: {
+    id: 'app.auth.profile',
+    defaultMessage: 'Profile',
+  },
+  account: {
+    id: 'app.auth.account',
+    defaultMessage: 'Account',
   },
 })
 
@@ -256,24 +272,21 @@ const modInstallModal = ref()
 const installConfirmModal = ref()
 const incompatibilityWarningModal = ref()
 
-const credentials = ref()
+const authStore = useAuthStore()
+const credentials = computed(() => authStore.credentials)
+const signInModal = ref(null)
+authStore.registerSignInHandler(() => signInModal.value?.show())
 
 async function fetchCredentials() {
-  const creds = await getCreds().catch(handleError)
-  if (creds && creds.user_id) {
-    creds.user = await get_user(creds.user_id).catch(() => null)
-  }
-  credentials.value = creds
+  return await authStore.fetchCredentials()
 }
 
 async function signIn() {
-  await login().catch(handleError)
-  await fetchCredentials()
+  return await authStore.signIn()
 }
 
 async function logOut() {
-  await logout().catch(handleError)
-  await fetchCredentials()
+  return await authStore.logOut()
 }
 
 const MIDAS_BITFLAG = 1 << 0
@@ -655,6 +668,7 @@ function handleAuxClick(e) {
     <Suspense>
       <AppSettingsModal ref="settingsModal" />
     </Suspense>
+    <SignInModal ref="signInModal" />
     <div
       class="app-grid-navbar bg-bg-raised min-h-0 flex flex-col p-[0.5rem] pt-0 gap-[0.375rem] w-[--left-bar-width] overflow-y-auto overflow-x-hidden"
     >
@@ -761,9 +775,14 @@ function handleAuxClick(e) {
             <SettingsIcon />
           </button>
         </ButtonStyled>
-        <!-- <ButtonStyled v-if="credentials && credentials.user" type="transparent" circular>
+        <ButtonStyled v-if="credentials && credentials.user" type="transparent" circular>
           <OverflowMenu
             :options="[
+              {
+                id: 'profile',
+                action: () => router.push(`/user/${encodeURIComponent(credentials.user.username)}`),
+              },
+              { divider: true },
               {
                 id: 'sign-out',
                 action: () => logOut(),
@@ -778,7 +797,8 @@ function handleAuxClick(e) {
               size="32px"
               circle
             />
-            <template #sign-out> <LogOutIcon /> Sign out </template>
+            <template #profile> {{ formatMessage(messages.profile) }} </template>
+            <template #sign-out> <LogOutIcon /> {{ formatMessage(messages.signOut) }} </template>
           </OverflowMenu>
         </ButtonStyled>
         <ButtonStyled v-else-if="credentials" type="transparent" circular>
@@ -792,16 +812,21 @@ function handleAuxClick(e) {
             ]"
             direction="left"
           >
-            <Avatar alt="Account" size="32px" circle />
-            <template #sign-out> <LogOutIcon /> Sign out </template>
+            <Avatar :alt="formatMessage(messages.account)" size="32px" circle />
+            <template #sign-out> <LogOutIcon /> {{ formatMessage(messages.signOut) }} </template>
           </OverflowMenu>
         </ButtonStyled>
         <ButtonStyled v-else type="transparent" circular>
-          <button v-tooltip="'Sign in'" class="mr-3" @click="() => signIn()">
+          <button
+            v-tooltip="formatMessage(messages.signIn)"
+            :aria-label="formatMessage(messages.signIn)"
+            :disabled="authStore.loading"
+            class="mr-3"
+            @click="() => signIn()"
+          >
             <LogInIcon />
           </button>
-          <template #label>Sign in</template>
-        </ButtonStyled> -->
+        </ButtonStyled>
         <div class="flex mr-3">
           <Suspense>
             <RunningAppBar />

@@ -48,6 +48,7 @@ const messages = defineMessages({
   logs: { id: 'app.nav.logs', defaultMessage: 'Logs' },
   versions: { id: 'project.tab.versions', defaultMessage: 'Versions' },
   gallery: { id: 'project.tab.gallery', defaultMessage: 'Gallery' },
+  comments: { id: 'project.tab.comments', defaultMessage: 'Comments' },
   config: { id: 'instance.project.config.title', defaultMessage: 'Config' },
 })
 
@@ -58,6 +59,7 @@ const staticBreadcrumbMessages = {
   Logs: messages.logs,
   Versions: messages.versions,
   Gallery: messages.gallery,
+  Comments: messages.comments,
   Config: messages.config,
 }
 

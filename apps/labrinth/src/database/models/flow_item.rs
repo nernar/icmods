@@ -24,6 +24,12 @@ pub enum Flow {
     Login2FA {
         user_id: UserId,
     },
+    AppLogin {
+        secret: String,
+        session: Option<String>,
+        user_id: Option<UserId>,
+        expires: Option<String>,
+    },
     Initialize2FA {
         user_id: UserId,
         secret: String,
@@ -76,6 +82,25 @@ impl Flow {
             )
             .await?;
         Ok(flow)
+    }
+
+    pub async fn update(
+        &self,
+        id: &str,
+        expires: Duration,
+        redis: &RedisPool,
+    ) -> Result<(), DatabaseError> {
+        let mut redis = redis.connect().await?;
+
+        redis
+            .set_serialized_to_json(
+                FLOWS_NAMESPACE,
+                id,
+                &self,
+                Some(expires.num_seconds()),
+            )
+            .await?;
+        Ok(())
     }
 
     pub async fn get(

@@ -161,6 +161,79 @@ export async function get_organization_many(ids, cacheBehaviour) {
   )
 }
 
+export async function get_project_organization(id, cacheBehaviour) {
+  return await fetchSingleWithFallback(
+    'plugin:cache|get_project_organization',
+    `project_organization:${id}`,
+    {
+      id,
+      cacheBehaviour,
+    },
+  )
+}
+
+export async function get_thread(id, cacheBehaviour) {
+  return await fetchSingleWithFallback('plugin:cache|get_thread', `thread:${id}`, {
+    id,
+    cacheBehaviour,
+  })
+}
+
+export async function get_user_projects(id, cacheBehaviour) {
+  return (
+    (await fetchSingleWithFallback('plugin:cache|get_user_projects', `user_projects:${id}`, {
+      id,
+      cacheBehaviour,
+    })) ?? []
+  )
+}
+
+export async function get_user_collections(id, cacheBehaviour) {
+  return (
+    (await fetchSingleWithFallback(
+      'plugin:cache|get_user_collections',
+      `user_collections:${id}`,
+      {
+        id,
+        cacheBehaviour,
+      },
+    )) ?? []
+  )
+}
+
+export async function get_organization_projects(id, cacheBehaviour) {
+  return (
+    (await fetchSingleWithFallback(
+      'plugin:cache|get_organization_projects',
+      `organization_projects:${id}`,
+      {
+        id,
+        cacheBehaviour,
+      },
+    )) ?? []
+  )
+}
+
+export async function get_organization_members(id, cacheBehaviour) {
+  return (
+    (await fetchSingleWithFallback(
+      'plugin:cache|get_organization_members',
+      `organization_members:${id}`,
+      {
+        id,
+        cacheBehaviour,
+      },
+    )) ?? []
+  )
+}
+
+export async function get_collection(id, cacheBehaviour) {
+  return await fetchSingleWithFallback('plugin:cache|get_collection', `collection:${id}`, {
+    id,
+    cacheBehaviour,
+  })
+}
+
 export async function get_search_results(id, cacheBehaviour) {
   return await fetchSingleWithFallback('plugin:cache|get_search_results', `search:${id}`, {
     id,

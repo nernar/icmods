@@ -1212,7 +1212,7 @@
     "message": "Not compatible with your processor architecture"
   },
   "search-card.by-author": {
-    "message": "by {author}"
+    "message": "by <author-link>{author}</author-link>"
   },
   "search-card.env.client": {
     "message": "Client"
@@ -1390,5 +1390,197 @@
   },
   "instance.project.config.title": {
     "message": "Config"
+  },
+  "project.tab.comments": {
+    "message": "Comments"
+  },
+  "project.comments.title": {
+    "message": "Comments"
+  },
+  "project.comments.disclaimer": {
+    "message": "All comments are published publicly on Inner Core Mods. Remember that comments are not the place for bug reports — submit them via the project's <issues-link>Issues</issues-link> link or contact the author via socials."
+  },
+  "project.comments.load-failed": {
+    "message": "Failed to load comments."
+  },
+  "profile.bio.default-user": {
+    "message": "An Inner Core Mods user"
+  },
+  "profile.bio.default-creator": {
+    "message": "An Inner Core Mods creator"
+  },
+  "profile.stats.projects-word": {
+    "message": "projects"
+  },
+  "profile.stats.downloads-word": {
+    "message": "downloads"
+  },
+  "profile.stats.joined-word": {
+    "message": "Joined"
+  },
+  "profile.tab.projects": {
+    "message": "Projects"
+  },
+  "profile.tab.collections": {
+    "message": "Collections"
+  },
+  "profile.label.collection": {
+    "message": "Collection"
+  },
+  "profile.label.no-projects": {
+    "message": "This user has no projects yet."
+  },
+  "profile.label.no-collections": {
+    "message": "This user has no collections yet."
+  },
+  "profile.error.not-found": {
+    "message": "User not found."
+  },
+  "profile.load-failed": {
+    "message": "Failed to load user profile."
+  },
+  "organization.label": {
+    "message": "Organization"
+  },
+  "organization.members": {
+    "message": "Members"
+  },
+  "organization.stats.members-word": {
+    "message": "members"
+  },
+  "organization.stats.projects-word": {
+    "message": "projects"
+  },
+  "organization.stats.downloads-word": {
+    "message": "downloads"
+  },
+  "organization.member.default-role": {
+    "message": "Member"
+  },
+  "organization.member.owner-tooltip": {
+    "message": "Organization owner"
+  },
+  "organization.empty.no-projects": {
+    "message": "This organization has no projects yet."
+  },
+  "organization.error.not-found": {
+    "message": "Organization not found."
+  },
+  "organization.load-failed": {
+    "message": "Failed to load organization."
+  },
+  "collection.label.collection": {
+    "message": "Collection"
+  },
+  "collection.label.curated-by": {
+    "message": "Curated by"
+  },
+  "collection.label.owner": {
+    "message": "Owner"
+  },
+  "collection.label.no-projects": {
+    "message": "This collection has no projects yet."
+  },
+  "collection.label.projects-word": {
+    "message": "projects"
+  },
+  "collection.label.created-at": {
+    "message": "Created {date}"
+  },
+  "collection.label.updated-at": {
+    "message": "Updated {date}"
+  },
+  "collection.error.not-found": {
+    "message": "Collection not found."
+  },
+  "collection.load-failed": {
+    "message": "Failed to load collection."
+  },
+  "app.auth.sign-in": {
+    "message": "Sign in"
+  },
+  "app.auth.sign-out": {
+    "message": "Sign out"
+  },
+  "app.auth.profile": {
+    "message": "Profile"
+  },
+  "app.auth.account": {
+    "message": "Account"
+  },
+  "instance.logs.level.fatal": {
+    "message": "Fatal"
+  },
+  "instance.logs.level.error": {
+    "message": "Error"
+  },
+  "instance.logs.level.warn": {
+    "message": "Warn"
+  },
+  "instance.logs.level.info": {
+    "message": "Info"
+  },
+  "instance.logs.level.debug": {
+    "message": "Debug"
+  },
+  "instance.logs.level.verbose": {
+    "message": "Verbose"
+  },
+  "common.cancel": {
+    "message": "Cancel"
+  },
+  "app.auth.modal.header": {
+    "message": "Sign in"
+  },
+  "app.auth.modal.description": {
+    "message": "Sign in securely through your browser. Supports Google, Discord, GitHub, email/password, and 2FA."
+  },
+  "app.auth.modal.open-browser": {
+    "message": "Continue in browser"
+  },
+  "app.auth.modal.waiting-title": {
+    "message": "Waiting for browser confirmation..."
+  },
+  "app.auth.modal.waiting-hint": {
+    "message": "Finish signing in inside the opened browser tab, then return here."
+  },
+  "app.auth.modal.reopen-browser": {
+    "message": "Open browser again"
+  },
+  "app.auth.modal.expired": {
+    "message": "The sign-in request expired. Please try again."
+  },
+  "app.auth.modal.start-failed": {
+    "message": "Could not start sign-in. Check your internet connection and try again."
+  },
+  "app.auth.modal.browser-hint": {
+    "message": "Google, Discord, GitHub, saved passwords, or 2FA"
+  },
+  "app.auth.modal.or-password": {
+    "message": "Or use a password"
+  },
+  "app.auth.modal.email-username": {
+    "message": "Email or username"
+  },
+  "app.auth.modal.password": {
+    "message": "Password"
+  },
+  "app.auth.modal.2fa-title": {
+    "message": "Enter two-factor code"
+  },
+  "app.auth.modal.2fa-description": {
+    "message": "Please enter a two-factor code from your authenticator app or a backup code."
+  },
+  "app.auth.modal.2fa-placeholder": {
+    "message": "Enter code..."
+  },
+  "app.auth.modal.back": {
+    "message": "Back"
+  },
+  "app.auth.modal.captcha-error": {
+    "message": "Captcha could not be verified here. Please use \"Continue in browser\" instead."
+  },
+  "app.auth.modal.invalid-credentials": {
+    "message": "Invalid username, email, password, or code."
   }
 }

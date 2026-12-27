@@ -3,5 +3,6 @@ import Description from './Description.vue'
 import Versions from './Versions.vue'
 import Gallery from './Gallery.vue'
 import Version from './Version.vue'
+import Comments from './Comments.vue'
 
-export { Index, Description, Versions, Gallery, Version }
+export { Index, Description, Versions, Gallery, Version, Comments }

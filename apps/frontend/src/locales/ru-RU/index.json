@@ -5074,5 +5074,29 @@
   },
   "error.get-help": {
     "message": "Помощь в Discord"
+  },
+  "auth.app.title": {
+    "message": "Вход в приложение"
+  },
+  "auth.app.description": {
+    "message": "Подтвердите, что хотите войти в приложение Inner Core Mods под этим аккаунтом."
+  },
+  "auth.app.signed-in-as": {
+    "message": "Текущий аккаунт"
+  },
+  "auth.app.approve": {
+    "message": "Разрешить вход"
+  },
+  "auth.app.approved.title": {
+    "message": "Вход выполнен"
+  },
+  "auth.app.approved.description": {
+    "message": "Можете вернуться в приложение Inner Core Mods и закрыть эту вкладку."
+  },
+  "auth.app.invalid.title": {
+    "message": "Недействительная ссылка входа"
+  },
+  "auth.app.invalid.description": {
+    "message": "Запустите вход заново из приложения Inner Core Mods."
   }
 }

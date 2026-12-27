@@ -112,7 +112,7 @@ export const getAuthUrl = (provider, redirect = "") => {
     redirect = route.path;
   }
 
-  return `${config.public.apiBaseUrl}auth/init?provider=${provider}&url=${config.public.siteUrl}${redirect}`;
+  return `${config.public.apiBaseUrl}auth/init?provider=${provider}&url=${encodeURIComponent(config.public.siteUrl + redirect)}`;
 };
 
 export const removeAuthProvider = async (provider) => {

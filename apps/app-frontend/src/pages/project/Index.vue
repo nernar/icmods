@@ -8,11 +8,10 @@
       />
       <ProjectSidebarLinks link-target="_blank" :project="data" class="project-sidebar-section" />
       <ProjectSidebarCreators
-        :organization="null"
+        :organization="organization"
         :members="members"
-        :org-link="(slug) => `https://inner-core.org/organization/${slug}`"
-        :user-link="(username) => `https://inner-core.org/user/${username}`"
-        link-target="_blank"
+        :org-link="(slug) => `/organization/${slug}`"
+        :user-link="(username) => `/user/${username}`"
         class="project-sidebar-section"
       />
       <ProjectSidebarDetails
@@ -144,6 +143,11 @@
               href: `/project/${$route.params.id}/gallery`,
               shown: data.gallery.length > 0,
             },
+            {
+              label: formatMessage(messages.commentsTab),
+              href: `/project/${$route.params.id}/comments`,
+              shown: Boolean(data.comment_thread_id),
+            },
           ]"
         />
         <RouterView
@@ -209,7 +213,7 @@ import { useBreadcrumbs } from '@/store/breadcrumbs'
 import { handleError } from '@/store/notifications.js'
 import ContextMenu from '@/components/ui/ContextMenu.vue'
 import { install as installVersion } from '@/store/install.js'
-import { get_project, get_team, get_version_many } from '@/helpers/cache.js'
+import { get_project, get_project_organization, get_team, get_version_many } from '@/helpers/cache.js'
 import NavTabs from '@/components/ui/NavTabs.vue'
 import { useTheming } from '@/store/state.js'
 import InstanceIndicator from '@/components/ui/InstanceIndicator.vue'
@@ -297,6 +301,10 @@ const messages = defineMessages({
     id: 'project.tab.gallery',
     defaultMessage: 'Gallery',
   },
+  commentsTab: {
+    id: 'project.tab.comments',
+    defaultMessage: 'Comments',
+  },
   loadFailed: {
     id: 'project.load-failed',
     defaultMessage: 'Failed to load project data.',
@@ -315,6 +323,7 @@ const installing = ref(false)
 const data = shallowRef(null)
 const versions = shallowRef([])
 const members = shallowRef([])
+const organization = shallowRef(null)
 const categories = shallowRef([])
 const instance = ref(null)
 const instanceProjects = ref(null)
@@ -344,14 +353,21 @@ async function fetchProjectData() {
   }
 
   data.value = project
-  ;[versions.value, members.value, categories.value, instance.value, instanceProjects.value] =
+  const [fetchedVersions, fetchedMembers, fetchedOrg, fetchedCategories, fetchedInstance, fetchedInstanceProjects] =
     await Promise.all([
       get_version_many(project.versions, 'must_revalidate').catch(handleError),
       get_team(project.team).catch(handleError),
+      get_project_organization(project.id).catch(() => null),
       get_categories().catch(handleError),
       route.query.i ? getInstance(route.query.i).catch(handleError) : Promise.resolve(),
       route.query.i ? getInstanceProjects(route.query.i).catch(handleError) : Promise.resolve(),
     ])
+  versions.value = fetchedVersions ?? []
+  members.value = fetchedMembers ?? []
+  organization.value = fetchedOrg?.id && Array.isArray(fetchedOrg.members) ? fetchedOrg : null
+  categories.value = fetchedCategories ?? []
+  instance.value = fetchedInstance ?? null
+  instanceProjects.value = fetchedInstanceProjects ?? null
 
   versions.value = versions.value.sort((a, b) => dayjs(b.date_published) - dayjs(a.date_published))
 

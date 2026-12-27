@@ -5,7 +5,7 @@
       <div>
         <BookTextIcon aria-hidden="true" />
         <div>
-          Licensed
+          {{ formatMessage(messages.licensedLabel) }}
           <a
             v-if="project.license.url"
             class="text-link hover:underline"
@@ -40,14 +40,14 @@
       </div>
       <div
         v-if="project.approved"
-        v-tooltip="dayjs(project.approved).format('MMMM D, YYYY [at] h:mm A')"
+        v-tooltip="formatDateTooltip(project.approved)"
       >
         <CalendarIcon aria-hidden="true" />
         <div>
           {{ formatMessage(messages.published, { date: publishedDate }) }}
         </div>
       </div>
-      <div v-else v-tooltip="dayjs(project.published).format('MMMM D, YYYY [at] h:mm A')">
+      <div v-else v-tooltip="formatDateTooltip(project.published)">
         <CalendarIcon aria-hidden="true" />
         <div>
           {{ formatMessage(messages.created, { date: createdDate }) }}
@@ -55,7 +55,7 @@
       </div>
       <div
         v-if="project.status === 'processing' && project.queued"
-        v-tooltip="dayjs(project.queued).format('MMMM D, YYYY [at] h:mm A')"
+        v-tooltip="formatDateTooltip(project.queued)"
       >
         <ScaleIcon aria-hidden="true" />
         <div>
@@ -64,7 +64,7 @@
       </div>
       <div
         v-if="hasVersions && project.updated"
-        v-tooltip="dayjs(project.updated).format('MMMM D, YYYY [at] h:mm A')"
+        v-tooltip="formatDateTooltip(project.updated)"
       >
         <VersionIcon aria-hidden="true" />
         <div>
@@ -79,6 +79,7 @@ import { BookTextIcon, CalendarIcon, ScaleIcon, SparklesIcon, VersionIcon, Exter
 import { useVIntl, defineMessages } from '@vintl/vintl'
 import { computed } from 'vue'
 import dayjs from 'dayjs'
+import { commonMessages } from '../../utils/common-messages'
 
 const { formatMessage } = useVIntl()
 
@@ -90,6 +91,14 @@ const messages = defineMessages({
   licensed: {
     id: 'project.about.details.licensed',
     defaultMessage: 'Licensed {license}',
+  },
+  licensedLabel: {
+    id: 'project.about.details.licensed-label',
+    defaultMessage: 'Licensed',
+  },
+  unknownDate: {
+    id: 'project.about.details.unknown-date',
+    defaultMessage: 'unknown',
   },
   created: {
     id: 'project.about.details.created',
@@ -177,17 +186,23 @@ const aiUsageTooltip = computed(() => {
   return ''
 })
 
+function formatDateTooltip(value?: string) {
+  if (!value) return formatMessage(messages.unknownDate)
+  const date = new Date(value)
+  return formatMessage(commonMessages.dateAtTimeTooltip, { date, time: date })
+}
+
 const createdDate = computed(() =>
-  props.project.published ? dayjs(props.project.published).fromNow() : 'unknown',
+  props.project.published ? dayjs(props.project.published).fromNow() : formatMessage(messages.unknownDate),
 )
 const submittedDate = computed(() =>
-  props.project.queued ? dayjs(props.project.queued).fromNow() : 'unknown',
+  props.project.queued ? dayjs(props.project.queued).fromNow() : formatMessage(messages.unknownDate),
 )
 const publishedDate = computed(() =>
-  props.project.approved ? dayjs(props.project.approved).fromNow() : 'unknown',
+  props.project.approved ? dayjs(props.project.approved).fromNow() : formatMessage(messages.unknownDate),
 )
 const updatedDate = computed(() =>
-  props.project.updated ? dayjs(props.project.updated).fromNow() : 'unknown',
+  props.project.updated ? dayjs(props.project.updated).fromNow() : formatMessage(messages.unknownDate),
 )
 
 const licenseIdDisplay = computed(() => {

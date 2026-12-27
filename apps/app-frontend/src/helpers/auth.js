@@ -9,6 +9,10 @@ export async function login() {
   return await invoke('plugin:auth|login')
 }
 
+export async function saveSession(session) {
+  return await invoke('plugin:auth|save', session)
+}
+
 export async function logout() {
   return await invoke('plugin:auth|logout')
 }

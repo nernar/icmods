@@ -90,3 +90,8 @@ export { default as VersionSummary } from './version/VersionSummary.vue'
 
 // Settings
 export { default as ThemeSelector } from './settings/ThemeSelector.vue'
+
+// Thread
+export { default as ConversationThread } from './thread/ConversationThread.vue'
+export { default as ThreadMessage } from './thread/ThreadMessage.vue'
+export { default as ThreadSummary } from './thread/ThreadSummary.vue'
