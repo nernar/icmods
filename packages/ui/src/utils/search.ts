@@ -1,4 +1,4 @@
-import { type Ref, type Component, computed, ref } from 'vue'
+import { type Ref, type Component, computed, ref, watch } from 'vue'
 import { type LocationQueryRaw, type LocationQueryValue, useRoute } from 'vue-router'
 import { defineMessage, useVIntl } from '@vintl/vintl'
 import { formatCategory, formatCategoryHeader, sortByNameOrNumber } from '@icmods/utils'
@@ -486,6 +486,24 @@ export function useSearch(
   })
 
   readQueryParams()
+
+  // Reset to page 1 synchronously on query/filter/sort/limit changes so only one request fires
+  watch(
+    [
+      query,
+      () => currentSortType.value?.name,
+      maxResults,
+      currentFilters,
+      toggledGroups,
+      overriddenProvidedFilterTypes,
+    ],
+    () => {
+      if (currentPage.value !== 1) {
+        currentPage.value = 1
+      }
+    },
+    { deep: true, flush: 'sync' },
+  )
 
   function readQueryParams() {
     const readParams = new Set<string>()
