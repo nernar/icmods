@@ -57,7 +57,7 @@
             <div class="table-cell">
               <BoxIcon />
               <span>{{
-                $formatProjectType(
+                formatProjectTypeLabel(
                   $getProjectTypeForDisplay(
                     project.project_types?.[0] ?? "project",
                     project.loaders,
@@ -107,6 +107,18 @@ import { BoxIcon, SettingsIcon, TransferIcon, XIcon } from "@icmods/assets";
 import { Button, Modal, Checkbox, CopyCode, Avatar } from "@icmods/ui";
 
 const { formatMessage } = useVIntl();
+
+const projectTypeMessages = defineMessages({
+  mod: { id: "project-type.mod.singular", defaultMessage: "Mod" },
+  modpack: { id: "project-type.modpack.singular", defaultMessage: "Modpack" },
+  server: { id: "project-type.server.singular", defaultMessage: "Server" },
+  behaviorpack: { id: "project-type.behaviorpack.singular", defaultMessage: "Behavior Pack" },
+  project: { id: "project-type.project.singular", defaultMessage: "Project" },
+});
+
+function formatProjectTypeLabel(type) {
+  return projectTypeMessages[type] ? formatMessage(projectTypeMessages[type]) : type;
+}
 const messages = defineMessages({
   header: { id: "organization.transfer.header", defaultMessage: "Transfer Projects" },
   button: { id: "organization.transfer.button", defaultMessage: "Transfer projects" },

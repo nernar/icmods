@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { formatAppMessage } from '@/helpers/locale.js'
 
 export const useNotifications = defineStore('notificationsStore', {
   state: () => ({
@@ -17,7 +18,7 @@ export const useNotifications = defineStore('notificationsStore', {
 export const handleError = (err) => {
   const notifs = useNotifications()
   notifs.addNotification({
-    title: 'An error occurred',
+    title: formatAppMessage('notification.error.title', 'An error occurred'),
     text: err.message ?? err,
     type: 'error',
   })

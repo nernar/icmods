@@ -162,7 +162,7 @@ impl From<DBNotification> for Notification {
                     if let Some(project_id) = project_id {
                         format!("/project/{}", project_id)
                     } else if let Some(report_id) = report_id {
-                        format!("/project/{}", report_id)
+                        format!("/dashboard/report/{}", report_id)
                     } else {
                         "#".to_string()
                     },

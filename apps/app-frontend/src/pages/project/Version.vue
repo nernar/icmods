@@ -113,9 +113,7 @@
             <span class="metadata-value"
               ><Badge
                 :color="releaseColor(version.version_type)"
-                :type="
-                  version.version_type.charAt(0).toUpperCase() + version.version_type.slice(1)
-                "
+                :type="formatReleaseChannel(version.version_type)"
             /></span>
           </div>
           <div class="metadata-item">
@@ -132,12 +130,7 @@
           </div>
           <div class="metadata-item">
             <span class="metadata-label">{{ formatMessage(messages.publicationDate) }}</span>
-            <span class="metadata-value">{{
-              formatMessage(commonMessages.dateAtTimeTooltip, {
-                date: new Date(version.date_published),
-                time: new Date(version.date_published),
-              })
-            }}</span>
+            <span class="metadata-value">{{ formatDateTime(version.date_published) }}</span>
           </div>
           <div v-if="author" class="metadata-item">
             <span class="metadata-label">{{ formatMessage(messages.author) }}</span>
@@ -169,7 +162,7 @@
 <script setup>
 import { DownloadIcon, FileIcon, ReportIcon, ExternalIcon, CheckIcon } from '@icmods/assets'
 import { formatBytes, renderString } from '@icmods/utils'
-import { commonMessages, Breadcrumbs, Badge, Avatar, Card, Button, CopyCode } from '@icmods/ui'
+import { useDateFormat, Breadcrumbs, Badge, Avatar, Card, Button, CopyCode } from '@icmods/ui'
 import { releaseColor } from '@/helpers/utils'
 import { ref, watch, computed } from 'vue'
 import { defineMessages, useVIntl } from '@vintl/vintl'
@@ -179,6 +172,17 @@ import { SwapIcon } from '@/assets/icons'
 import { get_project_many, get_version_many } from '@/helpers/cache.js'
 
 const { formatMessage } = useVIntl()
+const { formatDateTime } = useDateFormat()
+
+const channelMessages = defineMessages({
+  release: { id: 'project.versions.channel.release', defaultMessage: 'Release' },
+  beta: { id: 'project.versions.channel.beta', defaultMessage: 'Beta' },
+  alpha: { id: 'project.versions.channel.alpha', defaultMessage: 'Alpha' },
+})
+
+function formatReleaseChannel(channel) {
+  return channelMessages[channel] ? formatMessage(channelMessages[channel]) : channel
+}
 const messages = defineMessages({
   versionsTab: {
     id: 'project.tab.versions',

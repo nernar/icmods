@@ -1582,5 +1582,35 @@
   },
   "app.auth.modal.invalid-credentials": {
     "message": "Неверный логин, email, пароль или код."
+  },
+  "settings.language.categories.search-result": {
+    "message": "Результаты поиска"
+  },
+  "browse.search.blocked": {
+    "message": "НЕТ."
+  },
+  "fetch.error": {
+    "message": "Ошибка при загрузке: {item}"
+  },
+  "install.error.incompatible-mod.text": {
+    "message": "{title} содержит нативные библиотеки и несовместим с архитектурой вашей текущей сборки."
+  },
+  "install.error.incompatible-mod.title": {
+    "message": "Несовместимый мод"
+  },
+  "install.success.modpack-installed.text": {
+    "message": "{title} установлена."
+  },
+  "install.success.modpack-installed.title": {
+    "message": "Сборка установлена"
+  },
+  "install.success.project-installed.text": {
+    "message": "{title} добавлен в {instance}."
+  },
+  "install.success.project-installed.title": {
+    "message": "Проект установлен"
+  },
+  "notification.error.title": {
+    "message": "Произошла ошибка"
   }
 }

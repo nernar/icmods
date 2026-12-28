@@ -9,7 +9,7 @@
       <p>
         {{
           formatMessage(messages.description, {
-            type: $formatProjectType(project.project_type).toLowerCase(),
+            type: localizedProjectType(project.project_type),
           })
         }}
       </p>
@@ -20,34 +20,34 @@
         <template v-for="header in Object.keys(categoryLists)" :key="`categories-${header}`">
           <div class="label">
             <h4>
-              <span class="label__title">{{ $formatCategoryHeader(header) }}</span>
+              <span class="label__title">{{ formatLocalizedCategoryHeader(formatMessage, header) }}</span>
             </h4>
             <span class="label__description">
               <template v-if="header === 'categories'">
                 {{
                   formatMessage(messages.categoriesDesc, {
-                    type: $formatProjectType(project.project_type).toLowerCase(),
+                    type: localizedProjectType(project.project_type),
                   })
                 }}
               </template>
               <template v-else-if="header === 'features'">
                 {{
                   formatMessage(messages.featuresDesc, {
-                    type: $formatProjectType(project.project_type).toLowerCase(),
+                    type: localizedProjectType(project.project_type),
                   })
                 }}
               </template>
               <template v-else-if="header === 'resolutions'">
                 {{
                   formatMessage(messages.resolutionsDesc, {
-                    type: $formatProjectType(project.project_type).toLowerCase(),
+                    type: localizedProjectType(project.project_type),
                   })
                 }}
               </template>
               <template v-else-if="header === 'performance impact'">
                 {{
                   formatMessage(messages.performanceImpactDesc, {
-                    type: $formatProjectType(project.project_type).toLowerCase(),
+                    type: localizedProjectType(project.project_type),
                   })
                 }}
               </template>
@@ -58,7 +58,7 @@
               v-for="category in categoryLists[header]"
               :key="`category-${header}-${category.name}`"
               :model-value="selectedTags.includes(category)"
-              :description="$formatCategory(category.name)"
+              :description="formatLocalizedCategory(formatMessage, category.name)"
               class="category-selector"
               @update:model-value="toggleCategory(category)"
             >
@@ -69,7 +69,7 @@
                   class="icon"
                   v-html="category.icon"
                 />
-                <span aria-hidden="true"> {{ $formatCategory(category.name) }}</span>
+                <span aria-hidden="true"> {{ formatLocalizedCategory(formatMessage, category.name) }}</span>
               </div>
             </Checkbox>
           </div>
@@ -91,7 +91,7 @@
             :key="`featured-category-${category.name}`"
             class="category-selector"
             :model-value="featuredTags.includes(category)"
-            :description="$formatCategory(category.name)"
+            :description="formatLocalizedCategory(formatMessage, category.name)"
             :disabled="featuredTags.length >= 3 && !featuredTags.includes(category)"
             @update:model-value="toggleFeaturedCategory(category)"
           >
@@ -102,7 +102,7 @@
                 class="icon"
                 v-html="category.icon"
               />
-              <span aria-hidden="true"> {{ $formatCategory(category.name) }}</span>
+              <span aria-hidden="true"> {{ formatLocalizedCategory(formatMessage, category.name) }}</span>
             </div>
           </Checkbox>
         </div>
@@ -125,6 +125,7 @@
 
 <script>
 import { useVIntl, defineMessages } from "@vintl/vintl";
+import { formatLocalizedCategory, formatLocalizedCategoryHeader } from "@icmods/ui";
 import Checkbox from "~/components/ui/Checkbox.vue";
 import StarIcon from "~/assets/images/utils/star.svg?component";
 import SaveIcon from "~/assets/images/utils/save.svg?component";
@@ -231,6 +232,17 @@ export default defineNuxtComponent({
     return {
       formatMessage,
       messages,
+      formatLocalizedCategory,
+      formatLocalizedCategoryHeader,
+      localizedProjectType: (type) => {
+        const map = {
+          mod: { id: "project.publishing.type.mod", defaultMessage: "mod" },
+          modpack: { id: "project.publishing.type.modpack", defaultMessage: "modpack" },
+          server: { id: "project.publishing.type.server", defaultMessage: "server" },
+          project: { id: "project.publishing.type.project", defaultMessage: "project" },
+        };
+        return map[type] ? formatMessage(map[type]) : type;
+      },
     };
   },
   data() {

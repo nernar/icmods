@@ -179,12 +179,7 @@
 
               <div class="metadata-item">
                 <div
-                  v-tooltip="
-                    formatMessage(commonMessages.dateAtTimeTooltip, {
-                      date: new Date(collection.created),
-                      time: new Date(collection.created),
-                    })
-                  "
+                  v-tooltip="formatDateTime(collection.created)"
                   class="date"
                 >
                   <CalendarIcon aria-hidden="true" />
@@ -200,12 +195,7 @@
 
               <div v-if="collection.id !== 'following'" class="metadata-item">
                 <div
-                  v-tooltip="
-                    formatMessage(commonMessages.dateAtTimeTooltip, {
-                      date: new Date(collection.updated),
-                      time: new Date(collection.updated),
-                    })
-                  "
+                  v-tooltip="formatDateTime(collection.updated)"
                   class="date"
                 >
                   <UpdatedIcon aria-hidden="true" />
@@ -380,7 +370,7 @@ import {
   LibraryIcon,
   BoxIcon,
 } from "@icmods/assets";
-import { PopoutMenu, FileInput, DropdownSelect, Avatar, Button, commonMessages } from "@icmods/ui";
+import { PopoutMenu, FileInput, DropdownSelect, Avatar, Button, commonMessages, useDateFormat } from "@icmods/ui";
 
 import WorldIcon from "assets/images/utils/world.svg";
 import UpToDate from "assets/images/illustrations/up_to_date.svg";
@@ -393,6 +383,7 @@ import AdPlaceholder from "~/components/ui/AdPlaceholder.vue";
 const vintl = useVIntl();
 const { formatMessage } = vintl;
 const formatRelativeTime = useRelativeTime();
+const { formatDateTime } = useDateFormat();
 const formatCompactNumber = useCompactNumber();
 
 const messages = defineMessages({
@@ -403,6 +394,10 @@ const messages = defineMessages({
   collectionLabel: {
     id: "collection.label.collection",
     defaultMessage: "Collection",
+  },
+  invalidFileType: {
+    id: "collection.error.invalid-file-type",
+    defaultMessage: "Invalid file type",
   },
   collectionTitle: {
     id: "collection.title",
@@ -625,7 +620,7 @@ async function saveChanges() {
       });
     } else if (icon.value) {
       const ext = icon.value?.type?.split("/").pop();
-      if (!ext) throw new Error("Invalid file type");
+      if (!ext) throw new Error(formatMessage(messages.invalidFileType));
       await useBaseFetch(`collection/${collection.value.id}/icon?ext=${ext}`, {
         method: "PATCH",
         body: icon.value,

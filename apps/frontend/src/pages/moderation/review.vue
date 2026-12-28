@@ -89,11 +89,8 @@
       <span v-if="project.queued" :class="`submitter-info ${project.age_warning}`">
         <WarningIcon v-if="project.age_warning" />
         {{ formatMessage(messages.submitted) }}
-        <span v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
-          date: new Date(project.queued),
-          time: new Date(project.queued),
-        })">{{
-          fromNow(project.queued)
+        <span v-tooltip="formatDateTime(project.queued)">{{
+          formatRelativeTime(project.queued)
         }}</span>
       </span>
       <span v-else class="submitter-info"><UnknownIcon /> {{ formatMessage(messages.unknownDate) }}</span>
@@ -102,7 +99,7 @@
 </template>
 <script setup>
 import { defineMessages, useVIntl } from "@vintl/vintl";
-import { commonMessages } from "@icmods/ui";
+import { useDateFormat } from "@icmods/ui";
 import Chips from "~/components/ui/Chips.vue";
 import Avatar from "~/components/ui/Avatar.vue";
 import UnknownIcon from "~/assets/images/utils/unknown.svg?component";
@@ -115,6 +112,7 @@ import Badge from "~/components/ui/Badge.vue";
 import { formatProjectType } from "~/plugins/shorthands.js";
 
 const { formatMessage } = useVIntl();
+const { formatDateTime, formatRelativeTime } = useDateFormat();
 const messages = defineMessages({
   pageTitle: { id: "moderation.review.page-title", defaultMessage: "Review projects — Inner Core Mods" },
   title: { id: "moderation.review.title", defaultMessage: "Review projects" },

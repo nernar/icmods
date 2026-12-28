@@ -115,6 +115,10 @@ const messages = defineMessages({
     id: 'common.copy-link',
     defaultMessage: 'Copy link',
   },
+  blockedSearch: {
+    id: 'browse.search.blocked',
+    defaultMessage: 'NO.',
+  },
 })
 
 const themeStore = useTheming()
@@ -657,7 +661,7 @@ Promise.all([
     />
     <div class="search">
       <section v-if="isBlockedSearchQuery" class="py-4">
-        <MascotMessage mood="stern" message="NO." />
+        <MascotMessage mood="stern" :message="formatMessage(messages.blockedSearch)" />
       </section>
       <section v-else-if="loading" class="flex items-center justify-center py-12">
         <AnimatedLogo />

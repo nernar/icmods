@@ -124,16 +124,11 @@
               class="flex flex-col justify-center gap-1 max-sm:flex-row max-sm:justify-start max-sm:gap-3 xl:contents"
             >
               <div
-                v-tooltip="
-                  formatMessage(commonMessages.dateAtTimeTooltip, {
-                    date: new Date(version.date_published),
-                    time: new Date(version.date_published),
-                  })
-                "
+                v-tooltip="formatDateTime(version.date_published)"
                 class="z-[1] flex cursor-help items-center gap-1 text-nowrap font-medium xl:self-center"
               >
                 <CalendarIcon class="xl:hidden" />
-                {{ dayjs(version.date_published).fromNow() }}
+                {{ formatRelativeTime(version.date_published) }}
               </div>
               <div
                 class="pointer-events-none z-[1] flex items-center gap-1 font-medium xl:self-center"
@@ -180,17 +175,17 @@ import {
   type Version,
 } from '@icmods/utils'
 
-import { commonMessages } from '../../utils/common-messages'
+import { useDateFormat } from '../../utils/date'
 import { CalendarIcon, DownloadIcon, StarIcon } from '@icmods/assets'
 import { Pagination, VersionChannelIndicator, VersionFilterControl } from '../index'
 import { defineMessages, useVIntl } from '@vintl/vintl'
 import { type Ref, ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import dayjs from 'dayjs'
 import AutoLink from '../base/AutoLink.vue'
 import TagItem from '../base/TagItem.vue'
 
 const { formatMessage } = useVIntl()
+const { formatDateTime, formatRelativeTime } = useDateFormat()
 
 const messages = defineMessages({
   name: {

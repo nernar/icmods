@@ -26,12 +26,7 @@
         v-if="notifTypes.length > 1"
         v-model="selectedType"
         :items="notifTypes"
-        :format-label="
-          (x) =>
-            x === 'all'
-              ? formatMessage(messages.filterAll)
-              : $formatProjectType(x).replace('_', ' ') + 's'
-        "
+        :format-label="formatNotifType"
         :capitalize="false"
       />
       <p v-if="pending">{{ formatMessage(messages.loading) }}</p>
@@ -104,6 +99,30 @@ const messages = defineMessages({
     id: "dashboard.notifications.filter.all",
     defaultMessage: "All",
   },
+  filterProjectUpdate: {
+    id: "dashboard.notifications.filter.project-update",
+    defaultMessage: "Project updates",
+  },
+  filterTeamInvite: {
+    id: "dashboard.notifications.filter.team-invite",
+    defaultMessage: "Team invites",
+  },
+  filterOrganizationInvite: {
+    id: "dashboard.notifications.filter.organization-invite",
+    defaultMessage: "Organization invites",
+  },
+  filterStatusChange: {
+    id: "dashboard.notifications.filter.status-change",
+    defaultMessage: "Status changes",
+  },
+  filterModeratorMessage: {
+    id: "dashboard.notifications.filter.moderator-message",
+    defaultMessage: "Moderator messages",
+  },
+  filterLegacyMarkdown: {
+    id: "dashboard.notifications.filter.legacy-markdown",
+    defaultMessage: "Other",
+  },
   loading: {
     id: "dashboard.notifications.loading",
     defaultMessage: "Loading notifications...",
@@ -140,7 +159,7 @@ const { data, pending, error, refresh } = await useAsyncData(
   async () => {
     const pageNum = page.value - 1;
 
-    const notifications = await useBaseFetch(`user/${auth.value.user.id}/notifications`);
+    const notifications = (await useBaseFetch(`user/${auth.value.user.id}/notifications`)) ?? [];
     const showRead = history.value;
     const hasRead = notifications.some((notif) => notif.read);
 
@@ -175,15 +194,33 @@ const { data, pending, error, refresh } = await useAsyncData(
   { watch: [page, history, selectedType] },
 );
 
+const notificationTypeMessages = {
+  all: messages.filterAll,
+  project_update: messages.filterProjectUpdate,
+  team_invite: messages.filterTeamInvite,
+  organization_invite: messages.filterOrganizationInvite,
+  status_change: messages.filterStatusChange,
+  moderator_message: messages.filterModeratorMessage,
+  legacy_markdown: messages.filterLegacyMarkdown,
+};
+
+function formatNotifType(type) {
+  const descriptor = notificationTypeMessages[type];
+  if (descriptor) {
+    return formatMessage(descriptor);
+  }
+  return String(type ?? "").replace(/_/g, " ");
+}
+
 const notifications = computed(() => {
-  if (data.value === null) {
+  if (!data.value?.notifications) {
     return [];
   }
   return groupNotifications(data.value.notifications, history.value);
 });
-const notifTypes = computed(() => data.value.types);
-const pages = computed(() => data.value.pages);
-const hasRead = computed(() => data.value.hasRead);
+const notifTypes = computed(() => data.value?.types ?? []);
+const pages = computed(() => data.value?.pages ?? 0);
+const hasRead = computed(() => Boolean(data.value?.hasRead));
 
 function updateRoute() {
   if (history.value) {
@@ -201,8 +238,8 @@ async function readAll() {
     ...(notification.grouped_notifs ? notification.grouped_notifs.map((notif) => notif.id) : []),
   ]);
 
-  const updateNotifs = await markAsRead(ids);
-  allNotifs.value = updateNotifs(allNotifs.value);
+  await markAsRead(ids);
+  await refresh();
 }
 
 function changePage(newPage) {

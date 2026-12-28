@@ -55,13 +55,19 @@
       <div class="buttons">
         <slot />
       </div>
-      <div v-if="showUpdatedDate" v-tooltip="updatedDate" class="stat date">
+      <div
+        v-if="showUpdatedDate"
+        v-tooltip="formatDateTimeValue(updatedAt, vintl.locale)"
+        class="stat date"
+      >
         <EditIcon aria-hidden="true" />
-        <span class="date-label">{{ formatMessage(messages.updated) }} </span> {{ sinceUpdated }}
+        <span class="date-label">{{ formatMessage(messages.updated) }} </span>
+        {{ formatRelativeTimeValue(updatedAt, vintl.locale) }}
       </div>
-      <div v-else v-tooltip="createdDate" class="stat date">
+      <div v-else v-tooltip="formatDateTimeValue(createdAt, vintl.locale)" class="stat date">
         <CalendarIcon aria-hidden="true" />
-        <span class="date-label">{{ formatMessage(messages.published) }} </span>{{ sinceCreation }}
+        <span class="date-label">{{ formatMessage(messages.published) }} </span>
+        {{ formatRelativeTimeValue(createdAt, vintl.locale) }}
       </div>
     </div>
   </article>
@@ -70,16 +76,16 @@
 <script setup>
 import { HeartIcon, DownloadIcon, EditIcon, CalendarIcon } from '@icmods/assets'
 import { formatNumber } from '@icmods/utils'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime.js'
 import { defineComponent } from 'vue'
+import { formatDateTimeValue, formatRelativeTimeValue } from '../../utils/date'
 import Categories from '../search/Categories.vue'
 import Badge from './SimpleBadge.vue'
 import Avatar from './Avatar.vue'
 import EnvironmentIndicator from './EnvironmentIndicator.vue'
 import { defineMessages, useVIntl } from '@vintl/vintl'
 
-const { formatMessage } = useVIntl()
+const vintl = useVIntl()
+const { formatMessage } = vintl
 
 const messages = defineMessages({
   galleryImage: {
@@ -110,7 +116,6 @@ const messages = defineMessages({
 </script>
 
 <script>
-dayjs.extend(relativeTime)
 export default defineComponent({
   props: {
     id: {
@@ -230,18 +235,6 @@ export default defineComponent({
       const g = (color & 0xff00) >>> 8
       const r = (color & 0xff0000) >>> 16
       return `rgba(${[r, g, b, 1].join(',')})`
-    },
-    createdDate() {
-      return dayjs(this.createdAt).format('MMMM D, YYYY [at] h:mm:ss A')
-    },
-    sinceCreation() {
-      return dayjs(this.createdAt).fromNow()
-    },
-    updatedDate() {
-      return dayjs(this.updatedAt).format('MMMM D, YYYY [at] h:mm:ss A')
-    },
-    sinceUpdated() {
-      return dayjs(this.updatedAt).fromNow()
     },
   },
   methods: {

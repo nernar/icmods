@@ -1,6 +1,6 @@
 <template>
   <div class="report">
-    <div v-if="report.item_type === 'project'" class="item-info">
+    <div v-if="report.item_type === 'project' && report.project" class="item-info">
       <nuxt-link
         :to="`/${$getProjectTypeForUrl(report.project.project_type, report.project.loaders)}/${
           report.project.slug
@@ -18,7 +18,7 @@
         </div>
       </nuxt-link>
     </div>
-    <div v-else-if="report.item_type === 'user'" class="item-info">
+    <div v-else-if="report.item_type === 'user' && report.user" class="item-info">
       <nuxt-link :to="`/user/${report.user.username}`" class="iconified-stacked-link">
         <Avatar :src="report.user.avatar_url" circle size="xs" no-shadow :raised="raised" />
         <div class="stacked">
@@ -27,7 +27,10 @@
         </div>
       </nuxt-link>
     </div>
-    <div v-else-if="report.item_type === 'version'" class="item-info">
+    <div
+      v-else-if="report.item_type === 'version' && report.version && report.project"
+      class="item-info"
+    >
       <nuxt-link
         :to="`/project/${report.project.slug}/version/${report.version.id}`"
         class="iconified-link"
@@ -48,6 +51,17 @@
         </div>
       </nuxt-link>
     </div>
+    <div
+      v-else-if="
+        report.item_type === 'project' ||
+        report.item_type === 'user' ||
+        report.item_type === 'version'
+      "
+      class="item-info"
+    >
+      <div class="backed-svg" :class="{ raised: raised }"><UnknownIcon /></div>
+      <span>{{ formatMessage(messages.unavailableItem) }}</span>
+    </div>
     <div v-else class="item-info">
       <div class="backed-svg" :class="{ raised: raised }"><UnknownIcon /></div>
       <span>{{ formatMessage(messages.unknownType) }}</span>
@@ -67,7 +81,10 @@
     />
     <div class="reporter-info">
       <ReportIcon class="inline-svg" /> {{ formatMessage(messages.reportedBy) }}
-      <span v-if="auth.user.id === report.reporterUser.id">{{ formatMessage(messages.you) }}</span>
+      <span v-if="!report.reporterUser">{{ formatMessage(messages.unknownUser) }}</span>
+      <span v-else-if="auth.user?.id === report.reporterUser.id">{{
+        formatMessage(messages.you)
+      }}</span>
       <nuxt-link v-else :to="`/user/${report.reporterUser.username}`" class="iconified-link">
         <Avatar
           :src="report.reporterUser.avatar_url"
@@ -79,11 +96,8 @@
         <span>{{ report.reporterUser.username }}</span>
       </nuxt-link>
       <span>&nbsp;</span>
-      <span v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
-          date: new Date(report.created),
-          time: new Date(report.created),
-        })">{{
-        fromNow(report.created)
+      <span v-tooltip="formatDateTime(report.created)">{{
+        formatRelativeTime(report.created)
       }}</span>
       <CopyCode v-if="flags.developerMode" :text="report.id" class="report-id" />
     </div>
@@ -92,7 +106,7 @@
 
 <script setup>
 import { defineMessages, useVIntl } from "@vintl/vintl";
-import { commonMessages } from "@icmods/ui";
+import { useDateFormat } from "@icmods/ui";
 import { renderHighlightedString } from "~/helpers/highlight.js";
 import Avatar from "~/components/ui/Avatar.vue";
 import Badge from "~/components/ui/Badge.vue";
@@ -130,6 +144,7 @@ defineProps({
 });
 
 const { formatMessage } = useVIntl();
+const { formatDateTime, formatRelativeTime } = useDateFormat();
 const messages = defineMessages({
   user: { id: "report.info.user", defaultMessage: "User" },
   of: { id: "report.info.of", defaultMessage: "of" },
@@ -137,6 +152,8 @@ const messages = defineMessages({
   reportedFor: { id: "report.info.reported-for", defaultMessage: "Reported for {type}" },
   reportedBy: { id: "report.info.reported-by", defaultMessage: "Reported by" },
   you: { id: "report.info.you", defaultMessage: "you" },
+  unavailableItem: { id: "report.info.unavailable-item", defaultMessage: "Item unavailable" },
+  unknownUser: { id: "report.info.unknown-user", defaultMessage: "Unknown user" },
 });
 const flags = useFeatureFlags();
 </script>

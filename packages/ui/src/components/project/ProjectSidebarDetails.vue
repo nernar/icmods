@@ -78,8 +78,7 @@
 import { BookTextIcon, CalendarIcon, ScaleIcon, SparklesIcon, VersionIcon, ExternalIcon } from '@icmods/assets'
 import { useVIntl, defineMessages } from '@vintl/vintl'
 import { computed } from 'vue'
-import dayjs from 'dayjs'
-import { commonMessages } from '../../utils/common-messages'
+import { useDateFormat } from '../../utils/date'
 
 const { formatMessage } = useVIntl()
 
@@ -186,23 +185,23 @@ const aiUsageTooltip = computed(() => {
   return ''
 })
 
+const { formatDateTime, formatRelativeTime } = useDateFormat()
+
 function formatDateTooltip(value?: string) {
-  if (!value) return formatMessage(messages.unknownDate)
-  const date = new Date(value)
-  return formatMessage(commonMessages.dateAtTimeTooltip, { date, time: date })
+  return value ? formatDateTime(value) : formatMessage(messages.unknownDate)
 }
 
 const createdDate = computed(() =>
-  props.project.published ? dayjs(props.project.published).fromNow() : formatMessage(messages.unknownDate),
+  props.project.published ? formatRelativeTime(props.project.published) : formatMessage(messages.unknownDate),
 )
 const submittedDate = computed(() =>
-  props.project.queued ? dayjs(props.project.queued).fromNow() : formatMessage(messages.unknownDate),
+  props.project.queued ? formatRelativeTime(props.project.queued) : formatMessage(messages.unknownDate),
 )
 const publishedDate = computed(() =>
-  props.project.approved ? dayjs(props.project.approved).fromNow() : formatMessage(messages.unknownDate),
+  props.project.approved ? formatRelativeTime(props.project.approved) : formatMessage(messages.unknownDate),
 )
 const updatedDate = computed(() =>
-  props.project.updated ? dayjs(props.project.updated).fromNow() : formatMessage(messages.unknownDate),
+  props.project.updated ? formatRelativeTime(props.project.updated) : formatMessage(messages.unknownDate),
 )
 
 const licenseIdDisplay = computed(() => {

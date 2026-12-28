@@ -8,6 +8,7 @@ import {
   remove_project,
 } from '@/helpers/profile.js'
 import { handleError, useNotifications } from '@/store/notifications.js'
+import { formatAppMessage } from '@/helpers/locale.js'
 import { get_project, get_version_many } from '@/helpers/cache.js'
 import { getGameVersion } from '@/helpers/utils.js'
 import { create_profile_and_install as packInstall } from '@/helpers/pack.js'
@@ -59,8 +60,12 @@ export const install = async (projectId, versionId, instancePath, source, callba
     !supportedVersions.includes(launcherVersion)
   ) {
     notifications.addNotification({
-      title: 'Incompatible mod',
-      text: `${project.title} contains native libraries and is not compatible with your current pack architecture.`,
+      title: formatAppMessage('install.error.incompatible-mod.title', 'Incompatible mod'),
+      text: formatAppMessage(
+        'install.error.incompatible-mod.text',
+        '{title} contains native libraries and is not compatible with your current pack architecture.',
+        { title: project.title },
+      ),
       type: 'error',
     })
     callback(null)
@@ -81,8 +86,12 @@ export const install = async (projectId, versionId, instancePath, source, callba
       }
 
       notifications.addNotification({
-        title: 'Modpack installed',
-        text: `${project.title} has been installed.`,
+        title: formatAppMessage('install.success.modpack-installed.title', 'Modpack installed'),
+        text: formatAppMessage(
+          'install.success.modpack-installed.text',
+          '{title} has been installed.',
+          { title: project.title },
+        ),
         type: 'success',
       })
 
@@ -155,8 +164,12 @@ export const install = async (projectId, versionId, instancePath, source, callba
         }
 
         notifications.addNotification({
-          title: 'Project installed',
-          text: `${project.title} has been added to ${instance.name}.`,
+          title: formatAppMessage('install.success.project-installed.title', 'Project installed'),
+          text: formatAppMessage(
+            'install.success.project-installed.text',
+            '{title} has been added to {instance}.',
+            { title: project.title, instance: instance.name },
+          ),
           type: 'success',
         })
 

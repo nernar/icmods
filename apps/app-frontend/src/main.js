@@ -11,6 +11,7 @@ import {
   getMessagesForLocale,
   getSavedLocalePref,
   resolveLocaleTag,
+  setAppIntlController,
 } from '@/helpers/locale'
 
 const initialLocaleTag = resolveLocaleTag(getSavedLocalePref())
@@ -56,6 +57,7 @@ app.use(FloatingVue, {
 app.use(VIntlPlugin)
 
 const controller = VIntlPlugin.getOrCreateController()
+setAppIntlController(controller)
 controller.addMessages('en-US', getMessagesForLocale('en-US'))
 controller.addMessages('ru-RU', getMessagesForLocale('ru-RU'))
 document.documentElement.lang = initialLocaleTag.split('-')[0]

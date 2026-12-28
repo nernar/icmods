@@ -88,10 +88,7 @@
             </div>
             <div
               v-tooltip="
-                formatMessage(commonMessages.dateAtTimeTooltip, {
-                  date: new Date(user.created),
-                  time: new Date(user.created),
-                })
+                formatDateTime(user.created)
               "
               class="flex items-center gap-2 font-semibold"
             >
@@ -341,6 +338,7 @@ import {
   ContentPageHeader,
   commonMessages,
   NewModal,
+  useDateFormat,
 } from "@icmods/ui";
 import { isStaff } from "~/helpers/users.js";
 import NavTabs from "~/components/ui/NavTabs.vue";
@@ -369,6 +367,7 @@ const vintl = useVIntl();
 const { formatMessage } = vintl;
 const formatCompactNumber = useCompactNumber();
 const formatRelativeTime = useRelativeTime();
+const { formatDateTime } = useDateFormat();
 
 const auth = await useAuth();
 const cosmetics = useCosmetics();

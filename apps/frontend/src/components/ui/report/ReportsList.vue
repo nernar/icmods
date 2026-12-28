@@ -3,7 +3,7 @@
   <ReportInfo
     v-for="report in reports.filter(
       (x) =>
-        (moderation || x.reporterUser.id === auth.user.id) &&
+        (moderation || x.reporterUser?.id === auth.user?.id) &&
         (viewMode === 'open' ? x.open : !x.open),
     )"
     :key="report.id"
@@ -43,8 +43,8 @@ const reports = ref([]);
 
 let { data: rawReports } = await useAsyncData("report", () => useBaseFetch("report?count=1000"));
 
-rawReports = rawReports.value.map((report) => {
-  report.item_id = report.item_id.replace(/"/g, "");
+rawReports = (rawReports.value ?? []).map((report) => {
+  report.item_id = String(report.item_id ?? "").replace(/"/g, "");
   return report;
 });
 
@@ -74,28 +74,35 @@ const [{ data: users }, { data: versions }, { data: threads }] = await Promise.a
 const reportedProjects = rawReports
   .filter((report) => report.item_type === "project")
   .map((report) => report.item_id);
-const versionProjects = versions.value.map((version) => version.project_id);
+const usersList = users.value ?? [];
+const versionsList = versions.value ?? [];
+const threadsList = threads.value ?? [];
+
+const versionProjects = versionsList.map((version) => version.project_id).filter(Boolean);
 const projectIds = [...new Set(reportedProjects.concat(versionProjects))];
 
 const { data: projects } = await useAsyncData(`projects?ids=${JSON.stringify(projectIds)}`, () =>
   useBaseFetch(`projects?ids=${encodeURIComponent(JSON.stringify(projectIds))}`),
 );
+const projectsList = projects.value ?? [];
 
 reports.value = rawReports.map((report) => {
-  report.reporterUser = users.value.find((user) => user.id === report.reporter);
+  report.reporterUser = usersList.find((user) => user.id === report.reporter) ?? null;
   if (report.item_type === "user") {
-    report.user = users.value.find((user) => user.id === report.item_id);
+    report.user = usersList.find((user) => user.id === report.item_id) ?? null;
   } else if (report.item_type === "project") {
-    report.project = projects.value.find((project) => project.id === report.item_id);
+    report.project = projectsList.find((project) => project.id === report.item_id) ?? null;
   } else if (report.item_type === "version") {
-    report.version = versions.value.find((version) => version.id === report.item_id);
-    report.project = projects.value.find((project) => project.id === report.version.project_id);
+    report.version = versionsList.find((version) => version.id === report.item_id) ?? null;
+    report.project = report.version?.project_id
+      ? projectsList.find((project) => project.id === report.version.project_id) ?? null
+      : null;
   }
   if (report.thread_id) {
-    report.thread = addReportMessage(
-      threads.value.find((thread) => report.thread_id === thread.id),
-      report,
-    );
+    const foundThread = threadsList.find((thread) => report.thread_id === thread.id);
+    if (foundThread) {
+      report.thread = addReportMessage(foundThread, report);
+    }
   }
   report.open = true;
   return report;

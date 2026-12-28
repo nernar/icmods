@@ -43,7 +43,7 @@
               </span>
               <span>
                 {{ formatMessage(messages.onDate) }}
-                {{ formatMessage(commonMessages.dateTooltip, { date: new Date(version.date_published) }) }}</span
+                {{ formatDate(version.date_published) }}</span
               >
             </div>
             <a
@@ -73,7 +73,7 @@
   </div>
 </template>
 <script setup>
-import { commonMessages, Pagination } from "@icmods/ui";
+import { Pagination, useDateFormat } from "@icmods/ui";
 import { DownloadIcon } from "@icmods/assets";
 
 import VersionFilterControl from "@icmods/ui/src/components/version/VersionFilterControl.vue";
@@ -81,11 +81,14 @@ import { defineMessages, useVIntl } from "@vintl/vintl";
 import { renderHighlightedString } from "~/helpers/highlight.js";
 
 const { formatMessage } = useVIntl();
+const { formatDate } = useDateFormat();
 const messages = defineMessages({
   byAuthor: { id: "project.changelog.by", defaultMessage: "by" },
   onDate: { id: "project.changelog.on", defaultMessage: "on" },
   download: { id: "project.changelog.download", defaultMessage: "Download" },
   downloadVersionTitle: { id: "project.changelog.download-version", defaultMessage: "Download {name}" },
+  seoTitle: { id: "project.changelog.seo.title", defaultMessage: "{title} - Changelog" },
+  seoDescription: { id: "project.changelog.seo.description", defaultMessage: "View the changelog of {title}'s {count} versions." },
 });
 
 const props = defineProps({
@@ -109,8 +112,8 @@ const props = defineProps({
   },
 });
 
-const title = `${props.project.title} - Changelog`;
-const description = `View the changelog of ${props.project.title}'s ${props.versions.length} versions.`;
+const title = computed(() => formatMessage(messages.seoTitle, { title: props.project.title }));
+const description = computed(() => formatMessage(messages.seoDescription, { title: props.project.title, count: props.versions.length }));
 
 useSeoMeta({
   title,

@@ -112,12 +112,7 @@
           <template v-else>
             <span
               v-tooltip="
-                pat.last_used
-                  ? formatMessage(commonMessages.dateAtTimeTooltip, {
-                      date: new Date(pat.last_used),
-                      time: new Date(pat.last_used),
-                    })
-                  : null
+                pat.last_used ? formatDateTime(pat.last_used) : null
               "
             >
               <template v-if="pat.last_used">
@@ -132,10 +127,7 @@
             ⋅
             <span
               v-tooltip="
-                formatMessage(commonMessages.dateAtTimeTooltip, {
-                  date: new Date(pat.expires),
-                  time: new Date(pat.expires),
-                })
+                formatDateTime(pat.expires)
               "
             >
               <template v-if="new Date(pat.expires) > new Date()">
@@ -156,10 +148,7 @@
             ⋅
             <span
               v-tooltip="
-                formatMessage(commonMessages.dateAtTimeTooltip, {
-                  date: new Date(pat.created),
-                  time: new Date(pat.created),
-                })
+                formatDateTime(pat.created)
               "
             >
               {{
@@ -203,7 +192,7 @@
 </template>
 <script setup>
 import { PlusIcon, XIcon, TrashIcon, EditIcon, SaveIcon } from "@icmods/assets";
-import { Checkbox, ConfirmModal, commonSettingsMessages, commonMessages } from "@icmods/ui";
+import { Checkbox, ConfirmModal, commonSettingsMessages, commonMessages, useDateFormat } from "@icmods/ui";
 
 import {
   hasScope,
@@ -217,6 +206,7 @@ import CopyCode from "~/components/ui/CopyCode.vue";
 import Modal from "~/components/ui/Modal.vue";
 
 const { formatMessage } = useVIntl();
+const { formatDateTime } = useDateFormat();
 
 const formatRelativeTime = useRelativeTime();
 

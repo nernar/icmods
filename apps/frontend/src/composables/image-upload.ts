@@ -1,3 +1,5 @@
+import { formatMessageSafe } from "~/helpers/i18n.js";
+
 type ImageUploadContext = {
   projectID?: string;
   context: "project" | "version" | "thread_message" | "report";
@@ -14,12 +16,22 @@ export const useImageUpload = async (file: File, ctx: ImageUploadContext) => {
     !file.type.startsWith("image/") ||
     !["png", "jpeg", "gif", "webp"].includes(file.type.split("/")[1])
   ) {
-    throw new Error("File is not an accepted image type");
+    throw new Error(
+      formatMessageSafe({
+        id: "upload.error.invalid-image-type",
+        defaultMessage: "File is not an accepted image type",
+      }),
+    );
   }
 
   // Make sure file is less than 1MB
   if (file.size > 1024 * 1024) {
-    throw new Error("File is too large");
+    throw new Error(
+      formatMessageSafe({
+        id: "upload.error.file-too-large",
+        defaultMessage: "File is too large",
+      }),
+    );
   }
 
   const qs = new URLSearchParams();
@@ -35,11 +47,15 @@ export const useImageUpload = async (file: File, ctx: ImageUploadContext) => {
   })) as ImageUploadResponse;
 
   // Type check to see if response has a url property and an id property
+  const unexpectedMsg = formatMessageSafe({
+    id: "upload.error.unexpected-response",
+    defaultMessage: "Unexpected response from server",
+  });
   if (!response?.id || typeof response.id !== "string") {
-    throw new Error("Unexpected response from server");
+    throw new Error(unexpectedMsg);
   }
   if (!response?.url || typeof response.url !== "string") {
-    throw new Error("Unexpected response from server");
+    throw new Error(unexpectedMsg);
   }
 
   return response;

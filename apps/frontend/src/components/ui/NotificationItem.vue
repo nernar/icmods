@@ -52,7 +52,7 @@
         <nuxt-link :to="getProjectLink(project)" class="title-link">{{ project.title }}</nuxt-link
         >{{ formatMessage(messages.followedUpdatedSuffix) }}
       </template>
-      <template v-else-if="type === 'team_invite' && project">
+      <template v-else-if="type === 'team_invite' && project && invitedBy">
         <nuxt-link
           :to="`/user/${invitedBy.username}`"
           class="iconified-link title-link inline-flex"
@@ -75,7 +75,7 @@
           >.
         </span>
       </template>
-      <template v-else-if="type === 'organization_invite' && organization">
+      <template v-else-if="type === 'organization_invite' && organization && invitedBy">
         <nuxt-link
           :to="`/user/${invitedBy.username}`"
           class="iconified-link title-link inline-flex"
@@ -138,9 +138,12 @@
           {{ user.username }} </nuxt-link
         >.
       </template>
-      <nuxt-link v-else :to="notification.link" class="title-link">
-        <span v-html="renderString(notification.title)" />
+      <nuxt-link v-else-if="fallbackLink && fallbackLink !== '#'" :to="fallbackLink" class="title-link">
+        <span v-if="fallbackTitle">{{ fallbackTitle }}</span>
+        <span v-else v-html="renderString(notification.title)" />
       </nuxt-link>
+      <span v-else-if="fallbackTitle" class="title-link">{{ fallbackTitle }}</span>
+      <span v-else class="title-link" v-html="renderString(notification.title)" />
       <!--      <span v-else class="known-errors">Error reading notification.</span>-->
     </div>
     <div v-if="hasBody" class="notification__body">
@@ -158,7 +161,7 @@
           v-for="notif in (notification.grouped_notifs
             ? [notification, ...notification.grouped_notifs]
             : [notification]
-          ).filter((x) => x.extra_data.version)"
+          ).filter((x) => x.extra_data?.version && x.extra_data?.project)"
           :key="notif.id"
           class="version-link"
         >
@@ -178,31 +181,29 @@
             />
             {{ $formatVersion(notif.extra_data.version.game_versions) }}
             <span
-              v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
-                date: new Date(notif.extra_data.version.date_published),
-                time: new Date(notif.extra_data.version.date_published),
-              })"
+              v-tooltip="formatDateTime(notif.extra_data.version.date_published)"
               class="date"
             >
-              {{ fromNow(notif.extra_data.version.date_published) }}
+              {{ formatRelativeTime(notif.extra_data.version.date_published) }}
             </span>
           </span>
         </div>
       </div>
       <template v-else>
-        {{ notification.text }}
+        {{
+          notification.text === "Click on the link to read more."
+            ? formatMessage(messages.clickToReadMore)
+            : notification.text
+        }}
       </template>
     </div>
     <span class="notification__date">
       <span v-if="notification.read" class="read-badge inline-flex"> <ReadIcon /> {{ formatMessage(messages.read) }} </span>
       <span
-        v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
-          date: new Date(notification.created),
-          time: new Date(notification.created),
-        })"
+        v-tooltip="formatDateTime(notification.created)"
         class="inline-flex"
       >
-        <CalendarIcon class="mr-1" /> {{ formatMessage(messages.received, { ago: fromNow(notification.created) }) }}
+        <CalendarIcon class="mr-1" /> {{ formatMessage(messages.received, { ago: formatRelativeTime(notification.created) }) }}
       </span>
     </span>
     <div v-if="compact" class="notification__actions">
@@ -299,7 +300,13 @@
         >
           <CheckIcon v-if="action.title === 'Accept'" />
           <CrossIcon v-else-if="action.title === 'Deny'" />
-          {{ action.title }}
+          {{
+            action.title === "Accept"
+              ? formatMessage(messages.accept)
+              : action.title === "Deny"
+                ? formatMessage(messages.decline)
+                : action.title
+          }}
         </button>
         <button
           v-if="notification.actions.length === 0 && !notification.read"
@@ -317,7 +324,7 @@
 
 <script setup>
 import { defineMessages, useVIntl } from "@vintl/vintl";
-import { commonMessages } from "@icmods/ui";
+import { useDateFormat } from "@icmods/ui";
 import { renderString } from "@icmods/utils";
 import InvitationIcon from "~/assets/images/utils/user-plus.svg?component";
 import ModerationIcon from "~/assets/images/sidebar/admin.svg?component";
@@ -340,6 +347,7 @@ import CopyCode from "~/components/ui/CopyCode.vue";
 import Categories from "~/components/ui/search/Categories.vue";
 
 const { formatMessage } = useVIntl();
+const { formatDateTime, formatRelativeTime } = useDateFormat();
 const messages = defineMessages({
   followedUpdatedPrefix: { id: "notification.followed-updated.prefix", defaultMessage: "A project you follow," },
   followedUpdatedSuffix: { id: "notification.followed-updated.suffix", defaultMessage: ", has been updated:" },
@@ -363,6 +371,12 @@ const messages = defineMessages({
   openLink: { id: "notification.action.open-link", defaultMessage: "Open link" },
   errorMarkRead: { id: "notification.error.mark-read", defaultMessage: "Error marking notification as read" },
   errorGeneric: { id: "notification.error.generic", defaultMessage: "An error occurred" },
+  fallbackModeratorMessage: { id: "notification.fallback.moderator-message", defaultMessage: "A moderator has sent you a message!" },
+  fallbackStatusChange: { id: "notification.fallback.status-change", defaultMessage: "Project status has changed" },
+  fallbackProjectUpdate: { id: "notification.fallback.project-update", defaultMessage: "A project you follow has been updated!" },
+  fallbackTeamInvite: { id: "notification.fallback.team-invite", defaultMessage: "You have been invited to join a team!" },
+  fallbackOrganizationInvite: { id: "notification.fallback.organization-invite", defaultMessage: "You have been invited to join an organization!" },
+  clickToReadMore: { id: "notification.fallback.read-more", defaultMessage: "Click on the link to read more." },
 });
 const app = useNuxtApp();
 const emit = defineEmits(["update:notifications"]);
@@ -398,21 +412,52 @@ const type = computed(() =>
     ? null
     : props.notification.body.type,
 );
-const thread = computed(() => props.notification.extra_data.thread);
-const report = computed(() => props.notification.extra_data.report);
-const project = computed(() => props.notification.extra_data.project);
-const version = computed(() => props.notification.extra_data.version);
-const user = computed(() => props.notification.extra_data.user);
-const organization = computed(() => props.notification.extra_data.organization);
-const invitedBy = computed(() => props.notification.extra_data.invited_by);
+const thread = computed(() => props.notification.extra_data?.thread);
+const report = computed(() => props.notification.extra_data?.report);
+const project = computed(() => props.notification.extra_data?.project);
+const version = computed(() => props.notification.extra_data?.version);
+const user = computed(() => props.notification.extra_data?.user);
+const organization = computed(() => props.notification.extra_data?.organization);
+const invitedBy = computed(() => props.notification.extra_data?.invited_by);
+
+const fallbackTitle = computed(() => {
+  switch (type.value) {
+    case "moderator_message":
+      return formatMessage(messages.fallbackModeratorMessage);
+    case "status_change":
+      return formatMessage(messages.fallbackStatusChange);
+    case "project_update":
+      return formatMessage(messages.fallbackProjectUpdate);
+    case "team_invite":
+      return formatMessage(messages.fallbackTeamInvite);
+    case "organization_invite":
+      return formatMessage(messages.fallbackOrganizationInvite);
+    default:
+      return null;
+  }
+});
 
 const threadLink = computed(() => {
-  if (report.value) {
+  if (report.value?.id) {
     return `/dashboard/report/${report.value.id}`;
+  } else if (props.notification.body?.report_id) {
+    return `/dashboard/report/${props.notification.body.report_id}`;
   } else if (project.value) {
     return `${getProjectLink(project.value)}/moderation#messages`;
   }
   return "#";
+});
+
+const fallbackLink = computed(() => {
+  if (type.value === "moderator_message") {
+    if (props.notification.body?.report_id) {
+      return `/dashboard/report/${props.notification.body.report_id}`;
+    }
+    if (threadLink.value !== "#") {
+      return threadLink.value;
+    }
+  }
+  return props.notification.link;
 });
 
 const hasBody = computed(() => !type.value || thread.value || type.value === "project_update");
@@ -452,7 +497,7 @@ async function performAction(notification, actionIndex) {
     app.$notify({
       group: "main",
       title: formatMessage(messages.errorGeneric),
-      text: err.data.description,
+      text: err?.data?.description || err,
       type: "error",
     });
   }

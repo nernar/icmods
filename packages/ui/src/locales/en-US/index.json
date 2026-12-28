@@ -1054,5 +1054,20 @@
   },
   "project.about.details.ai_usage.vibecode.tooltip": {
     "defaultMessage": "This project was primarily created using AI code generation."
+  },
+  "search.filter.exclude": {
+    "defaultMessage": "Exclude"
+  },
+  "search.filter.remove-exclusion": {
+    "defaultMessage": "Remove exclusion"
+  },
+  "chart.tooltip.download-csv": {
+    "defaultMessage": "Download data as CSV"
+  },
+  "chart.tooltip.reset": {
+    "defaultMessage": "Reset chart"
+  },
+  "omorphia.component.badge.label.low-quality": {
+    "defaultMessage": "Low quality"
   }
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Avatar, ButtonStyled, OverflowMenu } from '@icmods/ui'
+import { Avatar, ButtonStyled, OverflowMenu, useDateFormat } from '@icmods/ui'
 import {
   UserPlusIcon,
   MoreVerticalIcon,
@@ -20,6 +20,7 @@ import dayjs from 'dayjs'
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
 
 const { formatMessage } = useVIntl()
+const { formatRelativeTime } = useDateFormat()
 
 const messages = defineMessages({
   manageFriends: {
@@ -308,7 +309,7 @@ onUnmounted(() => {
                 {{ formatMessage(messages.requestSent, { username: friend.username }) }}
               </template>
             </p>
-            <p class="m-0 text-sm text-secondary">{{ friend.created.fromNow() }}</p>
+            <p class="m-0 text-sm text-secondary">{{ formatRelativeTime(friend.created.valueOf()) }}</p>
           </div>
           <div class="flex gap-2">
             <template v-if="friend.id === userCredentials.user_id">

@@ -237,7 +237,7 @@
         <div class="gallery-bottom">
           <div class="gallery-created">
             <CalendarIcon aria-hidden="true" :aria-label="formatMessage(messages.dateCreatedAria)" />
-            {{ formatMessage(commonMessages.dateTooltip, { date: new Date(item.created) }) }}
+            {{ formatDate(item.created) }}
           </div>
           <div v-if="currentMember" class="gallery-buttons input-group">
             <button
@@ -295,7 +295,7 @@ import {
   ImageIcon,
   TransferIcon,
 } from "@icmods/assets";
-import { commonMessages, ConfirmModal } from "@icmods/ui";
+import { ConfirmModal, useDateFormat } from "@icmods/ui";
 import FileInput from "~/components/ui/FileInput.vue";
 import DropArea from "~/components/ui/DropArea.vue";
 import Modal from "~/components/ui/Modal.vue";
@@ -324,6 +324,7 @@ const props = defineProps({
 });
 
 const { formatMessage } = useVIntl();
+const { formatDate } = useDateFormat();
 const messages = defineMessages({
   uploadGalleryImage: { id: "project.gallery.modal.upload-title", defaultMessage: "Upload gallery image" },
   editGalleryItem: { id: "project.gallery.modal.edit-title", defaultMessage: "Edit gallery item" },
@@ -493,7 +494,7 @@ export default defineNuxtComponent({
       } catch (err) {
         this.$notify({
           group: "main",
-          title: "An error occurred",
+          title: this.$formatMessage({ id: "common.error.title", defaultMessage: "An error occurred" }),
           text: err.data ? err.data.description : err,
           type: "error",
         });
@@ -530,7 +531,7 @@ export default defineNuxtComponent({
       } catch (err) {
         this.$notify({
           group: "main",
-          title: "An error occurred",
+          title: this.$formatMessage({ id: "common.error.title", defaultMessage: "An error occurred" }),
           text: err.data ? err.data.description : err,
           type: "error",
         });
@@ -556,7 +557,7 @@ export default defineNuxtComponent({
       } catch (err) {
         this.$notify({
           group: "main",
-          title: "An error occurred",
+          title: this.$formatMessage({ id: "common.error.title", defaultMessage: "An error occurred" }),
           text: err.data ? err.data.description : err,
           type: "error",
         });

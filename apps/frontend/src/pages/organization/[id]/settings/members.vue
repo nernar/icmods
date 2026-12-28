@@ -391,7 +391,27 @@ const organizationPermissions = {
   EDIT_MEMBER_DEFAULT_PERMISSIONS: 1 << 7,
 };
 
+const permMessages = defineMessages({
+  UPLOAD_VERSION: { id: "permissions.upload-version", defaultMessage: "Upload version" },
+  DELETE_VERSION: { id: "permissions.delete-version", defaultMessage: "Delete version" },
+  EDIT_DETAILS: { id: "permissions.edit-details", defaultMessage: "Edit details" },
+  EDIT_BODY: { id: "permissions.edit-body", defaultMessage: "Edit body" },
+  MANAGE_INVITES: { id: "permissions.manage-invites", defaultMessage: "Manage invites" },
+  REMOVE_MEMBER: { id: "permissions.remove-member", defaultMessage: "Remove member" },
+  EDIT_MEMBER: { id: "permissions.edit-member", defaultMessage: "Edit member" },
+  DELETE_PROJECT: { id: "permissions.delete-project", defaultMessage: "Delete project" },
+  VIEW_ANALYTICS: { id: "permissions.view-analytics", defaultMessage: "View analytics" },
+  VIEW_PAYOUTS: { id: "permissions.view-payouts", defaultMessage: "View payouts" },
+  ADD_PROJECT: { id: "permissions.add-project", defaultMessage: "Add project" },
+  REMOVE_PROJECT: { id: "permissions.remove-project", defaultMessage: "Remove project" },
+  DELETE_ORGANIZATION: { id: "permissions.delete-organization", defaultMessage: "Delete organization" },
+  EDIT_MEMBER_DEFAULT_PERMISSIONS: { id: "permissions.edit-member-default-permissions", defaultMessage: "Edit member default permissions" },
+});
+
 const permToLabel = (key) => {
+  if (permMessages[key]) {
+    return formatMessage(permMessages[key]);
+  }
   const o = key.split("_").join(" ");
   return o.charAt(0).toUpperCase() + o.slice(1).toLowerCase();
 };

@@ -1,12 +1,26 @@
 <!-- eslint-disable no-console -->
 <script setup>
-import dayjs from 'dayjs'
 import { formatNumber } from '@icmods/utils'
 import { defineAsyncComponent, ref } from 'vue'
+import { defineMessages, useVIntl } from '@vintl/vintl'
+import { useDateFormat } from '../../utils/date'
 import Button from '../base/Button.vue'
 import Checkbox from '../base/Checkbox.vue'
 
 const VueApexCharts = defineAsyncComponent(() => import('vue3-apexcharts'))
+const { formatMessage } = useVIntl()
+const { formatDayMonth } = useDateFormat()
+
+const messages = defineMessages({
+  downloadCsv: {
+    id: 'chart.tooltip.download-csv',
+    defaultMessage: 'Download data as CSV',
+  },
+  resetChart: {
+    id: 'chart.tooltip.reset',
+    defaultMessage: 'Reset chart',
+  },
+})
 
 const props = defineProps({
   name: {
@@ -23,7 +37,7 @@ const props = defineProps({
   },
   formatLabels: {
     type: Function,
-    default: (label) => dayjs(label).format('MMM D'),
+    default: undefined,
   },
   colors: {
     type: Array,
@@ -142,7 +156,7 @@ const chartOptions = ref({
       return (
         `<div class="bar-tooltip">` +
         `<div class="seperated-entry title">` +
-        `<div class="label">${props.formatLabels(
+        `<div class="label">${(props.formatLabels ?? formatDayMonth)(
           w.globals.lastXAxis.categories[dataPointIndex],
         )}</div>${
           !props.hideTotal
@@ -221,10 +235,10 @@ defineExpose({
     <div class="title-bar">
       <slot />
       <div v-if="!hideToolbar" class="toolbar">
-        <Button v-tooltip="'Download data as CSV'" icon-only @click="downloadCSV">
+        <Button v-tooltip="formatMessage(messages.downloadCsv)" icon-only @click="downloadCSV">
           <!-- <DownloadIcon /> -->
         </Button>
-        <Button v-tooltip="'Reset chart'" icon-only @click="resetChart">
+        <Button v-tooltip="formatMessage(messages.resetChart)" icon-only @click="resetChart">
           <!-- <UpdatedIcon /> -->
         </Button>
         <slot name="toolbar" />

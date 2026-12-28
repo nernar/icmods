@@ -7,7 +7,7 @@
           <span class="label__description">
             {{
               formatMessage(messages.description, {
-                type: $formatProjectType(project.project_type).toLowerCase(),
+                type: localizedProjectType(project.project_type),
               })
             }}
             <span v-if="license && license.friendly === 'Custom'" class="label__subdescription">
@@ -225,6 +225,15 @@ export default defineNuxtComponent({
   },
   async setup(props) {
     const { formatMessage } = useVIntl();
+    const localizedProjectType = (type) => {
+      const map = {
+        mod: { id: "project.publishing.type.mod", defaultMessage: "mod" },
+        modpack: { id: "project.publishing.type.modpack", defaultMessage: "modpack" },
+        server: { id: "project.publishing.type.server", defaultMessage: "server" },
+        project: { id: "project.publishing.type.project", defaultMessage: "project" },
+      };
+      return map[type] ? formatMessage(map[type]) : type;
+    };
     const defaultLicenses = shallowRef([
       { friendly: "Custom", short: "" },
       {
@@ -320,6 +329,7 @@ export default defineNuxtComponent({
 
     return {
       formatMessage,
+      localizedProjectType,
       messages,
       defaultLicenses,
       licenseUrl,

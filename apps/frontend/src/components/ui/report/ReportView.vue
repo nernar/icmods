@@ -12,6 +12,7 @@
     <section class="universal-card">
       <h2>{{ formatMessage(messages.messages) }}</h2>
       <ConversationThread
+        v-if="thread"
         :thread="thread"
         :report="report"
         :auth="auth"
@@ -29,6 +30,7 @@ const messages = defineMessages({
   breadcrumb: { id: "report.view.breadcrumb", defaultMessage: "Report {id}" },
   details: { id: "report.view.details", defaultMessage: "Report details" },
   messages: { id: "report.view.messages", defaultMessage: "Messages" },
+  notFound: { id: "report.view.not-found", defaultMessage: "Report not found" },
 });
 import ConversationThread from "~/components/ui/thread/ConversationThread.vue";
 import ReportInfo from "~/components/ui/report/ReportInfo.vue";
@@ -55,10 +57,16 @@ await fetchReport().then((result) => {
   report.value = result;
 });
 
-const { data: rawThread } = await useAsyncData(`thread/${report.value.thread_id}`, () =>
-  useBaseFetch(`thread/${report.value.thread_id}`),
+const rawThread = ref(null);
+if (report.value?.thread_id) {
+  const { data: fetchedThread } = await useAsyncData(`thread/${report.value.thread_id}`, () =>
+    useBaseFetch(`thread/${report.value.thread_id}`),
+  );
+  rawThread.value = fetchedThread.value ?? null;
+}
+const thread = computed(() =>
+  rawThread.value ? addReportMessage(rawThread.value, report.value) : null,
 );
-const thread = computed(() => addReportMessage(rawThread.value, report.value));
 
 async function updateThread(newThread) {
   rawThread.value = newThread;
@@ -69,11 +77,19 @@ async function fetchReport() {
   const { data: rawReport } = await useAsyncData(`report/${props.reportId}`, () =>
     useBaseFetch(`report/${props.reportId}`),
   );
-  rawReport.value.item_id = rawReport.value.item_id.replace(/"/g, "");
+  if (!rawReport.value) {
+    throw createError({
+      statusCode: 404,
+      statusMessage: formatMessage(messages.notFound),
+    });
+  }
+  rawReport.value.item_id = String(rawReport.value.item_id ?? "").replace(/"/g, "");
 
   const userIds = [];
-  userIds.push(rawReport.value.reporter);
-  if (rawReport.value.item_type === "user") {
+  if (rawReport.value.reporter) {
+    userIds.push(rawReport.value.reporter);
+  }
+  if (rawReport.value.item_type === "user" && rawReport.value.item_id) {
     userIds.push(rawReport.value.item_id);
   }
 
@@ -84,7 +100,7 @@ async function fetchReport() {
     const { data: usersVal } = await useAsyncData(`users?ids=${JSON.stringify(userIds)}`, () =>
       useBaseFetch(`users?ids=${encodeURIComponent(JSON.stringify(userIds))}`),
     );
-    users = usersVal.value;
+    users = usersVal.value ?? [];
   }
 
   let version = null;
@@ -92,7 +108,7 @@ async function fetchReport() {
     const { data: versionVal } = await useAsyncData(`version/${versionId}`, () =>
       useBaseFetch(`version/${versionId}`),
     );
-    version = versionVal.value;
+    version = versionVal.value ?? null;
   }
 
   const projectId = version
@@ -106,15 +122,15 @@ async function fetchReport() {
     const { data: projectVal } = await useAsyncData(`project/${projectId}`, () =>
       useBaseFetch(`project/${projectId}`),
     );
-    project = projectVal.value;
+    project = projectVal.value ?? null;
   }
 
   const reportData = rawReport.value;
   reportData.project = project;
   reportData.version = version;
-  reportData.reporterUser = users.find((user) => user.id === rawReport.value.reporter);
+  reportData.reporterUser = users.find((user) => user.id === rawReport.value.reporter) ?? null;
   if (rawReport.value.item_type === "user") {
-    reportData.user = users.find((user) => user.id === rawReport.value.item_id);
+    reportData.user = users.find((user) => user.id === rawReport.value.item_id) ?? null;
   }
   return reportData;
 }

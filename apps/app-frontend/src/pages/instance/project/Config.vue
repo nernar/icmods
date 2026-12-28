@@ -13,7 +13,8 @@ import { Button, LoadingIndicator, Toggle, Slider } from '@icmods/ui'
 import { ChevronLeftIcon, UndoIcon } from '@icmods/assets'
 import { handleError } from '@/store/state'
 
-const { formatMessage } = useVIntl()
+const vintl = useVIntl()
+const { formatMessage } = vintl
 const messages = defineMessages({
   resetting: {
     id: 'instance.config.resetting',
@@ -86,7 +87,7 @@ function getLocalizedInfoParam(paramPath: string, paramName: string) {
   if (!value) return null
   if (typeof value === 'string') return value
 
-  const lang = navigator.language.split('-')[0] || 'en'
+  const lang = String(vintl.locale || navigator.language || 'en').split('-')[0] || 'en'
   return value[lang] || value['en'] || null
 }
 

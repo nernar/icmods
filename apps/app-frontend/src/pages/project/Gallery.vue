@@ -10,13 +10,7 @@
       </div>
       <span class="gallery-time" :class="{ 'gallery-time--compact': !image.title && !image.description }">
         <CalendarIcon />
-        {{
-          new Date(image.created).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-          })
-        }}
+        {{ formatDate(image.created) }}
       </span>
     </Card>
   </div>
@@ -116,7 +110,7 @@ import {
   CalendarIcon,
   ClipboardCopyIcon,
 } from '@icmods/assets'
-import { Button, Card } from '@icmods/ui'
+import { Button, Card, useDateFormat } from '@icmods/ui'
 import { computed, onUnmounted, ref } from 'vue'
 import { defineMessages, useVIntl } from '@vintl/vintl'
 import { trackEvent } from '@/helpers/analytics'
@@ -126,6 +120,7 @@ import { openUrl } from '@/helpers/intents'
 import { handleError } from '@/store/notifications.js'
 
 const { formatMessage } = useVIntl()
+const { formatDate } = useDateFormat()
 const messages = defineMessages({
   copyLink: {
     id: 'common.copy-link',

@@ -46,7 +46,7 @@
           </div>
           <div
             v-if="user.created"
-            v-tooltip="formatDateTooltip(user.created)"
+            v-tooltip="formatDateTime(user.created)"
             class="flex items-center gap-2 font-semibold"
           >
             <CalendarIcon class="h-5 w-5 text-secondary" aria-hidden="true" />
@@ -159,7 +159,7 @@ import {
   Badge,
   ButtonStyled,
   ContentPageHeader,
-  commonMessages,
+  useDateFormat,
 } from '@icmods/ui'
 import { formatNumber } from '@icmods/utils'
 import MascotMessage from '@/components/ui/MascotMessage.vue'
@@ -259,18 +259,7 @@ function getProjectCategories(project) {
   )
 }
 
-function formatDateTooltip(value) {
-  const date = new Date(value)
-  return formatMessage(commonMessages.dateAtTimeTooltip, { date, time: date })
-}
-
-function formatShortDate(value) {
-  return new Intl.DateTimeFormat(vintl.locale || 'en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  }).format(new Date(value))
-}
+const { formatDateTime, formatShortDate } = useDateFormat()
 
 function openInBrowser() {
   if (!user.value?.username) return

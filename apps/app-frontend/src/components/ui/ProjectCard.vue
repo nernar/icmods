@@ -1,13 +1,12 @@
 <script setup>
-import { Avatar, TagItem } from '@icmods/ui'
+import { Avatar, TagItem, formatLocalizedCategory } from '@icmods/ui'
 import { DownloadIcon, HeartIcon, TagIcon } from '@icmods/assets'
-import { formatNumber, formatCategory } from '@icmods/utils'
+import { formatNumber } from '@icmods/utils'
 import { computed } from 'vue'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
+import { useVIntl } from '@vintl/vintl'
 import { useRouter } from 'vue-router'
 
-dayjs.extend(relativeTime)
+const { formatMessage } = useVIntl()
 
 const router = useRouter()
 
@@ -106,7 +105,7 @@ const toTransparent = computed(() => {
         <div class="flex items-center gap-1 pr-2">
           <TagIcon />
           <TagItem>
-            {{ formatCategory(featuredCategory) }}
+            {{ formatLocalizedCategory(formatMessage, featuredCategory) }}
           </TagItem>
         </div>
       </div>

@@ -1,3 +1,5 @@
+import { formatMessageSafe } from "~/helpers/i18n.js";
+
 export const useAuth = async (oldToken = null) => {
   const auth = useState("auth", () => ({
     user: null,
@@ -131,8 +133,8 @@ export const removeAuthProvider = async (provider) => {
     const data = useNuxtApp();
     data.$notify({
       group: "main",
-      title: "An error occurred",
-      text: err.data.description,
+      title: formatMessageSafe({ id: "common.error.title", defaultMessage: "An error occurred" }),
+      text: err?.data?.description || err,
       type: "error",
     });
   }

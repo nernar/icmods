@@ -1,3 +1,5 @@
+import { formatMessageSafe } from "~/helpers/i18n.js";
+
 export const useUser = async (force = false) => {
   const user = useState("user", () => {});
 
@@ -89,7 +91,12 @@ export const userCollectProject = async (collection, projectId) => {
 
   const latestCollection = user.collections.find((x) => x.id === collectionId);
   if (!latestCollection) {
-    throw new Error("This collection was not found. Has it been deleted?");
+    throw new Error(
+      formatMessageSafe({
+        id: "collection.error.not-found-deleted",
+        defaultMessage: "This collection was not found. Has it been deleted?",
+      }),
+    );
   }
 
   const add = !latestCollection.projects.includes(projectId);
@@ -146,15 +153,21 @@ export const resendVerifyEmail = async () => {
     const auth = await useAuth();
     app.$notify({
       group: "main",
-      title: "Email sent",
-      text: `An email with a link to verify your account has been sent to ${auth.value.user.email}.`,
+      title: formatMessageSafe({ id: "auth.verify.email-sent.title", defaultMessage: "Email sent" }),
+      text: formatMessageSafe(
+        {
+          id: "auth.verify.email-sent.text",
+          defaultMessage: "An email with a link to verify your account has been sent to {email}.",
+        },
+        { email: auth.value.user.email },
+      ),
       type: "success",
     });
   } catch (err) {
     app.$notify({
       group: "main",
-      title: "An error occurred",
-      text: err.data.description,
+      title: formatMessageSafe({ id: "common.error.title", defaultMessage: "An error occurred" }),
+      text: err?.data?.description || err,
       type: "error",
     });
   }

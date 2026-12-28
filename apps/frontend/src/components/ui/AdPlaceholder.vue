@@ -3,7 +3,7 @@
     <div
       class="flex max-h-[250px] min-h-[250px] min-w-[300px] max-w-[300px] flex-col items-center gap-4 p-6"
     >
-      <p class="m-0 text-2xl font-bold text-contrast">75% of ad revenue goes to creators</p>
+      <p class="m-0 text-2xl font-bold text-contrast">{{ formatMessage(messages.revenueShare) }}</p>
       <img
         ref="adPlaceholder"
         class="h-36"
@@ -27,6 +27,16 @@
   </div>
 </template>
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
+
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  revenueShare: {
+    id: "ad.placeholder.revenue-share",
+    defaultMessage: "75% of ad revenue goes to creators",
+  },
+});
+
 const googleAd = ref(null);
 const googleAdLoaded = ref(false);
 const yandexAdLoaded = ref(false);

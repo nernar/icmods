@@ -107,6 +107,26 @@ export function getMessagesForLocale(tag) {
   return MESSAGES[tag] || MESSAGES['en-US']
 }
 
+let activeController = null
+
+export function setAppIntlController(controller) {
+  activeController = controller
+}
+
+export function formatAppMessage(id, defaultMessage, values) {
+  if (activeController?.formatMessage) {
+    try {
+      return activeController.formatMessage({ id, defaultMessage }, values)
+    } catch {
+      // Fall back to defaultMessage if controller cannot format yet
+    }
+  }
+  if (!values) return defaultMessage
+  return defaultMessage.replace(/\{(\w+)\}/g, (_, key) =>
+    key in values ? String(values[key]) : `{${key}}`,
+  )
+}
+
 export function applyAppLocale(vintl, pref) {
   const normalizedPref = pref === 'auto' || pref in MESSAGES ? pref : 'auto'
   const resolvedTag = resolveLocaleTag(normalizedPref)

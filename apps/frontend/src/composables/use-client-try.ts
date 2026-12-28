@@ -1,3 +1,5 @@
+import { formatMessageSafe } from "~/helpers/i18n.js";
+
 type AsyncFunction<TArgs extends any[], TResult> = (...args: TArgs) => Promise<TResult>;
 type ErrorFunction = (err: any) => void | Promise<void>;
 type VoidFunction = () => void | Promise<void>;
@@ -11,8 +13,12 @@ type useClientTry = <TArgs extends any[], TResult>(
 const defaultOnError: ErrorFunction = (error) => {
   addNotification({
     group: "main",
-    title: "An error occurred",
-    text: error?.data?.description || error.message || error || "Unknown error",
+    title: formatMessageSafe({ id: "common.error.title", defaultMessage: "An error occurred" }),
+    text:
+      error?.data?.description ||
+      error?.message ||
+      error ||
+      formatMessageSafe({ id: "common.error.unknown", defaultMessage: "Unknown error" }),
     type: "error",
   });
 };

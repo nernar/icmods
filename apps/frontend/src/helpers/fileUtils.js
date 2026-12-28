@@ -1,10 +1,19 @@
 import { formatBytes } from "~/plugins/shorthands.js";
+import { formatMessageSafe } from "~/helpers/i18n.js";
 
 export const fileIsValid = (file, validationOptions) => {
   const { maxSize, alertOnInvalid } = validationOptions;
   if (maxSize !== null && maxSize !== undefined && file.size > maxSize) {
     if (alertOnInvalid) {
-      alert(`File ${file.name} is too big! Must be less than ${formatBytes(maxSize)}`);
+      alert(
+        formatMessageSafe(
+          {
+            id: "file.error.too-big",
+            defaultMessage: "File {name} is too big! Must be less than {size}",
+          },
+          { name: file.name, size: formatBytes(maxSize) },
+        ),
+      );
     }
     return false;
   }

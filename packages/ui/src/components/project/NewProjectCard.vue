@@ -52,7 +52,7 @@
           <HistoryIcon class="shrink-0" />
           <span>
             <span class="text-secondary">{{ formatMessage(messages.updated) }}</span>
-            {{ dayjs(project.date_modified ?? project.updated).fromNow() }}
+            {{ formatRelativeTime(project.date_modified ?? project.updated) }}
           </span>
         </div>
         <div
@@ -70,11 +70,11 @@ import { TagsIcon, DownloadIcon, HeartIcon, HistoryIcon } from '@icmods/assets'
 import Avatar from '../base/Avatar.vue'
 import { formatNumber } from '@icmods/utils'
 import { formatLocalizedCategory } from '../../utils/search'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
+import { useDateFormat } from '../../utils/date'
 import { defineMessages, useVIntl } from '@vintl/vintl'
 
 const { formatMessage } = useVIntl()
+const { formatRelativeTime } = useDateFormat()
 
 const messages = defineMessages({
   by: {
@@ -94,8 +94,6 @@ const messages = defineMessages({
     defaultMessage: 'Updated',
   },
 })
-
-dayjs.extend(relativeTime)
 
 defineProps({
   project: {

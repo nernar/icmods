@@ -39,7 +39,7 @@
           </div>
           <div
             v-if="collection.created"
-            v-tooltip="formatDateTooltip(collection.created)"
+            v-tooltip="formatDateTime(collection.created)"
             class="flex items-center gap-2 border-0 border-r border-solid border-divider pr-4 font-semibold"
           >
             <CalendarIcon class="h-5 w-5 text-secondary" aria-hidden="true" />
@@ -47,7 +47,7 @@
           </div>
           <div
             v-if="collection.updated"
-            v-tooltip="formatDateTooltip(collection.updated)"
+            v-tooltip="formatDateTime(collection.updated)"
             class="flex items-center gap-2 font-semibold"
           >
             <UpdatedIcon class="h-5 w-5 text-secondary" aria-hidden="true" />
@@ -119,7 +119,7 @@ import {
   ButtonStyled,
   Card,
   ContentPageHeader,
-  commonMessages,
+  useDateFormat,
 } from '@icmods/ui'
 import { formatNumber } from '@icmods/utils'
 import MascotMessage from '@/components/ui/MascotMessage.vue'
@@ -202,18 +202,7 @@ function getProjectCategories(project) {
   )
 }
 
-function formatDateTooltip(value) {
-  const date = new Date(value)
-  return formatMessage(commonMessages.dateAtTimeTooltip, { date, time: date })
-}
-
-function formatShortDate(value) {
-  return new Intl.DateTimeFormat(vintl.locale || 'en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  }).format(new Date(value))
-}
+const { formatDateTime, formatShortDate } = useDateFormat()
 
 function openInBrowser() {
   if (!collection.value?.id) return

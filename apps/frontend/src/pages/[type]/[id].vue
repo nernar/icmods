@@ -747,10 +747,7 @@
             </div>
             <div
               v-if="project.approved"
-              v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
-                date: new Date(project.approved),
-                time: new Date(project.approved),
-              })"
+              v-tooltip="formatDateTime(project.approved)"
               class="details-list__item"
             >
               <CalendarIcon aria-hidden="true" />
@@ -760,10 +757,7 @@
             </div>
             <div
               v-else
-              v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
-                date: new Date(project.published),
-                time: new Date(project.published),
-              })"
+              v-tooltip="formatDateTime(project.published)"
               class="details-list__item"
             >
               <CalendarIcon aria-hidden="true" />
@@ -773,10 +767,7 @@
             </div>
             <div
               v-if="project.status === 'processing' && project.queued"
-              v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
-                date: new Date(project.queued),
-                time: new Date(project.queued),
-              })"
+              v-tooltip="formatDateTime(project.queued)"
               class="details-list__item"
             >
               <ScaleIcon aria-hidden="true" />
@@ -786,10 +777,7 @@
             </div>
             <div
               v-if="versions.length > 0 && project.updated"
-              v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
-                date: new Date(project.updated),
-                time: new Date(project.updated),
-              })"
+              v-tooltip="formatDateTime(project.updated)"
               class="details-list__item"
             >
               <VersionIcon aria-hidden="true" />
@@ -860,8 +848,8 @@ import {
   WrenchIcon,
 } from "@icmods/assets";
 import {
-  commonMessages,
   Avatar,
+  useDateFormat,
   ButtonStyled,
   Checkbox,
   NewModal,
@@ -906,6 +894,7 @@ import { reportProject } from "~/utils/report-helpers.ts";
 const data = useNuxtApp();
 const route = useNativeRoute();
 const { formatMessage } = useVIntl();
+const { formatDateTime } = useDateFormat();
 const formatRelativeTime = useRelativeTime();
 const baseId = useId();
 
@@ -1005,6 +994,15 @@ const extraMessages = defineMessages({
   projectUpdatedText: { id: "project.notification.updated.text", defaultMessage: "Your project has been updated." },
   iconUpdatedTitle: { id: "project.notification.icon-updated.title", defaultMessage: "Project icon updated" },
   iconUpdatedText: { id: "project.notification.icon-updated.text", defaultMessage: "Your project's icon has been updated." },
+  errorTitle: { id: "common.error.title", defaultMessage: "An error occurred" },
+  pageNotFound: { id: "error.page-not-found", defaultMessage: "The page could not be found" },
+  projectNotFound: { id: "project.error.not-found", defaultMessage: "Project not found" },
+  typeModWord: { id: "project-type.mod.singular", defaultMessage: "mod" },
+  typeModpackWord: { id: "project-type.modpack.singular", defaultMessage: "modpack" },
+  typeServerWord: { id: "project-type.server.singular", defaultMessage: "server" },
+  seoTitle: { id: "project.seo.title", defaultMessage: "{title} - Minecraft {type}" },
+  seoDescription: { id: "project.seo.description", defaultMessage: "{description} - Download the Minecraft {type} {title} by {author} on Inner Core Mods" },
+  seoUnknownAuthor: { id: "project.seo.unknown-author", defaultMessage: "a Creator" },
 });
 
 const detailsMessages = defineMessages({
@@ -1201,7 +1199,7 @@ if (
   throw createError({
     fatal: true,
     statusCode: 404,
-    message: "The page could not be found",
+    message: formatMessage(extraMessages.pageNotFound),
   });
 }
 
@@ -1271,7 +1269,7 @@ try {
   throw createError({
     fatal: true,
     statusCode: 404,
-    message: "Project not found",
+    message: formatMessage(extraMessages.projectNotFound),
   });
 }
 
@@ -1279,7 +1277,7 @@ if (!project.value) {
   throw createError({
     fatal: true,
     statusCode: 404,
-    message: "Project not found",
+    message: formatMessage(extraMessages.projectNotFound),
   });
 }
 
@@ -1361,23 +1359,34 @@ featuredVersions.value.sort((a, b) => {
   return gameVersions.indexOf(aLatest) - gameVersions.indexOf(bLatest);
 });
 
-const projectTypeDisplay = computed(() =>
-  data.$formatProjectType(
-    data.$getProjectTypeForDisplay(project.value.project_type, project.value.loaders),
-  ),
-);
+const projectTypeDisplay = computed(() => {
+  const rawType = data.$getProjectTypeForDisplay(project.value.project_type, project.value.loaders);
+  if (rawType === "mod") return formatMessage(extraMessages.typeModWord);
+  if (rawType === "modpack") return formatMessage(extraMessages.typeModpackWord);
+  if (rawType === "server") return formatMessage(extraMessages.typeServerWord);
+  return data.$formatProjectType(rawType);
+});
 
 const following = computed(
   () =>
     user.value && user.value.follows && user.value.follows.find((x) => x.id === project.value.id),
 );
 
-const title = computed(() => `${project.value.title} - Minecraft ${projectTypeDisplay.value}`);
-const description = computed(
-  () =>
-    `${project.value.description} - Download the Minecraft ${projectTypeDisplay.value} ${
-      project.value.title
-    } by ${members.value.find((x) => x.is_owner)?.user?.username || "a Creator"} on Inner Core Mods`,
+const title = computed(() =>
+  formatMessage(extraMessages.seoTitle, {
+    title: project.value.title,
+    type: projectTypeDisplay.value,
+  }),
+);
+const description = computed(() =>
+  formatMessage(extraMessages.seoDescription, {
+    description: project.value.description,
+    type: projectTypeDisplay.value,
+    title: project.value.title,
+    author:
+      members.value.find((x) => x.is_owner)?.user?.username ||
+      formatMessage(extraMessages.seoUnknownAuthor),
+  }),
 );
 
 if (!route.name.startsWith("type-id-settings")) {
@@ -1428,8 +1437,8 @@ async function setProcessing() {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
-      text: err.data.description,
+      title: formatMessage(extraMessages.errorTitle),
+      text: err?.data?.description || err,
       type: "error",
     });
   }
@@ -1471,8 +1480,8 @@ async function patchProject(resData, quiet = false) {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
-      text: err.data.description,
+      title: formatMessage(extraMessages.errorTitle),
+      text: err?.data?.description || err,
       type: "error",
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1508,8 +1517,8 @@ async function patchIcon(icon) {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "An error occurred",
-      text: err.data.description,
+      title: formatMessage(extraMessages.errorTitle),
+      text: err?.data?.description || err,
       type: "error",
     });
 

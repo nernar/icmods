@@ -2907,7 +2907,7 @@
     "message": "Фильтры"
   },
   "search.input.placeholder": {
-    "message": "Поиск..."
+    "message": "Поиск ({type})..."
   },
   "search.max-results.name": {
     "message": "Максимум результатов"
@@ -5098,5 +5098,209 @@
   },
   "auth.app.invalid.description": {
     "message": "Запустите вход заново из приложения Inner Core Mods."
+  },
+  "ad.placeholder.revenue-share": {
+    "message": "75% дохода от рекламы идет авторам"
+  },
+  "auth.verify.email-sent.title": {
+    "message": "Письмо отправлено"
+  },
+  "auth.verify.email-sent.text": {
+    "message": "Письмо со ссылкой для подтверждения аккаунта отправлено на {email}."
+  },
+  "common.error.title": {
+    "message": "Произошла ошибка"
+  },
+  "common.error.unknown": {
+    "message": "Неизвестная ошибка"
+  },
+  "dashboard.notifications.filter.legacy-markdown": {
+    "message": "Другое"
+  },
+  "dashboard.notifications.filter.moderator-message": {
+    "message": "Сообщения модераторов"
+  },
+  "dashboard.notifications.filter.organization-invite": {
+    "message": "Приглашения в организации"
+  },
+  "dashboard.notifications.filter.project-update": {
+    "message": "Обновления проектов"
+  },
+  "dashboard.notifications.filter.status-change": {
+    "message": "Изменения статуса"
+  },
+  "dashboard.notifications.filter.team-invite": {
+    "message": "Приглашения в команду"
+  },
+  "flags.default-label": {
+    "message": "По умолчанию:"
+  },
+  "flags.title": {
+    "message": "Флаги функций"
+  },
+  "notification.fallback.moderator-message": {
+    "message": "Модератор отправил вам сообщение!"
+  },
+  "notification.fallback.organization-invite": {
+    "message": "Вас пригласили присоединиться к организации!"
+  },
+  "notification.fallback.project-update": {
+    "message": "Проект, на который вы подписаны, обновился!"
+  },
+  "notification.fallback.read-more": {
+    "message": "Нажмите на ссылку, чтобы узнать подробнее."
+  },
+  "notification.fallback.status-change": {
+    "message": "Статус проекта изменен"
+  },
+  "notification.fallback.team-invite": {
+    "message": "Вас пригласили присоединиться к команде!"
+  },
+  "project.version.error.dependency-exists-text": {
+    "message": "Нельзя добавить одну и ту же зависимость дважды."
+  },
+  "project.version.error.dependency-exists-title": {
+    "message": "Зависимость уже добавлена"
+  },
+  "project.version.error.incompatible-project-type": {
+    "message": "Несовместимый тип проекта."
+  },
+  "project.version.error.invalid-dependency-text": {
+    "message": "Указанная зависимость не найдена."
+  },
+  "project.version.error.invalid-dependency-title": {
+    "message": "Неверная зависимость"
+  },
+  "project.version.error.invalid-file-default": {
+    "message": "Отсутствует обязательный файл метаданных (mod.info, modpack.json или icmods.index.json)."
+  },
+  "project.version.error.invalid-file-title": {
+    "message": "Неверная структура файла"
+  },
+  "report.info.unavailable-item": {
+    "message": "Элемент недоступен"
+  },
+  "report.info.unknown-user": {
+    "message": "Неизвестный пользователь"
+  },
+  "report.view.not-found": {
+    "message": "Жалоба не найдена"
+  },
+  "collection.error.invalid-file-type": {
+    "message": "Неверный тип файла"
+  },
+  "collection.error.not-found-deleted": {
+    "message": "Коллекция не найдена. Возможно, она была удалена?"
+  },
+  "error.page-not-found": {
+    "message": "Страница не найдена"
+  },
+  "file.error.too-big": {
+    "message": "Файл {name} слишком большой! Максимальный размер: {size}"
+  },
+  "permissions.add-project": {
+    "message": "Добавление проектов"
+  },
+  "permissions.delete-organization": {
+    "message": "Удаление организации"
+  },
+  "permissions.delete-project": {
+    "message": "Удаление проекта"
+  },
+  "permissions.delete-version": {
+    "message": "Удаление версий"
+  },
+  "permissions.edit-body": {
+    "message": "Редактирование описания"
+  },
+  "permissions.edit-details": {
+    "message": "Редактирование данных"
+  },
+  "permissions.edit-member": {
+    "message": "Изменение участников"
+  },
+  "permissions.edit-member-default-permissions": {
+    "message": "Изменение прав участников по умолчанию"
+  },
+  "permissions.manage-invites": {
+    "message": "Управление приглашениями"
+  },
+  "permissions.remove-member": {
+    "message": "Удаление участников"
+  },
+  "permissions.remove-project": {
+    "message": "Удаление проектов"
+  },
+  "permissions.upload-version": {
+    "message": "Загрузка версий"
+  },
+  "permissions.view-analytics": {
+    "message": "Просмотр аналитики"
+  },
+  "permissions.view-payouts": {
+    "message": "Просмотр выплат"
+  },
+  "project.changelog.seo.description": {
+    "message": "Список изменений для {count} версий проекта {title}."
+  },
+  "project.changelog.seo.title": {
+    "message": "{title} — Список изменений"
+  },
+  "project.error.not-found": {
+    "message": "Проект не найден"
+  },
+  "project.seo.description": {
+    "message": "{description} — Скачайте {type} {title} для Minecraft от {author} на Inner Core Mods"
+  },
+  "project.seo.title": {
+    "message": "{title} — {type} для Minecraft"
+  },
+  "project.seo.unknown-author": {
+    "message": "автора"
+  },
+  "project.settings.side.optional": {
+    "message": "Опционально"
+  },
+  "project.settings.side.required": {
+    "message": "Обязательно"
+  },
+  "project.settings.side.unknown": {
+    "message": "Неизвестно"
+  },
+  "project.settings.side.unsupported": {
+    "message": "Не поддерживается"
+  },
+  "project.version.error.no-matching": {
+    "message": "Нет версий, подходящих под фильтры"
+  },
+  "project.version.error.not-found": {
+    "message": "Версия не найдена"
+  },
+  "project.version.seo.create-title": {
+    "message": "Создание версии — {title}"
+  },
+  "project.version.seo.description": {
+    "message": "Скачайте {title} {version} на Inner Core Mods. Поддерживает {gameVersions} ({loaders}). Опубликовано {date}. Скачиваний: {downloads}."
+  },
+  "project.version.seo.title": {
+    "message": "{name} — {title}"
+  },
+  "settings.applications.error.no-changes": {
+    "message": "Изменений не обнаружено"
+  },
+  "settings.applications.error.no-editing-id": {
+    "message": "Приложение не выбрано"
+  },
+  "settings.applications.error.not-found": {
+    "message": "Приложение не найдено"
+  },
+  "upload.error.file-too-large": {
+    "message": "Файл слишком большой"
+  },
+  "upload.error.invalid-image-type": {
+    "message": "Неподдерживаемый формат изображения"
+  },
+  "upload.error.unexpected-response": {
+    "message": "Неожиданный ответ сервера"
   }
 }

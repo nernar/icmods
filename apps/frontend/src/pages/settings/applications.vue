@@ -173,7 +173,7 @@
             <div>
               {{
                 formatMessage(cardMessages.createdOn, {
-                  date: new Date(app.created).toLocaleDateString(),
+                  date: formatDate(app.created),
                 })
               }}
             </div>
@@ -343,7 +343,7 @@
             <div v-if="hook.last_delivery_at" class="secret_disclaimer">
               {{
                 formatMessage(webhookMessages.lastDelivery, {
-                  date: new Date(hook.last_delivery_at).toLocaleString(),
+                  date: formatDateTime(hook.last_delivery_at),
                   status: hook.last_status_code ?? "ERR",
                 })
               }}
@@ -399,6 +399,7 @@ import {
   FileInput,
   commonMessages,
   commonSettingsMessages,
+  useDateFormat,
 } from "@icmods/ui";
 import Modal from "~/components/ui/Modal.vue";
 
@@ -411,6 +412,13 @@ import {
 } from "~/composables/auth/scopes.ts";
 
 const { formatMessage } = useVIntl();
+const { formatDate, formatDateTime } = useDateFormat();
+
+const errorMessages = defineMessages({
+  noEditingId: { id: "settings.applications.error.no-editing-id", defaultMessage: "No application selected" },
+  noAppFound: { id: "settings.applications.error.not-found", defaultMessage: "Application not found" },
+  noChanges: { id: "settings.applications.error.no-changes", defaultMessage: "No changes detected" },
+});
 
 const messages = defineMessages({
   pageTitle: {
@@ -720,7 +728,7 @@ const clientCreatedInState = (id) => {
 
 async function onImageSelection(files) {
   if (!editingId.value) {
-    throw new Error("No editing id");
+    throw new Error(formatMessage(errorMessages.noEditingId));
   }
 
   if (files.length > 0) {
@@ -790,13 +798,13 @@ async function editApp() {
   loading.value = true;
   try {
     if (!editingId.value) {
-      throw new Error("No editing id");
+      throw new Error(formatMessage(errorMessages.noEditingId));
     }
 
     // check if there's any difference between the current app and the one in the state
     const app = usersApps.value.find((app) => app.id === editingId.value);
     if (!app) {
-      throw new Error("No app found");
+      throw new Error(formatMessage(errorMessages.noAppFound));
     }
 
     if (
@@ -810,7 +818,7 @@ async function editApp() {
       setForm(null);
       editingId.value = null;
       appModal.value.hide();
-      throw new Error("No changes detected");
+      throw new Error(formatMessage(errorMessages.noChanges));
     }
 
     const body = {
@@ -858,7 +866,7 @@ async function removeApp() {
   startLoading();
   try {
     if (!editingId.value) {
-      throw new Error("No editing id");
+      throw new Error(formatMessage(errorMessages.noEditingId));
     }
     await useBaseFetch(`oauth/app/${editingId.value}`, {
       internal: true,

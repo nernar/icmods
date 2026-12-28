@@ -4927,5 +4927,209 @@
   },
   "auth.app.invalid.description": {
     "message": "Start signing in again from the Inner Core Mods app."
+  },
+  "ad.placeholder.revenue-share": {
+    "message": "75% of ad revenue goes to creators"
+  },
+  "auth.verify.email-sent.title": {
+    "message": "Email sent"
+  },
+  "auth.verify.email-sent.text": {
+    "message": "An email with a link to verify your account has been sent to {email}."
+  },
+  "common.error.title": {
+    "message": "An error occurred"
+  },
+  "common.error.unknown": {
+    "message": "Unknown error"
+  },
+  "dashboard.notifications.filter.legacy-markdown": {
+    "message": "Other"
+  },
+  "dashboard.notifications.filter.moderator-message": {
+    "message": "Moderator messages"
+  },
+  "dashboard.notifications.filter.organization-invite": {
+    "message": "Organization invites"
+  },
+  "dashboard.notifications.filter.project-update": {
+    "message": "Project updates"
+  },
+  "dashboard.notifications.filter.status-change": {
+    "message": "Status changes"
+  },
+  "dashboard.notifications.filter.team-invite": {
+    "message": "Team invites"
+  },
+  "flags.default-label": {
+    "message": "Default:"
+  },
+  "flags.title": {
+    "message": "Feature flags"
+  },
+  "notification.fallback.moderator-message": {
+    "message": "A moderator has sent you a message!"
+  },
+  "notification.fallback.organization-invite": {
+    "message": "You have been invited to join an organization!"
+  },
+  "notification.fallback.project-update": {
+    "message": "A project you follow has been updated!"
+  },
+  "notification.fallback.read-more": {
+    "message": "Click on the link to read more."
+  },
+  "notification.fallback.status-change": {
+    "message": "Project status has changed"
+  },
+  "notification.fallback.team-invite": {
+    "message": "You have been invited to join a team!"
+  },
+  "project.version.error.dependency-exists-text": {
+    "message": "You cannot add the same dependency twice."
+  },
+  "project.version.error.dependency-exists-title": {
+    "message": "Dependency already added"
+  },
+  "project.version.error.incompatible-project-type": {
+    "message": "Incompatible project type."
+  },
+  "project.version.error.invalid-dependency-text": {
+    "message": "The specified dependency could not be found."
+  },
+  "project.version.error.invalid-dependency-title": {
+    "message": "Invalid dependency"
+  },
+  "project.version.error.invalid-file-default": {
+    "message": "Missing required metadata file (mod.info, modpack.json, or icmods.index.json)."
+  },
+  "project.version.error.invalid-file-title": {
+    "message": "Invalid file structure"
+  },
+  "report.info.unavailable-item": {
+    "message": "Item unavailable"
+  },
+  "report.info.unknown-user": {
+    "message": "Unknown user"
+  },
+  "report.view.not-found": {
+    "message": "Report not found"
+  },
+  "collection.error.invalid-file-type": {
+    "message": "Invalid file type"
+  },
+  "collection.error.not-found-deleted": {
+    "message": "This collection was not found. Has it been deleted?"
+  },
+  "error.page-not-found": {
+    "message": "The page could not be found"
+  },
+  "file.error.too-big": {
+    "message": "File {name} is too big! Must be less than {size}"
+  },
+  "permissions.add-project": {
+    "message": "Add project"
+  },
+  "permissions.delete-organization": {
+    "message": "Delete organization"
+  },
+  "permissions.delete-project": {
+    "message": "Delete project"
+  },
+  "permissions.delete-version": {
+    "message": "Delete version"
+  },
+  "permissions.edit-body": {
+    "message": "Edit body"
+  },
+  "permissions.edit-details": {
+    "message": "Edit details"
+  },
+  "permissions.edit-member": {
+    "message": "Edit member"
+  },
+  "permissions.edit-member-default-permissions": {
+    "message": "Edit member default permissions"
+  },
+  "permissions.manage-invites": {
+    "message": "Manage invites"
+  },
+  "permissions.remove-member": {
+    "message": "Remove member"
+  },
+  "permissions.remove-project": {
+    "message": "Remove project"
+  },
+  "permissions.upload-version": {
+    "message": "Upload version"
+  },
+  "permissions.view-analytics": {
+    "message": "View analytics"
+  },
+  "permissions.view-payouts": {
+    "message": "View payouts"
+  },
+  "project.changelog.seo.description": {
+    "message": "View the changelog of {title}'s {count} versions."
+  },
+  "project.changelog.seo.title": {
+    "message": "{title} - Changelog"
+  },
+  "project.error.not-found": {
+    "message": "Project not found"
+  },
+  "project.seo.description": {
+    "message": "{description} - Download the Minecraft {type} {title} by {author} on Inner Core Mods"
+  },
+  "project.seo.title": {
+    "message": "{title} - Minecraft {type}"
+  },
+  "project.seo.unknown-author": {
+    "message": "a Creator"
+  },
+  "project.settings.side.optional": {
+    "message": "Optional"
+  },
+  "project.settings.side.required": {
+    "message": "Required"
+  },
+  "project.settings.side.unknown": {
+    "message": "Unknown"
+  },
+  "project.settings.side.unsupported": {
+    "message": "Unsupported"
+  },
+  "project.version.error.no-matching": {
+    "message": "No version matches the filters"
+  },
+  "project.version.error.not-found": {
+    "message": "Version not found"
+  },
+  "project.version.seo.create-title": {
+    "message": "Create Version - {title}"
+  },
+  "project.version.seo.description": {
+    "message": "Download {title} {version} on Inner Core Mods. Supports {gameVersions} {loaders}. Published on {date}. {downloads} downloads."
+  },
+  "project.version.seo.title": {
+    "message": "{name} - {title}"
+  },
+  "settings.applications.error.no-changes": {
+    "message": "No changes detected"
+  },
+  "settings.applications.error.no-editing-id": {
+    "message": "No application selected"
+  },
+  "settings.applications.error.not-found": {
+    "message": "Application not found"
+  },
+  "upload.error.file-too-large": {
+    "message": "File is too large"
+  },
+  "upload.error.invalid-image-type": {
+    "message": "File is not an accepted image type"
+  },
+  "upload.error.unexpected-response": {
+    "message": "Unexpected response from server"
   }
 }

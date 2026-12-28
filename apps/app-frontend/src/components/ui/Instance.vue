@@ -9,7 +9,7 @@ import {
   StopCircleIcon,
   TimerIcon,
 } from '@icmods/assets'
-import { Avatar, ButtonStyled } from '@icmods/ui'
+import { Avatar, ButtonStyled, useDateFormat } from '@icmods/ui'
 import { finish_install, kill, run } from '@/helpers/profile'
 import { get_by_profile_path } from '@/helpers/process'
 import { process_listener } from '@/helpers/events'
@@ -18,12 +18,8 @@ import { getInstanceSlug, pathToUrl } from '@/helpers/utils'
 import { showProfileInFolder } from '@/helpers/intents'
 import { handleSevereError } from '@/store/error.js'
 import { trackEvent } from '@/helpers/analytics'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
-
-dayjs.extend(relativeTime)
-
 const { formatMessage } = useVIntl()
+const { formatRelativeTime } = useDateFormat()
 
 const messages = defineMessages({
   modCardAlt: {
@@ -210,7 +206,7 @@ onUnmounted(() => unlisten())
       <div class="flex items-center col-span-3 gap-1 text-secondary font-semibold">
         <TimerIcon />
         <span class="text-sm">
-          {{ formatMessage(messages.played, { time: dayjs(instance.last_played).fromNow() }) }}
+          {{ formatMessage(messages.played, { time: formatRelativeTime(instance.last_played) }) }}
         </span>
       </div>
     </div>

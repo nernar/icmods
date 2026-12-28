@@ -1582,5 +1582,35 @@
   },
   "app.auth.modal.invalid-credentials": {
     "message": "Invalid username, email, password, or code."
+  },
+  "settings.language.categories.search-result": {
+    "message": "Search results"
+  },
+  "browse.search.blocked": {
+    "message": "NO."
+  },
+  "fetch.error": {
+    "message": "Error fetching {item}"
+  },
+  "install.error.incompatible-mod.text": {
+    "message": "{title} contains native libraries and is not compatible with your current pack architecture."
+  },
+  "install.error.incompatible-mod.title": {
+    "message": "Incompatible mod"
+  },
+  "install.success.modpack-installed.text": {
+    "message": "{title} has been installed."
+  },
+  "install.success.modpack-installed.title": {
+    "message": "Modpack installed"
+  },
+  "install.success.project-installed.text": {
+    "message": "{title} has been added to {instance}."
+  },
+  "install.success.project-installed.title": {
+    "message": "Project installed"
+  },
+  "notification.error.title": {
+    "message": "An error occurred"
   }
 }

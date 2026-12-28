@@ -11,6 +11,16 @@ import { useVIntl, defineMessages } from '@vintl/vintl'
 
 const { formatMessage } = useVIntl()
 
+const channelMessages = defineMessages({
+  release: { id: 'project.versions.channel.release', defaultMessage: 'Release' },
+  beta: { id: 'project.versions.channel.beta', defaultMessage: 'Beta' },
+  alpha: { id: 'project.versions.channel.alpha', defaultMessage: 'Alpha' },
+})
+
+function formatReleaseChannel(channel) {
+  return channelMessages[channel] ? formatMessage(channelMessages[channel]) : channel
+}
+
 const messages = defineMessages({
   header: {
     id: 'modal.modpack-version.header',
@@ -129,10 +139,7 @@ const onHide = () => {
                     <div class="channel-indicator">
                       <Badge
                         :color="releaseColor(version.version_type)"
-                        :type="
-                          version.version_type.charAt(0).toUpperCase() +
-                          version.version_type.slice(1)
-                        "
+                        :type="formatReleaseChannel(version.version_type)"
                       />
                     </div>
                     <div>

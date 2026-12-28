@@ -34,7 +34,7 @@
                 :custom-label="
                   (version) =>
                     `${version?.name} (${version?.loaders
-                      .map((name) => formatCategory(name))
+                      .map((name) => formatLocalizedCategory(formatMessage, name))
                       .join(', ')} - ${version?.game_versions.join(', ')})`
                 "
                 :max-height="150"
@@ -42,7 +42,7 @@
               <span v-else>
                 <span>
                   {{ selectedVersion?.name }} ({{
-                    selectedVersion?.loaders.map((name) => formatCategory(name)).join(', ')
+                    selectedVersion?.loaders.map((name) => formatLocalizedCategory(formatMessage, name)).join(', ')
                   }}
                   - {{ selectedVersion?.game_versions.join(', ') }})
                 </span>
@@ -67,8 +67,7 @@
 <script setup>
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
 import { XIcon, DownloadIcon } from '@icmods/assets'
-import { Button } from '@icmods/ui'
-import { formatCategory } from '@icmods/utils'
+import { Button, formatLocalizedCategory } from '@icmods/ui'
 import { add_project_from_version as installMod } from '@/helpers/profile'
 import { ref } from 'vue'
 import { useVIntl, defineMessages } from '@vintl/vintl'

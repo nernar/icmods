@@ -1,16 +1,23 @@
 <script setup lang="ts">
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import {
   type FeatureFlag,
   DEFAULT_FEATURE_FLAGS,
   saveFeatureFlags,
 } from "~/composables/featureFlags.ts";
 
+const { formatMessage } = useVIntl();
+const messages = defineMessages({
+  title: { id: "flags.title", defaultMessage: "Feature flags" },
+  defaultLabel: { id: "flags.default-label", defaultMessage: "Default:" },
+});
+
 const flags = shallowReactive(useFeatureFlags().value);
 </script>
 
 <template>
   <div class="page">
-    <h1>Feature flags</h1>
+    <h1>{{ formatMessage(messages.title) }}</h1>
     <div class="flags">
       <div
         v-for="flag in Object.keys(flags) as FeatureFlag[]"
@@ -23,7 +30,7 @@ const flags = shallowReactive(useFeatureFlags().value);
           </span>
           <span class="label__description">
             <p>
-              Default:
+              {{ formatMessage(messages.defaultLabel) }}
               <span
                 :style="`color:var(--color-${
                   DEFAULT_FEATURE_FLAGS[flag] === false ? 'red' : 'green'

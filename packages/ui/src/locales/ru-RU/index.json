@@ -1057,5 +1057,17 @@
   },
   "project.about.details.unknown-date": {
     "defaultMessage": "неизвестно"
+  },
+  "search.filter.exclude": {
+    "defaultMessage": "Исключить"
+  },
+  "search.filter.remove-exclusion": {
+    "defaultMessage": "Убрать исключение"
+  },
+  "chart.tooltip.download-csv": {
+    "defaultMessage": "Скачать данные в CSV"
+  },
+  "chart.tooltip.reset": {
+    "defaultMessage": "Сбросить график"
   }
 }

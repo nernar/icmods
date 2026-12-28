@@ -293,7 +293,7 @@
 </template>
 
 <script setup lang="ts">
-import { Button, Card, DropdownSelect } from "@icmods/ui";
+import { Button, Card, DropdownSelect, useDateFormat } from "@icmods/ui";
 import { formatMoney, formatNumber } from "@icmods/utils";
 import { UpdatedIcon, DownloadIcon, GlobeIcon } from "@icmods/assets";
 import { defineMessages, useVIntl } from "@vintl/vintl";
@@ -302,11 +302,7 @@ import { computed } from "vue";
 const vintl = useVIntl();
 const { formatMessage } = vintl;
 
-function formatShortDate(value: number | string | Date) {
-  return new Intl.DateTimeFormat(vintl.locale || "en-US", {
-    dateStyle: "medium",
-  }).format(new Date(value));
-}
+const { formatShortDate } = useDateFormat();
 const messages = defineMessages({
   error: { id: "analytics.error", defaultMessage: "Error" },
   downloadsSince: { id: "analytics.downloads-since", defaultMessage: "Downloads since {date}" },

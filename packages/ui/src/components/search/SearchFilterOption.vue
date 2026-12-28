@@ -23,7 +23,7 @@
     ></div>
     <button
       v-if="supportsNegativeFilter && !excluded"
-      v-tooltip="excluded ? 'Remove exclusion' : 'Exclude'"
+      v-tooltip="formatMessage(excluded ? messages.removeExclusion : messages.exclude)"
       class="flex border-none cursor-pointer items-center justify-center gap-2 rounded-xl bg-transparent px-2 py-1 text-sm font-semibold text-secondary [@media(hover:hover)]:opacity-0 transition-all hover:bg-button-bg hover:text-red focus-visible:bg-button-bg focus-visible:text-red active:scale-[0.96]"
       @click="() => emit('toggleExclude', option)"
     >
@@ -34,7 +34,14 @@
 
 <script setup lang="ts">
 import { BanIcon, CheckIcon } from '@icmods/assets'
+import { defineMessages, useVIntl } from '@vintl/vintl'
 import type { FilterOption } from '../../utils/search'
+
+const { formatMessage } = useVIntl()
+const messages = defineMessages({
+  exclude: { id: 'search.filter.exclude', defaultMessage: 'Exclude' },
+  removeExclusion: { id: 'search.filter.remove-exclusion', defaultMessage: 'Remove exclusion' },
+})
 
 withDefaults(
   defineProps<{

@@ -1,5 +1,5 @@
 export function addReportMessage(thread, report) {
-  if (!thread || !report) {
+  if (!thread || !report || !report.reporterUser) {
     return thread;
   }
   if (

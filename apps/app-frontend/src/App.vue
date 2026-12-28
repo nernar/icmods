@@ -48,7 +48,7 @@ import NavButton from '@/components/ui/NavButton.vue'
 import { useAuthStore } from '@/store/auth.js'
 import AppSettingsModal from '@/components/ui/modal/AppSettingsModal.vue'
 import SignInModal from '@/components/ui/modal/SignInModal.vue'
-import dayjs from 'dayjs'
+import { useDateFormat } from '@icmods/ui'
 // import PromotionWrapper from '@/components/ui/PromotionWrapper.vue'
 import { hide_ads_window } from '@/helpers/ads.js'
 // import FriendsList from '@/components/ui/friends/FriendsList.vue'
@@ -58,6 +58,7 @@ import QuickInstanceSwitcher from '@/components/ui/QuickInstanceSwitcher.vue'
 const themeStore = useTheming()
 const vintl = useVIntl()
 const { formatMessage } = vintl
+const { formatRelativeTime } = useDateFormat()
 
 const messages = defineMessages({
   warning: {
@@ -936,7 +937,7 @@ function handleAuxClick(e) {
                 </h4>
                 <p class="my-1 text-sm text-secondary leading-tight">{{ item.summary }}</p>
                 <p class="text-right text-sm text-secondary opacity-60 leading-tight m-0">
-                  {{ dayjs(item.date).fromNow() }}
+                  {{ formatRelativeTime(item.date) }}
                 </p>
               </a>
               <hr

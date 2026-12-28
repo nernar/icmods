@@ -530,10 +530,7 @@
         <div v-if="!isEditing">
           <h4>{{ formatMessage(messages.publicationDate) }}</h4>
           <span>
-            {{ formatMessage(commonMessages.dateAtTimeTooltip, {
-              date: new Date(version.date_published),
-              time: new Date(version.date_published),
-            }) }}
+            {{ formatDateTime(version.date_published) }}
           </span>
         </div>
         <div v-if="!isEditing && version.author">
@@ -571,7 +568,7 @@
   </div>
 </template>
 <script>
-import { commonMessages, ButtonStyled, ConfirmModal, MarkdownEditor } from "@icmods/ui";
+import { commonMessages, ButtonStyled, ConfirmModal, MarkdownEditor, useDateFormat } from "@icmods/ui";
 import { defineMessages, useVIntl } from "@vintl/vintl";
 import { Multiselect } from "vue-multiselect";
 import { acceptFileFromProjectType } from "~/helpers/fileUtils.js";
@@ -686,6 +683,7 @@ export default defineNuxtComponent({
   },
   async setup(props) {
     const { formatMessage } = useVIntl();
+    const { formatDateTime, formatShortDate } = useDateFormat();
     const messages = defineMessages({
       deleteConfirmTitle: { id: "project.version.delete-modal.title", defaultMessage: "Are you sure you want to delete this version?" },
       deleteConfirmDescription: { id: "project.version.delete-modal.description", defaultMessage: "This will remove this version forever (like really forever)." },
@@ -747,6 +745,21 @@ export default defineNuxtComponent({
       channelRelease: { id: "project.versions.channel.release", defaultMessage: "Release" },
       channelBeta: { id: "project.versions.channel.beta", defaultMessage: "Beta" },
       channelAlpha: { id: "project.versions.channel.alpha", defaultMessage: "Alpha" },
+      backToVersions: { id: "project.version.back-to-versions", defaultMessage: "Back to versions" },
+      allVersions: { id: "project.version.all-versions", defaultMessage: "All versions" },
+      errorTitle: { id: "common.error.title", defaultMessage: "An error occurred" },
+      invalidFileTitle: { id: "project.version.error.invalid-file-title", defaultMessage: "Invalid file structure" },
+      invalidFileDefault: { id: "project.version.error.invalid-file-default", defaultMessage: "Missing required metadata file (mod.info, modpack.json, or icmods.index.json)." },
+      incompatibleProjectType: { id: "project.version.error.incompatible-project-type", defaultMessage: "Incompatible project type." },
+      dependencyExistsTitle: { id: "project.version.error.dependency-exists-title", defaultMessage: "Dependency already added" },
+      dependencyExistsText: { id: "project.version.error.dependency-exists-text", defaultMessage: "You cannot add the same dependency twice." },
+      invalidDependencyTitle: { id: "project.version.error.invalid-dependency-title", defaultMessage: "Invalid dependency" },
+      invalidDependencyText: { id: "project.version.error.invalid-dependency-text", defaultMessage: "The specified dependency could not be found." },
+      noMatchingVersion: { id: "project.version.error.no-matching", defaultMessage: "No version matches the filters" },
+      versionNotFound: { id: "project.version.error.not-found", defaultMessage: "Version not found" },
+      seoCreateTitle: { id: "project.version.seo.create-title", defaultMessage: "Create Version - {title}" },
+      seoTitle: { id: "project.version.seo.title", defaultMessage: "{name} - {title}" },
+      seoDescription: { id: "project.version.seo.description", defaultMessage: "Download {title} {version} on Inner Core Mods. Supports {gameVersions} {loaders}. Published on {date}. {downloads} downloads." },
     });
 
     const data = useNuxtApp();
@@ -761,11 +774,11 @@ export default defineNuxtComponent({
 
     const fileTypes = [
       {
-        display: "Required resource pack",
+        display: formatMessage(messages.requiredResourcePack),
         value: "required-resource-pack",
       },
       {
-        display: "Optional resource pack",
+        display: formatMessage(messages.optionalResourcePack),
         value: "optional-resource-pack",
       },
     ];
@@ -816,7 +829,7 @@ export default defineNuxtComponent({
           );
 
           if (props.versions && props.versions.length > 0 && props.project.loaders && !props.project.loaders.includes(inferredData.loaders[0])) {
-            throw new Error("Incompatible project type.");
+            throw new Error(formatMessage(messages.incompatibleProjectType));
           }
 
           version = {
@@ -829,8 +842,8 @@ export default defineNuxtComponent({
           if (data.$notify) {
             data.$notify({
               group: "main",
-              title: "Invalid file structure",
-              text: err.message || "Missing required metadata file (mod.info or modpack.json).",
+              title: formatMessage(messages.invalidFileTitle),
+              text: err.message || formatMessage(messages.invalidFileDefault),
               type: "error",
             });
           }
@@ -848,7 +861,7 @@ export default defineNuxtComponent({
         throw createError({
           fatal: true,
           statusCode: 404,
-          message: "No version matches the filters",
+          message: formatMessage(messages.noMatchingVersion),
         });
       }
       version = versionList.reduce((a, b) => (a.date_published > b.date_published ? a : b));
@@ -864,7 +877,7 @@ export default defineNuxtComponent({
       throw createError({
         fatal: true,
         statusCode: 404,
-        message: "Version not found",
+        message: formatMessage(messages.versionNotFound),
       });
     }
 
@@ -898,18 +911,20 @@ export default defineNuxtComponent({
 
     oldFileTypes = version.files.map((x) => fileTypes.find((y) => y.value === x.file_type));
 
-    const title = computed(
-      () => `${isCreating ? "Create Version" : version.name} - ${props.project.title}`,
+    const title = computed(() =>
+      isCreating
+        ? formatMessage(messages.seoCreateTitle, { title: props.project.title })
+        : formatMessage(messages.seoTitle, { name: version.name, title: props.project.title }),
     );
-    const description = computed(
-      () =>
-        `Download ${props.project.title} ${
-          version.version_number
-        } on Inner Core Mods. Supports ${data.$formatVersion(version.game_versions)} ${version.loaders
-          .map((x) => x.charAt(0).toUpperCase() + x.slice(1))
-          .join(" & ")}. Published on ${data
-          .$dayjs(version.date_published)
-          .format("MMM D, YYYY")}. ${version.downloads} downloads.`,
+    const description = computed(() =>
+      formatMessage(messages.seoDescription, {
+        title: props.project.title,
+        version: version.version_number,
+        gameVersions: data.$formatVersion(version.game_versions),
+        loaders: version.loaders.map((x) => data.$formatCategory(x)).join(" & "),
+        date: formatShortDate(version.date_published),
+        downloads: version.downloads,
+      }),
     );
 
     useSeoMeta({
@@ -921,6 +936,7 @@ export default defineNuxtComponent({
 
     return {
       formatMessage,
+      formatDateTime,
       messages,
       commonMessages,
       auth,
@@ -989,7 +1005,7 @@ export default defineNuxtComponent({
         );
 
         if (this.versions && this.versions.length > 0 && this.project.loaders && !this.project.loaders.includes(inferredData.loaders[0])) {
-          throw new Error("Incompatible project type.");
+          throw new Error(this.formatMessage(this.messages.incompatibleProjectType));
         }
 
         this.version = {
@@ -1001,8 +1017,8 @@ export default defineNuxtComponent({
         if (!err?.isUserError) console.error("Error parsing version file data", err);
         this.$notify({
           group: "main",
-          title: "Invalid file structure",
-          text: err.message || "Missing required metadata file (mod.info, modpack.json, or icmods.index.json).",
+          title: this.formatMessage(this.messages.invalidFileTitle),
+          text: err.message || this.formatMessage(this.messages.invalidFileDefault),
           type: "error",
         });
       }
@@ -1034,8 +1050,8 @@ export default defineNuxtComponent({
     getPreviousLabel() {
       return this.$router.options.history.state.back &&
         this.$router.options.history.state.back.endsWith("/versions")
-        ? "Back to versions"
-        : "All versions";
+        ? this.formatMessage(this.messages.backToVersions)
+        : this.formatMessage(this.messages.allVersions);
     },
     acceptFileFromProjectType,
     renderHighlightedString,
@@ -1065,8 +1081,8 @@ export default defineNuxtComponent({
           if (this.version.dependencies.some((dep) => project.id === dep.project_id)) {
             this.$notify({
               group: "main",
-              title: "Dependency already added",
-              text: "You cannot add the same dependency twice.",
+              title: this.formatMessage(this.messages.dependencyExistsTitle),
+              text: this.formatMessage(this.messages.dependencyExistsText),
               type: "error",
             });
           } else {
@@ -1090,8 +1106,8 @@ export default defineNuxtComponent({
           if (this.version.dependencies.some((dep) => version.id === dep.version_id)) {
             this.$notify({
               group: "main",
-              title: "Dependency already added",
-              text: "You cannot add the same dependency twice.",
+              title: this.formatMessage(this.messages.dependencyExistsTitle),
+              text: this.formatMessage(this.messages.dependencyExistsText),
               type: "error",
             });
           } else {
@@ -1118,8 +1134,8 @@ export default defineNuxtComponent({
         if (!hideErrors) {
           this.$notify({
             group: "main",
-            title: "Invalid Dependency",
-            text: "The specified dependency could not be found",
+            title: this.formatMessage(this.messages.invalidDependencyTitle),
+            text: this.formatMessage(this.messages.invalidDependencyText),
             type: "error",
           });
         }
@@ -1212,8 +1228,8 @@ export default defineNuxtComponent({
       } catch (err) {
         this.$notify({
           group: "main",
-          title: "An error occurred",
-          text: err.data.description,
+          title: this.formatMessage(this.messages.errorTitle),
+          text: err?.data?.description || err,
           type: "error",
         });
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1237,7 +1253,7 @@ export default defineNuxtComponent({
       } catch (err) {
         this.$notify({
           group: "main",
-          title: "An error occurred",
+          title: this.formatMessage(this.messages.errorTitle),
           text: err.data ? err.data.description : err,
           type: "error",
         });

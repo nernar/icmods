@@ -22,7 +22,7 @@
       :to="`/${$getProjectTypeForUrl(type, categories)}/${id}`"
       :style="color ? `background-color: ${toColor};` : ''"
     >
-      <img v-if="featuredImage" :src="featuredImage" alt="gallery image" loading="lazy" />
+      <img v-if="featuredImage" :src="featuredImage" :alt="formatMessage(cardMessages.galleryImage)" loading="lazy" />
     </nuxt-link>
     <div class="details">
       <div class="title">
@@ -96,32 +96,26 @@
       </div>
       <div
         v-if="showUpdatedDate"
-        v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
-          date: new Date(updatedAt),
-          time: new Date(updatedAt),
-        })"
+        v-tooltip="formatDateTime(updatedAt)"
         class="stat date"
       >
         <EditIcon aria-hidden="true" />
-        <span class="date-label">{{ formatMessage(cardMessages.updatedLabel) }} </span>{{ fromNow(updatedAt) }}
+        <span class="date-label">{{ formatMessage(cardMessages.updatedLabel) }} </span>{{ formatRelativeTime(updatedAt) }}
       </div>
       <div
         v-else-if="showCreatedDate"
-        v-tooltip="formatMessage(commonMessages.dateAtTimeTooltip, {
-          date: new Date(createdAt),
-          time: new Date(createdAt),
-        })"
+        v-tooltip="formatDateTime(createdAt)"
         class="stat date"
       >
         <CalendarIcon aria-hidden="true" />
-        <span class="date-label">{{ formatMessage(cardMessages.publishedLabel) }} </span>{{ fromNow(createdAt) }}
+        <span class="date-label">{{ formatMessage(cardMessages.publishedLabel) }} </span>{{ formatRelativeTime(createdAt) }}
       </div>
     </div>
   </article>
 </template>
 
 <script>
-import { commonMessages } from "@icmods/ui";
+import { useDateFormat } from "@icmods/ui";
 import Categories from "~/components/ui/search/Categories.vue";
 import Badge from "~/components/ui/Badge.vue";
 import EnvironmentIndicator from "~/components/ui/EnvironmentIndicator.vue";
@@ -147,6 +141,7 @@ const cardMessages = defineMessages({
   },
   updatedLabel: { id: "project.card.updated", defaultMessage: "Updated" },
   publishedLabel: { id: "project.card.published", defaultMessage: "Published" },
+  galleryImage: { id: "omorphia.component.project_card.gallery_image", defaultMessage: "Gallery image" },
 });
 
 export default {
@@ -287,8 +282,9 @@ export default {
   setup() {
     const tags = useTags();
     const { formatMessage } = useVIntl();
+    const { formatDateTime, formatRelativeTime } = useDateFormat();
 
-    return { tags, formatMessage, cardMessages, commonMessages };
+    return { tags, formatMessage, cardMessages, formatDateTime, formatRelativeTime };
   },
   computed: {
     projectTypeDisplay() {

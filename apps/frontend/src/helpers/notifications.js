@@ -1,4 +1,5 @@
 import { useNuxtApp } from "#imports";
+import { formatMessageSafe } from "~/helpers/i18n.js";
 
 async function getBulk(type, ids, apiVersion = 2) {
   if (ids.length === 0) {
@@ -42,8 +43,9 @@ export async function fetchExtraNotificationData(notifications) {
     }
   }
 
-  const reports = await getBulk("reports", bulk.reports);
+  const reports = (await getBulk("reports", bulk.reports)) ?? [];
   for (const report of reports) {
+    if (!report) continue;
     if (report.item_type === "project") {
       bulk.projects.push(report.item_id);
     } else if (report.item_type === "user") {
@@ -52,9 +54,11 @@ export async function fetchExtraNotificationData(notifications) {
       bulk.versions.push(report.item_id);
     }
   }
-  const versions = await getBulk("versions", bulk.versions);
+  const versions = (await getBulk("versions", bulk.versions)) ?? [];
   for (const version of versions) {
-    bulk.projects.push(version.project_id);
+    if (version?.project_id) {
+      bulk.projects.push(version.project_id);
+    }
   }
   const [projects, threads, users, organizations] = await Promise.all([
     getBulk("projects", bulk.projects),
@@ -76,24 +80,28 @@ export async function fetchExtraNotificationData(notifications) {
         );
       }
       if (notification.body.report_id) {
-        notification.extra_data.report = reports.find((x) => x.id === notification.body.report_id);
+        const foundReport = reports.find((x) => x.id === notification.body.report_id);
+        notification.extra_data.report = foundReport;
 
-        const type = notification.extra_data.report.item_type;
+        const type = foundReport?.item_type;
         if (type === "project") {
           notification.extra_data.project = projects.find(
-            (x) => x.id === notification.extra_data.report.item_id,
+            (x) => x.id === foundReport.item_id,
           );
         } else if (type === "user") {
           notification.extra_data.user = users.find(
-            (x) => x.id === notification.extra_data.report.item_id,
+            (x) => x.id === foundReport.item_id,
           );
         } else if (type === "version") {
-          notification.extra_data.version = versions.find(
-            (x) => x.id === notification.extra_data.report.item_id,
+          const foundVersion = versions.find(
+            (x) => x.id === foundReport.item_id,
           );
-          notification.extra_data.project = projects.find(
-            (x) => x.id === notification.extra_data.version.project_id,
-          );
+          notification.extra_data.version = foundVersion;
+          if (foundVersion?.project_id) {
+            notification.extra_data.project = projects.find(
+              (x) => x.id === foundVersion.project_id,
+            );
+          }
         }
       }
       if (notification.body.thread_id) {
@@ -161,7 +169,10 @@ export async function markAsRead(ids) {
     const app = useNuxtApp();
     app.$notify({
       group: "main",
-      title: "Error marking notification as read",
+      title: formatMessageSafe({
+        id: "notification.error.mark-read",
+        defaultMessage: "Error marking notification as read",
+      }),
       text: err.data ? err.data.description : err,
       type: "error",
     });

@@ -135,13 +135,10 @@ import {
 } from '@icmods/assets'
 import { ButtonStyled, Avatar, formatLocalizedCategory } from '@icmods/ui'
 import { formatNumber } from '@icmods/utils'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
 import { ref, computed } from 'vue'
 import { useVIntl, defineMessages } from '@vintl/vintl'
 import { IntlFormatted } from '@vintl/vintl/components'
 import { install as installVersion } from '@/store/install.js'
-dayjs.extend(relativeTime)
 
 const { formatMessage } = useVIntl()
 

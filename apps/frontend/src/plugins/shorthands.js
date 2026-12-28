@@ -2,7 +2,11 @@ import { getProjectTypeForUrlShorthand } from "~/helpers/projects.js";
 
 export default defineNuxtPlugin((nuxtApp) => {
   const tagStore = useTags();
+  const vintl = useVIntl();
 
+  nuxtApp.provide("formatMessage", (descriptor, values) =>
+    vintl.formatMessage(descriptor, values),
+  );
   nuxtApp.provide("formatNumber", formatNumber);
   nuxtApp.provide("capitalizeString", capitalizeString);
   nuxtApp.provide("formatMoney", formatMoney);

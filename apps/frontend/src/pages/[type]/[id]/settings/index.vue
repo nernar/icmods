@@ -99,7 +99,7 @@
             <span class="label__description">
               {{
                 formatMessage(messages.clientSideDesc, {
-                  type: $formatProjectType(project.project_type).toLowerCase(),
+                  type: localizedProjectType(project.project_type),
                 })
               }}
             </span>
@@ -110,7 +110,7 @@
             class="small-multiselect"
             :placeholder="formatMessage(messages.selectOne)"
             :options="sideTypes"
-            :custom-label="(value) => value.charAt(0).toUpperCase() + value.slice(1)"
+            :custom-label="formatSideType"
             :searchable="false"
             :close-on-select="true"
             :show-labels="false"
@@ -124,7 +124,7 @@
             <span class="label__description">
               {{
                 formatMessage(messages.serverSideDesc, {
-                  type: $formatProjectType(project.project_type).toLowerCase(),
+                  type: localizedProjectType(project.project_type),
                 })
               }}
             </span>
@@ -135,7 +135,7 @@
             class="small-multiselect"
             :placeholder="formatMessage(messages.selectOne)"
             :options="sideTypes"
-            :custom-label="(value) => value.charAt(0).toUpperCase() + value.slice(1)"
+            :custom-label="formatSideType"
             :searchable="false"
             :close-on-select="true"
             :show-labels="false"
@@ -515,6 +515,28 @@ const hasDeletePermission = computed(() => {
 });
 
 const sideTypes = ["required", "optional", "unsupported"];
+
+const sideTypeMessages = defineMessages({
+  required: { id: "project.settings.side.required", defaultMessage: "Required" },
+  optional: { id: "project.settings.side.optional", defaultMessage: "Optional" },
+  unsupported: { id: "project.settings.side.unsupported", defaultMessage: "Unsupported" },
+  unknown: { id: "project.settings.side.unknown", defaultMessage: "Unknown" },
+});
+
+const projectTypeMessages = defineMessages({
+  mod: { id: "project.publishing.type.mod", defaultMessage: "mod" },
+  modpack: { id: "project.publishing.type.modpack", defaultMessage: "modpack" },
+  server: { id: "project.publishing.type.server", defaultMessage: "server" },
+  project: { id: "project.publishing.type.project", defaultMessage: "project" },
+});
+
+function formatSideType(value) {
+  return sideTypeMessages[value] ? formatMessage(sideTypeMessages[value]) : value;
+}
+
+function localizedProjectType(type) {
+  return projectTypeMessages[type] ? formatMessage(projectTypeMessages[type]) : type;
+}
 
 const patchData = computed(() => {
   const data = {};

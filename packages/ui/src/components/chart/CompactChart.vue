@@ -2,10 +2,11 @@
 <script setup>
 import { formatNumber } from '@icmods/utils'
 import { defineAsyncComponent, ref } from 'vue'
-import dayjs from 'dayjs'
+import { useDateFormat } from '../../utils/date'
 import Card from '../base/Card.vue'
 
 const VueApexCharts = defineAsyncComponent(() => import('vue3-apexcharts'))
+const { formatDayMonth } = useDateFormat()
 
 const props = defineProps({
   value: {
@@ -116,7 +117,7 @@ const chartOptions = ref({
             ? `<div class="list-entry">
                 <div class="label">
                   <span class="circle" style="background-color: ${w.globals.colors[0]}"> </span>
-                  ${dayjs(w.globals.lastXAxis.categories[dataPointIndex]).format('MMM D')}
+                  ${formatDayMonth(w.globals.lastXAxis.categories[dataPointIndex])}
                 </div>
                 <div class="divider">
                   |

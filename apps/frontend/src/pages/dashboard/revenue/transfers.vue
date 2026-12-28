@@ -17,14 +17,7 @@
         <DropdownSelect
           v-model="selectedMethod"
           :options="methods"
-          :display-name="
-            (x) =>
-              x === 'all'
-                ? formatMessage(messages.anyMethod)
-                : x === 'paypal'
-                  ? 'PayPal'
-                  : capitalizeString(x)
-          "
+          :display-name="formatMethodLabel"
           :name="formatMessage(messages.methodFilterName)"
         />
       </div>
@@ -63,10 +56,7 @@
         <div class="payout-info">
           <div>
             <strong>
-              {{ formatMessage(commonMessages.dateAtTimeTooltip, {
-                date: new Date(payout.created),
-                time: new Date(payout.created),
-              }) }}
+              {{ formatDateTime(payout.created) }}
             </strong>
           </div>
           <div>
@@ -127,13 +117,14 @@
 import { defineMessages, useVIntl } from "@vintl/vintl";
 import { XIcon, PayPalIcon, UnknownIcon } from "@icmods/assets";
 import { capitalizeString } from "@icmods/utils";
-import { commonMessages, Badge, Breadcrumbs, DropdownSelect } from "@icmods/ui";
+import { Badge, Breadcrumbs, DropdownSelect, useDateFormat } from "@icmods/ui";
 import dayjs from "dayjs";
 import TremendousIcon from "~/assets/images/external/tremendous.svg?component";
 import VenmoIcon from "~/assets/images/external/venmo-small.svg?component";
 
 const vintl = useVIntl();
 const { formatMessage } = vintl;
+const { formatDateTime } = useDateFormat();
 
 const messages = defineMessages({
   pageTitle: {
@@ -217,6 +208,14 @@ const messages = defineMessages({
     defaultMessage: "You have withdrawn {amount} in {year} through {method}.",
   },
 });
+
+function formatMethodLabel(method) {
+  if (method === "all") return formatMessage(messages.anyMethod);
+  if (method === "paypal") return "PayPal";
+  if (method === "venmo") return "Venmo";
+  if (method === "tremendous") return "Tremendous";
+  return capitalizeString(method);
+}
 
 useHead({
   title: () => formatMessage(messages.pageTitle),

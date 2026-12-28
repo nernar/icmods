@@ -17,10 +17,7 @@
           <template v-if="session.city">{{ session.city }}, {{ session.country }} ⋅ </template>
           <span
             v-tooltip="
-              formatMessage(commonMessages.dateAtTimeTooltip, {
-                date: new Date(session.last_login),
-                time: new Date(session.last_login),
-              })
+              formatDateTime(session.last_login)
             "
           >
             {{
@@ -32,10 +29,7 @@
           ⋅
           <span
             v-tooltip="
-              formatMessage(commonMessages.dateAtTimeTooltip, {
-                date: new Date(session.created),
-                time: new Date(session.created),
-              })
+              formatDateTime(session.created)
             "
           >
             {{
@@ -57,13 +51,14 @@
 </template>
 <script setup>
 import { XIcon } from "@icmods/assets";
-import { commonMessages, commonSettingsMessages } from "@icmods/ui";
+import { commonMessages, commonSettingsMessages, useDateFormat } from "@icmods/ui";
 
 definePageMeta({
   middleware: "auth",
 });
 
 const { formatMessage } = useVIntl();
+const { formatDateTime } = useDateFormat();
 const formatRelativeTime = useRelativeTime();
 
 const messages = defineMessages({

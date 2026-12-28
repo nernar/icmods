@@ -1,6 +1,7 @@
 import { ofetch } from 'ofetch'
 import { handleError } from '@/store/state.js'
 import { getVersion } from '@/helpers/utils'
+import { formatAppMessage } from '@/helpers/locale.js'
 
 export const useFetch = async (url, item, isSilent) => {
   try {
@@ -11,7 +12,9 @@ export const useFetch = async (url, item, isSilent) => {
     })
   } catch (err) {
     if (!isSilent) {
-      handleError({ message: `Error fetching ${item}` })
+      handleError({
+        message: formatAppMessage('fetch.error', 'Error fetching {item}', { item }),
+      })
     }
     console.error(err)
   }

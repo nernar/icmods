@@ -82,14 +82,7 @@
       }}</span>
     </div>
     <span class="message__date">
-      <span
-        v-tooltip="
-          formatMessage(commonMessages.dateAtTimeTooltip, {
-            date: new Date(message.created),
-            time: new Date(message.created),
-          })
-        "
-      >
+      <span v-tooltip="formatDateTime(message.created)">
         {{ timeSincePosted }}
       </span>
     </span>
@@ -114,10 +107,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
-import 'dayjs/locale/ru'
-import 'dayjs/locale/en'
+import { useDateFormat } from '../../utils/date'
 import { useVIntl, defineMessages } from '@vintl/vintl'
 import {
   MoreHorizontalIcon,
@@ -128,18 +118,16 @@ import {
   ScaleIcon,
 } from '@icmods/assets'
 import { renderString } from '@icmods/utils'
-import { commonMessages } from '../../utils/common-messages'
 import AutoLink from '../base/AutoLink.vue'
 import Avatar from '../base/Avatar.vue'
 import Badge from '../base/Badge.vue'
 import OverflowMenu from '../base/OverflowMenu.vue'
 
-dayjs.extend(relativeTime)
-
 const STAFF_ROLES = ['moderator', 'admin']
 
 const vintl = useVIntl()
 const { formatMessage } = vintl
+const { formatDateTime, formatRelativeTime: formatRelativeFallback } = useDateFormat()
 
 const messages = defineMessages({
   onlyModerators: {
@@ -267,8 +255,7 @@ const timeSincePosted = computed(() => {
   if (props.formatRelativeTime) {
     return props.formatRelativeTime(props.message.created)
   }
-  const locale = String(vintl.locale || '').toLowerCase().startsWith('ru') ? 'ru' : 'en'
-  return dayjs(props.message.created).locale(locale).fromNow()
+  return formatRelativeFallback(props.message.created)
 })
 
 async function deleteMessage() {

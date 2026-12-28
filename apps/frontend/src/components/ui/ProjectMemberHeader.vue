@@ -108,6 +108,7 @@
 <script setup>
 import { defineMessages, useVIntl } from "@vintl/vintl";
 import { formatProjectType } from "~/plugins/shorthands.js";
+import { formatMessageSafe } from "~/helpers/i18n.js";
 
 const { formatMessage } = useVIntl();
 const messages = defineMessages({
@@ -226,7 +227,7 @@ const props = defineProps({
       return () => {
         addNotification({
           group: "main",
-          title: "An error occurred",
+          title: formatMessageSafe({ id: "common.error.title", defaultMessage: "An error occurred" }),
           text: "setProcessing function not found",
           type: "error",
         });
@@ -239,7 +240,7 @@ const props = defineProps({
       return () => {
         addNotification({
           group: "main",
-          title: "An error occurred",
+          title: formatMessageSafe({ id: "common.error.title", defaultMessage: "An error occurred" }),
           text: "toggleCollapsed function not found",
           type: "error",
         });
@@ -252,7 +253,7 @@ const props = defineProps({
       return () => {
         addNotification({
           group: "main",
-          title: "An error occurred",
+          title: formatMessageSafe({ id: "common.error.title", defaultMessage: "An error occurred" }),
           text: "updateMembers function not found",
           type: "error",
         });
