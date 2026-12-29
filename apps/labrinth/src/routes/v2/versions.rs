@@ -9,7 +9,8 @@ use crate::models::projects::{
 };
 use crate::models::v2::projects::LegacyVersion;
 use crate::queue::session::AuthQueue;
-use crate::routes::{v2_reroute, v3};
+use crate::routes::v2_reroute;
+use crate::services;
 use crate::search::SearchConfig;
 use actix_web::{delete, get, patch, web, HttpRequest, HttpResponse};
 use serde::{Deserialize, Serialize};
@@ -88,7 +89,7 @@ pub async fn version_list(
         None
     };
 
-    let filters = v3::versions::VersionListFilters {
+    let filters = services::versions::VersionListFilters {
         loader_fields,
         loaders: loaders.and_then(|x| serde_json::to_string(&x).ok()),
         featured: filters.featured,
@@ -97,7 +98,7 @@ pub async fn version_list(
         offset: filters.offset,
     };
 
-    let response = v3::versions::version_list(
+    let response = services::versions::version_list(
         req,
         info,
         web::Query(filters),
@@ -131,7 +132,7 @@ pub async fn version_project_get(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     let id = info.into_inner();
-    let response = v3::versions::version_project_get_helper(
+    let response = services::versions::version_project_get_helper(
         req,
         id,
         pool,
@@ -163,8 +164,8 @@ pub async fn versions_get(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let ids = v3::versions::VersionIds { ids: ids.ids };
-    let response = v3::versions::versions_get(
+    let ids = services::versions::VersionIds { ids: ids.ids };
+    let response = services::versions::versions_get(
         req,
         web::Query(ids),
         pool,
@@ -197,7 +198,7 @@ pub async fn version_get(
 ) -> Result<HttpResponse, ApiError> {
     let id = info.into_inner().0;
     let response =
-        v3::versions::version_get_helper(req, id, pool, redis, session_queue)
+        services::versions::version_get_helper(req, id, pool, redis, session_queue)
             .await
             .or_else(v2_reroute::flatten_404_error)?;
     // Convert response to V2 format
@@ -265,7 +266,7 @@ pub async fn version_edit(
     }
 
     // Get the older version to get info from
-    let old_version = v3::versions::version_get_helper(
+    let old_version = services::versions::version_get_helper(
         req.clone(),
         (*info).0,
         pool.clone(),
@@ -294,7 +295,7 @@ pub async fn version_edit(
         loaders = None;
     }
 
-    let new_version = v3::versions::EditVersion {
+    let new_version = services::versions::EditVersion {
         name: new_version.name,
         version_number: new_version.version_number,
         changelog: new_version.changelog,
@@ -306,7 +307,7 @@ pub async fn version_edit(
         status: new_version.status,
         file_types: new_version.file_types.map(|v| {
             v.into_iter()
-                .map(|evft| v3::versions::EditVersionFileType {
+                .map(|evft| services::versions::EditVersionFileType {
                     algorithm: evft.algorithm,
                     hash: evft.hash,
                     file_type: evft.file_type,
@@ -317,7 +318,7 @@ pub async fn version_edit(
         fields,
     };
 
-    let response = v3::versions::version_edit(
+    let response = services::versions::version_edit(
         req,
         info,
         pool,
@@ -340,7 +341,7 @@ pub async fn version_delete(
     search_config: web::Data<SearchConfig>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so we don't need to convert the response
-    v3::versions::version_delete(
+    services::versions::version_delete(
         req,
         info,
         pool,

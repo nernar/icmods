@@ -4,7 +4,7 @@ use crate::models::notifications::Notification;
 use crate::models::v2::notifications::LegacyNotification;
 use crate::queue::session::AuthQueue;
 use crate::routes::v2_reroute;
-use crate::routes::v3;
+use crate::services;
 use crate::routes::ApiError;
 use actix_web::{delete, get, patch, web, HttpRequest, HttpResponse};
 use serde::{Deserialize, Serialize};
@@ -36,9 +36,9 @@ pub async fn notifications_get(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let resp = v3::notifications::notifications_get(
+    let resp = services::notifications::notifications_get(
         req,
-        web::Query(v3::notifications::NotificationIds { ids: ids.ids }),
+        web::Query(services::notifications::NotificationIds { ids: ids.ids }),
         pool,
         redis,
         session_queue,
@@ -65,7 +65,7 @@ pub async fn notification_get(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = v3::notifications::notification_get(
+    let response = services::notifications::notification_get(
         req,
         info,
         pool,
@@ -92,7 +92,7 @@ pub async fn notification_read(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
-    v3::notifications::notification_read(req, info, pool, redis, session_queue)
+    services::notifications::notification_read(req, info, pool, redis, session_queue)
         .await
         .or_else(v2_reroute::flatten_404_error)
 }
@@ -106,7 +106,7 @@ pub async fn notification_delete(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
-    v3::notifications::notification_delete(
+    services::notifications::notification_delete(
         req,
         info,
         pool,
@@ -126,9 +126,9 @@ pub async fn notifications_read(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
-    v3::notifications::notifications_read(
+    services::notifications::notifications_read(
         req,
-        web::Query(v3::notifications::NotificationIds { ids: ids.ids }),
+        web::Query(services::notifications::NotificationIds { ids: ids.ids }),
         pool,
         redis,
         session_queue,
@@ -146,9 +146,9 @@ pub async fn notifications_delete(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
-    v3::notifications::notifications_delete(
+    services::notifications::notifications_delete(
         req,
-        web::Query(v3::notifications::NotificationIds { ids: ids.ids }),
+        web::Query(services::notifications::NotificationIds { ids: ids.ids }),
         pool,
         redis,
         session_queue,

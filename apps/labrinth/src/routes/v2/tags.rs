@@ -3,7 +3,6 @@ use std::collections::HashMap;
 use super::ApiError;
 use crate::database::models::loader_fields::LoaderFieldEnumValue;
 use crate::database::redis::RedisPool;
-use crate::models::v2::projects::LegacySideType;
 use crate::routes::v2_reroute::capitalize_first;
 use crate::routes::v3::tags::{LinkPlatformQueryData, LoaderFieldsEnumQuery};
 use crate::routes::{v2_reroute, v3};
@@ -23,8 +22,7 @@ pub fn config(cfg: &mut web::ServiceConfig) {
             .service(license_text)
             .service(donation_platform_list)
             .service(report_type_list)
-            .service(project_type_list)
-            .service(side_type_list),
+            .service(project_type_list),
     );
 }
 
@@ -337,16 +335,3 @@ pub async fn project_type_list(
         .or_else(v2_reroute::flatten_404_error)
 }
 
-#[get("side_type")]
-pub async fn side_type_list() -> Result<HttpResponse, ApiError> {
-    // Original side types are no longer reflected in the database.
-    // Therefore, we hardcode and return all the fields that are supported by our v2 conversion logic.
-    let side_types = [
-        LegacySideType::Required,
-        LegacySideType::Optional,
-        LegacySideType::Unsupported,
-        LegacySideType::Unknown,
-    ];
-    let side_types = side_types.iter().map(|s| s.to_string()).collect_vec();
-    Ok(HttpResponse::Ok().json(side_types))
-}

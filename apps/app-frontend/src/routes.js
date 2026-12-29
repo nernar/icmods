@@ -14,14 +14,6 @@ export default new createRouter({
       path: '/',
       redirect: '/library',
     },
-    // {
-    //   path: '/',
-    //   name: 'Home',
-    //   component: Pages.Index,
-    //   meta: {
-    //     breadcrumb: [{ name: 'Home' }],
-    //   },
-    // },
     {
       path: '/browse/modpack',
       beforeEnter: (to) => {

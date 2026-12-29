@@ -16,23 +16,11 @@ pub mod v2_reroute;
 
 mod analytics;
 mod index;
-mod maven;
 mod not_found;
-mod updates;
 
 pub use self::not_found::not_found;
 
 pub fn root_config(cfg: &mut web::ServiceConfig) {
-    cfg.service(
-        web::scope("maven")
-            .wrap(default_cors())
-            .configure(maven::config),
-    );
-    cfg.service(
-        web::scope("updates")
-            .wrap(default_cors())
-            .configure(updates::config),
-    );
     cfg.service(
         web::scope("analytics")
             .wrap(
@@ -92,8 +80,6 @@ pub enum ApiError {
     Database(#[from] crate::database::models::DatabaseError),
     #[error("Database Error: {0}")]
     SqlxDatabase(#[from] sqlx::Error),
-    #[error("Internal server error: {0}")]
-    Xml(String),
     #[error("Deserialization error: {0}")]
     Json(#[from] serde_json::Error),
     #[error("Authentication Error: {0}")]
@@ -147,7 +133,6 @@ impl ApiError {
                 ApiError::Database(..) => "database_error",
                 ApiError::Authentication(..) => "unauthorized",
                 ApiError::CustomAuthentication(..) => "unauthorized",
-                ApiError::Xml(..) => "xml_error",
                 ApiError::Json(..) => "json_error",
                 ApiError::Search(..) => "search_error",
                 ApiError::Indexing(..) => "indexing_error",
@@ -182,7 +167,6 @@ impl actix_web::ResponseError for ApiError {
             ApiError::SqlxDatabase(..) => StatusCode::INTERNAL_SERVER_ERROR,
             ApiError::Authentication(..) => StatusCode::UNAUTHORIZED,
             ApiError::CustomAuthentication(..) => StatusCode::UNAUTHORIZED,
-            ApiError::Xml(..) => StatusCode::INTERNAL_SERVER_ERROR,
             ApiError::Json(..) => StatusCode::BAD_REQUEST,
             ApiError::Search(..) => StatusCode::INTERNAL_SERVER_ERROR,
             ApiError::Indexing(..) => StatusCode::INTERNAL_SERVER_ERROR,

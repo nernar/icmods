@@ -7,13 +7,6 @@
         {{ formatMessage(messages.welcomeDescription) }}
       </p>
 
-      <Checkbox
-        v-model="subscribe"
-        class="subscribe-btn"
-        :label="formatMessage(messages.subscribeCheckbox)"
-        :description="formatMessage(messages.subscribeCheckbox)"
-      />
-
       <button class="btn btn-primary continue-btn centered-btn" @click="continueSignUp">
         {{ formatMessage(commonMessages.continueButton) }} <RightArrowIcon />
       </button>
@@ -36,16 +29,12 @@
   </div>
 </template>
 <script setup>
-import { Checkbox, commonMessages } from "@icmods/ui";
+import { commonMessages } from "@icmods/ui";
 import { RightArrowIcon } from "@icmods/assets";
 
 const { formatMessage } = useVIntl();
 
 const messages = defineMessages({
-  subscribeCheckbox: {
-    id: "auth.welcome.checkbox.subscribe",
-    defaultMessage: "Subscribe to updates about Inner Core Mods",
-  },
   tosLabel: {
     id: "auth.welcome.label.tos",
     defaultMessage:
@@ -70,23 +59,11 @@ useHead({
   title: () => `${formatMessage(messages.welcomeTitle)} — Inner Core Mods`,
 });
 
-const subscribe = ref(true);
-
 async function continueSignUp() {
   const route = useRoute();
 
   await useAuth(route.query.authToken);
   await useUser();
-
-  if (subscribe.value) {
-    try {
-      await useBaseFetch("auth/email/subscribe", {
-        method: "POST",
-      });
-    } catch {
-      /* empty */
-    }
-  }
 
   if (route.query.redirect) {
     await navigateTo(route.query.redirect);

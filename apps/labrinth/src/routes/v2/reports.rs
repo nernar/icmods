@@ -2,7 +2,8 @@ use crate::database::redis::RedisPool;
 use crate::models::reports::Report;
 use crate::models::v2::reports::LegacyReport;
 use crate::queue::session::AuthQueue;
-use crate::routes::{v2_reroute, v3, ApiError};
+use crate::routes::{v2_reroute, ApiError};
+use crate::services;
 use actix_web::{delete, get, patch, post, web, HttpRequest, HttpResponse};
 use serde::Deserialize;
 use sqlx::PgPool;
@@ -26,7 +27,7 @@ pub async fn report_create(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     let response =
-        v3::reports::report_create(req, pool, body, redis, session_queue)
+        services::reports::report_create(req, pool, body, redis, session_queue)
             .await
             .or_else(v2_reroute::flatten_404_error)?;
 
@@ -63,11 +64,11 @@ pub async fn reports(
     count: web::Query<ReportsRequestOptions>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = v3::reports::reports(
+    let response = services::reports::reports(
         req,
         pool,
         redis,
-        web::Query(v3::reports::ReportsRequestOptions {
+        web::Query(services::reports::ReportsRequestOptions {
             count: count.count,
             all: count.all,
         }),
@@ -100,9 +101,9 @@ pub async fn reports_get(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = v3::reports::reports_get(
+    let response = services::reports::reports_get(
         req,
-        web::Query(v3::reports::ReportIds { ids: ids.ids }),
+        web::Query(services::reports::ReportIds { ids: ids.ids }),
         pool,
         redis,
         session_queue,
@@ -130,7 +131,7 @@ pub async fn report_get(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     let response =
-        v3::reports::report_get(req, pool, redis, info, session_queue)
+        services::reports::report_get(req, pool, redis, info, session_queue)
             .await
             .or_else(v2_reroute::flatten_404_error)?;
 
@@ -162,13 +163,13 @@ pub async fn report_edit(
 ) -> Result<HttpResponse, ApiError> {
     let edit_report = edit_report.into_inner();
     // Returns NoContent, so no need to convert
-    v3::reports::report_edit(
+    services::reports::report_edit(
         req,
         pool,
         redis,
         info,
         session_queue,
-        web::Json(v3::reports::EditReport {
+        web::Json(services::reports::EditReport {
             body: edit_report.body,
             closed: edit_report.closed,
         }),
@@ -186,7 +187,7 @@ pub async fn report_delete(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
-    v3::reports::report_delete(req, pool, info, redis, session_queue)
+    services::reports::report_delete(req, pool, info, redis, session_queue)
         .await
         .or_else(v2_reroute::flatten_404_error)
 }

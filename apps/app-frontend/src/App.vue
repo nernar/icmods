@@ -6,7 +6,6 @@ import {
   CompassIcon,
   DownloadIcon,
   FilterIcon,
-  HomeIcon,
   InfoIcon,
   LeftArrowIcon,
   LibraryIcon,
@@ -51,7 +50,6 @@ import SignInModal from '@/components/ui/modal/SignInModal.vue'
 import { useDateFormat } from '@icmods/ui'
 // import PromotionWrapper from '@/components/ui/PromotionWrapper.vue'
 import { hide_ads_window } from '@/helpers/ads.js'
-// import FriendsList from '@/components/ui/friends/FriendsList.vue'
 import { openUrl } from '@/helpers/intents'
 import QuickInstanceSwitcher from '@/components/ui/QuickInstanceSwitcher.vue'
 
@@ -912,11 +910,6 @@ function handleAuxClick(e) {
       <div class="app-sidebar-scrollable flex-grow shrink overflow-y-auto relative">
         <div id="sidebar-teleport-target" class="sidebar-teleport-content"></div>
         <div class="sidebar-default-content" :class="{ 'sidebar-enabled': sidebarVisible }">
-          <!-- div class="p-4 border-0 border-b-[1px] border-[--brand-gradient-border] border-solid">
-            <suspense>
-              <FriendsList :credentials="credentials" :sign-in="() => signIn()" />
-            </suspense>
-          </div -->
           <div v-if="news && news.length > 0" class="pt-4 flex flex-col">
             <h3 class="px-4 text-lg m-0">{{ formatMessage(messages.sidebarNews) }}</h3>
             <template v-for="(item, index) in news" :key="`news-${index}`">

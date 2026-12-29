@@ -10,7 +10,7 @@ use crate::models::ids::base62_impl::parse_base62;
 use crate::models::ids::{CollectionId, ProjectId};
 use crate::models::pats::Scopes;
 use crate::queue::session::AuthQueue;
-use crate::routes::v3::project_creation::CreateError;
+use crate::services::project_creation::CreateError;
 use crate::routes::ApiError;
 use crate::util::img::delete_old_images;
 use crate::util::routes::read_from_payload;

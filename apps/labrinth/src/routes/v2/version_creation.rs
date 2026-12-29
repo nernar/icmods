@@ -10,8 +10,8 @@ use crate::models::projects::{
 use crate::models::v2::projects::LegacyVersion;
 use crate::queue::moderation::AutomatedModerationQueue;
 use crate::queue::session::AuthQueue;
-use crate::routes::v3::project_creation::CreateError;
-use crate::routes::v3::version_creation;
+use crate::services::project_creation::CreateError;
+use crate::services::version_creation;
 use crate::routes::{v2_reroute, v3};
 use actix_multipart::Multipart;
 use actix_web::http::header::ContentDisposition;
@@ -228,7 +228,7 @@ pub async fn version_create(
                     legacy_create.loaders
                 };
 
-                Ok(v3::version_creation::InitialVersionData {
+                Ok(services::version_creation::InitialVersionData {
                     project_id: legacy_create.project_id,
                     file_parts: legacy_create.file_parts,
                     version_number: legacy_create.version_number,
@@ -251,7 +251,7 @@ pub async fn version_create(
     .await?;
 
     // Call V3 project creation
-    let response = v3::version_creation::version_create(
+    let response = services::version_creation::version_create(
         req,
         payload,
         client.clone(),
@@ -312,7 +312,7 @@ pub async fn upload_file_to_version(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, CreateError> {
     // Returns NoContent, so no need to convert to V2
-    let response = v3::version_creation::upload_file_to_version(
+    let response = services::version_creation::upload_file_to_version(
         req,
         url_data,
         payload,

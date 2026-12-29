@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use super::threads::is_authorized_thread;
+use crate::services::threads::is_authorized_thread;
 use crate::auth::checks::{is_team_member_project, is_team_member_version};
 use crate::auth::get_user_from_headers;
 use crate::database;

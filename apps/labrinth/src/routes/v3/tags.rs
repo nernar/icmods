@@ -5,7 +5,7 @@ use crate::database::models::categories::{
     Category, LinkPlatform, ProjectType, ReportType,
 };
 use crate::database::models::loader_fields::{
-    Game, Loader, LoaderField, LoaderFieldEnumValue, LoaderFieldType,
+    Loader, LoaderField, LoaderFieldEnumValue, LoaderFieldType,
 };
 use crate::database::redis::RedisPool;
 use actix_web::{web, HttpResponse};
@@ -15,45 +15,8 @@ use serde_json::Value;
 use sqlx::PgPool;
 
 pub fn config(cfg: &mut web::ServiceConfig) {
-    cfg.service(
-        web::scope("tag")
-            .route("category", web::get().to(category_list))
-            .route("loader", web::get().to(loader_list))
-            .route("game_version/latest", web::get().to(game_version_latest)),
-    )
-    .route("games", web::get().to(games_list))
-    .route("loader_field", web::get().to(loader_fields_list))
-    .route("license", web::get().to(license_list))
-    .route("license/{id}", web::get().to(license_text))
-    .route("link_platform", web::get().to(link_platform_list))
-    .route("report_type", web::get().to(report_type_list))
-    .route("project_type", web::get().to(project_type_list));
-}
-
-#[derive(serde::Serialize, serde::Deserialize)]
-pub struct GameData {
-    pub slug: String,
-    pub name: String,
-    pub icon: Option<String>,
-    pub banner: Option<String>,
-}
-
-pub async fn games_list(
-    pool: web::Data<PgPool>,
-    redis: web::Data<RedisPool>,
-) -> Result<HttpResponse, ApiError> {
-    let results = Game::list(&**pool, &redis)
-        .await?
-        .into_iter()
-        .map(|x| GameData {
-            slug: x.slug,
-            name: x.name,
-            icon: x.icon_url,
-            banner: x.banner_url,
-        })
-        .collect::<Vec<_>>();
-
-    Ok(HttpResponse::Ok().json(results))
+    cfg.route("loader_field", web::get().to(loader_fields_list))
+        .route("link_platform", web::get().to(link_platform_list));
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]

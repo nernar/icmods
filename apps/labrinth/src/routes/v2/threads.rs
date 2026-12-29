@@ -6,7 +6,8 @@ use crate::models::ids::ThreadMessageId;
 use crate::models::threads::{MessageBody, Thread, ThreadId};
 use crate::models::v2::threads::LegacyThread;
 use crate::queue::session::AuthQueue;
-use crate::routes::{v2_reroute, v3, ApiError};
+use crate::routes::{v2_reroute, ApiError};
+use crate::services;
 use actix_web::{delete, get, post, web, HttpRequest, HttpResponse};
 use serde::Deserialize;
 use sqlx::PgPool;
@@ -29,7 +30,7 @@ pub async fn thread_get(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    v3::threads::thread_get(req, info, pool, redis, session_queue)
+    services::threads::thread_get(req, info, pool, redis, session_queue)
         .await
         .or_else(v2_reroute::flatten_404_error)
 }
@@ -47,9 +48,9 @@ pub async fn threads_get(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = v3::threads::threads_get(
+    let response = services::threads::threads_get(
         req,
-        web::Query(v3::threads::ThreadIds { ids: ids.ids }),
+        web::Query(services::threads::ThreadIds { ids: ids.ids }),
         pool,
         redis,
         session_queue,
@@ -86,11 +87,11 @@ pub async fn thread_send_message(
 ) -> Result<HttpResponse, ApiError> {
     let new_message = new_message.into_inner();
     // Returns NoContent, so we don't need to convert the response
-    v3::threads::thread_send_message(
+    services::threads::thread_send_message(
         req,
         info,
         pool,
-        web::Json(v3::threads::NewThreadMessage {
+        web::Json(services::threads::NewThreadMessage {
             body: new_message.body,
         }),
         redis,
@@ -110,7 +111,7 @@ pub async fn message_delete(
     file_host: web::Data<Arc<dyn FileHost + Send + Sync>>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so we don't need to convert the response
-    v3::threads::message_delete(
+    services::threads::message_delete(
         req,
         info,
         pool,

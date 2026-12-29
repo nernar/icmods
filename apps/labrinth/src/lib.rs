@@ -7,7 +7,6 @@ use database::redis::RedisPool;
 use log::{info, warn};
 use queue::{
     analytics::AnalyticsQueue, payouts::PayoutsQueue, session::AuthQueue,
-    socket::ActiveSockets,
 };
 use sqlx::Postgres;
 
@@ -30,6 +29,7 @@ pub mod models;
 pub mod queue;
 pub mod routes;
 pub mod scheduler;
+pub mod services;
 pub mod search;
 pub mod util;
 pub mod validate;
@@ -50,7 +50,6 @@ pub struct LabrinthConfig {
     pub session_queue: web::Data<AuthQueue>,
     pub payouts_queue: web::Data<PayoutsQueue>,
     pub analytics_queue: Arc<AnalyticsQueue>,
-    pub active_sockets: web::Data<ActiveSockets>,
     pub automated_moderation_queue: web::Data<AutomatedModerationQueue>,
     pub rate_limiter: KeyedRateLimiter,
     pub stripe_client: stripe::Client,
@@ -263,7 +262,6 @@ pub fn app_setup(
     };
 
     let payouts_queue = web::Data::new(PayoutsQueue::new());
-    let active_sockets = web::Data::new(ActiveSockets::default());
 
     LabrinthConfig {
         pool,
@@ -275,7 +273,6 @@ pub fn app_setup(
         session_queue,
         payouts_queue,
         analytics_queue,
-        active_sockets,
         automated_moderation_queue,
         rate_limiter: limiter,
         stripe_client,
@@ -306,7 +303,6 @@ pub fn app_config(
     .app_data(labrinth_config.payouts_queue.clone())
     .app_data(web::Data::new(labrinth_config.ip_salt.clone()))
     .app_data(web::Data::new(labrinth_config.analytics_queue.clone()))
-    .app_data(labrinth_config.active_sockets.clone())
     .app_data(labrinth_config.automated_moderation_queue.clone())
     .app_data(web::Data::new(labrinth_config.stripe_client.clone()))
     .configure(routes::v2::config)
@@ -418,10 +414,6 @@ pub fn check_env_vars() -> bool {
     failed |= check_var::<String>("SITE_RESET_PASSWORD_PATH");
     failed |= check_var::<String>("SITE_BILLING_PATH");
 
-    failed |= check_var::<String>("SENDY_URL");
-    failed |= check_var::<String>("SENDY_LIST_ID");
-    failed |= check_var::<String>("SENDY_API_KEY");
-
     if parse_strings_from_var("ANALYTICS_ALLOWED_ORIGINS").is_none() {
         warn!(
             "Variable `ANALYTICS_ALLOWED_ORIGINS` missing in dotenv or not a json array of strings"
@@ -439,7 +431,6 @@ pub fn check_env_vars() -> bool {
     failed |= check_var::<String>("BREX_API_URL");
     failed |= check_var::<String>("BREX_API_KEY");
 
-    failed |= check_var::<String>("DELPHI_URL");
 
     failed
 }

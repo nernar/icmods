@@ -189,32 +189,3 @@ impl Role {
     }
 }
 
-#[derive(Serialize, Deserialize)]
-pub struct UserFriend {
-    // The user who accepted the friend request
-    pub id: UserId,
-    /// THe user who sent the friend request
-    pub friend_id: UserId,
-    pub accepted: bool,
-    pub created: DateTime<Utc>,
-}
-
-impl UserFriend {
-    pub fn from(
-        data: crate::database::models::friend_item::FriendItem,
-    ) -> Self {
-        Self {
-            id: data.friend_id.into(),
-            friend_id: data.user_id.into(),
-            accepted: data.accepted,
-            created: data.created,
-        }
-    }
-}
-
-#[derive(Serialize, Deserialize, Clone)]
-pub struct UserStatus {
-    pub user_id: UserId,
-    pub profile_name: Option<String>,
-    pub last_update: DateTime<Utc>,
-}

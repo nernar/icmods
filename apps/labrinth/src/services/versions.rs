@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use super::ApiError;
+use crate::routes::ApiError;
 use crate::auth::checks::{
     filter_visible_versions, is_visible_project, is_visible_version,
 };
@@ -32,25 +32,6 @@ use itertools::Itertools;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use validator::Validate;
-
-pub fn config(cfg: &mut web::ServiceConfig) {
-    cfg.route(
-        "version",
-        web::post().to(super::version_creation::version_create),
-    );
-    cfg.route("versions", web::get().to(versions_get));
-
-    cfg.service(
-        web::scope("version")
-            .route("{id}", web::get().to(version_get))
-            .route("{id}", web::patch().to(version_edit))
-            .route("{id}", web::delete().to(version_delete))
-            .route(
-                "{version_id}/file",
-                web::post().to(super::version_creation::upload_file_to_version),
-            ),
-    );
-}
 
 // Given a project ID/slug and a version slug
 pub async fn version_project_get(

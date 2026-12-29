@@ -10,8 +10,6 @@ export { default as Checkbox } from './base/Checkbox.vue'
 export { default as Chips } from './base/Chips.vue'
 export { default as ContentPageHeader } from './base/ContentPageHeader.vue'
 export { default as CopyCode } from './base/CopyCode.vue'
-export { default as DoubleIcon } from './base/DoubleIcon.vue'
-export { default as DropArea } from './base/DropArea.vue'
 export { default as DropdownSelect } from './base/DropdownSelect.vue'
 export { default as EnvironmentIndicator } from './base/EnvironmentIndicator.vue'
 export { default as FileInput } from './base/FileInput.vue'
@@ -24,23 +22,18 @@ export { default as Page } from './base/Page.vue'
 export { default as Pagination } from './base/Pagination.vue'
 export { default as PopoutMenu } from './base/PopoutMenu.vue'
 export { default as PreviewSelectButton } from './base/PreviewSelectButton.vue'
-export { default as ProjectCard } from './base/ProjectCard.vue'
 export { default as ScrollablePanel } from './base/ScrollablePanel.vue'
 export { default as SimpleBadge } from './base/SimpleBadge.vue'
 export { default as Slider } from './base/Slider.vue'
 export { default as SnowOverlay } from './base/SnowOverlay.vue'
-export { default as StatItem } from './base/StatItem.vue'
 export { default as TagItem } from './base/TagItem.vue'
-export { default as TeleportDropdownMenu } from './base/TeleportDropdownMenu.vue'
 export { default as Toggle } from './base/Toggle.vue'
 
 // Branding
 export { default as AnimatedLogo } from './brand/AnimatedLogo.vue'
-export { default as TextLogo } from './brand/TextLogo.vue'
 
 // Charts
 export { default as Chart } from './chart/Chart.vue'
-export { default as CompactChart } from './chart/CompactChart.vue'
 
 // Content
 export { default as ContentListPanel } from './content/ContentListPanel.vue'
@@ -55,9 +48,6 @@ export type { Tab as TabbedModalTab } from './modal/TabbedModal.vue'
 
 // Navigation
 export { default as Breadcrumbs } from './nav/Breadcrumbs.vue'
-export { default as NavItem } from './nav/NavItem.vue'
-export { default as NavRow } from './nav/NavRow.vue'
-export { default as NavStack } from './nav/NavStack.vue'
 
 // Project
 export { default as NewProjectCard } from './project/NewProjectCard.vue'
@@ -72,10 +62,7 @@ export { default as ProjectSidebarLinks } from './project/ProjectSidebarLinks.vu
 export { default as ProjectStatusBadge } from './project/ProjectStatusBadge.vue'
 
 // Search
-export { default as BrowseFiltersPanel } from './search/BrowseFiltersPanel.vue'
 export { default as Categories } from './search/Categories.vue'
-export { default as SearchDropdown } from './search/SearchDropdown.vue'
-export { default as SearchFilter } from './search/SearchFilter.vue'
 export { default as SearchFilterControl } from './search/SearchFilterControl.vue'
 export { default as SearchFilterOption } from './search/SearchFilterOption.vue'
 export { default as SearchSidebarFilter } from './search/SearchSidebarFilter.vue'

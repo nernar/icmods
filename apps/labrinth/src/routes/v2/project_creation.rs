@@ -8,9 +8,10 @@ use crate::models::v2::projects::{
     DonationLink, LegacyProject, LegacySideType,
 };
 use crate::queue::session::AuthQueue;
-use crate::routes::v3::project_creation::default_project_type;
-use crate::routes::v3::project_creation::{CreateError, NewGalleryItem};
-use crate::routes::{v2_reroute, v3};
+use crate::routes::v2_reroute;
+use crate::services::project_creation::default_project_type;
+use crate::services::project_creation::{CreateError, NewGalleryItem};
+use crate::services;
 use actix_multipart::Multipart;
 use actix_web::web::Data;
 use actix_web::{post, HttpRequest, HttpResponse};
@@ -184,7 +185,7 @@ pub async fn project_create(
                         v.loaders
                     };
 
-                    v3::version_creation::InitialVersionData {
+                    services::version_creation::InitialVersionData {
                         project_id: v.project_id,
                         file_parts: v.file_parts,
                         version_number: v.version_number,
@@ -223,7 +224,7 @@ pub async fn project_create(
                 }
             }
 
-            Ok(v3::project_creation::ProjectCreateData {
+            Ok(services::project_creation::ProjectCreateData {
                 name: legacy_create.title,
                 slug: legacy_create.slug,
                 summary: legacy_create.description, // Description becomes summary
@@ -245,7 +246,7 @@ pub async fn project_create(
     .await?;
 
     // Call V3 project creation
-    let response = v3::project_creation::project_create(
+    let response = services::project_creation::project_create(
         req,
         payload,
         client.clone(),

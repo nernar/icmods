@@ -2,10 +2,6 @@ use crate::routes::ApiError;
 use actix_web::{web, HttpResponse};
 use sqlx::PgPool;
 
-pub fn config(cfg: &mut web::ServiceConfig) {
-    cfg.route("statistics", web::get().to(get_stats));
-}
-
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct V3Stats {
     pub projects: Option<i64>,

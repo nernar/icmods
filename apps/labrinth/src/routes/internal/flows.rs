@@ -53,8 +53,7 @@ pub fn config(cfg: &mut ServiceConfig) {
             .service(change_password)
             .service(resend_verify_email)
             .service(set_email)
-            .service(verify_email)
-            .service(subscribe_newsletter),
+            .service(verify_email),
     );
 }
 
@@ -1292,32 +1291,6 @@ pub async fn delete_auth_provider(
     Ok(HttpResponse::NoContent().finish())
 }
 
-pub async fn sign_up_sendy(email: &str) -> Result<(), AuthenticationError> {
-    let url = dotenvy::var("SENDY_URL")?;
-    let id = dotenvy::var("SENDY_LIST_ID")?;
-    let api_key = dotenvy::var("SENDY_API_KEY")?;
-    let site_url = dotenvy::var("SITE_URL")?;
-
-    let mut form = HashMap::new();
-
-    form.insert("api_key", &*api_key);
-    form.insert("email", email);
-    form.insert("list", &*id);
-    form.insert("referrer", &*site_url);
-
-    let client = reqwest::Client::new();
-    client
-        .post(format!("{url}/subscribe"))
-        .form(&form)
-        .send()
-        .await?
-        .error_for_status()?
-        .text()
-        .await?;
-
-    Ok(())
-}
-
 #[derive(Deserialize, Validate)]
 pub struct NewAccount {
     #[validate(length(min = 1, max = 39), regex = "RE_URL_SAFE")]
@@ -1439,10 +1412,6 @@ pub async fn create_account_with_password(
         flow,
         &format!("Welcome to Inner Core Mods, {}!", new_account.username),
     )?;
-
-    if new_account.sign_up_newsletter.unwrap_or(false) {
-        // sign_up_sendy(&new_account.email).await?;
-    }
 
     transaction.commit().await?;
 
@@ -2294,37 +2263,6 @@ pub async fn verify_email(
         Err(ApiError::InvalidInput(
             "Flow does not exist. Try re-requesting the verification link."
                 .to_string(),
-        ))
-    }
-}
-
-#[post("email/subscribe")]
-pub async fn subscribe_newsletter(
-    req: HttpRequest,
-    pool: Data<PgPool>,
-    redis: Data<RedisPool>,
-    session_queue: Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
-    let user = get_user_from_headers(
-        &req,
-        &**pool,
-        &redis,
-        &session_queue,
-        Some(&[Scopes::USER_AUTH_WRITE]),
-    )
-    .await?
-    .1;
-
-    if let Some(_email) = user.email {
-        // sign_up_sendy(&email).await?;
-
-        Err(ApiError::Validation(
-            "Subscription is not supported.".to_string(),
-        ))
-        // Ok(HttpResponse::NoContent().finish())
-    } else {
-        Err(ApiError::InvalidInput(
-            "User does not have an email.".to_string(),
         ))
     }
 }

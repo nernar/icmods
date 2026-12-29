@@ -3,8 +3,8 @@ use crate::database::redis::RedisPool;
 use crate::models::projects::{Project, Version, VersionType};
 use crate::models::v2::projects::{LegacyProject, LegacyVersion};
 use crate::queue::session::AuthQueue;
-use crate::routes::v3::version_file::HashQuery;
-use crate::routes::{v2_reroute, v3};
+use crate::routes::v2_reroute;
+use crate::services::{self, version_file::HashQuery};
 use actix_web::{delete, get, post, web, HttpRequest, HttpResponse};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
@@ -38,7 +38,7 @@ pub async fn get_version_from_hash(
     hash_query: web::Query<HashQuery>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = v3::version_file::get_version_from_hash(
+    let response = services::version_file::get_version_from_hash(
         req,
         info,
         pool,
@@ -70,7 +70,7 @@ pub async fn download_version(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns TemporaryRedirect, so no need to convert to V2
-    v3::version_file::download_version(
+    services::version_file::download_version(
         req,
         info,
         pool,
@@ -93,7 +93,7 @@ pub async fn delete_file(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert to V2
-    v3::version_file::delete_file(
+    services::version_file::delete_file(
         req,
         info,
         pool,
@@ -131,13 +131,13 @@ pub async fn get_update_from_hash(
     if !game_versions.is_empty() {
         loader_fields.insert("game_versions".to_string(), game_versions);
     }
-    let update_data = v3::version_file::UpdateData {
+    let update_data = services::version_file::UpdateData {
         loaders: update_data.loaders.clone(),
         version_types: update_data.version_types.clone(),
         loader_fields: Some(loader_fields),
     };
 
-    let response = v3::version_file::get_update_from_hash(
+    let response = services::version_file::get_update_from_hash(
         req,
         info,
         pool,
@@ -176,11 +176,11 @@ pub async fn get_versions_from_hashes(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     let file_data = file_data.into_inner();
-    let file_data = v3::version_file::FileHashes {
+    let file_data = services::version_file::FileHashes {
         algorithm: file_data.algorithm,
         hashes: file_data.hashes,
     };
-    let response = v3::version_file::get_versions_from_hashes(
+    let response = services::version_file::get_versions_from_hashes(
         req,
         pool,
         redis,
@@ -217,11 +217,11 @@ pub async fn get_projects_from_hashes(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     let file_data = file_data.into_inner();
-    let file_data = v3::version_file::FileHashes {
+    let file_data = services::version_file::FileHashes {
         algorithm: file_data.algorithm,
         hashes: file_data.hashes,
     };
-    let response = v3::version_file::get_projects_from_hashes(
+    let response = services::version_file::get_projects_from_hashes(
         req,
         pool.clone(),
         redis.clone(),
@@ -282,7 +282,7 @@ pub async fn update_files(
     update_data: web::Json<ManyUpdateData>,
 ) -> Result<HttpResponse, ApiError> {
     let update_data = update_data.into_inner();
-    let update_data = v3::version_file::ManyUpdateData {
+    let update_data = services::version_file::ManyUpdateData {
         loaders: update_data.loaders.clone(),
         version_types: update_data.version_types.clone(),
         game_versions: update_data.game_versions.clone(),
@@ -291,7 +291,7 @@ pub async fn update_files(
     };
 
     let response =
-        v3::version_file::update_files(pool, redis, web::Json(update_data))
+        services::version_file::update_files(pool, redis, web::Json(update_data))
             .await
             .or_else(v2_reroute::flatten_404_error)?;
 
@@ -336,7 +336,7 @@ pub async fn update_individual_files(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     let update_data = update_data.into_inner();
-    let update_data = v3::version_file::ManyFileUpdateData {
+    let update_data = services::version_file::ManyFileUpdateData {
         algorithm: update_data.algorithm,
         hashes: update_data
             .hashes
@@ -351,7 +351,7 @@ pub async fn update_individual_files(
                     loader_fields
                         .insert("game_versions".to_string(), game_versions);
                 }
-                v3::version_file::FileUpdateData {
+                services::version_file::FileUpdateData {
                     hash: x.hash.clone(),
                     loaders: x.loaders.clone(),
                     loader_fields: Some(loader_fields),
@@ -361,7 +361,7 @@ pub async fn update_individual_files(
             .collect(),
     };
 
-    let response = v3::version_file::update_individual_files(
+    let response = services::version_file::update_individual_files(
         req,
         pool,
         redis,

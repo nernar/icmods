@@ -572,12 +572,12 @@ pub async fn project_edit(
                 server_side,
             ));
 
-            response = v3::versions::version_edit_helper(
+            response = crate::services::versions::version_edit_helper(
                 req.clone(),
                 (version.id,),
                 pool.clone(),
                 redis.clone(),
-                v3::versions::EditVersion {
+                crate::services::versions::EditVersion {
                     fields,
                     ..Default::default()
                 },
