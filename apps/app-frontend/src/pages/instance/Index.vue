@@ -165,8 +165,8 @@
   </MascotMessage>
 </template>
 <script setup>
-import { AnimatedLogo, Avatar, Button, ButtonStyled, ContentPageHeader, LoadingIndicator, OverflowMenu } from '@icmods/ui'
-import MascotMessage from '@/components/ui/MascotMessage.vue'
+import { AnimatedLogo, Avatar, Button, ButtonStyled, ContentPageHeader, LoadingIndicator, MascotMessage, OverflowMenu } from '@icmods/ui'
+
 import {
   CheckCircleIcon,
   ClipboardCopyIcon,

@@ -83,7 +83,14 @@ function pickLink(animate = true) {
   for (let i = filteredLinks.value.length - 1; i >= 0; i--) {
     const link = filteredLinks.value[i]
 
-    if (route.path === (typeof link.href === 'string' ? link.href : link.href.path)) {
+    if (props.query) {
+      const currentQuery = String(route.query[props.query] ?? '')
+      const targetQuery = typeof link.href === 'string' ? link.href : ''
+      if (currentQuery === targetQuery) {
+        index = i
+        break
+      }
+    } else if (route.path === (typeof link.href === 'string' ? link.href : link.href.path)) {
       index = i
       break
     } else if (link.subpages && link.subpages.some((subpage) => route.path.includes(subpage))) {

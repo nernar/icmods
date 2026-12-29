@@ -118,9 +118,9 @@ import {
   UpdatedIcon,
   UsersIcon,
 } from '@icmods/assets'
-import { AnimatedLogo, Avatar, ButtonStyled, Card, ContentPageHeader } from '@icmods/ui'
+import { AnimatedLogo, Avatar, ButtonStyled, Card, ContentPageHeader, MascotMessage } from '@icmods/ui'
 import { formatNumber } from '@icmods/utils'
-import MascotMessage from '@/components/ui/MascotMessage.vue'
+
 import SearchCard from '@/components/ui/SearchCard.vue'
 import {
   get_organization,

@@ -278,22 +278,13 @@
         </nav>
 
         <div
-          v-if="projects && projects?.length > 0"
+          v-if="filteredProjects.length > 0"
           :class="
             'project-list display-mode--' + (cosmetics.searchDisplayMode.collection || 'list')
           "
         >
           <ProjectCard
-            v-for="project in (route.params.projectType !== undefined
-              ? projects.filter(
-                  (x) =>
-                    x.project_type ===
-                    route.params.projectType.substr(0, route.params.projectType.length - 1),
-                )
-              : projects
-            )
-              .slice()
-              .sort((a, b) => b.downloads - a.downloads)"
+            v-for="project in filteredProjects"
             :id="project.id"
             :key="project.id"
             :type="project.project_type"
@@ -335,19 +326,18 @@
             </button>
           </ProjectCard>
         </div>
-        <div v-else class="error">
-          <UpToDate class="icon" /><br />
-          <span v-if="auth.user && auth.user.id === creator.id" class="preserve-lines text">
-            <IntlFormatted :message-id="messages.noProjectsAuthLabel">
+        <MascotMessage v-else mood="clueless">
+          <template #message>
+            <IntlFormatted v-if="auth.user && auth.user.id === creator.id" :message-id="messages.noProjectsAuthLabel">
               <template #create-link="{ children }">
                 <a class="link" @click.prevent="$router.push('/mods')">
                   <component :is="() => children" />
                 </a>
               </template>
             </IntlFormatted>
-          </span>
-          <span v-else class="text">{{ formatMessage(messages.noProjectsLabel) }}</span>
-        </div>
+            <span v-else>{{ formatMessage(messages.noProjectsLabel) }}</span>
+          </template>
+        </MascotMessage>
       </div>
     </div>
   </div>
@@ -370,10 +360,10 @@ import {
   LibraryIcon,
   BoxIcon,
 } from "@icmods/assets";
-import { PopoutMenu, FileInput, DropdownSelect, Avatar, Button, commonMessages, useDateFormat } from "@icmods/ui";
+import { PopoutMenu, FileInput, DropdownSelect, Avatar, Button, MascotMessage, commonMessages, useDateFormat } from "@icmods/ui";
 
 import WorldIcon from "assets/images/utils/world.svg";
-import UpToDate from "assets/images/illustrations/up_to_date.svg";
+
 import { addNotification } from "~/composables/notifs.js";
 import ModalConfirm from "~/components/ui/ModalConfirm.vue";
 import NavRow from "~/components/ui/NavRow.vue";
@@ -594,6 +584,14 @@ const projectTypes = computed(() => {
   );
   projectSet.delete("project");
   return Array.from(projectSet);
+});
+
+const filteredProjects = computed(() => {
+  const list = projects.value ?? [];
+  const rawType = typeof route.params.projectType === "string" ? route.params.projectType : "";
+  const normalizedType = rawType.replace(/s$/, "");
+  const matched = normalizedType ? list.filter((x) => x.project_type === normalizedType) : list;
+  return matched.slice().sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0));
 });
 
 const icon = ref(null);

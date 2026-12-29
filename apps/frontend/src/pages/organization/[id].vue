@@ -194,7 +194,7 @@
               v-for="project in (route.params.projectType !== undefined
                 ? projects.filter((x) =>
                     x.project_types.includes(
-                      route.params.projectType.substr(0, route.params.projectType.length - 1),
+                      route.params.projectType.replace(/s$/, ""),
                     ),
                   )
                 : projects

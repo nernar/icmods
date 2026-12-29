@@ -66,33 +66,7 @@
         </template>
       </ContentPageHeader>
 
-      <div
-        v-if="collections.length > 0"
-        class="card-shadow flex w-fit items-center gap-1 rounded-2xl bg-bg-raised p-1 text-sm font-bold"
-      >
-        <button
-          class="cursor-pointer rounded-xl border-0 px-4 py-2 transition-colors"
-          :class="
-            activeTab === 'projects'
-              ? 'bg-button-bgSelected text-button-textSelected'
-              : 'bg-transparent text-primary hover:bg-button-bg'
-          "
-          @click="activeTab = 'projects'"
-        >
-          {{ formatMessage(messages.projectsTab) }} ({{ projects.length }})
-        </button>
-        <button
-          class="cursor-pointer rounded-xl border-0 px-4 py-2 transition-colors"
-          :class="
-            activeTab === 'collections'
-              ? 'bg-button-bgSelected text-button-textSelected'
-              : 'bg-transparent text-primary hover:bg-button-bg'
-          "
-          @click="activeTab = 'collections'"
-        >
-          {{ formatMessage(messages.collectionsTab) }} ({{ collections.length }})
-        </button>
-      </div>
+      <NavTabs query="tab" :links="navLinks" />
 
       <template v-if="activeTab === 'projects'">
         <div v-if="sortedProjects.length > 0" class="flex flex-col gap-3">
@@ -159,10 +133,12 @@ import {
   Badge,
   ButtonStyled,
   ContentPageHeader,
+  MascotMessage,
   useDateFormat,
 } from '@icmods/ui'
 import { formatNumber } from '@icmods/utils'
-import MascotMessage from '@/components/ui/MascotMessage.vue'
+
+import NavTabs from '@/components/ui/NavTabs.vue'
 import SearchCard from '@/components/ui/SearchCard.vue'
 import { get_user, get_user_collections, get_user_projects } from '@/helpers/cache.js'
 import { get_categories } from '@/helpers/tags'
@@ -238,10 +214,25 @@ const user = shallowRef(null)
 const projects = shallowRef([])
 const collections = shallowRef([])
 const categories = shallowRef([])
-const activeTab = ref('projects')
 const loading = ref(true)
 const loadError = ref(false)
 let requestId = 0
+
+const activeTab = computed(() =>
+  route.query.tab === 'collections' && collections.value.length > 0 ? 'collections' : 'projects',
+)
+
+const navLinks = computed(() => [
+  {
+    label: `${formatMessage(messages.projectsTab)} (${projects.value.length})`,
+    href: '',
+  },
+  {
+    label: `${formatMessage(messages.collectionsTab)} (${collections.value.length})`,
+    href: 'collections',
+    shown: collections.value.length > 0,
+  },
+])
 
 const sortedProjects = computed(() =>
   projects.value.slice().sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0)),
@@ -280,7 +271,6 @@ async function loadUser() {
   const currentRequest = ++requestId
   loading.value = true
   loadError.value = false
-  activeTab.value = 'projects'
 
   try {
     const [userData, cats] = await Promise.all([

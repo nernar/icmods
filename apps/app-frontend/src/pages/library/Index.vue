@@ -9,10 +9,10 @@ import { handleError } from '@/store/notifications.js'
 import { selectFile } from '@/helpers/intents'
 import { create_profile_and_install_from_file } from '@/helpers/pack.js'
 import { trackEvent } from '@/helpers/analytics'
-import { AnimatedLogo, Button, ButtonStyled, OverflowMenu } from '@icmods/ui'
+import { AnimatedLogo, Button, ButtonStyled, MascotMessage, OverflowMenu } from '@icmods/ui'
 import { DropdownIcon, FolderOpenIcon, PlusIcon } from '@icmods/assets'
 import InstanceCreationModal from '@/components/ui/InstanceCreationModal.vue'
-import MascotMessage from '@/components/ui/MascotMessage.vue'
+
 import NavTabs from '@/components/ui/NavTabs.vue'
 
 const { formatMessage } = useVIntl()

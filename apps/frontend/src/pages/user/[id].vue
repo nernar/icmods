@@ -175,7 +175,7 @@
                 ? projects.filter(
                     (x) =>
                       x.project_type ===
-                      route.params.projectType.substr(0, route.params.projectType.length - 1),
+                      route.params.projectType.replace(/s$/, ""),
                   )
                 : projects
               )

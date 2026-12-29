@@ -119,10 +119,11 @@ import {
   ButtonStyled,
   Card,
   ContentPageHeader,
+  MascotMessage,
   useDateFormat,
 } from '@icmods/ui'
 import { formatNumber } from '@icmods/utils'
-import MascotMessage from '@/components/ui/MascotMessage.vue'
+
 import SearchCard from '@/components/ui/SearchCard.vue'
 import { get_collection, get_project_many, get_user } from '@/helpers/cache.js'
 import { get_categories } from '@/helpers/tags'

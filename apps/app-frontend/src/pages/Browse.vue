@@ -11,6 +11,7 @@ import {
   ButtonStyled,
   Checkbox,
   DropdownSelect,
+  MascotMessage,
   Pagination,
   useSearch,
 } from '@icmods/ui'
@@ -20,7 +21,7 @@ import { get_categories, get_game_versions, get_loaders } from '@/helpers/tags'
 import type { LocationQuery } from 'vue-router'
 import { useRoute, useRouter } from 'vue-router'
 import SearchCard from '@/components/ui/SearchCard.vue'
-import MascotMessage from '@/components/ui/MascotMessage.vue'
+
 import { get as getInstance, get_projects as getInstanceProjects, list as listInstances } from '@/helpers/profile.js'
 import { get_search_results } from '@/helpers/cache.js'
 import { profile_listener } from '@/helpers/events.js'

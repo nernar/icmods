@@ -1,11 +1,7 @@
 <template>
   <Chips v-if="false" v-model="viewMode" :items="['open', 'archived']" />
   <ReportInfo
-    v-for="report in reports.filter(
-      (x) =>
-        (moderation || x.reporterUser?.id === auth.user?.id) &&
-        (viewMode === 'open' ? x.open : !x.open),
-    )"
+    v-for="report in filteredReports"
     :key="report.id"
     :report="report"
     :thread="report.thread"
@@ -14,7 +10,7 @@
     :auth="auth"
     class="universal-card recessed"
   />
-  <p v-if="reports.length === 0">{{ formatMessage(messages.empty) }}</p>
+  <p v-if="filteredReports.length === 0">{{ formatMessage(messages.empty) }}</p>
 </template>
 <script setup>
 import { defineMessages, useVIntl } from "@vintl/vintl";
@@ -27,7 +23,7 @@ const messages = defineMessages({
 import ReportInfo from "~/components/ui/report/ReportInfo.vue";
 import { addReportMessage } from "~/helpers/threads.js";
 
-defineProps({
+const props = defineProps({
   moderation: {
     type: Boolean,
     default: false,
@@ -40,6 +36,13 @@ defineProps({
 
 const viewMode = ref("open");
 const reports = ref([]);
+const filteredReports = computed(() =>
+  reports.value.filter(
+    (x) =>
+      (props.moderation || x.reporterUser?.id === props.auth.user?.id) &&
+      (viewMode.value === "open" ? x.open : !x.open),
+  ),
+);
 
 let { data: rawReports } = await useAsyncData("report", () => useBaseFetch("report?count=1000"));
 

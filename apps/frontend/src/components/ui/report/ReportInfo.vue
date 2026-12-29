@@ -68,7 +68,7 @@
     </div>
     <div class="report-type">
       <Badge v-if="report.closed" type="closed" />
-      <Badge :type="formatMessage(messages.reportedFor, { type: report.report_type })" color="orange" />
+      <Badge :type="formatMessage(messages.reportedFor, { type: formatReportType(report.report_type) })" color="orange" />
     </div>
     <div v-if="showMessage" class="markdown-body" v-html="renderHighlightedString(report.body)" />
     <ThreadSummary
@@ -95,7 +95,7 @@
         />
         <span>{{ report.reporterUser.username }}</span>
       </nuxt-link>
-      <span>&nbsp;</span>
+
       <span v-tooltip="formatDateTime(report.created)">{{
         formatRelativeTime(report.created)
       }}</span>
@@ -154,7 +154,21 @@ const messages = defineMessages({
   you: { id: "report.info.you", defaultMessage: "you" },
   unavailableItem: { id: "report.info.unavailable-item", defaultMessage: "Item unavailable" },
   unknownUser: { id: "report.info.unknown-user", defaultMessage: "Unknown user" },
+  typeSpam: { id: "report.submit.type.spam", defaultMessage: "Spam" },
+  typeCopyright: { id: "report.submit.type.copyright", defaultMessage: "Copyright" },
+  typeInappropriate: { id: "report.submit.type.inappropriate", defaultMessage: "Inappropriate" },
+  typeMalicious: { id: "report.submit.type.malicious", defaultMessage: "Malicious" },
+  typeNameSquatting: { id: "report.submit.type.name-squatting", defaultMessage: "Name squatting" },
 });
+const formatReportType = (value) => {
+  if (value === "spam") return formatMessage(messages.typeSpam);
+  if (value === "copyright") return formatMessage(messages.typeCopyright);
+  if (value === "inappropriate") return formatMessage(messages.typeInappropriate);
+  if (value === "malicious") return formatMessage(messages.typeMalicious);
+  if (value === "name-squatting") return formatMessage(messages.typeNameSquatting);
+  if (!value) return "";
+  return value.charAt(0).toUpperCase() + value.slice(1);
+};
 const flags = useFeatureFlags();
 </script>
 
@@ -183,6 +197,7 @@ const flags = useFeatureFlags();
     img,
     .backed-svg {
       margin-right: var(--spacing-card-xs);
+
     }
   }
 
@@ -192,17 +207,19 @@ const flags = useFeatureFlags();
 
   .reporter-info {
     grid-area: reporter;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
     gap: var(--spacing-card-xs);
     color: var(--color-text-secondary);
 
     img {
-      vertical-align: middle;
-      position: relative;
-      top: -1px;
-      margin-right: var(--spacing-card-xs);
+      flex-shrink: 0;
     }
 
     a {
+      display: inline-flex;
+      align-items: center;
       gap: var(--spacing-card-xs);
     }
   }

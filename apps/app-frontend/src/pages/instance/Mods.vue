@@ -283,6 +283,7 @@ import {
   Button,
   ButtonStyled,
   ContentListPanel,
+  MascotMessage,
   OverflowMenu,
   Pagination,
   Toggle,
@@ -310,7 +311,7 @@ import AddContentButton from '@/components/ui/AddContentButton.vue'
 import { profile_listener, drag_and_drop_listener } from '@/helpers/events'
 import ShareModalWrapper from '@/components/ui/modal/ShareModalWrapper.vue'
 import ConfirmModalWrapper from '@/components/ui/modal/ConfirmModalWrapper.vue'
-import MascotMessage from '@/components/ui/MascotMessage.vue'
+
 import { getInstanceSlug } from '@/helpers/utils.js'
 
 const props = defineProps({

@@ -199,6 +199,7 @@ import {
   ProjectSidebarLinks,
   ProjectSidebarCreators,
   ProjectSidebarDetails,
+  MascotMessage,
   ProjectBackgroundGradient,
 } from '@icmods/ui'
 
@@ -215,7 +216,7 @@ import { get_project, get_project_organization, get_team, get_version_many } fro
 import NavTabs from '@/components/ui/NavTabs.vue'
 import { useTheming } from '@/store/state.js'
 import InstanceIndicator from '@/components/ui/InstanceIndicator.vue'
-import MascotMessage from '@/components/ui/MascotMessage.vue'
+
 import { openUrl } from '@/helpers/intents'
 import { getGameVersion } from '@/helpers/utils.js'
 

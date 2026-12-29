@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import CluelessZorix from '@/assets/zorix/clueless.webp'
-import ExhaustedZorix from '@/assets/zorix/exhausted.webp'
-import SternZorix from '@/assets/zorix/stern.webp'
+import CluelessZorix from '../../assets/zorix/clueless.webp'
+import ExhaustedZorix from '../../assets/zorix/exhausted.webp'
+import SternZorix from '../../assets/zorix/stern.webp'
 
 type MascotMood = 'clueless' | 'exhausted' | 'stern'
 
@@ -14,11 +14,12 @@ const MASCOT_IMAGES: Record<MascotMood, string> = {
 
 const props = withDefaults(
   defineProps<{
-    message: string
+    message?: string
     mood?: MascotMood
     image?: string
   }>(),
   {
+    message: '',
     mood: 'clueless',
     image: undefined,
   },
@@ -40,7 +41,9 @@ const mascotSrc = computed(() => props.image ?? MASCOT_IMAGES[props.mood] ?? Clu
             alt=""
           />
         </div>
-        <span class="mascot-text relative z-10 text-contrast font-bold text-xl">{{ message }}</span>
+        <span class="mascot-text relative z-10 text-contrast font-bold text-xl">
+          <slot name="message">{{ message }}</slot>
+        </span>
       </div>
     </div>
     <div class="top-box-divider"></div>
