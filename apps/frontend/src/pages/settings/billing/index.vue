@@ -40,7 +40,7 @@
                 /
                 {{ midasCharge.subscription_interval }}
               </template>
-              <template v-else>
+              <template v-else-if="price">
                 {{ formatPrice(vintl.locale, price.prices.intervals.monthly, price.currency_code) }}
                 / month
               </template>
@@ -57,7 +57,7 @@
               </span>
             </template>
 
-            <span v-else class="text-sm text-secondary">
+            <span v-else-if="price" class="text-sm text-secondary">
               Or
               {{ formatPrice(vintl.locale, price.prices.intervals.yearly, price.currency_code) }} /
               year (save
@@ -119,7 +119,7 @@
             <RightArrowIcon /> Resubscribe
           </button>
           <button
-            v-else
+            v-else-if="price"
             class="btn btn-purple btn-large ml-auto"
             @click="
               () => {

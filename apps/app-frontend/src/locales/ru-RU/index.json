@@ -1410,10 +1410,10 @@
     "message": "Автор Inner Core Mods"
   },
   "profile.stats.projects-word": {
-    "message": "проектов"
+    "message": "{count, plural, one {проект} few {проекта} many {проектов} other {проекта}}"
   },
   "profile.stats.downloads-word": {
-    "message": "скачиваний"
+    "message": "{count, plural, one {скачивание} few {скачивания} many {скачиваний} other {скачивания}}"
   },
   "profile.stats.joined-word": {
     "message": "С нами"
@@ -1446,13 +1446,13 @@
     "message": "Участники"
   },
   "organization.stats.members-word": {
-    "message": "участников"
+    "message": "{count, plural, one {участник} few {участника} many {участников} other {участника}}"
   },
   "organization.stats.projects-word": {
-    "message": "проектов"
+    "message": "{count, plural, one {проект} few {проекта} many {проектов} other {проекта}}"
   },
   "organization.stats.downloads-word": {
-    "message": "скачиваний"
+    "message": "{count, plural, one {скачивание} few {скачивания} many {скачиваний} other {скачивания}}"
   },
   "organization.member.default-role": {
     "message": "Участник"
@@ -1482,7 +1482,7 @@
     "message": "В этой коллекции пока нет проектов."
   },
   "collection.label.projects-word": {
-    "message": "проектов"
+    "message": "{count, plural, one {проект} few {проекта} many {проектов} other {проекта}}"
   },
   "collection.label.created-at": {
     "message": "Создана {date}"

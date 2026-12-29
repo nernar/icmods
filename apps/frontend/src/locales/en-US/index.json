@@ -1455,13 +1455,13 @@
     "message": "Organization settings"
   },
   "organization.stats.downloads-word": {
-    "message": "downloads"
+    "message": "{count, plural, one {download} other {downloads}}"
   },
   "organization.stats.members-word": {
-    "message": "members"
+    "message": "{count, plural, one {member} other {members}}"
   },
   "organization.stats.projects-word": {
-    "message": "projects"
+    "message": "{count, plural, one {project} other {projects}}"
   },
   "profile.bio.default-creator": {
     "message": "Creator on Inner Core Mods."
@@ -1554,7 +1554,7 @@
     "message": "{count, plural, one {<stat>{count}</stat> project download} other {<stat>{count}</stat> project downloads}}"
   },
   "profile.stats.downloads-word": {
-    "message": "downloads"
+    "message": "{count, plural, one {download} other {downloads}}"
   },
   "profile.stats.joined-word": {
     "message": "Joined"
@@ -1566,7 +1566,7 @@
     "message": "{count, plural, one {<stat>{count}</stat> project follower} other {<stat>{count}</stat> project followers}}"
   },
   "profile.stats.projects-word": {
-    "message": "projects"
+    "message": "{count, plural, one {project} other {projects}}"
   },
   "profile.user-id": {
     "message": "User ID: {id}"

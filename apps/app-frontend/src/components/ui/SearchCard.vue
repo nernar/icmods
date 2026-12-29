@@ -24,7 +24,7 @@
         <span class="text-lg font-extrabold text-contrast m-0 leading-none">
           {{ project.title }}
         </span>
-        <span v-if="project.author" class="text-secondary">
+        <span v-if="project.author" class="ml-1.5 text-secondary">
           <IntlFormatted :message-id="messages.byAuthor" :values="{ author: project.author }">
             <template #author-link="{ children }">
               <router-link

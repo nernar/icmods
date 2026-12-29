@@ -38,7 +38,7 @@
     <div class="withdraw-options-scroll">
       <div class="withdraw-options">
         <button
-          v-for="method in payoutMethods
+          v-for="method in (payoutMethods || [])
             .filter((x) => x.name.toLowerCase().includes(search.toLowerCase()))
             .sort((a, b) =>
               a.type !== 'tremendous'
@@ -89,6 +89,7 @@
     </div>
 
     <h3>{{ formatMessage(messages.amountTitle) }}</h3>
+    <template v-if="selectedMethod">
     <p>
       {{
         formatMessage(messages.amountDescriptionPrefix)
@@ -184,6 +185,7 @@
         </span>
       </template>
     </div>
+    </template>
     <div class="button-group">
       <nuxt-link to="/dashboard/revenue" class="iconified-button">
         <XIcon />
@@ -191,6 +193,7 @@
       </nuxt-link>
       <button
         :disabled="
+          !selectedMethod ||
           knownErrors.length > 0 ||
           !amount ||
           !agreedTransfer ||
@@ -400,9 +403,9 @@ const [{ data: userBalance }, { data: payoutMethods, refresh: refreshPayoutMetho
     ),
   ]);
 
-const selectedMethodId = ref(payoutMethods.value[0].id);
+const selectedMethodId = ref(payoutMethods.value?.[0]?.id ?? null);
 const selectedMethod = computed(() =>
-  payoutMethods.value.find((x) => x.id === selectedMethodId.value),
+  payoutMethods.value?.find((x) => x.id === selectedMethodId.value) ?? null,
 );
 
 const parsedAmount = computed(() => {
@@ -411,6 +414,9 @@ const parsedAmount = computed(() => {
   return matches && matches[1] ? parseFloat(matches[1]) : 0.0;
 });
 const fees = computed(() => {
+  if (!selectedMethod.value?.fee) {
+    return 0;
+  }
   return Math.min(
     Math.max(
       selectedMethod.value.fee.min,
@@ -440,16 +446,19 @@ const getRangeOfMethod = (method) => {
 };
 
 const maxWithdrawAmount = computed(() => {
-  const interval = selectedMethod.value.interval;
+  const interval = selectedMethod.value?.interval;
   return interval?.standard ? interval.standard.max : interval?.fixed?.values.slice(-1)[0] ?? 0;
 });
 
 const minWithdrawAmount = computed(() => {
-  const interval = selectedMethod.value.interval;
+  const interval = selectedMethod.value?.interval;
   return interval?.standard ? interval.standard.min : interval?.fixed?.values?.[0] ?? fees.value;
 });
 
 const withdrawAccount = computed(() => {
+  if (!selectedMethod.value) {
+    return "";
+  }
   if (selectedMethod.value.type === "paypal") {
     return auth.value.user.payout_data.paypal_address;
   } else if (selectedMethod.value.type === "venmo") {
@@ -460,6 +469,9 @@ const withdrawAccount = computed(() => {
 });
 const knownErrors = computed(() => {
   const errors = [];
+  if (!selectedMethod.value) {
+    return errors;
+  }
   if (selectedMethod.value.type === "paypal" && !auth.value.user.payout_data.paypal_address) {
     errors.push(formatMessage(messages.errorLinkPaypal));
   }

@@ -35,7 +35,7 @@
         <template #stats>
           <div class="flex items-center gap-2 border-0 border-r border-solid border-divider pr-4 font-semibold">
             <BoxIcon class="h-5 w-5 text-secondary" aria-hidden="true" />
-            <span>{{ formatNumber(projects.length) }} {{ formatMessage(messages.projectsWord) }}</span>
+            <span>{{ formatNumber(projects.length) }} {{ formatMessage(messages.projectsWord, { count: projects.length }) }}</span>
           </div>
           <div
             v-if="collection.created"
@@ -150,7 +150,7 @@ const messages = defineMessages({
   },
   projectsWord: {
     id: 'collection.label.projects-word',
-    defaultMessage: 'projects',
+    defaultMessage: '{count, plural, one {project} other {projects}}',
   },
   createdAt: {
     id: 'collection.label.created-at',

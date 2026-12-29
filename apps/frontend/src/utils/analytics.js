@@ -22,7 +22,12 @@ export const countryCodeToFlag = (code) => {
 };
 
 export const formatTimestamp = (timestamp) => {
-  return new Date(timestamp * 1000).toISOString();
+  const numeric = Number(timestamp);
+  if (!Number.isFinite(numeric)) {
+    return "";
+  }
+  const date = new Date(numeric * 1000);
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString();
 };
 
 export const formatPercent = (value, sum) => {

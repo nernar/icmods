@@ -15,7 +15,7 @@
         <div class="flex flex-col gap-1">
           <div class="flex items-center gap-1">
             <span class="font-bold text-primary">
-              <template v-if="charge.product.metadata.type === 'midas'"> Inner Core Plus </template>
+              <template v-if="charge.product?.metadata?.type === 'midas'"> Inner Core Plus </template>
               <template v-else> Unknown product </template>
               <template v-if="charge.subscription_interval">
                 {{ charge.subscription_interval }}
@@ -44,13 +44,14 @@ definePageMeta({
 });
 
 const vintl = useVIntl();
+const { formatMessage } = vintl;
 
 const { data: charges } = await useAsyncData(
   "billing/payments",
   () => useBaseFetch("billing/payments", { internal: true }),
   {
     transform: (charges) => {
-      return charges
+      return (charges ?? [])
         .filter((charge) => charge.status !== "open" && charge.status !== "cancelled")
         .map((charge) => {
           const product = products.find((product) =>

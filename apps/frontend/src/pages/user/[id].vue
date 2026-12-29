@@ -77,14 +77,14 @@
             >
               <BoxIcon class="h-6 w-6 text-secondary" />
               {{ formatCompactNumber(projects?.length || 0) }}
-              {{ formatMessage(extraMessages.projectsWord) }}
+              {{ formatMessage(extraMessages.projectsWord, { count: projects?.length || 0 }) }}
             </div>
             <div
               class="flex items-center gap-2 border-0 border-r border-solid border-divider pr-4 font-semibold"
             >
               <DownloadIcon class="h-6 w-6 text-secondary" />
               {{ formatCompactNumber(sumDownloads) }}
-              {{ formatMessage(extraMessages.downloadsWord) }}
+              {{ formatMessage(extraMessages.downloadsWord, { count: sumDownloads >= 1000 ? 5 : sumDownloads }) }}
             </div>
             <div
               v-tooltip="
@@ -240,7 +240,7 @@
               {{ collection.description }}
             </div>
             <div class="stat-bar">
-              <div class="stats"><BoxIcon /> {{ collection.projects?.length || 0 }} {{ formatMessage(extraMessages.projectsWord) }}</div>
+              <div class="stats"><BoxIcon /> {{ collection.projects?.length || 0 }} {{ formatMessage(extraMessages.projectsWord, { count: collection.projects?.length || 0 }) }}</div>
               <div class="stats">
                 <template v-if="collection.status === 'listed'">
                   <WorldIcon />
@@ -387,8 +387,8 @@ const extraMessages = defineMessages({
   no: { id: "profile.common.no", defaultMessage: "No" },
   defaultUserBio: { id: "profile.bio.default-user", defaultMessage: "User on Inner Core Mods." },
   defaultCreatorBio: { id: "profile.bio.default-creator", defaultMessage: "Creator on Inner Core Mods." },
-  projectsWord: { id: "profile.stats.projects-word", defaultMessage: "projects" },
-  downloadsWord: { id: "profile.stats.downloads-word", defaultMessage: "downloads" },
+  projectsWord: { id: "profile.stats.projects-word", defaultMessage: "{count, plural, one {project} other {projects}}" },
+  downloadsWord: { id: "profile.stats.downloads-word", defaultMessage: "{count, plural, one {download} other {downloads}}" },
   joinedWord: { id: "profile.stats.joined-word", defaultMessage: "Joined" },
   moreOptions: { id: "profile.button.more-options", defaultMessage: "More options" },
   collectionWord: { id: "profile.label.collection", defaultMessage: "Collection" },

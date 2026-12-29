@@ -1410,10 +1410,10 @@
     "message": "An Inner Core Mods creator"
   },
   "profile.stats.projects-word": {
-    "message": "projects"
+    "message": "{count, plural, one {project} other {projects}}"
   },
   "profile.stats.downloads-word": {
-    "message": "downloads"
+    "message": "{count, plural, one {download} other {downloads}}"
   },
   "profile.stats.joined-word": {
     "message": "Joined"
@@ -1446,13 +1446,13 @@
     "message": "Members"
   },
   "organization.stats.members-word": {
-    "message": "members"
+    "message": "{count, plural, one {member} other {members}}"
   },
   "organization.stats.projects-word": {
-    "message": "projects"
+    "message": "{count, plural, one {project} other {projects}}"
   },
   "organization.stats.downloads-word": {
-    "message": "downloads"
+    "message": "{count, plural, one {download} other {downloads}}"
   },
   "organization.member.default-role": {
     "message": "Member"
@@ -1482,7 +1482,7 @@
     "message": "This collection has no projects yet."
   },
   "collection.label.projects-word": {
-    "message": "projects"
+    "message": "{count, plural, one {project} other {projects}}"
   },
   "collection.label.created-at": {
     "message": "Created {date}"

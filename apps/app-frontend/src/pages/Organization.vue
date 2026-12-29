@@ -35,15 +35,15 @@
         <template #stats>
           <div class="flex items-center gap-2 border-0 border-r border-solid border-divider pr-4 font-semibold">
             <UsersIcon class="h-5 w-5 text-secondary" aria-hidden="true" />
-            <span>{{ formatNumber(acceptedMembers.length) }} {{ formatMessage(messages.membersWord) }}</span>
+            <span>{{ formatNumber(acceptedMembers.length) }} {{ formatMessage(messages.membersWord, { count: acceptedMembers.length }) }}</span>
           </div>
           <div class="flex items-center gap-2 border-0 border-r border-solid border-divider pr-4 font-semibold">
             <BoxIcon class="h-5 w-5 text-secondary" aria-hidden="true" />
-            <span>{{ formatNumber(projects.length) }} {{ formatMessage(messages.projectsWord) }}</span>
+            <span>{{ formatNumber(projects.length) }} {{ formatMessage(messages.projectsWord, { count: projects.length }) }}</span>
           </div>
           <div class="flex items-center gap-2 font-semibold">
             <DownloadIcon class="h-5 w-5 text-secondary" aria-hidden="true" />
-            <span>{{ formatNumber(totalDownloads) }} {{ formatMessage(messages.downloadsWord) }}</span>
+            <span>{{ formatNumber(totalDownloads) }} {{ formatMessage(messages.downloadsWord, { count: totalDownloads }) }}</span>
           </div>
         </template>
         <template #actions>
@@ -147,15 +147,15 @@ const messages = defineMessages({
   },
   membersWord: {
     id: 'organization.stats.members-word',
-    defaultMessage: 'members',
+    defaultMessage: '{count, plural, one {member} other {members}}',
   },
   projectsWord: {
     id: 'organization.stats.projects-word',
-    defaultMessage: 'projects',
+    defaultMessage: '{count, plural, one {project} other {projects}}',
   },
   downloadsWord: {
     id: 'organization.stats.downloads-word',
-    defaultMessage: 'downloads',
+    defaultMessage: '{count, plural, one {download} other {downloads}}',
   },
   memberDefaultRole: {
     id: 'organization.member.default-role',

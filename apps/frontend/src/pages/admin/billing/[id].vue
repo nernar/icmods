@@ -68,7 +68,7 @@
     <div class="normal-page__content">
       <div v-for="subscription in subscriptionCharges" :key="subscription.id" class="card">
         <span class="font-extrabold text-contrast">
-          <template v-if="subscription.product.metadata.type === 'midas'">
+          <template v-if="subscription.product?.metadata?.type === 'midas'">
             Inner Core Plus
           </template>
           <template v-else> Unknown product </template>
@@ -165,10 +165,10 @@ try {
 }
 
 const subscriptionCharges = computed(() => {
-  return subscriptions.value.map((subscription) => {
+  return (subscriptions.value ?? []).map((subscription) => {
     return {
       ...subscription,
-      charges: charges.value.filter((charge) => charge.subscription_id === subscription.id),
+      charges: (charges.value ?? []).filter((charge) => charge.subscription_id === subscription.id),
       product: products.find((product) =>
         product.prices.some((price) => price.id === subscription.price_id),
       ),

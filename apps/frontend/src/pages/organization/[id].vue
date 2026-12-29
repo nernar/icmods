@@ -88,19 +88,19 @@
             >
               <UsersIcon class="h-6 w-6 text-secondary" />
               {{ formatCompactNumber(acceptedMembers?.length || 0) }}
-              {{ formatMessage(messages.membersWord) }}
+              {{ formatMessage(messages.membersWord, { count: acceptedMembers?.length || 0 }) }}
             </div>
             <div
               class="flex items-center gap-2 border-0 border-r border-solid border-divider pr-4 font-semibold"
             >
               <BoxIcon class="h-6 w-6 text-secondary" />
               {{ formatCompactNumber(projects?.length || 0) }}
-              {{ formatMessage(messages.projectsWord) }}
+              {{ formatMessage(messages.projectsWord, { count: projects?.length || 0 }) }}
             </div>
             <div class="flex items-center gap-2 font-semibold">
               <DownloadIcon class="h-6 w-6 text-secondary" />
               {{ formatCompactNumber(sumDownloads) }}
-              {{ formatMessage(messages.downloadsWord) }}
+              {{ formatMessage(messages.downloadsWord, { count: sumDownloads >= 1000 ? 5 : sumDownloads }) }}
             </div>
           </template>
           <template #actions>
@@ -288,9 +288,9 @@ const messages = defineMessages({
   projects: { id: "organization.nav.projects", defaultMessage: "Projects" },
   analytics: { id: "organization.nav.analytics", defaultMessage: "Analytics" },
   organization: { id: "organization.label", defaultMessage: "Organization" },
-  membersWord: { id: "organization.stats.members-word", defaultMessage: "members" },
-  projectsWord: { id: "organization.stats.projects-word", defaultMessage: "projects" },
-  downloadsWord: { id: "organization.stats.downloads-word", defaultMessage: "downloads" },
+  membersWord: { id: "organization.stats.members-word", defaultMessage: "{count, plural, one {member} other {members}}" },
+  projectsWord: { id: "organization.stats.projects-word", defaultMessage: "{count, plural, one {project} other {projects}}" },
+  downloadsWord: { id: "organization.stats.downloads-word", defaultMessage: "{count, plural, one {download} other {downloads}}" },
   manage: { id: "organization.button.manage", defaultMessage: "Manage" },
   moreOptions: { id: "organization.button.more-options", defaultMessage: "More options" },
   manageProjects: { id: "organization.button.manage-projects", defaultMessage: "Manage projects" },
@@ -394,7 +394,7 @@ const acceptedMembers = computed(() => {
     }
   });
 
-  return [owner, ...rest];
+  return owner ? [owner, ...rest] : rest;
 });
 
 const currentMember = computed(() => {

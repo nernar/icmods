@@ -51,19 +51,21 @@ const props = defineProps({
   },
 });
 
-const report = ref(null);
+const nuxtApp = useNuxtApp();
+const runFetch = (url) => nuxtApp.runWithContext(() => useBaseFetch(url));
+const runAsyncData = (key, url) => nuxtApp.runWithContext(() => useAsyncData(key, () => runFetch(url)));
 
+const report = ref(null);
 await fetchReport().then((result) => {
   report.value = result;
 });
 
 const rawThread = ref(null);
 if (report.value?.thread_id) {
-  const { data: fetchedThread } = await useAsyncData(`thread/${report.value.thread_id}`, () =>
-    useBaseFetch(`thread/${report.value.thread_id}`),
-  );
+  const { data: fetchedThread } = await runAsyncData(`thread/${report.value.thread_id}`, `thread/${report.value.thread_id}`);
   rawThread.value = fetchedThread.value ?? null;
 }
+
 const thread = computed(() =>
   rawThread.value ? addReportMessage(rawThread.value, report.value) : null,
 );
@@ -74,9 +76,7 @@ async function updateThread(newThread) {
 }
 
 async function fetchReport() {
-  const { data: rawReport } = await useAsyncData(`report/${props.reportId}`, () =>
-    useBaseFetch(`report/${props.reportId}`),
-  );
+  const { data: rawReport } = await runAsyncData(`report/${props.reportId}`, `report/${props.reportId}`);
   if (!rawReport.value) {
     throw createError({
       statusCode: 404,
@@ -97,17 +97,13 @@ async function fetchReport() {
 
   let users = [];
   if (userIds.length > 0) {
-    const { data: usersVal } = await useAsyncData(`users?ids=${JSON.stringify(userIds)}`, () =>
-      useBaseFetch(`users?ids=${encodeURIComponent(JSON.stringify(userIds))}`),
-    );
+    const { data: usersVal } = await runAsyncData(`users?ids=${JSON.stringify(userIds)}`, `users?ids=${encodeURIComponent(JSON.stringify(userIds))}`);
     users = usersVal.value ?? [];
   }
 
   let version = null;
   if (versionId) {
-    const { data: versionVal } = await useAsyncData(`version/${versionId}`, () =>
-      useBaseFetch(`version/${versionId}`),
-    );
+    const { data: versionVal } = await runAsyncData(`version/${versionId}`, `version/${versionId}`);
     version = versionVal.value ?? null;
   }
 
@@ -119,9 +115,7 @@ async function fetchReport() {
 
   let project = null;
   if (projectId) {
-    const { data: projectVal } = await useAsyncData(`project/${projectId}`, () =>
-      useBaseFetch(`project/${projectId}`),
-    );
+    const { data: projectVal } = await runAsyncData(`project/${projectId}`, `project/${projectId}`);
     project = projectVal.value ?? null;
   }
 

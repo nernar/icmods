@@ -38,11 +38,11 @@
         <template #stats>
           <div class="flex items-center gap-2 border-0 border-r border-solid border-divider pr-4 font-semibold">
             <BoxIcon class="h-5 w-5 text-secondary" aria-hidden="true" />
-            <span>{{ formatNumber(projects.length) }} {{ formatMessage(messages.projectsWord) }}</span>
+            <span>{{ formatNumber(projects.length) }} {{ formatMessage(messages.projectsWord, { count: projects.length }) }}</span>
           </div>
           <div class="flex items-center gap-2 border-0 border-r border-solid border-divider pr-4 font-semibold">
             <DownloadIcon class="h-5 w-5 text-secondary" aria-hidden="true" />
-            <span>{{ formatNumber(totalDownloads) }} {{ formatMessage(messages.downloadsWord) }}</span>
+            <span>{{ formatNumber(totalDownloads) }} {{ formatMessage(messages.downloadsWord, { count: totalDownloads }) }}</span>
           </div>
           <div
             v-if="user.created"
@@ -131,7 +131,7 @@
             </p>
             <div class="mt-auto flex items-center gap-2 text-sm font-semibold text-secondary">
               <BoxIcon class="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{{ collection.projects?.length || 0 }} {{ formatMessage(messages.projectsWord) }}</span>
+              <span>{{ collection.projects?.length || 0 }} {{ formatMessage(messages.projectsWord, { count: collection.projects?.length || 0 }) }}</span>
             </div>
           </router-link>
         </div>
@@ -186,11 +186,11 @@ const messages = defineMessages({
   },
   projectsWord: {
     id: 'profile.stats.projects-word',
-    defaultMessage: 'projects',
+    defaultMessage: '{count, plural, one {project} other {projects}}',
   },
   downloadsWord: {
     id: 'profile.stats.downloads-word',
-    defaultMessage: 'downloads',
+    defaultMessage: '{count, plural, one {download} other {downloads}}',
   },
   joinedWord: {
     id: 'profile.stats.joined-word',

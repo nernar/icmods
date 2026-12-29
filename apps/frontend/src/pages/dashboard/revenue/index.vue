@@ -2,12 +2,12 @@
   <div>
     <section class="universal-card">
       <h2 class="text-2xl">{{ formatMessage(messages.title) }}</h2>
-      <div v-if="userBalance.available >= minWithdraw">
+      <div v-if="(userBalance?.available ?? 0) >= minWithdraw">
         <p>
           {{ formatMessage(messages.availableBalancePrefix) }}
-          <strong>{{ $formatMoney(userBalance.available) }}</strong>
+          <strong>{{ $formatMoney(userBalance?.available ?? 0) }}</strong>
           {{ formatMessage(messages.availableBalanceMiddle) }}
-          <strong>{{ $formatMoney(userBalance.pending) }}</strong>
+          <strong>{{ $formatMoney(userBalance?.pending ?? 0) }}</strong>
           {{ formatMessage(messages.balancePendingMiddle) }}
           <nuxt-link class="text-link" to="/legal/cmp-info#pending">{{
             formatMessage(messages.pendingLink)
@@ -17,9 +17,9 @@
       </div>
       <p v-else>
         {{ formatMessage(messages.belowMinBalancePrefix) }}
-        <strong>{{ $formatMoney(userBalance.available) }}</strong
+        <strong>{{ $formatMoney(userBalance?.available ?? 0) }}</strong
         >{{ formatMessage(messages.belowMinBalanceMiddle, { min: minWithdraw }) }}
-        <strong>{{ $formatMoney(userBalance.pending) }}</strong>
+        <strong>{{ $formatMoney(userBalance?.pending ?? 0) }}</strong>
         {{ formatMessage(messages.balancePendingMiddle) }}
         <nuxt-link class="text-link" to="/legal/cmp-info#pending">{{
           formatMessage(messages.pendingLink)
@@ -28,7 +28,7 @@
       </p>
       <div class="input-group mt-4">
         <nuxt-link
-          v-if="userBalance.available >= minWithdraw"
+          v-if="(userBalance?.available ?? 0) >= minWithdraw"
           class="iconified-button brand-button"
           to="/dashboard/revenue/withdraw"
         >

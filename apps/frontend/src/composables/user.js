@@ -1,16 +1,16 @@
 import { formatMessageSafe } from "~/helpers/i18n.js";
 
-export const useUser = async (force = false) => {
+export const useUser = async (force = false) => { const nuxtApp = useNuxtApp();
   const user = useState("user", () => {});
 
   if (!user.value || force || (user.value && Date.now() - user.value.lastUpdated > 300000)) {
-    user.value = await initUser();
+    user.value = await nuxtApp.runWithContext(() => initUser(nuxtApp));
   }
 
   return user;
 };
 
-export const initUser = async () => {
+export const initUser = async (nuxtApp = useNuxtApp()) => {
   const auth = (await useAuth()).value;
 
   const user = {
@@ -26,11 +26,11 @@ export const initUser = async () => {
         Authorization: auth.token,
       };
 
-      const [follows, collections, subscriptions] = await Promise.all([
+      const [follows, collections, subscriptions] = await nuxtApp.runWithContext(() => Promise.all([
         useBaseFetch(`user/${auth.user.id}/follows`, { headers }, true),
         useBaseFetch(`user/${auth.user.id}/collections`, { apiVersion: 3, headers }, true),
-        useBaseFetch(`billing/subscriptions`, { internal: true, headers }, true),
-      ]);
+        useBaseFetch(`billing/subscriptions`, { internal: true, headers }, true),]));
+
 
       user.collections = collections;
       user.follows = follows;

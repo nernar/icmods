@@ -170,7 +170,8 @@ async function setupApp() {
   sidebarHintShown.value = Boolean(sidebar_hint_shown)
   sidebarHintLoaded.value = true
 
-  if (route.path === '/' || default_page === 'Modpacks' || default_page === 'Library') {
+  await router.isReady()
+  if (route.path === '/' && (!default_page || default_page === 'Modpacks' || default_page === 'Library')) {
     await router.push('/library')
   }
 

@@ -1554,13 +1554,13 @@
     "message": "Настройки организации"
   },
   "organization.stats.downloads-word": {
-    "message": "скачиваний"
+    "message": "{count, plural, one {скачивание} few {скачивания} many {скачиваний} other {скачивания}}"
   },
   "organization.stats.members-word": {
-    "message": "участников"
+    "message": "{count, plural, one {участник} few {участника} many {участников} other {участника}}"
   },
   "organization.stats.projects-word": {
-    "message": "проектов"
+    "message": "{count, plural, one {проект} few {проекта} many {проектов} other {проекта}}"
   },
   "profile.bio.default-creator": {
     "message": "Автор на Inner Core Mods."
@@ -1656,7 +1656,7 @@
     "message": "{count, plural, one {<stat>{count}</stat> скачивание} few {<stat>{count}</stat> скачивания} many {<stat>{count}</stat> скачиваний} other {<stat>{count}</stat> скачиваний}}"
   },
   "profile.stats.downloads-word": {
-    "message": "скачиваний"
+    "message": "{count, plural, one {скачивание} few {скачивания} many {скачиваний} other {скачивания}}"
   },
   "profile.stats.joined-word": {
     "message": "С нами"
@@ -1668,7 +1668,7 @@
     "message": "{count, plural, one {<stat>{count}</stat> подписчик} few {<stat>{count}</stat> подписчика} many {<stat>{count}</stat> подписчиков} other {<stat>{count}</stat> подписчика}} у проектов"
   },
   "profile.stats.projects-word": {
-    "message": "проектов"
+    "message": "{count, plural, one {проект} few {проекта} many {проектов} other {проекта}}"
   },
   "profile.user-id": {
     "message": "ID: {id}"
