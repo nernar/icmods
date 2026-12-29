@@ -1,14 +1,13 @@
 use std::collections::HashMap;
 
 use super::ApiError;
-use crate::database::models::loader_fields::LoaderFieldEnumValue;
 use crate::database::redis::RedisPool;
 use crate::routes::v2_reroute::capitalize_first;
-use crate::routes::v3::tags::{LinkPlatformQueryData, LoaderFieldsEnumQuery};
-use crate::routes::{v2_reroute, v3};
+use crate::routes::v2_reroute;
+use crate::services;
+use crate::services::tags::LoaderFieldsEnumQuery;
 use actix_web::{get, web, HttpResponse};
 use chrono::{DateTime, Utc};
-use itertools::Itertools;
 use sqlx::PgPool;
 
 pub fn config(cfg: &mut web::ServiceConfig) {
@@ -39,26 +38,17 @@ pub async fn category_list(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = v3::tags::category_list(pool, redis).await?;
-
-    // Convert to V2 format
-    match v2_reroute::extract_ok_json::<Vec<v3::tags::CategoryData>>(response)
-        .await
-    {
-        Ok(categories) => {
-            let categories = categories
-                .into_iter()
-                .map(|c| CategoryData {
-                    icon: c.icon,
-                    name: c.name,
-                    project_type: c.project_type,
-                    header: c.header,
-                })
-                .collect::<Vec<_>>();
-            Ok(HttpResponse::Ok().json(categories))
-        }
-        Err(response) => Ok(response),
-    }
+    let categories = services::tags::category_list(pool, redis)
+        .await?
+        .into_iter()
+        .map(|c| CategoryData {
+            icon: c.icon,
+            name: c.name,
+            project_type: c.project_type,
+            header: c.header,
+        })
+        .collect::<Vec<_>>();
+    Ok(HttpResponse::Ok().json(categories))
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -73,37 +63,28 @@ pub async fn loader_list(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = v3::tags::loader_list(pool, redis).await?;
+    let loaders = services::tags::loader_list(pool, redis)
+        .await?
+        .into_iter()
+        .filter(|l| &*l.name != "mrpack")
+        .map(|l| {
+            let mut supported_project_types = l.supported_project_types;
+            // Add generic 'project' type to all loaders, which is the v2 representation of
+            // a project type before any versions are set.
+            supported_project_types.push("project".to_string());
 
-    // Convert to V2 format
-    match v2_reroute::extract_ok_json::<Vec<v3::tags::LoaderData>>(response)
-        .await
-    {
-        Ok(loaders) => {
-            let loaders = loaders
-                .into_iter()
-                .filter(|l| &*l.name != "mrpack")
-                .map(|l| {
-                    let mut supported_project_types = l.supported_project_types;
-                    // Add generic 'project' type to all loaders, which is the v2 representation of
-                    // a project type before any versions are set.
-                    supported_project_types.push("project".to_string());
+            if ["innercore", "coreengine"].contains(&&*l.name) {
+                supported_project_types.push("modpack".to_string());
+            }
 
-                    if ["innercore", "coreengine"].contains(&&*l.name) {
-                        supported_project_types.push("modpack".to_string());
-                    }
-
-                    LoaderData {
-                        icon: l.icon,
-                        name: l.name,
-                        supported_project_types,
-                    }
-                })
-                .collect::<Vec<_>>();
-            Ok(HttpResponse::Ok().json(loaders))
-        }
-        Err(response) => Ok(response),
-    }
+            LoaderData {
+                icon: l.icon,
+                name: l.name,
+                supported_project_types,
+            }
+        })
+        .collect::<Vec<_>>();
+    Ok(HttpResponse::Ok().json(loaders))
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -126,27 +107,22 @@ pub async fn game_version_latest(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = v3::tags::game_version_latest(pool, redis).await?;
-    Ok(
-        match v2_reroute::extract_ok_json::<LoaderFieldEnumValue>(response).await {
-            Ok(f) => HttpResponse::Ok().json(GameVersionQueryData {
-                version: f.value,
-                version_type: f
-                    .metadata
-                    .get("type")
-                    .and_then(|m| m.as_str())
-                    .unwrap_or_default()
-                    .to_string(),
-                date: f.created,
-                major: f
-                    .metadata
-                    .get("major")
-                    .and_then(|m| m.as_bool())
-                    .unwrap_or_default(),
-            }),
-            Err(response) => response,
-        },
-    )
+    let f = services::tags::game_version_latest(pool, redis).await?;
+    Ok(HttpResponse::Ok().json(GameVersionQueryData {
+        version: f.value,
+        version_type: f
+            .metadata
+            .get("type")
+            .and_then(|m| m.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        date: f.created,
+        major: f
+            .metadata
+            .get("major")
+            .and_then(|m| m.as_bool())
+            .unwrap_or_default(),
+    }))
 }
 
 #[get("game_version")]
@@ -162,7 +138,7 @@ pub async fn game_version_list(
     if let Some(major) = query.major {
         filters.insert("major".to_string(), serde_json::json!(major));
     }
-    let response = v3::tags::loader_fields_list(
+    let fields = services::tags::loader_fields_list(
         pool,
         web::Query(LoaderFieldsEnumQuery {
             loader_field: "game_versions".to_string(),
@@ -170,37 +146,25 @@ pub async fn game_version_list(
         }),
         redis,
     )
-    .await?;
-
-    // Convert to V2 format
-    Ok(
-        match v2_reroute::extract_ok_json::<Vec<LoaderFieldEnumValue>>(response)
-            .await
-        {
-            Ok(fields) => {
-                let fields = fields
-                    .into_iter()
-                    .map(|f| GameVersionQueryData {
-                        version: f.value,
-                        version_type: f
-                            .metadata
-                            .get("type")
-                            .and_then(|m| m.as_str())
-                            .unwrap_or_default()
-                            .to_string(),
-                        date: f.created,
-                        major: f
-                            .metadata
-                            .get("major")
-                            .and_then(|m| m.as_bool())
-                            .unwrap_or_default(),
-                    })
-                    .collect::<Vec<_>>();
-                HttpResponse::Ok().json(fields)
-            }
-            Err(response) => response,
-        },
-    )
+    .await?
+    .into_iter()
+    .map(|f| GameVersionQueryData {
+        version: f.value,
+        version_type: f
+            .metadata
+            .get("type")
+            .and_then(|m| m.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        date: f.created,
+        major: f
+            .metadata
+            .get("major")
+            .and_then(|m| m.as_bool())
+            .unwrap_or_default(),
+    })
+    .collect::<Vec<_>>();
+    Ok(HttpResponse::Ok().json(fields))
 }
 
 #[derive(serde::Serialize)]
@@ -211,23 +175,15 @@ pub struct License {
 
 #[get("license")]
 pub async fn license_list() -> HttpResponse {
-    let response = v3::tags::license_list().await;
-
-    // Convert to V2 format
-    match v2_reroute::extract_ok_json::<Vec<v3::tags::License>>(response).await
-    {
-        Ok(licenses) => {
-            let licenses = licenses
-                .into_iter()
-                .map(|l| License {
-                    short: l.short,
-                    name: l.name,
-                })
-                .collect::<Vec<_>>();
-            HttpResponse::Ok().json(licenses)
-        }
-        Err(response) => response,
-    }
+    let licenses = services::tags::license_list()
+        .await
+        .into_iter()
+        .map(|l| License {
+            short: l.short,
+            name: l.name,
+        })
+        .collect::<Vec<_>>();
+    HttpResponse::Ok().json(licenses)
 }
 
 #[derive(serde::Serialize)]
@@ -240,22 +196,13 @@ pub struct LicenseText {
 pub async fn license_text(
     params: web::Path<(String,)>,
 ) -> Result<HttpResponse, ApiError> {
-    let license = v3::tags::license_text(params)
-        .await
-        .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert to V2 format
-    Ok(
-        match v2_reroute::extract_ok_json::<v3::tags::LicenseText>(license)
-            .await
-        {
-            Ok(license) => HttpResponse::Ok().json(LicenseText {
-                title: license.title,
-                body: license.body,
-            }),
-            Err(response) => response,
-        },
-    )
+    match services::tags::license_text(params).await {
+        Ok(license) => Ok(HttpResponse::Ok().json(LicenseText {
+            title: license.title,
+            body: license.body,
+        })),
+        Err(err) => v2_reroute::flatten_404_error(err),
+    }
 }
 
 #[derive(serde::Serialize, serde::Deserialize, PartialEq, Eq, Debug)]
@@ -272,45 +219,35 @@ pub async fn donation_platform_list(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = v3::tags::link_platform_list(pool, redis).await?;
-
-    // Convert to V2 format
-    Ok(
-        match v2_reroute::extract_ok_json::<Vec<LinkPlatformQueryData>>(
-            response,
-        )
-        .await
-        {
-            Ok(platforms) => {
-                let platforms = platforms
-                    .into_iter()
-                    .filter_map(|p| {
-                        if p.donation {
-                            Some(DonationPlatformQueryData {
-                                // Short vs name is no longer a recognized difference in v3.
-                                // We capitalize to recreate the old behavior, with some special handling.
-                                // This may result in different behaviour for platforms added after the v3 migration.
-                                name: match p.name.as_str() {
-                                    "bmac" => "Buy Me A Coffee".to_string(),
-                                    "github" => "GitHub Sponsors".to_string(),
-                                    "ko-fi" => "Ko-fi".to_string(),
-                                    "paypal" => "PayPal".to_string(),
-                                    // Otherwise, capitalize it
-                                    _ => capitalize_first(&p.name),
-                                },
-                                short: p.name,
-                            })
-                        } else {
-                            None
-                        }
-                    })
-                    .collect::<Vec<_>>();
-                HttpResponse::Ok().json(platforms)
-            }
-            Err(response) => response,
-        },
-    )
-    .or_else(v2_reroute::flatten_404_error)
+    match services::tags::link_platform_list(pool, redis).await {
+        Ok(platforms) => {
+            let platforms = platforms
+                .into_iter()
+                .filter_map(|p| {
+                    if p.donation {
+                        Some(DonationPlatformQueryData {
+                            // Short vs name is no longer a recognized difference in v3.
+                            // We capitalize to recreate the old behavior, with some special handling.
+                            // This may result in different behaviour for platforms added after the v3 migration.
+                            name: match p.name.as_str() {
+                                "bmac" => "Buy Me A Coffee".to_string(),
+                                "github" => "GitHub Sponsors".to_string(),
+                                "ko-fi" => "Ko-fi".to_string(),
+                                "paypal" => "PayPal".to_string(),
+                                // Otherwise, capitalize it
+                                _ => capitalize_first(&p.name),
+                            },
+                            short: p.name,
+                        })
+                    } else {
+                        None
+                    }
+                })
+                .collect::<Vec<_>>();
+            Ok(HttpResponse::Ok().json(platforms))
+        }
+        Err(err) => v2_reroute::flatten_404_error(err),
+    }
 }
 
 #[get("report_type")]
@@ -319,9 +256,10 @@ pub async fn report_type_list(
     redis: web::Data<RedisPool>,
 ) -> Result<HttpResponse, ApiError> {
     // This returns a list of strings directly, so we don't need to convert to v2 format.
-    v3::tags::report_type_list(pool, redis)
-        .await
-        .or_else(v2_reroute::flatten_404_error)
+    match services::tags::report_type_list(pool, redis).await {
+        Ok(results) => Ok(HttpResponse::Ok().json(results)),
+        Err(err) => v2_reroute::flatten_404_error(err),
+    }
 }
 
 #[get("project_type")]
@@ -330,8 +268,9 @@ pub async fn project_type_list(
     redis: web::Data<RedisPool>,
 ) -> Result<HttpResponse, ApiError> {
     // This returns a list of strings directly, so we don't need to convert to v2 format.
-    v3::tags::project_type_list(pool, redis)
-        .await
-        .or_else(v2_reroute::flatten_404_error)
+    match services::tags::project_type_list(pool, redis).await {
+        Ok(results) => Ok(HttpResponse::Ok().json(results)),
+        Err(err) => v2_reroute::flatten_404_error(err),
+    }
 }
 

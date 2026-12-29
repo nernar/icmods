@@ -1,6 +1,6 @@
 use super::ApiError;
 use crate::database::redis::RedisPool;
-use crate::models::projects::{Project, Version, VersionType};
+use crate::models::projects::VersionType;
 use crate::models::v2::projects::{LegacyProject, LegacyVersion};
 use crate::queue::session::AuthQueue;
 use crate::routes::v2_reroute;
@@ -38,7 +38,7 @@ pub async fn get_version_from_hash(
     hash_query: web::Query<HashQuery>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = services::version_file::get_version_from_hash(
+    match services::version_file::get_version_from_hash(
         req,
         info,
         pool,
@@ -47,15 +47,9 @@ pub async fn get_version_from_hash(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Version>(response).await {
-        Ok(version) => {
-            let v2_version = LegacyVersion::from(version);
-            Ok(HttpResponse::Ok().json(v2_version))
-        }
-        Err(response) => Ok(response),
+    {
+        Ok(version) => Ok(HttpResponse::Ok().json(LegacyVersion::from(version))),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -137,7 +131,7 @@ pub async fn get_update_from_hash(
         loader_fields: Some(loader_fields),
     };
 
-    let response = services::version_file::get_update_from_hash(
+    match services::version_file::get_update_from_hash(
         req,
         info,
         pool,
@@ -147,15 +141,9 @@ pub async fn get_update_from_hash(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Version>(response).await {
-        Ok(version) => {
-            let v2_version = LegacyVersion::from(version);
-            Ok(HttpResponse::Ok().json(v2_version))
-        }
-        Err(response) => Ok(response),
+    {
+        Ok(version) => Ok(HttpResponse::Ok().json(LegacyVersion::from(version))),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -180,7 +168,7 @@ pub async fn get_versions_from_hashes(
         algorithm: file_data.algorithm,
         hashes: file_data.hashes,
     };
-    let response = services::version_file::get_versions_from_hashes(
+    match services::version_file::get_versions_from_hashes(
         req,
         pool,
         redis,
@@ -188,23 +176,15 @@ pub async fn get_versions_from_hashes(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert to V2
-    match v2_reroute::extract_ok_json::<HashMap<String, Version>>(response)
-        .await
     {
         Ok(versions) => {
             let v2_versions = versions
                 .into_iter()
-                .map(|(hash, version)| {
-                    let v2_version = LegacyVersion::from(version);
-                    (hash, v2_version)
-                })
+                .map(|(hash, version)| (hash, LegacyVersion::from(version)))
                 .collect::<HashMap<_, _>>();
             Ok(HttpResponse::Ok().json(v2_versions))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -221,7 +201,7 @@ pub async fn get_projects_from_hashes(
         algorithm: file_data.algorithm,
         hashes: file_data.hashes,
     };
-    let response = services::version_file::get_projects_from_hashes(
+    match services::version_file::get_projects_from_hashes(
         req,
         pool.clone(),
         redis.clone(),
@@ -229,11 +209,6 @@ pub async fn get_projects_from_hashes(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert to V2
-    match v2_reroute::extract_ok_json::<HashMap<String, Project>>(response)
-        .await
     {
         Ok(projects_hashes) => {
             let hash_to_project_id = projects_hashes
@@ -262,7 +237,7 @@ pub async fn get_projects_from_hashes(
 
             Ok(HttpResponse::Ok().json(legacy_projects_hashes))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -290,26 +265,15 @@ pub async fn update_files(
         hashes: update_data.hashes,
     };
 
-    let response =
-        services::version_file::update_files(pool, redis, web::Json(update_data))
-            .await
-            .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<HashMap<String, Version>>(response)
-        .await
-    {
+    match services::version_file::update_files(pool, redis, web::Json(update_data)).await {
         Ok(returned_versions) => {
             let v3_versions = returned_versions
                 .into_iter()
-                .map(|(hash, version)| {
-                    let v2_version = LegacyVersion::from(version);
-                    (hash, v2_version)
-                })
+                .map(|(hash, version)| (hash, LegacyVersion::from(version)))
                 .collect::<HashMap<_, _>>();
             Ok(HttpResponse::Ok().json(v3_versions))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -361,7 +325,7 @@ pub async fn update_individual_files(
             .collect(),
     };
 
-    let response = services::version_file::update_individual_files(
+    match services::version_file::update_individual_files(
         req,
         pool,
         redis,
@@ -369,22 +333,14 @@ pub async fn update_individual_files(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<HashMap<String, Version>>(response)
-        .await
     {
         Ok(returned_versions) => {
             let v3_versions = returned_versions
                 .into_iter()
-                .map(|(hash, version)| {
-                    let v2_version = LegacyVersion::from(version);
-                    (hash, v2_version)
-                })
+                .map(|(hash, version)| (hash, LegacyVersion::from(version)))
                 .collect::<HashMap<_, _>>();
             Ok(HttpResponse::Ok().json(v3_versions))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }

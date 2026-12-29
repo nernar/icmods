@@ -45,7 +45,7 @@ pub fn config(cfg: &mut web::ServiceConfig) {
             .route("{id}/icon", web::delete().to(delete_organization_icon))
             .route(
                 "{id}/members",
-                web::get().to(super::teams::team_members_get_organization),
+                web::get().to(crate::services::teams::team_members_get_organization),
             ),
     );
 }

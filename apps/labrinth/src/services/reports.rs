@@ -41,7 +41,7 @@ pub async fn report_create(
     mut body: web::Payload,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<Report, ApiError> {
     let mut transaction = pool.begin().await?;
 
     let current_user = get_user_from_headers(
@@ -229,7 +229,7 @@ pub async fn report_create(
         report_payload,
     );
 
-    Ok(HttpResponse::Ok().json(Report {
+    Ok(Report {
         id: id.into(),
         report_type: new_report.report_type.clone(),
         item_id: new_report.item_id.clone(),
@@ -239,7 +239,7 @@ pub async fn report_create(
         created: Utc::now(),
         closed: false,
         thread_id: thread_id.into(),
-    }))
+    })
 }
 
 #[derive(Deserialize)]
@@ -263,7 +263,7 @@ pub async fn reports(
     redis: web::Data<RedisPool>,
     count: web::Query<ReportsRequestOptions>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<Vec<Report>, ApiError> {
     let user = get_user_from_headers(
         &req,
         &**pool,
@@ -319,7 +319,7 @@ pub async fn reports(
         reports.push(x.into());
     }
 
-    Ok(HttpResponse::Ok().json(reports))
+    Ok(reports)
 }
 
 #[derive(Deserialize)]
@@ -333,7 +333,7 @@ pub async fn reports_get(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<Vec<Report>, ApiError> {
     let report_ids: Vec<crate::database::models::ids::ReportId> =
         serde_json::from_str::<Vec<crate::models::ids::ReportId>>(&ids.ids)?
             .into_iter()
@@ -362,7 +362,7 @@ pub async fn reports_get(
         .map(|x| x.into())
         .collect::<Vec<Report>>();
 
-    Ok(HttpResponse::Ok().json(all_reports))
+    Ok(all_reports)
 }
 
 pub async fn report_get(
@@ -371,7 +371,7 @@ pub async fn report_get(
     redis: web::Data<RedisPool>,
     info: web::Path<(crate::models::reports::ReportId,)>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<Report, ApiError> {
     let user = get_user_from_headers(
         &req,
         &**pool,
@@ -392,7 +392,7 @@ pub async fn report_get(
         }
 
         let report: Report = report.into();
-        Ok(HttpResponse::Ok().json(report))
+        Ok(report)
     } else {
         Err(ApiError::NotFound)
     }

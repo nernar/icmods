@@ -1,5 +1,5 @@
 use crate::routes::ApiError;
-use actix_web::{web, HttpResponse};
+use actix_web::web;
 use sqlx::PgPool;
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -12,7 +12,7 @@ pub struct V3Stats {
 
 pub async fn get_stats(
     pool: web::Data<PgPool>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<V3Stats, ApiError> {
     let projects = sqlx::query!(
         "
         SELECT COUNT(id)
@@ -86,5 +86,5 @@ pub async fn get_stats(
         files: files.count,
     };
 
-    Ok(HttpResponse::Ok().json(v3_stats))
+    Ok(v3_stats)
 }

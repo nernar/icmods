@@ -3,7 +3,7 @@ use crate::database::redis::RedisPool;
 use crate::file_hosting::FileHost;
 use crate::models;
 use crate::models::ids::ImageId;
-use crate::models::projects::{Loader, Project, ProjectStatus};
+use crate::models::projects::{Loader, ProjectStatus};
 use crate::models::v2::projects::{
     DonationLink, LegacyProject, LegacySideType,
 };
@@ -245,8 +245,7 @@ pub async fn project_create(
     )
     .await?;
 
-    // Call V3 project creation
-    let response = services::project_creation::project_create(
+    let project = services::project_creation::project_create(
         req,
         payload,
         client.clone(),
@@ -256,19 +255,13 @@ pub async fn project_create(
     )
     .await?;
 
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Project>(response).await {
-        Ok(project) => {
-            let version_item = match project.versions.first() {
-                Some(vid) => {
-                    version_item::Version::get((*vid).into(), &**client, &redis)
-                        .await?
-                }
-                None => None,
-            };
-            let project = LegacyProject::from(project, version_item);
-            Ok(HttpResponse::Ok().json(project))
+    let version_item = match project.versions.first() {
+        Some(vid) => {
+            version_item::Version::get((*vid).into(), &**client, &redis)
+                .await?
         }
-        Err(response) => Ok(response),
-    }
+        None => None,
+    };
+    let project = LegacyProject::from(project, version_item);
+    Ok(HttpResponse::Ok().json(project))
 }

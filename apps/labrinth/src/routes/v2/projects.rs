@@ -3,7 +3,7 @@ use crate::database::models::{project_item, version_item};
 use crate::database::redis::RedisPool;
 use crate::file_hosting::FileHost;
 use crate::models::projects::{
-    Link, MonetizationStatus, Project, ProjectStatus, SearchRequest, Version,
+    Link, MonetizationStatus, ProjectStatus, SearchRequest, Version,
 };
 use crate::models::v2::projects::{
     DonationLink, LegacyProject, LegacySideType, LegacyVersion,
@@ -11,8 +11,9 @@ use crate::models::v2::projects::{
 use crate::models::v2::search::LegacySearchResults;
 use crate::queue::moderation::AutomatedModerationQueue;
 use crate::queue::session::AuthQueue;
-use crate::routes::v3::projects::ProjectIds;
-use crate::routes::{v2_reroute, v3, ApiError};
+use crate::routes::{v2_reroute, ApiError};
+use crate::services;
+use crate::services::projects::ProjectIds;
 use crate::search::{search_for_project, SearchConfig, SearchError};
 use actix_web::{delete, get, patch, post, web, HttpRequest, HttpResponse};
 use serde::{Deserialize, Serialize};
@@ -153,24 +154,20 @@ pub async fn random_projects_get(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
 ) -> Result<HttpResponse, ApiError> {
-    let count = v3::projects::RandomProjects { count: count.count };
-
-    let response = v3::projects::random_projects_get(
+    let count = services::projects::RandomProjects { count: count.count };
+    match services::projects::random_projects_get(
         web::Query(count),
         pool.clone(),
         redis.clone(),
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)
-    .or_else(v2_reroute::flatten_404_error)?;
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Vec<Project>>(response).await {
+    {
         Ok(project) => {
             let legacy_projects =
                 LegacyProject::from_many(project, &**pool, &redis).await?;
             Ok(HttpResponse::Ok().json(legacy_projects))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -182,8 +179,7 @@ pub async fn projects_get(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    // Call V3 project creation
-    let response = v3::projects::projects_get(
+    match services::projects::projects_get(
         req,
         web::Query(ids),
         pool.clone(),
@@ -191,17 +187,13 @@ pub async fn projects_get(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)
-    .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Vec<Project>>(response).await {
+    {
         Ok(project) => {
             let legacy_projects =
                 LegacyProject::from_many(project, &**pool, &redis).await?;
             Ok(HttpResponse::Ok().json(legacy_projects))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -213,9 +205,7 @@ pub async fn project_get(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    // Convert V2 data to V3 data
-    // Call V3 project creation
-    let response = v3::projects::project_get(
+    match services::projects::project_get(
         req,
         info,
         pool.clone(),
@@ -223,10 +213,7 @@ pub async fn project_get(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Project>(response).await {
+    {
         Ok(project) => {
             let version_item = match project.versions.first() {
                 Some(vid) => {
@@ -238,7 +225,7 @@ pub async fn project_get(
             let project = LegacyProject::from(project, version_item);
             Ok(HttpResponse::Ok().json(project))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -247,7 +234,7 @@ pub async fn project_get_legacy(
     info: web::Path<(i64,)>,
     pool: web::Data<PgPool>,
 ) -> Result<HttpResponse, ApiError> {
-    v3::projects::project_get_legacy(info, pool)
+    services::projects::project_get_legacy(info, pool)
         .await
         .or_else(v2_reroute::flatten_404_error)
 }
@@ -260,7 +247,7 @@ pub async fn project_get_check(
     redis: web::Data<RedisPool>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns an id only, do not need to convert
-    v3::projects::project_get_check(info, pool, redis)
+    services::projects::project_get_check(info, pool, redis)
         .await
         .or_else(v2_reroute::flatten_404_error)
 }
@@ -279,20 +266,13 @@ pub async fn dependency_list(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    // TODO: tests, probably
-    let response = v3::projects::dependency_list(
+    match services::projects::dependency_list(
         req,
         info,
         pool.clone(),
         redis.clone(),
         session_queue,
     )
-    .await
-    .or_else(v2_reroute::flatten_404_error)?;
-
-    match v2_reroute::extract_ok_json::<
-        crate::routes::v3::projects::DependencyInfo,
-    >(response)
     .await
     {
         Ok(dependency_info) => {
@@ -313,7 +293,7 @@ pub async fn dependency_list(
                 versions: converted_versions,
             }))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -510,7 +490,7 @@ pub async fn project_edit(
         }
     }
 
-    let new_project = v3::projects::EditProject {
+    let new_project = services::projects::EditProject {
         name: v2_new_project.title,
         summary: v2_new_project.description, // Description becomes summary
         description: v2_new_project.body,    // Body becomes description
@@ -532,7 +512,7 @@ pub async fn project_edit(
 
     // This returns 204 or failure so we don't need to do anything with it
     let project_id = info.clone().0;
-    let mut response = v3::projects::project_edit(
+    let mut response = services::projects::project_edit(
         req.clone(),
         info,
         pool.clone(),
@@ -727,11 +707,11 @@ pub async fn projects_edit(
     }
 
     // This returns NoContent or failure so we don't need to do anything with it
-    v3::projects::projects_edit(
+    services::projects::projects_edit(
         req,
         web::Query(ids),
         pool.clone(),
-        web::Json(v3::projects::BulkEditProject {
+        web::Json(services::projects::BulkEditProject {
             categories: bulk_edit_project.categories,
             add_categories: bulk_edit_project.add_categories,
             remove_categories: bulk_edit_project.remove_categories,
@@ -767,8 +747,8 @@ pub async fn project_icon_edit(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
-    v3::projects::project_icon_edit(
-        web::Query(v3::projects::Extension { ext: ext.ext }),
+    services::projects::project_icon_edit(
+        web::Query(services::projects::Extension { ext: ext.ext }),
         req,
         info,
         pool,
@@ -791,7 +771,7 @@ pub async fn delete_project_icon(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
-    v3::projects::delete_project_icon(
+    services::projects::delete_project_icon(
         req,
         info,
         pool,
@@ -827,10 +807,10 @@ pub async fn add_gallery_item(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
-    v3::projects::add_gallery_item(
-        web::Query(v3::projects::Extension { ext: ext.ext }),
+    services::projects::add_gallery_item(
+        web::Query(services::projects::Extension { ext: ext.ext }),
         req,
-        web::Query(v3::projects::GalleryCreateQuery {
+        web::Query(services::projects::GalleryCreateQuery {
             featured: item.featured,
             name: item.title,
             description: item.description,
@@ -878,9 +858,9 @@ pub async fn edit_gallery_item(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
-    v3::projects::edit_gallery_item(
+    services::projects::edit_gallery_item(
         req,
-        web::Query(v3::projects::GalleryEditQuery {
+        web::Query(services::projects::GalleryEditQuery {
             url: item.url,
             featured: item.featured,
             name: item.title,
@@ -910,9 +890,9 @@ pub async fn delete_gallery_item(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
-    v3::projects::delete_gallery_item(
+    services::projects::delete_gallery_item(
         req,
-        web::Query(v3::projects::GalleryDeleteQuery { url: item.url }),
+        web::Query(services::projects::GalleryDeleteQuery { url: item.url }),
         pool,
         redis,
         file_host,
@@ -932,7 +912,7 @@ pub async fn project_delete(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
-    v3::projects::project_delete(
+    services::projects::project_delete(
         req,
         info,
         pool,
@@ -953,7 +933,7 @@ pub async fn project_follow(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
-    v3::projects::project_follow(req, info, pool, redis, session_queue)
+    services::projects::project_follow(req, info, pool, redis, session_queue)
         .await
         .or_else(v2_reroute::flatten_404_error)
 }
@@ -967,7 +947,7 @@ pub async fn project_unfollow(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
-    v3::projects::project_unfollow(req, info, pool, redis, session_queue)
+    services::projects::project_unfollow(req, info, pool, redis, session_queue)
         .await
         .or_else(v2_reroute::flatten_404_error)
 }

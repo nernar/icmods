@@ -339,7 +339,7 @@ pub async fn threads_get(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<Vec<Thread>, ApiError> {
     let user = get_user_from_headers(
         &req,
         &**pool,
@@ -362,7 +362,7 @@ pub async fn threads_get(
     let threads =
         filter_authorized_threads(threads_data, &user, &pool, &redis).await?;
 
-    Ok(HttpResponse::Ok().json(threads))
+    Ok(threads)
 }
 
 #[derive(Deserialize)]

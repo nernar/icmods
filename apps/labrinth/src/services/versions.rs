@@ -42,7 +42,8 @@ pub async fn version_project_get(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     let info = info.into_inner();
-    version_project_get_helper(req, info, pool, redis, session_queue).await
+    let v = version_project_get_helper(req, info, pool, redis, session_queue).await?;
+    Ok(HttpResponse::Ok().json(v))
 }
 pub async fn version_project_get_helper(
     req: HttpRequest,
@@ -50,7 +51,7 @@ pub async fn version_project_get_helper(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<models::projects::Version, ApiError> {
     let result = database::models::Project::get(&id.0, &**pool, &redis).await?;
 
     let user_option = get_user_from_headers(
@@ -88,8 +89,7 @@ pub async fn version_project_get_helper(
             if is_visible_version(&version.inner, &user_option, &pool, &redis)
                 .await?
             {
-                return Ok(HttpResponse::Ok()
-                    .json(models::projects::Version::from(version)));
+                return Ok(models::projects::Version::from(version));
             }
         }
     }
@@ -108,7 +108,7 @@ pub async fn versions_get(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<Vec<models::projects::Version>, ApiError> {
     let version_ids =
         serde_json::from_str::<Vec<models::ids::VersionId>>(&ids.ids)?
             .into_iter()
@@ -133,7 +133,7 @@ pub async fn versions_get(
         filter_visible_versions(versions_data, &user_option, &pool, &redis)
             .await?;
 
-    Ok(HttpResponse::Ok().json(versions))
+    Ok(versions)
 }
 
 pub async fn version_get(
@@ -144,7 +144,8 @@ pub async fn version_get(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     let id = info.into_inner().0;
-    version_get_helper(req, id, pool, redis, session_queue).await
+    let v = version_get_helper(req, id, pool, redis, session_queue).await?;
+    Ok(HttpResponse::Ok().json(v))
 }
 
 pub async fn version_get_helper(
@@ -153,7 +154,7 @@ pub async fn version_get_helper(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<models::projects::Version, ApiError> {
     let version_data =
         database::models::Version::get(id.into(), &**pool, &redis).await?;
 
@@ -170,9 +171,7 @@ pub async fn version_get_helper(
 
     if let Some(data) = version_data {
         if is_visible_version(&data.inner, &user_option, &pool, &redis).await? {
-            return Ok(
-                HttpResponse::Ok().json(models::projects::Version::from(data))
-            );
+            return Ok(models::projects::Version::from(data));
         }
     }
 
@@ -707,7 +706,7 @@ pub async fn version_list(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<Vec<models::projects::Version>, ApiError> {
     let string = info.into_inner().0;
 
     let result =
@@ -846,7 +845,7 @@ pub async fn version_list(
             filter_visible_versions(response, &user_option, &pool, &redis)
                 .await?;
 
-        Ok(HttpResponse::Ok().json(response))
+        Ok(response)
     } else {
         Err(ApiError::NotFound)
     }

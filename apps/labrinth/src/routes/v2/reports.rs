@@ -1,5 +1,4 @@
 use crate::database::redis::RedisPool;
-use crate::models::reports::Report;
 use crate::models::v2::reports::LegacyReport;
 use crate::queue::session::AuthQueue;
 use crate::routes::{v2_reroute, ApiError};
@@ -26,18 +25,12 @@ pub async fn report_create(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response =
-        services::reports::report_create(req, pool, body, redis, session_queue)
-            .await
-            .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Report>(response).await {
+    match services::reports::report_create(req, pool, body, redis, session_queue).await {
         Ok(report) => {
             let report = LegacyReport::from(report);
             Ok(HttpResponse::Ok().json(report))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -64,7 +57,7 @@ pub async fn reports(
     count: web::Query<ReportsRequestOptions>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = services::reports::reports(
+    match services::reports::reports(
         req,
         pool,
         redis,
@@ -75,16 +68,13 @@ pub async fn reports(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Vec<Report>>(response).await {
+    {
         Ok(reports) => {
             let reports: Vec<_> =
                 reports.into_iter().map(LegacyReport::from).collect();
             Ok(HttpResponse::Ok().json(reports))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -101,7 +91,7 @@ pub async fn reports_get(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = services::reports::reports_get(
+    match services::reports::reports_get(
         req,
         web::Query(services::reports::ReportIds { ids: ids.ids }),
         pool,
@@ -109,16 +99,13 @@ pub async fn reports_get(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Vec<Report>>(response).await {
+    {
         Ok(report_list) => {
             let report_list: Vec<_> =
                 report_list.into_iter().map(LegacyReport::from).collect();
             Ok(HttpResponse::Ok().json(report_list))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -130,18 +117,12 @@ pub async fn report_get(
     info: web::Path<(crate::models::reports::ReportId,)>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response =
-        services::reports::report_get(req, pool, redis, info, session_queue)
-            .await
-            .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Report>(response).await {
+    match services::reports::report_get(req, pool, redis, info, session_queue).await {
         Ok(report) => {
             let report = LegacyReport::from(report);
             Ok(HttpResponse::Ok().json(report))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 

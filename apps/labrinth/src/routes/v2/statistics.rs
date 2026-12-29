@@ -1,5 +1,5 @@
 use crate::routes::{v2_reroute, ApiError};
-use crate::services::{self, statistics::V3Stats};
+use crate::services;
 use actix_web::{get, web, HttpResponse};
 use sqlx::PgPool;
 
@@ -19,11 +19,7 @@ pub struct V2Stats {
 pub async fn get_stats(
     pool: web::Data<PgPool>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = services::statistics::get_stats(pool)
-        .await
-        .or_else(v2_reroute::flatten_404_error)?;
-
-    match v2_reroute::extract_ok_json::<V3Stats>(response).await {
+    match services::statistics::get_stats(pool).await {
         Ok(stats) => {
             let stats = V2Stats {
                 projects: stats.projects,
@@ -33,6 +29,6 @@ pub async fn get_stats(
             };
             Ok(HttpResponse::Ok().json(stats))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }

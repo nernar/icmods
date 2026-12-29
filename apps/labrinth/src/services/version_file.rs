@@ -23,7 +23,7 @@ pub async fn get_version_from_hash(
     redis: web::Data<RedisPool>,
     hash_query: web::Query<HashQuery>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<models::projects::Version, ApiError> {
     let user_option = get_user_from_headers(
         &req,
         &**pool,
@@ -58,8 +58,7 @@ pub async fn get_version_from_hash(
                 return Err(ApiError::NotFound);
             }
 
-            Ok(HttpResponse::Ok()
-                .json(models::projects::Version::from(version)))
+            Ok(models::projects::Version::from(version))
         } else {
             Err(ApiError::NotFound)
         }
@@ -110,7 +109,7 @@ pub async fn get_update_from_hash(
     hash_query: web::Query<HashQuery>,
     update_data: web::Json<UpdateData>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<models::projects::Version, ApiError> {
     let user_option = get_user_from_headers(
         &req,
         &**pool,
@@ -186,8 +185,7 @@ pub async fn get_update_from_hash(
                     return Err(ApiError::NotFound);
                 }
 
-                return Ok(HttpResponse::Ok()
-                    .json(models::projects::Version::from(first)));
+                return Ok(models::projects::Version::from(first));
             }
         }
     }
@@ -207,7 +205,7 @@ pub async fn get_versions_from_hashes(
     redis: web::Data<RedisPool>,
     file_data: web::Json<FileHashes>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<HashMap<String, models::projects::Version>, ApiError> {
     let user_option = get_user_from_headers(
         &req,
         &**pool,
@@ -252,7 +250,7 @@ pub async fn get_versions_from_hashes(
         }
     }
 
-    Ok(HttpResponse::Ok().json(response))
+    Ok(response)
 }
 
 pub async fn get_projects_from_hashes(
@@ -261,7 +259,7 @@ pub async fn get_projects_from_hashes(
     redis: web::Data<RedisPool>,
     file_data: web::Json<FileHashes>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<HashMap<String, models::projects::Project>, ApiError> {
     let user_option = get_user_from_headers(
         &req,
         &**pool,
@@ -306,7 +304,7 @@ pub async fn get_projects_from_hashes(
         }
     }
 
-    Ok(HttpResponse::Ok().json(response))
+    Ok(response)
 }
 
 #[derive(Deserialize)]
@@ -321,7 +319,7 @@ pub async fn update_files(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     update_data: web::Json<ManyUpdateData>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<HashMap<String, models::projects::Version>, ApiError> {
     let algorithm = update_data
         .algorithm
         .clone()
@@ -386,7 +384,7 @@ pub async fn update_files(
         }
     }
 
-    Ok(HttpResponse::Ok().json(response))
+    Ok(response)
 }
 
 #[derive(Serialize, Deserialize)]
@@ -409,7 +407,7 @@ pub async fn update_individual_files(
     redis: web::Data<RedisPool>,
     update_data: web::Json<ManyFileUpdateData>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<HashMap<String, models::projects::Version>, ApiError> {
     let user_option = get_user_from_headers(
         &req,
         &**pool,
@@ -530,7 +528,7 @@ pub async fn update_individual_files(
         }
     }
 
-    Ok(HttpResponse::Ok().json(response))
+    Ok(response)
 }
 
 // under /api/v1/version_file/{hash}

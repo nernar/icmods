@@ -14,33 +14,6 @@ use actix_web::HttpResponse;
 use futures::{stream, Future, StreamExt};
 use serde_json::{json, Value};
 
-pub async fn extract_ok_json<T>(
-    response: HttpResponse,
-) -> Result<T, HttpResponse>
-where
-    T: serde::de::DeserializeOwned,
-{
-    // If the response is StatusCode::OK, parse the json and return it
-    if response.status() == actix_web::http::StatusCode::OK {
-        let failure_http_response = || {
-            HttpResponse::InternalServerError().json(json!({
-                "error": "reroute_error",
-                "description": "Could not parse response from V2 redirection of route."
-            }))
-        };
-        // Takes json out of HttpResponse, mutates it, then regenerates the HttpResponse
-        let body = response.into_body();
-        let bytes = actix_web::body::to_bytes(body)
-            .await
-            .map_err(|_| failure_http_response())?;
-        let json_value: T = serde_json::from_slice(&bytes)
-            .map_err(|_| failure_http_response())?;
-        Ok(json_value)
-    } else {
-        Err(response)
-    }
-}
-
 // This only removes the body of 404 responses
 // This should not be used on the fallback no-route-found handler
 pub fn flatten_404_error(res: ApiError) -> Result<HttpResponse, ApiError> {

@@ -26,7 +26,7 @@ use crate::util::routes::read_from_field;
 use crate::util::validate::validation_errors_to_string;
 use actix_multipart::{Field, Multipart};
 use actix_web::http::StatusCode;
-use actix_web::web::{self, Data};
+use actix_web::web::Data;
 use actix_web::{HttpRequest, HttpResponse};
 use chrono::Utc;
 use futures::stream::StreamExt;
@@ -261,7 +261,7 @@ pub async fn project_create(
     redis: Data<RedisPool>,
     file_host: Data<Arc<dyn FileHost + Send + Sync>>,
     session_queue: Data<AuthQueue>,
-) -> Result<HttpResponse, CreateError> {
+) -> Result<crate::models::projects::Project, CreateError> {
     let mut transaction = client.begin().await?;
     let mut uploaded_files = Vec::new();
     let mut submitted_review_project_id: Option<ProjectId> = None;
@@ -343,7 +343,7 @@ async fn project_create_inner(
     redis: &RedisPool,
     session_queue: &AuthQueue,
     submitted_review_project_id: &mut Option<ProjectId>,
-) -> Result<HttpResponse, CreateError> {
+) -> Result<crate::models::projects::Project, CreateError> {
     // The base URL for files uploaded to backblaze
     let cdn_url = dotenvy::var("CDN_URL")?;
 
@@ -938,7 +938,7 @@ async fn project_create_inner(
             fields: HashMap::new(), // Fields instantiate to empty
         };
 
-        Ok(HttpResponse::Ok().json(response))
+        Ok(response)
     }
 }
 

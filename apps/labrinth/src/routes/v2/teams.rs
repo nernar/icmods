@@ -1,11 +1,12 @@
 use crate::database::redis::RedisPool;
 use crate::models::teams::{
-    OrganizationPermissions, ProjectPermissions, TeamId, TeamMember,
+    OrganizationPermissions, ProjectPermissions, TeamId,
 };
 use crate::models::users::UserId;
 use crate::models::v2::teams::LegacyTeamMember;
 use crate::queue::session::AuthQueue;
-use crate::routes::{v2_reroute, v3, ApiError};
+use crate::routes::{v2_reroute, ApiError};
+use crate::services;
 use actix_web::{delete, get, patch, post, web, HttpRequest, HttpResponse};
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -37,7 +38,7 @@ pub async fn team_members_get_project(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = v3::teams::team_members_get_project(
+    match services::teams::team_members_get_project(
         req,
         info,
         pool,
@@ -45,9 +46,7 @@ pub async fn team_members_get_project(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Vec<TeamMember>>(response).await {
+    {
         Ok(members) => {
             let members = members
                 .into_iter()
@@ -55,7 +54,7 @@ pub async fn team_members_get_project(
                 .collect::<Vec<_>>();
             Ok(HttpResponse::Ok().json(members))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -72,17 +71,15 @@ pub async fn teams_get(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = v3::teams::teams_get(
+    match services::teams::teams_get(
         req,
-        web::Query(v3::teams::TeamIds { ids: ids.ids }),
+        web::Query(services::teams::TeamIds { ids: ids.ids }),
         pool,
         redis,
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error);
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Vec<Vec<TeamMember>>>(response?).await {
+    {
         Ok(members) => {
             let members = members
                 .into_iter()
@@ -95,7 +92,7 @@ pub async fn teams_get(
                 .collect::<Vec<_>>();
             Ok(HttpResponse::Ok().json(members))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -108,7 +105,7 @@ pub async fn join_team(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so we don't need to convert the response
-    v3::teams::join_team(req, info, pool, redis, session_queue)
+    services::teams::join_team(req, info, pool, redis, session_queue)
         .await
         .or_else(v2_reroute::flatten_404_error)
 }
@@ -147,11 +144,11 @@ pub async fn add_team_member(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so we don't need to convert the response
-    v3::teams::add_team_member(
+    services::teams::add_team_member(
         req,
         info,
         pool,
-        web::Json(v3::teams::NewTeamMember {
+        web::Json(services::teams::NewTeamMember {
             user_id: new_member.user_id,
             role: new_member.role.clone(),
             permissions: new_member.permissions,
@@ -185,11 +182,11 @@ pub async fn edit_team_member(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so we don't need to convert the response
-    v3::teams::edit_team_member(
+    services::teams::edit_team_member(
         req,
         info,
         pool,
-        web::Json(v3::teams::EditTeamMember {
+        web::Json(services::teams::EditTeamMember {
             permissions: edit_member.permissions,
             organization_permissions: edit_member.organization_permissions,
             role: edit_member.role.clone(),
@@ -218,11 +215,11 @@ pub async fn transfer_ownership(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so we don't need to convert the response
-    v3::teams::transfer_ownership(
+    services::teams::transfer_ownership(
         req,
         info,
         pool,
-        web::Json(v3::teams::TransferOwnership {
+        web::Json(services::teams::TransferOwnership {
             user_id: new_owner.user_id,
         }),
         redis,
@@ -241,7 +238,7 @@ pub async fn remove_team_member(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so we don't need to convert the response
-    v3::teams::remove_team_member(req, info, pool, redis, session_queue)
+    services::teams::remove_team_member(req, info, pool, redis, session_queue)
         .await
         .or_else(v2_reroute::flatten_404_error)
 }

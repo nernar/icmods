@@ -4,7 +4,7 @@ use crate::database::redis::RedisPool;
 use crate::file_hosting::FileHost;
 use crate::models::ids::ImageId;
 use crate::models::projects::{
-    Dependency, FileType, Loader, ProjectId, Version, VersionId, VersionStatus,
+    Dependency, FileType, Loader, ProjectId, VersionId, VersionStatus,
     VersionType,
 };
 use crate::models::v2::projects::LegacyVersion;
@@ -12,7 +12,8 @@ use crate::queue::moderation::AutomatedModerationQueue;
 use crate::queue::session::AuthQueue;
 use crate::services::project_creation::CreateError;
 use crate::services::version_creation;
-use crate::routes::{v2_reroute, v3};
+use crate::routes::v2_reroute;
+use crate::services;
 use actix_multipart::Multipart;
 use actix_web::http::header::ContentDisposition;
 use actix_web::web::Data;
@@ -101,19 +102,12 @@ pub async fn version_create(
                 );
 
                 // Get all possible side-types for loaders given- we will use these to check if we need to convert/apply singleplayer, etc.
-                let loaders =
-                    match v3::tags::loader_list(client.clone(), redis.clone())
-                        .await
-                    {
-                        Ok(loader_response) => {
-                            (v2_reroute::extract_ok_json::<
-                                Vec<v3::tags::LoaderData>,
-                            >(loader_response)
-                            .await)
-                                .unwrap_or_default()
-                        }
-                        Err(_) => vec![],
-                    };
+                let loaders = services::tags::loader_list(
+                    client.clone(),
+                    redis.clone(),
+                )
+                .await
+                .unwrap_or_default();
 
                 let loader_fields_aggregate = loaders
                     .into_iter()
@@ -250,8 +244,7 @@ pub async fn version_create(
     )
     .await?;
 
-    // Call V3 project creation
-    let response = services::version_creation::version_create(
+    let version = services::version_creation::version_create(
         req,
         payload,
         client.clone(),
@@ -262,14 +255,7 @@ pub async fn version_create(
     )
     .await?;
 
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Version>(response).await {
-        Ok(version) => {
-            let v2_version = LegacyVersion::from(version);
-            Ok(HttpResponse::Ok().json(v2_version))
-        }
-        Err(response) => Ok(response),
-    }
+    Ok(HttpResponse::Ok().json(LegacyVersion::from(version)))
 }
 
 // Gets version fields of an example version of a project, if one exists.

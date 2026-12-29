@@ -21,7 +21,7 @@ pub async fn notifications_get(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<Vec<Notification>, ApiError> {
     let user = get_user_from_headers(
         &req,
         &**pool,
@@ -54,7 +54,7 @@ pub async fn notifications_get(
         .map(Notification::from)
         .collect();
 
-    Ok(HttpResponse::Ok().json(notifications))
+    Ok(notifications)
 }
 
 pub async fn notification_get(
@@ -63,7 +63,7 @@ pub async fn notification_get(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<HttpResponse, ApiError> {
+) -> Result<Notification, ApiError> {
     let user = get_user_from_headers(
         &req,
         &**pool,
@@ -85,7 +85,7 @@ pub async fn notification_get(
 
     if let Some(data) = notification_data {
         if user.id == data.user_id.into() || user.role.is_admin() {
-            Ok(HttpResponse::Ok().json(Notification::from(data)))
+            Ok(Notification::from(data))
         } else {
             Err(ApiError::NotFound)
         }

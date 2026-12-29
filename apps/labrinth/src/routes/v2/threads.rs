@@ -3,7 +3,7 @@ use std::sync::Arc;
 use crate::database::redis::RedisPool;
 use crate::file_hosting::FileHost;
 use crate::models::ids::ThreadMessageId;
-use crate::models::threads::{MessageBody, Thread, ThreadId};
+use crate::models::threads::{MessageBody, ThreadId};
 use crate::models::v2::threads::LegacyThread;
 use crate::queue::session::AuthQueue;
 use crate::routes::{v2_reroute, ApiError};
@@ -48,7 +48,7 @@ pub async fn threads_get(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = services::threads::threads_get(
+    match services::threads::threads_get(
         req,
         web::Query(services::threads::ThreadIds { ids: ids.ids }),
         pool,
@@ -56,10 +56,7 @@ pub async fn threads_get(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Vec<Thread>>(response).await {
+    {
         Ok(threads) => {
             let threads = threads
                 .into_iter()
@@ -67,7 +64,7 @@ pub async fn threads_get(
                 .collect::<Vec<_>>();
             Ok(HttpResponse::Ok().json(threads))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 

@@ -5,7 +5,7 @@ use crate::database::redis::RedisPool;
 use crate::models;
 use crate::models::ids::VersionId;
 use crate::models::projects::{
-    Dependency, FileType, Version, VersionStatus, VersionType,
+    Dependency, FileType, VersionStatus, VersionType,
 };
 use crate::models::v2::projects::LegacyVersion;
 use crate::queue::session::AuthQueue;
@@ -98,7 +98,7 @@ pub async fn version_list(
         offset: filters.offset,
     };
 
-    let response = services::versions::version_list(
+    match services::versions::version_list(
         req,
         info,
         web::Query(filters),
@@ -107,10 +107,7 @@ pub async fn version_list(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Vec<Version>>(response).await {
+    {
         Ok(versions) => {
             let v2_versions = versions
                 .into_iter()
@@ -118,7 +115,7 @@ pub async fn version_list(
                 .collect::<Vec<_>>();
             Ok(HttpResponse::Ok().json(v2_versions))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -132,7 +129,7 @@ pub async fn version_project_get(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     let id = info.into_inner();
-    let response = services::versions::version_project_get_helper(
+    match services::versions::version_project_get_helper(
         req,
         id,
         pool,
@@ -140,14 +137,11 @@ pub async fn version_project_get(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Version>(response).await {
+    {
         Ok(version) => {
-            let v2_version = LegacyVersion::from(version);
-            Ok(HttpResponse::Ok().json(v2_version))
+            Ok(HttpResponse::Ok().json(LegacyVersion::from(version)))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -165,7 +159,7 @@ pub async fn versions_get(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     let ids = services::versions::VersionIds { ids: ids.ids };
-    let response = services::versions::versions_get(
+    match services::versions::versions_get(
         req,
         web::Query(ids),
         pool,
@@ -173,10 +167,7 @@ pub async fn versions_get(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Vec<Version>>(response).await {
+    {
         Ok(versions) => {
             let v2_versions = versions
                 .into_iter()
@@ -184,7 +175,7 @@ pub async fn versions_get(
                 .collect::<Vec<_>>();
             Ok(HttpResponse::Ok().json(v2_versions))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -197,17 +188,11 @@ pub async fn version_get(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     let id = info.into_inner().0;
-    let response =
-        services::versions::version_get_helper(req, id, pool, redis, session_queue)
-            .await
-            .or_else(v2_reroute::flatten_404_error)?;
-    // Convert response to V2 format
-    match v2_reroute::extract_ok_json::<Version>(response).await {
+    match services::versions::version_get_helper(req, id, pool, redis, session_queue).await {
         Ok(version) => {
-            let v2_version = LegacyVersion::from(version);
-            Ok(HttpResponse::Ok().json(v2_version))
+            Ok(HttpResponse::Ok().json(LegacyVersion::from(version)))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -265,8 +250,7 @@ pub async fn version_edit(
         );
     }
 
-    // Get the older version to get info from
-    let old_version = services::versions::version_get_helper(
+    let old_version = match services::versions::version_get_helper(
         req.clone(),
         (*info).0,
         pool.clone(),
@@ -274,12 +258,10 @@ pub async fn version_edit(
         session_queue.clone(),
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-    let old_version =
-        match v2_reroute::extract_ok_json::<Version>(old_version).await {
-            Ok(version) => version,
-            Err(response) => return Ok(response),
-        };
+    {
+        Ok(version) => version,
+        Err(err) => return v2_reroute::flatten_404_error(err),
+    };
 
     // If this has 'mrpack_loaders' as a loader field previously, this is a modpack.
     // Therefore, if we are modifying the 'loader' field in this case,

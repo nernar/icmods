@@ -1,6 +1,5 @@
 use crate::database::redis::RedisPool;
 use crate::models::ids::NotificationId;
-use crate::models::notifications::Notification;
 use crate::models::v2::notifications::LegacyNotification;
 use crate::queue::session::AuthQueue;
 use crate::routes::v2_reroute;
@@ -36,7 +35,7 @@ pub async fn notifications_get(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let resp = services::notifications::notifications_get(
+    match services::notifications::notifications_get(
         req,
         web::Query(services::notifications::NotificationIds { ids: ids.ids }),
         pool,
@@ -44,8 +43,7 @@ pub async fn notifications_get(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error);
-    match v2_reroute::extract_ok_json::<Vec<Notification>>(resp?).await {
+    {
         Ok(notifications) => {
             let notifications: Vec<LegacyNotification> = notifications
                 .into_iter()
@@ -53,7 +51,7 @@ pub async fn notifications_get(
                 .collect();
             Ok(HttpResponse::Ok().json(notifications))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
@@ -65,7 +63,7 @@ pub async fn notification_get(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
-    let response = services::notifications::notification_get(
+    match services::notifications::notification_get(
         req,
         info,
         pool,
@@ -73,13 +71,12 @@ pub async fn notification_get(
         session_queue,
     )
     .await
-    .or_else(v2_reroute::flatten_404_error)?;
-    match v2_reroute::extract_ok_json::<Notification>(response).await {
+    {
         Ok(notification) => {
             let notification = LegacyNotification::from(notification);
             Ok(HttpResponse::Ok().json(notification))
         }
-        Err(response) => Ok(response),
+        Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
