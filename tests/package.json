@@ -1,0 +1,17 @@
+{
+  "name": "@icmods/tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "pnpm test:frontend && pnpm test:app-frontend",
+    "test:frontend": "playwright test -c frontend/playwright.config.mjs",
+    "test:app-frontend": "playwright test -c app-frontend/playwright.config.mjs",
+    "record:api": "node shared/mock-api/server.mjs --record",
+    "gallery": "node shared/rebuild-galleries.mjs",
+    "report:frontend": "playwright show-report playwright-report/frontend",
+    "report:app-frontend": "playwright show-report playwright-report/app-frontend"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
+  }
+}

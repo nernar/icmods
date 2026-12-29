@@ -58,3 +58,7 @@ generated
 app-playground-data/*
 
 .astro
+tests/screenshots
+tests/test-results
+tests/playwright-report
+tests/shared/fixtures/recorded
