@@ -50,6 +50,19 @@
           {{ option.label }}
         </button>
       </div>
+      <label
+        v-if="project.ai_usage_locked || (project.ai_usage && project.ai_usage !== 'none')"
+        class="ai-allow-edit"
+      >
+        <input
+          type="checkbox"
+          class="switch stylized-toggle"
+          :checked="!project.ai_usage_locked"
+          :disabled="saving"
+          @change="patchFlag({ ai_usage_locked: !$event.target.checked })"
+        />
+        <span>{{ formatMessage(messages.aiAllowEdit) }}</span>
+      </label>
       <p v-if="project.ai_usage === 'dumpcode'" class="dumpcode-hint">
         {{ formatMessage(messages.dumpcodeHint) }}
       </p>
@@ -98,6 +111,10 @@ const messages = defineMessages({
   aiDumpcode: {
     id: "moderation.flags.ai-dumpcode",
     defaultMessage: "Dumpcode",
+  },
+  aiAllowEdit: {
+    id: "project.settings.general.ai-allow-edit",
+    defaultMessage: "Allow editing",
   },
   dumpcodeHint: {
     id: "moderation.flags.dumpcode-hint",
@@ -156,12 +173,17 @@ async function patchFlag(body) {
     }
     if ("ai_usage" in payload) {
       props.project.ai_usage = payload.ai_usage;
-      props.project.ai_usage_locked = payload.ai_usage !== "none";
+      props.project.ai_usage_locked =
+        "ai_usage_locked" in payload
+          ? Boolean(payload.ai_usage_locked)
+          : payload.ai_usage !== "none";
       if (payload.ai_usage === "dumpcode") {
         props.project.status = "low_quality";
       } else if (restoringFromDumpcode) {
         props.project.status = restoredStatus;
       }
+    } else if ("ai_usage_locked" in payload) {
+      props.project.ai_usage_locked = Boolean(payload.ai_usage_locked);
     }
     if (props.resetProject) {
       await props.resetProject();
@@ -214,6 +236,15 @@ async function patchFlag(body) {
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-red);
+}
+
+.ai-allow-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-secondary);
+  cursor: pointer;
 }
 
 .btn-orange {

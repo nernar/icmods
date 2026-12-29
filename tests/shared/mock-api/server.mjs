@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -15,6 +16,7 @@ import {
 	payoutBalance,
 	payoutMethods,
 	projects,
+	projectTranslations,
 	projectV3,
 	publicUsers,
 	reports,
@@ -64,7 +66,60 @@ const state = {
 	],
 	webhooks: [...moderationWebhooks],
 	threads: structuredClone(threads),
+	translations: structuredClone(projectTranslations),
 };
+
+function computeSourceHash(project) {
+	return crypto
+		.createHash("sha256")
+		.update(`${project.description || ""}\0${project.body || ""}`)
+		.digest("hex");
+}
+
+function resolveProjectPayload(project, query, req) {
+	const list = state.translations[project.id] || [];
+	const primaryLocale = project.primary_locale || "en-US";
+	const sourceHash = computeSourceHash(project);
+	const availableLocales = [primaryLocale, ...list.map((t) => t.locale).filter((l) => l !== primaryLocale)];
+	const requested =
+		query.get("locale") ||
+		String(req.headers["accept-language"] || "")
+			.split(",")[0]
+			.split(";")[0]
+			.trim();
+	const payload = {
+		...project,
+		primary_locale: primaryLocale,
+		resolved_locale: primaryLocale,
+		available_locales: availableLocales,
+		translation_outdated: false,
+	};
+	if (requested && requested.toLowerCase() !== primaryLocale.toLowerCase()) {
+		const matched = list.find(
+			(t) =>
+				t.locale.toLowerCase() === requested.toLowerCase() ||
+				t.locale.toLowerCase().startsWith(requested.toLowerCase().split("-")[0]),
+		);
+		if (matched) {
+			if (matched.description && matched.description.trim()) payload.description = matched.description;
+			if (matched.body && matched.body.trim()) payload.body = matched.body;
+			if (matched.gallery && typeof matched.gallery === "object" && Array.isArray(payload.gallery)) {
+				payload.gallery = payload.gallery.map((item) => {
+					const trItem = matched.gallery[item.raw_url] || matched.gallery[item.url];
+					if (!trItem) return item;
+					return {
+						...item,
+						title: trItem.title && trItem.title.trim() ? trItem.title : item.title,
+						description: trItem.description && trItem.description.trim() ? trItem.description : item.description,
+					};
+				});
+			}
+			payload.resolved_locale = matched.locale;
+			payload.translation_outdated = Boolean(matched.based_on_source_hash && matched.based_on_source_hash !== sourceHash);
+		}
+	}
+	return payload;
+}
 
 function sendJson(res, status, body) {
 	res.writeHead(status, {
@@ -181,21 +236,95 @@ function handleMock(method, pathname, query, bodyText, req) {
 
 	if (method === "GET" && pathname === "/v2/statistics") return { status: 200, body: statistics };
 	if (method === "GET" && pathname === "/v2/search") {
-		const hits = projects.map(searchHit);
+		const hits = projects.map((p) => searchHit(resolveProjectPayload(p, query, req)));
 		return { status: 200, body: { hits, offset: 0, limit: 20, total_hits: hits.length } };
 	}
 
 	if (method === "GET" && pathname === "/v2/projects") {
 		const ids = parseJsonArrayParam(query.get("ids"));
-		return { status: 200, body: ids.length ? projects.filter((p) => ids.includes(p.id) || ids.includes(p.slug)) : projects };
+		const matched = ids.length ? projects.filter((p) => ids.includes(p.id) || ids.includes(p.slug)) : projects;
+		return { status: 200, body: matched.map((p) => resolveProjectPayload(p, query, req)) };
 	}
-	if (method === "GET" && pathname === "/v2/projects_random") return { status: 200, body: projects };
+	if (method === "GET" && pathname === "/v2/projects_random") {
+		return { status: 200, body: projects.map((p) => resolveProjectPayload(p, query, req)) };
+	}
 
 	const projMatch = pathname.match(/^\/v2\/project\/([^/]+)$/);
 	if (projMatch) {
 		const project = findProject(decodeURIComponent(projMatch[1]));
-		if (method === "GET") return project ? { status: 200, body: project } : { status: 404, body: { error: "not_found", description: "Project not found" } };
-		if (method === "PATCH" || method === "DELETE") return { status: 204, body: null };
+		if (method === "GET") return project ? { status: 200, body: resolveProjectPayload(project, query, req) } : { status: 404, body: { error: "not_found", description: "Project not found" } };
+		if (method === "PATCH") {
+			if (project && bodyText) {
+				try {
+					const patch = JSON.parse(bodyText);
+					if (patch.primary_locale) project.primary_locale = patch.primary_locale;
+					if ("ai_usage" in patch) project.ai_usage = patch.ai_usage;
+					if ("ai_usage_locked" in patch) project.ai_usage_locked = Boolean(patch.ai_usage_locked);
+				} catch {}
+			}
+			return { status: 204, body: null };
+		}
+		if (method === "DELETE") return { status: 204, body: null };
+	}
+	const trListMatch = pathname.match(/^\/v2\/project\/([^/]+)\/translations$/);
+	if (trListMatch && method === "GET") {
+		const project = findProject(decodeURIComponent(trListMatch[1]));
+		if (!project) return { status: 404, body: { error: "not_found", description: "Project not found" } };
+		return {
+			status: 200,
+			body: {
+				primary_locale: project.primary_locale || "en-US",
+				source_hash: computeSourceHash(project),
+				source_description: project.description,
+				source_body: project.body,
+				source_gallery: (project.gallery || []).map((g) => ({
+					url: g.url,
+					raw_url: g.raw_url,
+					title: g.title ?? null,
+					description: g.description ?? null,
+				})),
+				translations: state.translations[project.id] || [],
+			},
+		};
+	}
+	const trItemMatch = pathname.match(/^\/v2\/project\/([^/]+)\/translations\/([^/]+)$/);
+	if (trItemMatch) {
+		const project = findProject(decodeURIComponent(trItemMatch[1]));
+		const locale = decodeURIComponent(trItemMatch[2]);
+		if (!project) return { status: 404, body: { error: "not_found", description: "Project not found" } };
+		const list = (state.translations[project.id] ||= []);
+		if (method === "PUT") {
+			const payload = bodyText ? JSON.parse(bodyText) : {};
+			const cleanGallery = {};
+			if (payload.gallery && typeof payload.gallery === "object") {
+				for (const [k, v] of Object.entries(payload.gallery)) {
+					const key = String(k).trim();
+					if (!key || !v || typeof v !== "object") continue;
+					const t = v.title && String(v.title).trim() ? String(v.title).trim() : null;
+					const d = v.description && String(v.description).trim() ? String(v.description).trim() : null;
+					if (t || d) cleanGallery[key] = { title: t, description: d };
+				}
+			}
+			const entry = {
+				locale,
+				description: payload.description && String(payload.description).trim() ? String(payload.description).trim() : null,
+				body: payload.body && String(payload.body).trim() ? String(payload.body) : null,
+				gallery: cleanGallery,
+				based_on_source_hash: computeSourceHash(project),
+				source_snapshot_description: project.description,
+				source_snapshot_body: project.body,
+				updated_at: new Date().toISOString(),
+				updated_by: authUser?.id || "E2EADM01",
+			};
+			const idx = list.findIndex((t) => t.locale === locale);
+			if (idx !== -1) list.splice(idx, 1, entry);
+			else list.push(entry);
+			return { status: 200, body: entry };
+		}
+		if (method === "DELETE") {
+			state.translations[project.id] = list.filter((t) => t.locale !== locale);
+			return { status: 204, body: null };
+		}
 	}
 	if (method === "GET" && /^\/v2\/project\/[^/]+\/check$/.test(pathname)) return { status: 200, body: { id: "E2EPRJ01" } };
 	if (method === "GET" && /^\/v2\/project\/[^/]+\/version$/.test(pathname)) return { status: 200, body: versions };
@@ -230,8 +359,8 @@ function handleMock(method, pathname, query, bodyText, req) {
 		const key = decodeURIComponent(userMatch[1]);
 		return { status: 200, body: publicUsers[key] || publicUsers.e2e_user };
 	}
-	if (method === "GET" && /^\/v2\/user\/[^/]+\/projects$/.test(pathname)) return { status: 200, body: projects };
-	if (method === "GET" && /^\/v2\/user\/[^/]+\/follows$/.test(pathname)) return { status: 200, body: [projects[0]] };
+	if (method === "GET" && /^\/v2\/user\/[^/]+\/projects$/.test(pathname)) return { status: 200, body: projects.map((p) => resolveProjectPayload(p, query, req)) };
+	if (method === "GET" && /^\/v2\/user\/[^/]+\/follows$/.test(pathname)) return { status: 200, body: [resolveProjectPayload(projects[0], query, req)] };
 	if (method === "GET" && /^\/v2\/user\/[^/]+\/notifications$/.test(pathname)) return { status: 200, body: notifications };
 	if (method === "GET" && /^\/v3\/user\/[^/]+\/collections$/.test(pathname)) return { status: 200, body: state.collections };
 	if (method === "GET" && /^\/v3\/user\/[^/]+\/organizations$/.test(pathname)) return { status: 200, body: [organization] };
@@ -243,7 +372,7 @@ function handleMock(method, pathname, query, bodyText, req) {
 
 	if (method === "GET" && pathname === "/v3/organizations") return { status: 200, body: [organization] };
 	if (method === "GET" && /^\/v3\/organization\/[^/]+$/.test(pathname)) return { status: 200, body: organization };
-	if (method === "GET" && /^\/v3\/organization\/[^/]+\/projects$/.test(pathname)) return { status: 200, body: projects.map(projectV3) };
+	if (method === "GET" && /^\/v3\/organization\/[^/]+\/projects$/.test(pathname)) return { status: 200, body: projects.map((p) => projectV3(resolveProjectPayload(p, query, req))) };
 	if (method === "GET" && /^\/v3\/organization\/[^/]+\/members$/.test(pathname)) return { status: 200, body: teamMembers };
 
 	if (method === "GET" && pathname === "/v3/collections") return { status: 200, body: state.collections };

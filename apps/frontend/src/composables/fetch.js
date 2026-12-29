@@ -6,6 +6,19 @@ export const useBaseFetch = async (url, options = {}, skipAuth = false) => {
     options.headers = {};
   }
 
+  try {
+    const vintl = useVIntl();
+    if (
+      vintl?.locale &&
+      !options.headers["Accept-Language"] &&
+      !options.headers["accept-language"]
+    ) {
+      options.headers["Accept-Language"] = String(vintl.locale);
+    }
+  } catch {
+    // vintl may be unavailable outside Nuxt setup context
+  }
+
   if (import.meta.server) {
     options.headers["x-ratelimit-key"] = config.rateLimitKey;
   }

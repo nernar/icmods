@@ -218,7 +218,7 @@
               {{ formatMessage(messages.aiLabelLocked, { label: project.ai_usage }) }}
             </span>
             <span
-              v-else-if="project.ai_usage === 'vibecode' || project.ai_usage === 'dumpcode'"
+              v-else-if="isModerator && (project.ai_usage_locked || project.ai_usage === 'vibecode' || project.ai_usage === 'dumpcode')"
               class="block mt-1"
             >
               {{ formatMessage(messages.aiLabelCurrent, { label: project.ai_usage }) }}
@@ -231,6 +231,21 @@
           class="switch stylized-toggle"
           type="checkbox"
           :disabled="!hasPermission || aiUsageLocked"
+        />
+      </div>
+      <div
+        v-if="isModerator && (project.ai_usage_locked || (project.ai_usage && project.ai_usage !== 'none'))"
+        class="adjacent-input small"
+      >
+        <label for="project-ai-allow-edit">
+          <span class="label__title">{{ formatMessage(messages.aiAllowEditLabel) }}</span>
+          <span class="label__description">{{ formatMessage(messages.aiAllowEditDesc) }}</span>
+        </label>
+        <input
+          id="project-ai-allow-edit"
+          v-model="allowAuthorEditAi"
+          class="switch stylized-toggle"
+          type="checkbox"
         />
       </div>
       <div class="button-group">
@@ -399,7 +414,15 @@ const messages = defineMessages({
   },
   aiAssistedDesc: {
     id: "project.settings.general.ai-assisted-desc",
-    defaultMessage: "Mark this project if AI tools help with its development (AI-Driven).",
+    defaultMessage: "Mark this project if AI tools help with its development.",
+  },
+  aiAllowEditLabel: {
+    id: "project.settings.general.ai-allow-edit",
+    defaultMessage: "Allow editing",
+  },
+  aiAllowEditDesc: {
+    id: "project.settings.general.ai-allow-edit-desc",
+    defaultMessage: "Allow the project author to change this AI usage label.",
   },
   aiLabelLocked: {
     id: "project.settings.general.ai-label-locked",
@@ -490,12 +513,9 @@ const aiDriven = ref(
     props.project.ai_usage === "vibecode" ||
     props.project.ai_usage === "dumpcode",
 );
+const allowAuthorEditAi = ref(!Boolean(props.project.ai_usage_locked));
 const aiUsageLocked = computed(
-  () =>
-    !isModerator.value &&
-    (Boolean(props.project.ai_usage_locked) ||
-      props.project.ai_usage === "vibecode" ||
-      props.project.ai_usage === "dumpcode"),
+  () => !isModerator.value && Boolean(props.project.ai_usage_locked),
 );
 const deletedIcon = ref(false);
 const visibility = ref(
@@ -564,6 +584,16 @@ const patchData = computed(() => {
       data.ai_usage = "none";
     }
   }
+  if (isModerator.value) {
+    if ("ai_usage" in data && data.ai_usage === "none") {
+      data.ai_usage_locked = false;
+    } else {
+      const nextLocked = !allowAuthorEditAi.value;
+      if (nextLocked !== Boolean(props.project.ai_usage_locked)) {
+        data.ai_usage_locked = nextLocked;
+      }
+    }
+  }
   if (tags.value.approvedStatuses.includes(props.project.status)) {
     if (visibility.value !== props.project.status) {
       data.status = visibility.value;
@@ -589,7 +619,7 @@ const hasModifiedVisibility = () => {
 
 const saveChanges = async () => {
   const data = patchData.value;
-  const aiUsageChanged = "ai_usage" in data;
+  const aiUsageChanged = "ai_usage" in data || "ai_usage_locked" in data;
   if (hasChanges.value) {
     await props.patchProject(data);
   }
@@ -608,6 +638,7 @@ const saveChanges = async () => {
       props.project.ai_usage === "ai-driven" ||
       props.project.ai_usage === "vibecode" ||
       props.project.ai_usage === "dumpcode";
+    allowAuthorEditAi.value = !Boolean(props.project.ai_usage_locked);
   }
 };
 

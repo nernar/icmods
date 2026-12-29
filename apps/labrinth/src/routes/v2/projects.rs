@@ -15,7 +15,7 @@ use crate::routes::{v2_reroute, ApiError};
 use crate::services;
 use crate::services::projects::ProjectIds;
 use crate::search::{search_for_project, SearchConfig, SearchError};
-use actix_web::{delete, get, patch, post, web, HttpRequest, HttpResponse};
+use actix_web::{delete, get, patch, post, put, web, HttpRequest, HttpResponse};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use std::collections::HashMap;
@@ -32,6 +32,9 @@ pub fn config(cfg: &mut web::ServiceConfig) {
         web::scope("project")
             .service(project_get_legacy)
             .service(project_get)
+            .service(project_translations_get)
+            .service(project_translation_upsert)
+            .service(project_translation_delete)
             .service(project_get_check)
             .service(project_delete)
             .service(project_edit)
@@ -54,8 +57,10 @@ pub fn config(cfg: &mut web::ServiceConfig) {
 
 #[get("search")]
 pub async fn project_search(
+    req: HttpRequest,
     web::Query(info): web::Query<SearchRequest>,
     config: web::Data<SearchConfig>,
+    pool: web::Data<PgPool>,
 ) -> Result<HttpResponse, SearchError> {
     // Search now uses loader_fields instead of explicit 'client_side' and 'server_side' fields
     // While the backend for this has changed, it doesnt affect much
@@ -103,7 +108,40 @@ pub async fn project_search(
 
     let results = search_for_project(&info, &config).await?;
 
-    let results = LegacySearchResults::from(results);
+    let mut results = LegacySearchResults::from(results);
+
+    if let Some(req_loc) = crate::database::models::project_translation::parse_preferred_locale(
+        None,
+        req.headers()
+            .get(actix_web::http::header::ACCEPT_LANGUAGE)
+            .and_then(|v| v.to_str().ok()),
+    ) {
+        let ids: Vec<i64> = results
+            .hits
+            .iter()
+            .filter_map(|hit| {
+                crate::models::ids::base62_impl::parse_base62(&hit.project_id)
+                    .ok()
+                    .map(|id| id as i64)
+            })
+            .collect();
+        if let Ok(map) =
+            crate::database::models::project_translation::ProjectTranslation::get_descriptions_for_projects(
+                &ids,
+                &req_loc,
+                &pool,
+            )
+            .await
+        {
+            for hit in &mut results.hits {
+                if let Ok(id) = crate::models::ids::base62_impl::parse_base62(&hit.project_id) {
+                    if let Some(desc) = map.get(&(id as i64)) {
+                        hit.description = desc.clone();
+                    }
+                }
+            }
+        }
+    }
 
     Ok(HttpResponse::Ok().json(results))
 }
@@ -150,6 +188,7 @@ pub struct RandomProjects {
 
 #[get("projects_random")]
 pub async fn random_projects_get(
+    req: HttpRequest,
     web::Query(count): web::Query<RandomProjects>,
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
@@ -163,11 +202,42 @@ pub async fn random_projects_get(
     .await
     {
         Ok(project) => {
-            let legacy_projects =
+            let mut legacy_projects =
                 LegacyProject::from_many(project, &**pool, &redis).await?;
+            apply_list_translations(&req, &mut legacy_projects, &pool).await;
             Ok(HttpResponse::Ok().json(legacy_projects))
         }
         Err(err) => v2_reroute::flatten_404_error(err),
+    }
+}
+
+async fn apply_list_translations(
+    req: &HttpRequest,
+    projects: &mut [LegacyProject],
+    pool: &PgPool,
+) {
+    let Some(req_loc) = crate::database::models::project_translation::parse_preferred_locale(
+        None,
+        req.headers()
+            .get(actix_web::http::header::ACCEPT_LANGUAGE)
+            .and_then(|v| v.to_str().ok()),
+    ) else {
+        return;
+    };
+    let ids: Vec<i64> = projects.iter().map(|p| p.id.0 as i64).collect();
+    if let Ok(map) =
+        crate::database::models::project_translation::ProjectTranslation::get_descriptions_for_projects(
+            &ids,
+            &req_loc,
+            pool,
+        )
+        .await
+    {
+        for p in projects.iter_mut() {
+            if let Some(desc) = map.get(&(p.id.0 as i64)) {
+                p.description = desc.clone();
+            }
+        }
     }
 }
 
@@ -180,7 +250,7 @@ pub async fn projects_get(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     match services::projects::projects_get(
-        req,
+        req.clone(),
         web::Query(ids),
         pool.clone(),
         redis.clone(),
@@ -189,24 +259,31 @@ pub async fn projects_get(
     .await
     {
         Ok(project) => {
-            let legacy_projects =
+            let mut legacy_projects =
                 LegacyProject::from_many(project, &**pool, &redis).await?;
+            apply_list_translations(&req, &mut legacy_projects, &pool).await;
             Ok(HttpResponse::Ok().json(legacy_projects))
         }
         Err(err) => v2_reroute::flatten_404_error(err),
     }
 }
 
+#[derive(Deserialize)]
+pub struct ProjectLocaleQuery {
+    pub locale: Option<String>,
+}
+
 #[get("{id}")]
 pub async fn project_get(
     req: HttpRequest,
     info: web::Path<(String,)>,
+    query: web::Query<ProjectLocaleQuery>,
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     match services::projects::project_get(
-        req,
+        req.clone(),
         info,
         pool.clone(),
         redis.clone(),
@@ -215,6 +292,19 @@ pub async fn project_get(
     .await
     {
         Ok(project) => {
+            let db_project_id = crate::database::models::ProjectId(project.id.0 as i64);
+            let translations =
+                crate::database::models::project_translation::ProjectTranslation::get_for_project(
+                    db_project_id,
+                    &pool,
+                )
+                .await
+                .unwrap_or_default();
+
+            let source_hash = crate::database::models::project_translation::compute_source_hash(
+                &project.summary,
+                &project.description,
+            );
             let version_item = match project.versions.first() {
                 Some(vid) => {
                     version_item::Version::get((*vid).into(), &**pool, &redis)
@@ -222,7 +312,71 @@ pub async fn project_get(
                 }
                 None => None,
             };
-            let project = LegacyProject::from(project, version_item);
+            let mut project = LegacyProject::from(project, version_item);
+
+            let mut available_locales = vec![project.primary_locale.clone()];
+            for tr in &translations {
+                if !available_locales.iter().any(|l| l.eq_ignore_ascii_case(&tr.locale)) {
+                    available_locales.push(tr.locale.clone());
+                }
+            }
+            project.available_locales = available_locales;
+
+            let requested = crate::database::models::project_translation::parse_preferred_locale(
+                query.locale.as_deref(),
+                req.headers()
+                    .get(actix_web::http::header::ACCEPT_LANGUAGE)
+                    .and_then(|v| v.to_str().ok()),
+            );
+
+            if let Some(req_loc) = requested {
+                if !req_loc.eq_ignore_ascii_case(&project.primary_locale) {
+                    if let Some(matched) =
+                        crate::database::models::project_translation::pick_best_translation(
+                            &translations,
+                            &req_loc,
+                        )
+                    {
+                        if let Some(desc) =
+                            matched.description.as_deref().filter(|s| !s.trim().is_empty())
+                        {
+                            project.description = desc.to_string();
+                        }
+                        if let Some(body) = matched.body.as_deref().filter(|s| !s.trim().is_empty()) {
+                            project.body = body.to_string();
+                        }
+                        if !matched.gallery.is_empty() {
+                            for item in &mut project.gallery {
+                                if let Some(tr_item) = matched
+                                    .gallery
+                                    .get(&item.raw_url)
+                                    .or_else(|| matched.gallery.get(&item.url))
+                                {
+                                    if let Some(t) =
+                                        tr_item.title.as_deref().filter(|s| !s.trim().is_empty())
+                                    {
+                                        item.title = Some(t.to_string());
+                                    }
+                                    if let Some(d) = tr_item
+                                        .description
+                                        .as_deref()
+                                        .filter(|s| !s.trim().is_empty())
+                                    {
+                                        item.description = Some(d.to_string());
+                                    }
+                                }
+                            }
+                        }
+                        project.resolved_locale = Some(matched.locale.clone());
+                        project.translation_outdated = matched
+                            .based_on_source_hash
+                            .as_deref()
+                            .map(|h| h != source_hash)
+                            .unwrap_or(false);
+                    }
+                }
+            }
+
             Ok(HttpResponse::Ok().json(project))
         }
         Err(err) => v2_reroute::flatten_404_error(err),
@@ -397,6 +551,8 @@ pub struct EditProject {
     pub is_exclusive: Option<bool>,
     pub has_native_libs: Option<bool>,
     pub ai_usage: Option<crate::models::projects::AiUsage>,
+    pub ai_usage_locked: Option<bool>,
+    pub primary_locale: Option<String>,
 }
 
 #[patch("{id}")]
@@ -508,6 +664,8 @@ pub async fn project_edit(
         is_exclusive: v2_new_project.is_exclusive,
         has_native_libs: v2_new_project.has_native_libs,
         ai_usage: v2_new_project.ai_usage,
+        ai_usage_locked: v2_new_project.ai_usage_locked,
+        primary_locale: v2_new_project.primary_locale,
     };
 
     // This returns 204 or failure so we don't need to do anything with it
@@ -948,6 +1106,46 @@ pub async fn project_unfollow(
 ) -> Result<HttpResponse, ApiError> {
     // Returns NoContent, so no need to convert
     services::projects::project_unfollow(req, info, pool, redis, session_queue)
+        .await
+        .or_else(v2_reroute::flatten_404_error)
+}
+
+#[get("{id}/translations")]
+pub async fn project_translations_get(
+    req: HttpRequest,
+    info: web::Path<(String,)>,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<HttpResponse, ApiError> {
+    services::projects::project_translations_get(req, info, pool, redis, session_queue)
+        .await
+        .or_else(v2_reroute::flatten_404_error)
+}
+
+#[put("{id}/translations/{locale}")]
+pub async fn project_translation_upsert(
+    req: HttpRequest,
+    info: web::Path<(String, String)>,
+    body: web::Json<services::projects::UpsertProjectTranslation>,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<HttpResponse, ApiError> {
+    services::projects::project_translation_upsert(req, info, body, pool, redis, session_queue)
+        .await
+        .or_else(v2_reroute::flatten_404_error)
+}
+
+#[delete("{id}/translations/{locale}")]
+pub async fn project_translation_delete(
+    req: HttpRequest,
+    info: web::Path<(String, String)>,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<HttpResponse, ApiError> {
+    services::projects::project_translation_delete(req, info, pool, redis, session_queue)
         .await
         .or_else(v2_reroute::flatten_404_error)
 }

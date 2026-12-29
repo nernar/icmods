@@ -4,5 +4,6 @@ export * from './projects'
 export * from './users'
 export * from './utils'
 export * from './billing'
+export * from './localization'
 
 export * from './types'

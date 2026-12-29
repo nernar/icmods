@@ -68,7 +68,7 @@
     </div>
     <div class="report-type">
       <Badge v-if="report.closed" type="closed" />
-      <Badge :type="formatMessage(messages.reportedFor, { type: formatReportType(report.report_type) })" color="orange" />
+      <Badge :type="formatReportReason(report.report_type)" color="orange" />
     </div>
     <div v-if="showMessage" class="markdown-body" v-html="renderHighlightedString(report.body)" />
     <ThreadSummary
@@ -154,20 +154,20 @@ const messages = defineMessages({
   you: { id: "report.info.you", defaultMessage: "you" },
   unavailableItem: { id: "report.info.unavailable-item", defaultMessage: "Item unavailable" },
   unknownUser: { id: "report.info.unknown-user", defaultMessage: "Unknown user" },
-  typeSpam: { id: "report.submit.type.spam", defaultMessage: "Spam" },
-  typeCopyright: { id: "report.submit.type.copyright", defaultMessage: "Copyright" },
-  typeInappropriate: { id: "report.submit.type.inappropriate", defaultMessage: "Inappropriate" },
-  typeMalicious: { id: "report.submit.type.malicious", defaultMessage: "Malicious" },
-  typeNameSquatting: { id: "report.submit.type.name-squatting", defaultMessage: "Name squatting" },
+  typeSpam: { id: "report.info.type.spam", defaultMessage: "Reported for spam" },
+  typeCopyright: { id: "report.info.type.copyright", defaultMessage: "Reported for copyright violation" },
+  typeInappropriate: { id: "report.info.type.inappropriate", defaultMessage: "Reported for inappropriate content" },
+  typeMalicious: { id: "report.info.type.malicious", defaultMessage: "Reported for malicious content" },
+  typeNameSquatting: { id: "report.info.type.name-squatting", defaultMessage: "Reported for name squatting" },
 });
-const formatReportType = (value) => {
+const formatReportReason = (value) => {
   if (value === "spam") return formatMessage(messages.typeSpam);
   if (value === "copyright") return formatMessage(messages.typeCopyright);
   if (value === "inappropriate") return formatMessage(messages.typeInappropriate);
   if (value === "malicious") return formatMessage(messages.typeMalicious);
   if (value === "name-squatting") return formatMessage(messages.typeNameSquatting);
   if (!value) return "";
-  return value.charAt(0).toUpperCase() + value.slice(1);
+  return formatMessage(messages.reportedFor, { type: value });
 };
 const flags = useFeatureFlags();
 </script>

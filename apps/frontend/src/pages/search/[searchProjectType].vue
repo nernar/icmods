@@ -141,9 +141,11 @@
           :overridden-provided-filter-types="overriddenProvidedFilterTypes"
         />
         <LogoAnimated v-if="searchLoading && !noLoad" />
-        <div v-else-if="results && results.hits && results.hits.length === 0" class="no-results">
-          <p>{{ formatMessage(messages.noResults) }}</p>
-        </div>
+        <MascotMessage
+          v-else-if="results && results.hits && results.hits.length === 0"
+          mood="clueless"
+          :message="formatMessage(messages.noResults)"
+        />
         <div v-else class="search-results-container">
           <div
             id="search-results"
@@ -220,6 +222,7 @@ import {
   ButtonStyled,
   NewProjectCard,
   SearchFilterControl,
+  MascotMessage,
 } from "@icmods/ui";
 import { XIcon } from "@icmods/assets";
 import { computed } from "vue";
@@ -235,7 +238,8 @@ import ImageIcon from "~/assets/images/utils/image.svg?component";
 import AdPlaceholder from "~/components/ui/AdPlaceholder.vue";
 
 const filtersMenuOpen = ref(false);
-const { formatMessage } = useVIntl();
+const vintl = useVIntl();
+const { formatMessage } = vintl;
 const messages = defineMessages({
   pageTitle: { id: "search.page.title", defaultMessage: "Search {type}s — Inner Core Mods" },
   filters: { id: "search.filters.title", defaultMessage: "Filters" },
@@ -393,6 +397,8 @@ const {
     return `${base}search${requestParams.value}`;
   },
   {
+    key: `search-${projectType.value.id}-${vintl.locale || "default"}-${requestParams.value}`,
+    headers: computed(() => (vintl.locale ? { "Accept-Language": String(vintl.locale) } : {})),
     transform: (hits) => {
       noLoad.value = false;
       return hits;
@@ -627,10 +633,7 @@ useSeoMeta({
   grid-row: 6;
 }
 
-.no-results {
-  text-align: center;
-  display: flow-root;
-}
+
 
 .loading-logo {
   margin: 2rem;

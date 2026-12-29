@@ -180,6 +180,7 @@ pub struct ProjectBuilder {
     pub has_native_libs: bool,
     pub ai_usage: AiUsage,
     pub ai_usage_locked: bool,
+    pub primary_locale: String,
 }
 
 impl ProjectBuilder {
@@ -220,6 +221,7 @@ impl ProjectBuilder {
             has_native_libs: self.has_native_libs,
             ai_usage: self.ai_usage,
             ai_usage_locked: self.ai_usage_locked,
+            primary_locale: self.primary_locale,
             loaders: vec![],
         };
         project_struct.insert(&mut *transaction).await?;
@@ -300,6 +302,8 @@ pub struct Project {
     pub ai_usage: AiUsage,
     #[serde(default)]
     pub ai_usage_locked: bool,
+    #[serde(default = "crate::database::models::project_translation::default_primary_locale")]
+    pub primary_locale: String,
     pub loaders: Vec<String>,
 }
 
@@ -774,10 +778,10 @@ impl Project {
                     .try_collect()
                     .await?;
 
-                let project_extra_flags: DashMap<ProjectId, (bool, bool, AiUsage, bool)> =
+                let project_extra_flags: DashMap<ProjectId, (bool, bool, AiUsage, bool, String)> =
                     sqlx::query(
                         "
-                        SELECT id, is_exclusive, has_native_libs, ai_usage, ai_usage_locked
+                        SELECT id, is_exclusive, has_native_libs, ai_usage, ai_usage_locked, primary_locale
                         FROM mods
                         WHERE id = ANY($1) OR slug = ANY($2)
                         ",
@@ -791,6 +795,7 @@ impl Project {
                         let has_native_libs: bool = row.get("has_native_libs");
                         let ai_usage: String = row.get("ai_usage");
                         let ai_usage_locked: bool = row.get("ai_usage_locked");
+                        let primary_locale: String = row.get("primary_locale");
                         acc.insert(
                             ProjectId(id),
                             (
@@ -798,6 +803,7 @@ impl Project {
                                 has_native_libs,
                                 AiUsage::from_string(&ai_usage),
                                 ai_usage_locked,
+                                primary_locale,
                             ),
                         );
                         async move { Ok(acc) }
@@ -893,6 +899,10 @@ impl Project {
                                     .get(&project_id)
                                     .map(|x| x.3)
                                     .unwrap_or(false),
+                                primary_locale: project_extra_flags
+                                    .get(&project_id)
+                                    .map(|x| x.4.clone())
+                                    .unwrap_or_else(crate::database::models::project_translation::default_primary_locale),
                                 loaders,
                             },
                             categories: m.categories.unwrap_or_default(),

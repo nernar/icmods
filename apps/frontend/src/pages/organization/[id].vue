@@ -194,7 +194,7 @@
               v-for="project in (route.params.projectType !== undefined
                 ? projects.filter((x) =>
                     x.project_types.includes(
-                      route.params.projectType.replace(/s$/, ""),
+                      route.params.projectType.replace(/s$/, ''),
                     ),
                   )
                 : projects
@@ -228,16 +228,15 @@
           </div>
         </template>
 
-        <div v-else-if="true" class="error">
-          <UpToDate class="icon" /><br />
-          <span class="preserve-lines text">
+        <MascotMessage v-else mood="clueless">
+          <template #message>
             {{ formatMessage(messages.noProjects) }}
             <template v-if="isPermission(currentMember?.organization_permissions, 1 << 4)">
               {{ formatMessage(messages.wouldYouLikeTo) }}
               <a class="link" @click="$refs.modal_creation.show()">{{ formatMessage(messages.createOne) }}</a>?
             </template>
-          </span>
-        </div>
+          </template>
+        </MascotMessage>
       </div>
     </template>
   </div>
@@ -259,13 +258,14 @@ import {
   ButtonStyled,
   Breadcrumbs,
   ContentPageHeader,
+  MascotMessage,
   OverflowMenu,
   commonMessages,
 } from "@icmods/ui";
 import NavStack from "~/components/ui/NavStack.vue";
 import NavStackItem from "~/components/ui/NavStackItem.vue";
 import ModalCreation from "~/components/ui/ModalCreation.vue";
-import UpToDate from "~/assets/images/illustrations/up_to_date.svg?component";
+
 import ProjectCard from "~/components/ui/ProjectCard.vue";
 import AdPlaceholder from "~/components/ui/AdPlaceholder.vue";
 

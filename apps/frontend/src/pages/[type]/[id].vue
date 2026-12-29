@@ -54,18 +54,19 @@
           <NavStackItem
             :link="`/${project.project_type}/${
               project.slug ? project.slug : project.id
-            }/settings/description`"
-            :label="formatMessage(messages.descriptionTab)"
+            }/settings/localization`"
+            :label="formatMessage(extraMessages.localization)"
+            :dot="hasIncompleteLocalization"
           >
-            <DescriptionIcon aria-hidden="true" />
+            <LanguagesIcon aria-hidden="true" />
           </NavStackItem>
           <NavStackItem
             :link="`/${project.project_type}/${
               project.slug ? project.slug : project.id
-            }/settings/license`"
-            :label="formatMessage(extraMessages.license)"
+            }/settings/description`"
+            :label="formatMessage(messages.descriptionTab)"
           >
-            <CopyrightIcon aria-hidden="true" />
+            <DescriptionIcon aria-hidden="true" />
           </NavStackItem>
           <NavStackItem
             :link="`/${project.project_type}/${
@@ -78,35 +79,27 @@
           <NavStackItem
             :link="`/${project.project_type}/${
               project.slug ? project.slug : project.id
-            }/settings/members`"
-            :label="formatMessage(extraMessages.members)"
+            }/settings/license`"
+            :label="formatMessage(extraMessages.license)"
           >
-            <UsersIcon aria-hidden="true" />
+            <CopyrightIcon aria-hidden="true" />
           </NavStackItem>
           <h3>{{ formatMessage(extraMessages.view) }}</h3>
           <NavStackItem
             :link="`/${project.project_type}/${
               project.slug ? project.slug : project.id
+            }/settings/members`"
+            :label="formatMessage(extraMessages.members)"
+          >
+            <UsersIcon aria-hidden="true" />
+          </NavStackItem>
+          <NavStackItem
+            :link="`/${project.project_type}/${
+              project.slug ? project.slug : project.id
             }/settings/analytics`"
             :label="formatMessage(extraMessages.analytics)"
-            chevron
           >
             <ChartIcon aria-hidden="true" />
-          </NavStackItem>
-          <h3>{{ formatMessage(extraMessages.upload) }}</h3>
-          <NavStackItem
-            :link="`/${project.project_type}/${project.slug ? project.slug : project.id}/gallery`"
-            :label="formatMessage(messages.galleryTab)"
-            chevron
-          >
-            <GalleryIcon aria-hidden="true" />
-          </NavStackItem>
-          <NavStackItem
-            :link="`/${project.project_type}/${project.slug ? project.slug : project.id}/versions`"
-            :label="formatMessage(messages.versionsTab)"
-            chevron
-          >
-            <VersionIcon aria-hidden="true" />
           </NavStackItem>
         </NavStack>
       </aside>
@@ -128,7 +121,7 @@
         :tags="tags"
       />
       <NuxtPage
-        v-model:project="project"
+        :project="settingsProject"
         v-model:versions="versions"
         v-model:featured-versions="featuredVersions"
         v-model:members="members"
@@ -141,6 +134,8 @@
         :reset-project="resetProject"
         :reset-organization="resetOrganization"
         :reset-members="resetMembers"
+        :translations-data="translationsData"
+        :refresh-translations="refreshTranslations"
         :route="route"
       />
     </div>
@@ -789,7 +784,7 @@
         </div>
       </div>
       <div class="normal-page__content">
-        <div class="overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 overflow-x-auto">
           <NavTabs :links="navLinks" class="mb-4" />
         </div>
         <NuxtPage
@@ -804,6 +799,8 @@
           :reset-project="resetProject"
           :reset-organization="resetOrganization"
           :reset-members="resetMembers"
+        :translations-data="translationsData"
+        :refresh-translations="refreshTranslations"
           :route="route"
           @on-download="triggerDownloadAnimation"
         />
@@ -831,7 +828,6 @@ import {
   AlignLeftIcon as DescriptionIcon,
   DownloadIcon,
   ExternalIcon,
-  ImageIcon as GalleryIcon,
   GameIcon,
   HeartIcon,
   InfoIcon,
@@ -843,6 +839,7 @@ import {
   SettingsIcon,
   SparklesIcon,
   TagsIcon,
+  LanguagesIcon,
   UsersIcon,
   VersionIcon,
   WrenchIcon,
@@ -871,6 +868,7 @@ import {
   isStaff,
   isUnderReview,
   renderString,
+  hasIncompleteTranslations,
 } from "@icmods/utils";
 import { navigateTo } from "#app";
 // TODO: There should be Horizon, but we haven't those...
@@ -892,7 +890,8 @@ import { reportProject } from "~/utils/report-helpers.ts";
 
 const data = useNuxtApp();
 const route = useNativeRoute();
-const { formatMessage } = useVIntl();
+const vintl = useVIntl();
+const { formatMessage } = vintl;
 const { formatDateTime } = useDateFormat();
 const formatRelativeTime = useRelativeTime();
 const baseId = useId();
@@ -952,6 +951,7 @@ const extraMessages = defineMessages({
   projectSettings: { id: "project.settings.title", defaultMessage: "Project settings" },
   general: { id: "project.settings.general", defaultMessage: "General" },
   tags: { id: "project.settings.tags", defaultMessage: "Tags" },
+  localization: { id: "project.settings.localization", defaultMessage: "Localization" },
   license: { id: "project.settings.license", defaultMessage: "License" },
   links: { id: "project.settings.links", defaultMessage: "Links" },
   members: { id: "project.settings.members", defaultMessage: "Members" },
@@ -1210,7 +1210,9 @@ let project,
   featuredVersions,
   versions,
   organization,
-  resetOrganization;
+  resetOrganization,
+  translationsData,
+  refreshTranslations;
 try {
   [
     { data: project, refresh: resetProject },
@@ -1219,8 +1221,9 @@ try {
     { data: featuredVersions },
     { data: versions },
     { data: organization, refresh: resetOrganization },
+    { data: translationsData, refresh: refreshTranslations },
   ] = await Promise.all([
-    useAsyncData(`project/${route.params.id}`, () => useBaseFetch(`project/${route.params.id}`), {
+    useAsyncData(`project/${route.params.id}`, () => useBaseFetch(`project/${route.params.id}${vintl.locale ? `?locale=${encodeURIComponent(String(vintl.locale))}` : ""}`), {
       transform: (project) => {
         if (project) {
           project.actualProjectType = JSON.parse(JSON.stringify(project.project_type));
@@ -1259,6 +1262,9 @@ try {
     ),
     useAsyncData(`project/${route.params.id}/organization`, () =>
       useBaseFetch(`project/${route.params.id}/organization`, { apiVersion: 3 }),
+    ),
+    useAsyncData(`project/${route.params.id}/translations`, () =>
+      useBaseFetch(`project/${route.params.id}/translations`).catch(() => null),
     ),
   ]);
 
@@ -1354,6 +1360,44 @@ versions.value = data.$computeVersions(versions.value, allMembers.value);
 //    all the versions. For example, if version 1.1.0 for Forge is featured but 1.1.0 for Fabric
 //    is not, but the Fabric one was uploaded first, the Forge version would link to the Fabric
 ///   version
+const settingsProject = computed(() => {
+  const base = project.value;
+  const payload = translationsData.value;
+  if (!base || !payload) return base;
+  const rawGalleryMap = new Map(
+    (payload.source_gallery || []).map((g) => [g.raw_url || g.url, g]),
+  );
+  return {
+    ...base,
+    description: payload.source_description ?? base.description,
+    body: payload.source_body ?? base.body,
+    gallery: Array.isArray(base.gallery)
+      ? base.gallery.map((item) => {
+          const raw = rawGalleryMap.get(item.raw_url || item.url);
+          return raw
+            ? { ...item, title: raw.title, description: raw.description }
+            : item;
+        })
+      : base.gallery,
+  };
+});
+
+const hasIncompleteLocalization = computed(() => {
+  const payload = translationsData.value;
+  if (!payload || !Array.isArray(payload.translations) || payload.translations.length === 0) {
+    return false;
+  }
+  return hasIncompleteTranslations(
+    {
+      description: payload.source_description ?? "",
+      body: payload.source_body ?? "",
+      gallery: payload.source_gallery ?? [],
+      source_hash: payload.source_hash ?? null,
+    },
+    payload.translations,
+  );
+});
+
 const featuredIds = featuredVersions.value.map((x) => x.id);
 featuredVersions.value = versions.value.filter((version) => featuredIds.includes(version.id));
 
@@ -1463,6 +1507,10 @@ async function patchProject(resData, quiet = false) {
 
     for (const key in resData) {
       project.value[key] = resData[key];
+    }
+    if (translationsData.value) {
+      if ("description" in resData) translationsData.value.source_description = resData.description;
+      if ("body" in resData) translationsData.value.source_body = resData.body;
     }
 
     if (resData.license_id) {

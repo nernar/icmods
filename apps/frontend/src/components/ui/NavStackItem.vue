@@ -5,6 +5,7 @@
       <span>{{ label }}</span>
       <span v-if="beta" class="beta-badge">BETA</span>
       <span v-if="chevron" class="chevron"><ChevronRightIcon /></span>
+      <span v-if="dot" class="status-dot" aria-hidden="true" />
     </div>
   </NuxtLink>
   <button
@@ -51,6 +52,10 @@ export default {
       type: Boolean,
     },
     danger: {
+      default: false,
+      type: Boolean,
+    },
+    dot: {
       default: false,
       type: Boolean,
     },
@@ -111,6 +116,19 @@ export default {
 
   .chevron {
     margin-left: auto;
+  }
+
+  .status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--color-orange);
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .status-dot + .chevron {
+    margin-left: 0.25rem;
   }
 }
 </style>

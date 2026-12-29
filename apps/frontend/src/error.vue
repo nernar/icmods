@@ -9,7 +9,6 @@
         </h1>
         <p class="error-message">{{ displayMessage }}</p>
         <p v-if="apiDescription" class="error-detail">{{ apiDescription }}</p>
-        <p v-if="errorPath" class="error-meta">{{ t(errorMessages.path, "Path:") }} <code>{{ errorPath }}</code></p>
         <details v-if="canViewTechnicalDetails && technicalDetails" class="error-details">
           <summary>{{ t(errorMessages.technicalDetails, "Technical details") }}</summary>
           <pre>{{ technicalDetails }}</pre>
@@ -41,7 +40,6 @@ import Logo404 from "~/assets/images/404.svg";
 const errorMessages = defineMessages({
   heading: { id: "error.heading", defaultMessage: "An error occurred!" },
   unknown: { id: "error.unknown", defaultMessage: "Unknown error" },
-  path: { id: "error.path", defaultMessage: "Path:" },
   technicalDetails: { id: "error.technical-details", defaultMessage: "Technical details" },
   tryAgain: { id: "error.try-again", defaultMessage: "Try again" },
   goHome: { id: "error.go-home", defaultMessage: "Go home" },
@@ -113,8 +111,6 @@ const displayMessage = computed(() => {
   }
   return props.error?.statusMessage || msg || t(errorMessages.unknown, "Unknown error");
 });
-
-const errorPath = computed(() => props.error?.url || "");
 
 const canViewTechnicalDetails = computed(() => {
   if (import.meta.dev) return true;
@@ -188,12 +184,6 @@ function retry() {
   .error-detail {
     color: var(--color-secondary);
     margin-bottom: 0.5rem;
-  }
-
-  .error-meta {
-    color: var(--color-secondary);
-    font-size: 0.9rem;
-    margin-bottom: 1rem;
   }
 
   .error-details {

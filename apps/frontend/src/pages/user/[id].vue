@@ -175,7 +175,7 @@
                 ? projects.filter(
                     (x) =>
                       x.project_type ===
-                      route.params.projectType.replace(/s$/, ""),
+                      route.params.projectType.replace(/s$/, ''),
                   )
                 : projects
               )
@@ -206,19 +206,18 @@
             />
           </div>
         </div>
-        <div v-else-if="route.params.projectType !== 'collections'" class="error">
-          <UpToDate class="icon" /><br />
-          <span v-if="auth.user && auth.user.id === user.id" class="preserve-lines text">
-            <IntlFormatted :message-id="messages.profileNoProjectsAuthLabel">
+        <MascotMessage v-else-if="route.params.projectType !== 'collections'" mood="clueless">
+          <template #message>
+            <IntlFormatted v-if="auth.user && auth.user.id === user.id" :message-id="messages.profileNoProjectsAuthLabel">
               <template #create-link="{ children }">
                 <a class="link" @click.prevent="$refs.modal_creation.show()">
                   <component :is="() => children" />
                 </a>
               </template>
             </IntlFormatted>
-          </span>
-          <span v-else class="text">{{ formatMessage(messages.profileNoProjectsLabel) }}</span>
-        </div>
+            <span v-else>{{ formatMessage(messages.profileNoProjectsLabel) }}</span>
+          </template>
+        </MascotMessage>
         <div v-if="['collections'].includes(route.params.projectType)" class="collections-grid">
           <nuxt-link
             v-for="collection in collections"
@@ -262,13 +261,12 @@
             </div>
           </nuxt-link>
         </div>
-        <div
+        <MascotMessage
           v-if="route.params.projectType === 'collections' && collections.length === 0"
-          class="error"
+          mood="clueless"
         >
-          <UpToDate class="icon" /><br />
-          <span v-if="auth.user && auth.user.id === user.id" class="preserve-lines text">
-            <IntlFormatted :message-id="messages.profileNoCollectionsAuthLabel">
+          <template #message>
+            <IntlFormatted v-if="auth.user && auth.user.id === user.id" :message-id="messages.profileNoCollectionsAuthLabel">
               <template #create-link="{ children }">
                 <a
                   class="link"
@@ -278,9 +276,9 @@
                 </a>
               </template>
             </IntlFormatted>
-          </span>
-          <span v-else class="text">{{ formatMessage(messages.profileNoCollectionsLabel) }}</span>
-        </div>
+            <span v-else>{{ formatMessage(messages.profileNoCollectionsLabel) }}</span>
+          </template>
+        </MascotMessage>
       </div>
       <div class="normal-page__sidebar">
         <div v-if="organizations.length > 0" class="card flex-card">
@@ -336,6 +334,7 @@ import {
   OverflowMenu,
   ButtonStyled,
   ContentPageHeader,
+  MascotMessage,
   commonMessages,
   NewModal,
   useDateFormat,
@@ -353,7 +352,7 @@ import ModdingPioneerBadge from "~/assets/images/badges/modding-pioneer.svg?comp
 import MightyServantBadge from "~/assets/images/badges/mighty-servant.svg?component";
 
 import ReportIcon from "~/assets/images/utils/report.svg?component";
-import UpToDate from "~/assets/images/illustrations/up_to_date.svg?component";
+
 import EditIcon from "~/assets/images/utils/edit.svg?component";
 import WorldIcon from "~/assets/images/utils/world.svg?component";
 import ModalCreation from "~/components/ui/ModalCreation.vue";

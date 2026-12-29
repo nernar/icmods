@@ -120,6 +120,8 @@ pub struct Project {
     /// Whether AI usage was set/locked by a moderator
     #[serde(default)]
     pub ai_usage_locked: bool,
+    #[serde(default = "crate::database::models::project_translation::default_primary_locale")]
+    pub primary_locale: String,
 
     /// Aggregated loader-fields across its myriad of versions
     #[serde(flatten)]
@@ -253,6 +255,7 @@ impl From<QueryProject> for Project {
             has_native_libs: m.has_native_libs,
             ai_usage: m.ai_usage,
             ai_usage_locked: m.ai_usage_locked,
+            primary_locale: m.primary_locale,
             fields,
         }
     }

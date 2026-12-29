@@ -205,6 +205,8 @@ pub struct EditProject {
     pub is_exclusive: Option<bool>,
     pub has_native_libs: Option<bool>,
     pub ai_usage: Option<crate::models::projects::AiUsage>,
+    pub ai_usage_locked: Option<bool>,
+    pub primary_locale: Option<String>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -862,6 +864,28 @@ pub async fn project_edit(
                     .await?;
             }
 
+            if let Some(primary_locale) = &new_project.primary_locale {
+                if !perms.contains(ProjectPermissions::EDIT_DETAILS) {
+                    return Err(ApiError::CustomAuthentication(
+                        "You do not have the permissions to edit the primary language of this project!"
+                            .to_string(),
+                    ));
+                }
+
+                let trimmed = primary_locale.trim();
+                if !crate::database::models::project_translation::is_valid_bcp47_locale(trimmed) {
+                    return Err(ApiError::InvalidInput(
+                        "Invalid BCP-47 locale code!".to_string(),
+                    ));
+                }
+
+                sqlx::query("UPDATE mods SET primary_locale = $1 WHERE id = $2")
+                    .bind(trimmed)
+                    .bind(id.0)
+                    .execute(&mut *transaction)
+                    .await?;
+            }
+
             if let Some(ai_usage) = new_project.ai_usage {
                 use crate::models::projects::AiUsage;
                 if !perms.contains(ProjectPermissions::EDIT_DETAILS) {
@@ -879,12 +903,7 @@ pub async fn project_edit(
                                 .to_string(),
                         ));
                     }
-                    if !matches!(ai_usage, AiUsage::None | AiUsage::AiDriven)
-                        || !matches!(
-                            project_item.inner.ai_usage,
-                            AiUsage::None | AiUsage::AiDriven
-                        )
-                    {
+                    if !matches!(ai_usage, AiUsage::None | AiUsage::AiDriven) {
                         return Err(ApiError::CustomAuthentication(
                             "You do not have the permissions to set this AI usage label!"
                                 .to_string(),
@@ -893,7 +912,9 @@ pub async fn project_edit(
                 }
 
                 let locked = if is_mod {
-                    ai_usage != AiUsage::None
+                    new_project
+                        .ai_usage_locked
+                        .unwrap_or(ai_usage != AiUsage::None)
                 } else {
                     false
                 };
@@ -970,6 +991,17 @@ pub async fn project_edit(
                     .insert(&mut transaction)
                     .await?;
                 }
+            } else if let Some(locked) = new_project.ai_usage_locked {
+                if !user.role.is_mod() {
+                    return Err(ApiError::CustomAuthentication(
+                        "Only moderators can change the AI usage edit lock!".to_string(),
+                    ));
+                }
+                sqlx::query("UPDATE mods SET ai_usage_locked = $1 WHERE id = $2")
+                    .bind(locked)
+                    .bind(id.0)
+                    .execute(&mut *transaction)
+                    .await?;
             }
 
             // check new description and body for links to associated images
@@ -2553,6 +2585,314 @@ pub async fn project_get_organization(
             team_members,
         );
         return Ok(HttpResponse::Ok().json(organization));
+    } else {
+        Err(ApiError::NotFound)
+    }
+}
+
+#[derive(Deserialize)]
+pub struct UpsertProjectTranslation {
+    pub description: Option<String>,
+    pub body: Option<String>,
+    #[serde(default)]
+    pub gallery: Option<
+        std::collections::HashMap<String, db_models::project_translation::GalleryTranslation>,
+    >,
+}
+
+#[derive(Serialize)]
+pub struct ProjectGallerySourceItem {
+    pub url: String,
+    pub raw_url: String,
+    pub title: Option<String>,
+    pub description: Option<String>,
+}
+
+#[derive(Serialize)]
+pub struct ProjectTranslationResponse {
+    pub locale: String,
+    pub description: Option<String>,
+    pub body: Option<String>,
+    pub gallery:
+        std::collections::HashMap<String, db_models::project_translation::GalleryTranslation>,
+    pub based_on_source_hash: Option<String>,
+    pub source_snapshot_description: Option<String>,
+    pub source_snapshot_body: Option<String>,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+    pub updated_by: Option<crate::models::users::UserId>,
+}
+
+impl From<db_models::project_translation::ProjectTranslation> for ProjectTranslationResponse {
+    fn from(t: db_models::project_translation::ProjectTranslation) -> Self {
+        Self {
+            locale: t.locale,
+            description: t.description,
+            body: t.body,
+            gallery: t.gallery,
+            based_on_source_hash: t.based_on_source_hash,
+            source_snapshot_description: t.source_snapshot_description,
+            source_snapshot_body: t.source_snapshot_body,
+            updated_at: t.updated_at,
+            updated_by: t.updated_by.map(Into::into),
+        }
+    }
+}
+
+#[derive(Serialize)]
+pub struct ProjectTranslationsPayload {
+    pub primary_locale: String,
+    pub source_hash: String,
+    pub source_description: String,
+    pub source_body: String,
+    pub source_gallery: Vec<ProjectGallerySourceItem>,
+    pub translations: Vec<ProjectTranslationResponse>,
+}
+
+pub async fn project_translations_get(
+    req: HttpRequest,
+    info: web::Path<(String,)>,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<HttpResponse, ApiError> {
+    let project_item = db_models::Project::get(&info.0, &**pool, &redis)
+        .await?
+        .ok_or(ApiError::NotFound)?;
+
+    let can_edit = match get_user_from_headers(&req, &**pool, &redis, &session_queue, None).await {
+        Ok((_, user)) => {
+            let (team_member, org_member) = db_models::TeamMember::get_for_project_permissions(
+                &project_item.inner,
+                user.id.into(),
+                &**pool,
+            )
+            .await?;
+            ProjectPermissions::get_permissions_by_role(&user.role, &team_member, &org_member)
+                .map(|p| {
+                    p.contains(ProjectPermissions::EDIT_BODY)
+                        || p.contains(ProjectPermissions::EDIT_DETAILS)
+                })
+                .unwrap_or(false)
+        }
+        Err(_) => false,
+    };
+
+    let source_hash = db_models::project_translation::compute_source_hash(
+        &project_item.inner.summary,
+        &project_item.inner.description,
+    );
+    let rows = db_models::project_translation::ProjectTranslation::get_for_project(
+        project_item.inner.id,
+        &pool,
+    )
+    .await?;
+
+    let translations = rows
+        .into_iter()
+        .map(|mut t| {
+            if !can_edit {
+                t.source_snapshot_description = None;
+                t.source_snapshot_body = None;
+            }
+            ProjectTranslationResponse::from(t)
+        })
+        .collect();
+
+    let source_gallery = project_item
+        .gallery_items
+        .into_iter()
+        .map(|g| ProjectGallerySourceItem {
+            url: g.image_url,
+            raw_url: g.raw_image_url,
+            title: g.name,
+            description: g.description,
+        })
+        .collect();
+
+    Ok(HttpResponse::Ok().json(ProjectTranslationsPayload {
+        primary_locale: project_item.inner.primary_locale,
+        source_hash,
+        source_description: project_item.inner.summary,
+        source_body: project_item.inner.description,
+        source_gallery,
+        translations,
+    }))
+}
+
+pub async fn project_translation_upsert(
+    req: HttpRequest,
+    info: web::Path<(String, String)>,
+    body: web::Json<UpsertProjectTranslation>,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<HttpResponse, ApiError> {
+    let user = get_user_from_headers(
+        &req,
+        &**pool,
+        &redis,
+        &session_queue,
+        Some(&[Scopes::PROJECT_WRITE]),
+    )
+    .await?
+    .1;
+
+    let (project_ref, locale_raw) = info.into_inner();
+    let locale = locale_raw.trim();
+    if !db_models::project_translation::is_valid_bcp47_locale(locale) {
+        return Err(ApiError::InvalidInput("Invalid BCP-47 locale code!".to_string()));
+    }
+
+    let project_item = db_models::Project::get(&project_ref, &**pool, &redis)
+        .await?
+        .ok_or(ApiError::NotFound)?;
+
+    if project_item.inner.primary_locale.eq_ignore_ascii_case(locale) {
+        return Err(ApiError::InvalidInput(
+            "Cannot store a translation for the primary locale; edit the project directly."
+                .to_string(),
+        ));
+    }
+
+    let (team_member, org_member) = db_models::TeamMember::get_for_project_permissions(
+        &project_item.inner,
+        user.id.into(),
+        &**pool,
+    )
+    .await?;
+    let permissions =
+        ProjectPermissions::get_permissions_by_role(&user.role, &team_member, &org_member);
+    let allowed = permissions
+        .map(|p| {
+            p.contains(ProjectPermissions::EDIT_BODY)
+                || p.contains(ProjectPermissions::EDIT_DETAILS)
+        })
+        .unwrap_or(false);
+    if !allowed {
+        return Err(ApiError::CustomAuthentication(
+            "You do not have permission to edit translations for this project!".to_string(),
+        ));
+    }
+
+    let source_hash = db_models::project_translation::compute_source_hash(
+        &project_item.inner.summary,
+        &project_item.inner.description,
+    );
+
+    let description_opt = body
+        .description
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    let body_opt = body
+        .body
+        .as_deref()
+        .filter(|s| !s.trim().is_empty());
+
+    let mut gallery_clean = std::collections::HashMap::new();
+    if let Some(entries) = body.gallery.as_ref() {
+        for (k, v) in entries {
+            let key = k.trim();
+            if key.is_empty() {
+                continue;
+            }
+            let t = v
+                .title
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string);
+            let d = v
+                .description
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string);
+            if t.is_some() || d.is_some() {
+                gallery_clean.insert(
+                    key.to_string(),
+                    db_models::project_translation::GalleryTranslation {
+                        title: t,
+                        description: d,
+                    },
+                );
+            }
+        }
+    }
+
+    let saved = db_models::project_translation::ProjectTranslation::upsert(
+        project_item.inner.id,
+        locale,
+        description_opt,
+        body_opt,
+        &gallery_clean,
+        &source_hash,
+        &project_item.inner.summary,
+        &project_item.inner.description,
+        user.id.into(),
+        &pool,
+    )
+    .await?;
+
+    Ok(HttpResponse::Ok().json(ProjectTranslationResponse::from(saved)))
+}
+
+pub async fn project_translation_delete(
+    req: HttpRequest,
+    info: web::Path<(String, String)>,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<HttpResponse, ApiError> {
+    let user = get_user_from_headers(
+        &req,
+        &**pool,
+        &redis,
+        &session_queue,
+        Some(&[Scopes::PROJECT_WRITE]),
+    )
+    .await?
+    .1;
+
+    let (project_ref, locale_raw) = info.into_inner();
+    let locale = locale_raw.trim();
+    if !db_models::project_translation::is_valid_bcp47_locale(locale) {
+        return Err(ApiError::InvalidInput("Invalid BCP-47 locale code!".to_string()));
+    }
+
+    let project_item = db_models::Project::get(&project_ref, &**pool, &redis)
+        .await?
+        .ok_or(ApiError::NotFound)?;
+
+    let (team_member, org_member) = db_models::TeamMember::get_for_project_permissions(
+        &project_item.inner,
+        user.id.into(),
+        &**pool,
+    )
+    .await?;
+    let permissions =
+        ProjectPermissions::get_permissions_by_role(&user.role, &team_member, &org_member);
+    let allowed = permissions
+        .map(|p| {
+            p.contains(ProjectPermissions::EDIT_BODY)
+                || p.contains(ProjectPermissions::EDIT_DETAILS)
+        })
+        .unwrap_or(false);
+    if !allowed {
+        return Err(ApiError::CustomAuthentication(
+            "You do not have permission to delete translations for this project!".to_string(),
+        ));
+    }
+
+    let deleted = db_models::project_translation::ProjectTranslation::delete(
+        project_item.inner.id,
+        locale,
+        &pool,
+    )
+    .await?;
+
+    if deleted {
+        Ok(HttpResponse::NoContent().finish())
     } else {
         Err(ApiError::NotFound)
     }

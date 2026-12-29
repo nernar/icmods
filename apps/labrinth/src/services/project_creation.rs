@@ -802,6 +802,7 @@ async fn project_create_inner(
             has_native_libs: false,
             ai_usage: crate::models::projects::AiUsage::None,
             ai_usage_locked: false,
+            primary_locale: crate::database::models::project_translation::default_primary_locale(),
         };
         let project_builder = project_builder_actual.clone();
 
@@ -935,6 +936,7 @@ async fn project_create_inner(
             has_native_libs: false,
             ai_usage: crate::models::projects::AiUsage::None,
             ai_usage_locked: false,
+            primary_locale: crate::database::models::project_translation::default_primary_locale(),
             fields: HashMap::new(), // Fields instantiate to empty
         };
 

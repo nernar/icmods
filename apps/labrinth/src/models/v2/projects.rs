@@ -76,6 +76,14 @@ pub struct LegacyProject {
     pub ai_usage: AiUsage,
     #[serde(default)]
     pub ai_usage_locked: bool,
+    #[serde(default = "crate::database::models::project_translation::default_primary_locale")]
+    pub primary_locale: String,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub resolved_locale: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty", default)]
+    pub available_locales: Vec<String>,
+    #[serde(default)]
+    pub translation_outdated: bool,
 }
 
 impl LegacyProject {
@@ -227,6 +235,10 @@ impl LegacyProject {
             has_native_libs: data.has_native_libs,
             ai_usage: data.ai_usage,
             ai_usage_locked: data.ai_usage_locked,
+            primary_locale: data.primary_locale.clone(),
+            resolved_locale: Some(data.primary_locale),
+            available_locales: Vec::new(),
+            translation_outdated: false,
             client_side,
             server_side,
             game_versions,

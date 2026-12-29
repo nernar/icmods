@@ -245,7 +245,22 @@ pub async fn project_create(
     )
     .await?;
 
-    let project = services::project_creation::project_create(
+    let preferred_locale = crate::database::models::project_translation::parse_preferred_locale(
+        None,
+        req.headers()
+            .get(actix_web::http::header::ACCEPT_LANGUAGE)
+            .and_then(|v| v.to_str().ok()),
+    )
+    .map(|loc| {
+        if loc.to_ascii_lowercase().starts_with("ru") {
+            "ru-RU".to_string()
+        } else {
+            "en-US".to_string()
+        }
+    })
+    .unwrap_or_else(crate::database::models::project_translation::default_primary_locale);
+
+    let mut project = services::project_creation::project_create(
         req,
         payload,
         client.clone(),
@@ -254,6 +269,23 @@ pub async fn project_create(
         session_queue,
     )
     .await?;
+
+    if project.primary_locale != preferred_locale {
+        let project_id_i64 = project.id.0 as i64;
+        let _ = sqlx::query("UPDATE mods SET primary_locale = $1 WHERE id = $2")
+            .bind(&preferred_locale)
+            .bind(project_id_i64)
+            .execute(&**client)
+            .await;
+        let _ = crate::database::models::Project::clear_cache(
+            crate::database::models::ProjectId(project_id_i64),
+            project.slug.clone(),
+            None,
+            &redis,
+        )
+        .await;
+        project.primary_locale = preferred_locale;
+    }
 
     let version_item = match project.versions.first() {
         Some(vid) => {

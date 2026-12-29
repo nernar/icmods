@@ -131,14 +131,6 @@
               href: `/project/${$route.params.id}`,
             },
             {
-              label: formatMessage(messages.versionsTab),
-              href: {
-                path: `/project/${$route.params.id}/versions`,
-                query: { l: instance?.loader, g: instance?.game_version },
-              },
-              subpages: ['version'],
-            },
-            {
               label: formatMessage(messages.galleryTab),
               href: `/project/${$route.params.id}/gallery`,
               shown: data.gallery.length > 0,
@@ -147,6 +139,14 @@
               label: formatMessage(messages.commentsTab),
               href: `/project/${$route.params.id}/comments`,
               shown: Boolean(data.comment_thread_id),
+            },
+            {
+              label: formatMessage(messages.versionsTab),
+              href: {
+                path: `/project/${$route.params.id}/versions`,
+                query: { l: instance?.loader, g: instance?.game_version },
+              },
+              subpages: ['version'],
             },
           ]"
         />

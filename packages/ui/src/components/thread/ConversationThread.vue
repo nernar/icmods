@@ -604,6 +604,8 @@ const requestedStatus = computed(() => props.project?.requested_status ?? 'appro
   flex-direction: column;
   padding: var(--spacing-card-md, 0.5rem);
   gap: 0.25rem;
+  background-color: var(--color-bg);
+  border-radius: var(--size-rounded-card, var(--radius-xl, 1rem));
 }
 
 .empty-thread {

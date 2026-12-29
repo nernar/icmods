@@ -13,57 +13,95 @@
       <div class="flex flex-wrap justify-between gap-4">
         <div class="flex flex-col gap-4">
           <template v-if="midasCharge">
-            <span v-if="midasCharge.status === 'open'"> You're currently subscribed to: </span>
+            <span v-if="midasCharge.status === 'open'">
+              {{ formatMessage(messages.subscriptionActive) }}
+            </span>
             <span v-else-if="midasCharge.status === 'processing'" class="text-orange">
-              Your payment is being processed. Perks will activate once payment is complete.
+              {{ formatMessage(messages.subscriptionProcessing) }}
             </span>
             <span v-else-if="midasCharge.status === 'cancelled'">
-              You've cancelled your subscription. <br />
-              You will retain your perks until the end of the current billing cycle.
+              {{ formatMessage(messages.subscriptionCancelled) }} <br />
+              {{ formatMessage(messages.subscriptionCancelledHint) }}
             </span>
             <span v-else-if="midasCharge.status === 'failed'" class="text-red">
-              Your subscription payment failed. Please update your payment method.
+              {{ formatMessage(messages.subscriptionFailed) }}
             </span>
           </template>
+          <span v-else class="text-secondary">
+            {{ formatMessage(messages.subscriptionNone) }}
+          </span>
         </div>
         <div class="flex w-full flex-wrap justify-between gap-4 xl:w-auto xl:flex-col">
           <div class="flex flex-col gap-1 xl:ml-auto xl:text-right">
             <span class="text-2xl font-bold text-dark">
               <template v-if="midasCharge">
                 {{
-                  formatPrice(
-                    vintl.locale,
-                    midasSubscriptionPrice.prices.intervals[midasCharge.subscription_interval],
-                    midasSubscriptionPrice.currency_code,
-                  )
+                  formatMessage(messages.pricePerInterval, {
+                    price: formatPrice(
+                      vintl.locale,
+                      midasSubscriptionPrice.prices.intervals[midasCharge.subscription_interval],
+                      midasSubscriptionPrice.currency_code,
+                    ),
+                    interval: formatInterval(midasCharge.subscription_interval),
+                  })
                 }}
-                /
-                {{ midasCharge.subscription_interval }}
               </template>
               <template v-else-if="price">
-                {{ formatPrice(vintl.locale, price.prices.intervals.monthly, price.currency_code) }}
-                / month
+                {{
+                  formatMessage(messages.pricePerMonth, {
+                    price: formatPrice(
+                      vintl.locale,
+                      price.prices.intervals.monthly,
+                      price.currency_code,
+                    ),
+                  })
+                }}
               </template>
             </span>
             <template v-if="midasCharge">
               <span class="text-sm text-secondary">
-                Since {{ formatMessage(commonMessages.dateTooltip, { date: new Date(midasSubscription.created) }) }}
+                {{
+                  formatMessage(messages.subscriptionSince, {
+                    date: formatMessage(commonMessages.dateTooltip, {
+                      date: new Date(midasSubscription.created),
+                    }),
+                  })
+                }}
               </span>
               <span v-if="midasCharge.status === 'open'" class="text-sm text-secondary">
-                Renews {{ formatMessage(commonMessages.dateTooltip, { date: new Date(midasCharge.due) }) }}
+                {{
+                  formatMessage(messages.subscriptionRenews, {
+                    date: formatMessage(commonMessages.dateTooltip, {
+                      date: new Date(midasCharge.due),
+                    }),
+                  })
+                }}
               </span>
               <span v-else-if="midasCharge.status === 'cancelled'" class="text-sm text-secondary">
-                Expires {{ formatMessage(commonMessages.dateTooltip, { date: new Date(midasCharge.due) }) }}
+                {{
+                  formatMessage(messages.subscriptionExpires, {
+                    date: formatMessage(commonMessages.dateTooltip, {
+                      date: new Date(midasCharge.due),
+                    }),
+                  })
+                }}
               </span>
             </template>
 
             <span v-else-if="price" class="text-sm text-secondary">
-              Or
-              {{ formatPrice(vintl.locale, price.prices.intervals.yearly, price.currency_code) }} /
-              year (save
               {{
-                calculateSavings(price.prices.intervals.monthly, price.prices.intervals.yearly)
-              }}%)!
+                formatMessage(messages.yearlyOffer, {
+                  price: formatPrice(
+                    vintl.locale,
+                    price.prices.intervals.yearly,
+                    price.currency_code,
+                  ),
+                  percent: calculateSavings(
+                    price.prices.intervals.monthly,
+                    price.prices.intervals.yearly,
+                  ),
+                })
+              }}
             </span>
           </div>
           <div
@@ -81,7 +119,7 @@
               "
             >
               <UpdatedIcon />
-              Update method
+              {{ formatMessage(messages.updateMethod) }}
             </button>
             <OverflowMenu
               class="btn icon-only transparent"
@@ -96,7 +134,7 @@
               ]"
             >
               <MoreVerticalIcon />
-              <template #cancel><XIcon /> Cancel</template>
+              <template #cancel><XIcon /> {{ formatMessage(messages.cancelAction) }}</template>
             </OverflowMenu>
           </div>
           <button
@@ -109,14 +147,14 @@
               }
             "
           >
-            <XIcon /> Cancel
+            <XIcon /> {{ formatMessage(messages.cancelAction) }}
           </button>
           <button
             v-else-if="midasCharge && midasCharge.status === 'cancelled'"
             class="btn btn-purple btn-large ml-auto"
             @click="cancelSubscription(midasSubscription.id, false)"
           >
-            <RightArrowIcon /> Resubscribe
+            <RightArrowIcon /> {{ formatMessage(messages.resubscribeAction) }}
           </button>
           <button
             v-else-if="price"
@@ -129,7 +167,7 @@
             "
           >
             <RightArrowIcon />
-            Subscribe
+            {{ formatMessage(messages.subscribeAction) }}
           </button>
         </div>
       </div>
@@ -394,6 +432,78 @@ const messages = defineMessages({
     id: "settings.billing.subscription.description",
     defaultMessage: "Manage your Inner Core Mods subscriptions.",
   },
+  subscriptionNone: {
+    id: "settings.billing.subscription.none",
+    defaultMessage: "No active subscriptions.",
+  },
+  subscriptionActive: {
+    id: "settings.billing.subscription.active",
+    defaultMessage: "You're currently subscribed to:",
+  },
+  subscriptionProcessing: {
+    id: "settings.billing.subscription.processing",
+    defaultMessage: "Your payment is being processed. Perks will activate once payment is complete.",
+  },
+  subscriptionCancelled: {
+    id: "settings.billing.subscription.cancelled",
+    defaultMessage: "You've cancelled your subscription.",
+  },
+  subscriptionCancelledHint: {
+    id: "settings.billing.subscription.cancelled-hint",
+    defaultMessage: "You will retain your perks until the end of the current billing cycle.",
+  },
+  subscriptionFailed: {
+    id: "settings.billing.subscription.failed",
+    defaultMessage: "Your subscription payment failed. Please update your payment method.",
+  },
+  pricePerInterval: {
+    id: "settings.billing.subscription.price-interval",
+    defaultMessage: "{price} / {interval}",
+  },
+  pricePerMonth: {
+    id: "settings.billing.subscription.price-month",
+    defaultMessage: "{price} / month",
+  },
+  intervalMonthly: {
+    id: "settings.billing.interval.monthly",
+    defaultMessage: "month",
+  },
+  intervalYearly: {
+    id: "settings.billing.interval.yearly",
+    defaultMessage: "year",
+  },
+  subscriptionSince: {
+    id: "settings.billing.subscription.since",
+    defaultMessage: "Since {date}",
+  },
+  subscriptionRenews: {
+    id: "settings.billing.subscription.renews",
+    defaultMessage: "Renews {date}",
+  },
+  subscriptionExpires: {
+    id: "settings.billing.subscription.expires",
+    defaultMessage: "Expires {date}",
+  },
+  yearlyOffer: {
+    id: "settings.billing.subscription.yearly-offer",
+    defaultMessage: "Or {price} / year (save {percent}%)!",
+  },
+  updateMethod: {
+    id: "settings.billing.subscription.action.update-method",
+    defaultMessage: "Update method",
+  },
+  cancelAction: {
+    id: "settings.billing.subscription.action.cancel",
+    defaultMessage: "Cancel",
+  },
+  resubscribeAction: {
+    id: "settings.billing.subscription.action.resubscribe",
+    defaultMessage: "Resubscribe",
+  },
+  subscribeAction: {
+    id: "settings.billing.subscription.action.subscribe",
+    defaultMessage: "Subscribe",
+  },
   paymentMethodTitle: {
     id: "settings.billing.payment_method.title",
     defaultMessage: "Payment methods",
@@ -427,6 +537,12 @@ const messages = defineMessages({
     defaultMessage: "Expires {month}/{year}",
   },
 });
+
+function formatInterval(interval) {
+  if (interval === "monthly") return formatMessage(messages.intervalMonthly);
+  if (interval === "yearly") return formatMessage(messages.intervalYearly);
+  return interval;
+}
 
 const paymentMethodTypes = defineMessages({
   visa: {

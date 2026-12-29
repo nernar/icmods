@@ -113,7 +113,7 @@ export const projects = [
 		organization: "E2EORG01",
 		title: "Example Mod",
 		description: "A clean canonical mod used by local Playwright smoke tests.",
-		body: "# Example Mod\n\nRendered via `@icmods/utils` markdown pipeline.\n\n```js\nconsole.log('icmods e2e');\n```",
+		body: "# Example Mod\n\nRendered via `@icmods/utils` markdown pipeline.\n\n```js\nconsole.log('icmods e2e');\n```\n\nSupports localized descriptions and gallery captions.",
 		body_url: null,
 		published: EARLIER,
 		updated: NOW,
@@ -140,13 +140,31 @@ export const projects = [
 		donation_urls: [],
 		gallery: [
 			{
-				url: "http://127.0.0.1:4100/assets/placeholder.svg",
-				raw_url: "http://127.0.0.1:4100/assets/placeholder.svg",
+				url: "http://127.0.0.1:4100/assets/placeholder.svg?img=1",
+				raw_url: "http://127.0.0.1:4100/assets/placeholder.svg?img=1",
 				featured: true,
 				title: "Preview",
 				description: "Mock gallery image",
 				created: EARLIER,
 				ordering: 0,
+			},
+			{
+				url: "http://127.0.0.1:4100/assets/placeholder.svg?img=2",
+				raw_url: "http://127.0.0.1:4100/assets/placeholder.svg?img=2",
+				featured: false,
+				title: "Crafting UI",
+				description: "Shows the recipe grid.",
+				created: EARLIER,
+				ordering: 1,
+			},
+			{
+				url: "http://127.0.0.1:4100/assets/placeholder.svg?img=3",
+				raw_url: "http://127.0.0.1:4100/assets/placeholder.svg?img=3",
+				featured: false,
+				title: null,
+				description: null,
+				created: EARLIER,
+				ordering: 2,
 			},
 		],
 		color: 2328562,
@@ -154,6 +172,7 @@ export const projects = [
 		comment_thread_id: "E2ETHR01",
 		monetization_status: "monetized",
 		ai_usage: "none",
+		primary_locale: "en-US",
 	},
 	{
 		id: "E2EPRJ02",
@@ -194,6 +213,7 @@ export const projects = [
 		comment_thread_id: null,
 		monetization_status: "not-monetized",
 		ai_usage: "none",
+		primary_locale: "en-US",
 	},
 ];
 
@@ -450,3 +470,24 @@ export const newsItems = [
 		date: NOW,
 	},
 ];
+
+export const projectTranslations = {
+	E2EPRJ01: [
+		{
+			locale: "ru-RU",
+			description: "Канонический мод для локальных смоук-тестов Playwright.",
+			body: "# Пример мода\n\nРендерится через `@icmods/utils`.\n\n```js\nconsole.log('icmods e2e');\n```",
+			gallery: {
+				"http://127.0.0.1:4100/assets/placeholder.svg?img=1": {
+					title: "Превью",
+					description: "Демонстрационное изображение",
+				},
+			},
+			based_on_source_hash: "outdated-mock-hash",
+			source_snapshot_description: "A canonical mod used by local Playwright smoke tests.",
+			source_snapshot_body: "# Example Mod\n\nOld summary line before update.\n\n```js\nconsole.log('icmods e2e');\n```",
+			updated_at: NOW,
+			updated_by: "E2EADM01",
+		},
+	],
+};
