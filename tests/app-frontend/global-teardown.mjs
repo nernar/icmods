@@ -3,4 +3,4 @@ import { fileURLToPath } from "node:url";
 import { createGalleryTeardown } from "../shared/generate-gallery.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export default createGalleryTeardown(path.resolve(__dirname, "../screenshots/app-frontend"), "App Frontend Smoke");
+export default createGalleryTeardown(path.resolve(__dirname, "../screenshots/app-frontend"), "icmods/app-frontend");

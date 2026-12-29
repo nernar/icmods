@@ -139,12 +139,16 @@ for (const locale of locales) {
 
 				const page = await context.newPage();
 				const errors = [];
+				const warnings = [];
 
 				page.on("pageerror", (err) => errors.push(`pageerror: ${err.message}`));
 				page.on("console", (msg) => {
 					const text = msg.text();
 					if (msg.type() === "error" && !text.includes("net::ERR_FAILED")) {
 						errors.push(`console.error: ${text}`);
+					}
+					if (msg.type() === "warning" && !text.includes("net::ERR_FAILED")) {
+						warnings.push(text);
 					}
 					if (/Cannot load locale data/i.test(text)) {
 						errors.push(`i18n: ${text}`);
@@ -153,10 +157,16 @@ for (const locale of locales) {
 
 				await fetch(`http://127.0.0.1:${apiPort}/__e2e/reset`, { method: "POST" }).catch(() => {});
 
+				let durationMs = 0;
+				let finalRoute = route.urlPath;
 				try {
+					const startedAt = Date.now();
 					await page.goto(route.urlPath, { waitUntil: "networkidle", timeout: 20_000 });
+					durationMs = Date.now() - startedAt;
 					await page.waitForTimeout(400);
-					const actualPath = new URL(page.url()).pathname;
+					const parsedUrl = new URL(page.url());
+					finalRoute = parsedUrl.pathname + parsedUrl.search;
+					const actualPath = parsedUrl.pathname;
 					const expectedPath =
 						route.pattern === "/browse/modpack" ? "/library/discovery" : new URL(route.urlPath, "http://127.0.0.1").pathname;
 					if (actualPath !== expectedPath) {
@@ -187,10 +197,14 @@ for (const locale of locales) {
 					locale,
 					pattern: route.pattern,
 					route: route.urlPath,
+					finalRoute,
 					status: 200,
+					durationMs,
+					warnings,
 					ok: filteredErrors.length === 0,
 					errors: filteredErrors,
 					screenshot: relShot,
+					capturedAt: new Date().toISOString(),
 				});
 
 				await context.close();

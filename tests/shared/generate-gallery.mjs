@@ -6,7 +6,8 @@ function escapeHtml(text) {
 		.replace(/&/g, "&amp;")
 		.replace(/</g, "&lt;")
 		.replace(/>/g, "&gt;")
-		.replace(/"/g, "&quot;");
+		.replace(/"/g, "&quot;")
+		.replace(/'/g, "&#39;");
 }
 
 const BRAND_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="28" height="28" aria-hidden="true">
@@ -26,245 +27,317 @@ const BRAND_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512
 	</g>
 </svg>`;
 
-export function createGalleryTeardown(screenshotsDir, title) {
+const SEARCH_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const EXTERNAL_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
+const CHECK_CIRCLE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>`;
+const X_CIRCLE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
+const LANGUAGES_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>`;
+const GRID_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`;
+const LIST_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>`;
+const X_ICON_SVG = `<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>`;
+const LEFT_ARROW_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`;
+const RIGHT_ARROW_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+const UNDO_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>`;
+const USER_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+const WARNING_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+const CHEVRON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+function localePriority(locale) {
+	const lower = String(locale || "").toLowerCase();
+	if (lower.startsWith("en")) return 0;
+	if (lower.startsWith("ru")) return 1;
+	return 2;
+}
+
+function compareLocale(a, b) {
+	const pDiff = localePriority(a) - localePriority(b);
+	if (pDiff !== 0) return pDiff;
+	return String(a).localeCompare(String(b));
+}
+
+function readPngSize(filePath) {
+	let fd = null;
+	try {
+		fd = fs.openSync(filePath, "r");
+		const buf = Buffer.alloc(24);
+		const bytesRead = fs.readSync(fd, buf, 0, 24, 0);
+		if (
+			bytesRead >= 24 &&
+			buf.readUInt32BE(0) === 0x89504e47 &&
+			buf.readUInt32BE(4) === 0x0d0a1a0a &&
+			buf.toString("ascii", 12, 16) === "IHDR"
+		) {
+			return {
+				width: buf.readUInt32BE(16),
+				height: buf.readUInt32BE(20),
+			};
+		}
+		return null;
+	} catch {
+		return null;
+	} finally {
+		if (fd !== null) {
+			try { fs.closeSync(fd); } catch {}
+		}
+	}
+}
+
+function formatDuration(ms) {
+	if (!Number.isFinite(ms) || ms <= 0) return "";
+	if (ms < 1000) return `${Math.round(ms)} ms`;
+	return `${(ms / 1000).toFixed(2)} s`;
+}
+
+function normalizeRouteForCompare(value) {
+	try {
+		const url = new URL(value, "http://localhost");
+		return url.pathname + decodeURIComponent(url.search);
+	} catch {
+		return value;
+	}
+}
+
+function readRunMeta(screenshotsDir) {
+	const metaFile = path.join(screenshotsDir, "run-meta.json");
+	try {
+		if (fs.existsSync(metaFile)) {
+			const parsed = JSON.parse(fs.readFileSync(metaFile, "utf8"));
+			if (parsed && parsed.commit) return parsed;
+		}
+	} catch {}
+	return { commit: "", dirty: false };
+}
+
+function buildGroups(rawItems, baseUrl, screenshotsDir) {
+	const map = new Map();
+	for (const item of rawItems) {
+		const key = `${item.pattern}\0${item.route}`;
+		let group = map.get(key);
+		if (!group) {
+			group = {
+				pattern: item.pattern,
+				route: item.route,
+				externalUrl: baseUrl
+					? `${baseUrl.replace(/\/+$/, "")}${item.route.startsWith("/") ? "" : "/"}${item.route}`
+					: "",
+				persona: item.persona || "",
+				variants: [],
+			};
+			map.set(key, group);
+		}
+		if (!group.persona && item.persona) group.persona = item.persona;
+		const errText = item.errors && item.errors.length > 0 ? item.errors.join("\n") : "";
+		const warningList = Array.isArray(item.warnings) ? item.warnings : [];
+		const pngSize = screenshotsDir ? readPngSize(path.join(screenshotsDir, item.screenshot)) : null;
+		group.variants.push({
+			locale: item.locale,
+			ok: Boolean(item.ok),
+			statusLabel: item.status ? `HTTP ${item.status}` : item.ok ? "Pass" : "Fail",
+			src: item.screenshot.replace(/\\/g, "/"),
+			resolution: pngSize ? `${pngSize.width}×${pngSize.height}` : "",
+			durationLabel: formatDuration(item.durationMs),
+			finalRoute:
+				item.finalRoute && normalizeRouteForCompare(item.finalRoute) !== normalizeRouteForCompare(item.route)
+					? item.finalRoute
+					: "",
+			persona: item.persona || "",
+			warningsCount: warningList.length,
+			warningsText: warningList.join("\n"),
+			errors: errText,
+		});
+	}
+
+	const groups = [...map.values()];
+	for (const group of groups) {
+		group.variants.sort((a, b) => compareLocale(a.locale, b.locale));
+		group.anyFail = group.variants.some((v) => !v.ok);
+		group.warningsCount = group.variants.reduce((sum, v) => sum + v.warningsCount, 0);
+	}
+
+	groups.sort((a, b) => {
+		const failDiff = (a.anyFail ? 0 : 1) - (b.anyFail ? 0 : 1);
+		if (failDiff !== 0) return failDiff;
+		return String(a.pattern).localeCompare(String(b.pattern));
+	});
+
+	return groups;
+}
+
+export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } = {}) {
 	const resultsFile = path.join(screenshotsDir, "results.jsonl");
 	return async function generateGallery() {
 		if (!fs.existsSync(resultsFile)) return;
-		const items = fs
+		const rawItems = fs
 			.readFileSync(resultsFile, "utf8")
 			.split(/\r?\n/)
 			.filter(Boolean)
 			.map((line) => JSON.parse(line));
 
-		const passed = items.filter((i) => i.ok).length;
-		const failed = items.length - passed;
-		const locales = Array.from(new Set(items.map((i) => i.locale))).sort();
-		const localeCounts = Object.fromEntries(
-			locales.map((loc) => [loc, items.filter((i) => i.locale === loc).length]),
-		);
+		const runMeta = readRunMeta(screenshotsDir);
+		const commitLabel = runMeta.commit ? `${runMeta.commit}${runMeta.dirty ? "*" : ""}` : "";
+		const groups = buildGroups(rawItems, baseUrl, screenshotsDir);
+		const allLocales = Array.from(new Set(rawItems.map((i) => i.locale))).sort(compareLocale);
+		const defaultLocales = allLocales.slice(0, 2);
+		const passed = groups.filter((g) => !g.anyFail).length;
+		const failed = groups.length - passed;
 
-		const localeOptionsHtml = locales
-			.map(
-				(loc) => `<label class="facet-option">
-					<input type="checkbox" name="locale" value="${escapeHtml(loc)}" checked />
-					<span class="facet-check" aria-hidden="true"></span>
-					<span class="facet-label">${escapeHtml(loc)}</span>
-					<span class="facet-count">${localeCounts[loc]}</span>
-				</label>`,
-			)
-			.join("\n\t\t\t\t");
+		const langOptionsHtml = allLocales
+			.map((loc) => {
+				const order = defaultLocales.indexOf(loc);
+				return `<button type="button" class="dropdown-option${order !== -1 ? " selected" : ""}" data-locale-option="${escapeHtml(loc)}" aria-pressed="${order !== -1 ? "true" : "false"}">
+					<span class="order-badge">${order !== -1 ? order + 1 : ""}</span>
+					<span class="option-label">${escapeHtml(loc)}</span>
+				</button>`;
+			})
+			.join("\n\t\t\t\t\t");
 
-		const cards = items
-			.map((item, idx) => {
-				const errText = item.errors && item.errors.length > 0 ? item.errors.join("\n") : "";
-				const errHtml = errText
-					? `<pre class="card-errors">${escapeHtml(errText)}</pre>`
+		const cards = groups
+			.map((group, idx) => {
+				const statusKey = group.anyFail ? "fail" : "pass";
+				const primaryStatus = group.anyFail
+					? group.variants.find((v) => !v.ok)?.statusLabel || "Fail"
+					: group.variants[0]?.statusLabel || "Pass";
+
+				const subtitleHtml = group.externalUrl
+					? `<a class="card-subtitle-link" href="${escapeHtml(group.externalUrl)}" target="_blank" rel="noopener" title="${escapeHtml(group.externalUrl)}">
+							<span>${escapeHtml(group.route)}</span>
+							${EXTERNAL_ICON_SVG}
+						</a>`
+					: `<p class="card-subtitle">${escapeHtml(group.route)}</p>`;
+
+				const variantsJson = JSON.stringify(group.variants).replace(/</g, "\\u003c");
+				const errSearch = group.variants
+					.filter((v) => v.errors)
+					.map((v) => v.errors)
+					.join(" ")
+					.toLowerCase();
+				const localesSearch = group.variants.map((v) => v.locale).join(" ");
+				const searchBlob = `${group.pattern} ${group.route} ${localesSearch} ${group.persona} ${primaryStatus} ${errSearch}`.toLowerCase();
+
+				const initialShots = defaultLocales
+					.map((loc) => group.variants.find((v) => v.locale === loc))
+					.filter(Boolean);
+				const shotCount = initialShots.length || 1;
+				const mediaKey = initialShots.map((v) => v.locale).join(",");
+				const thumbsHtml = initialShots
+					.map(
+						(v) =>
+							`<button type="button" class="card-thumb" data-open-locale="${escapeHtml(v.locale)}" aria-label="Open ${escapeHtml(group.pattern)} (${escapeHtml(v.locale)})"><img loading="lazy" src="${escapeHtml(v.src)}" alt="${escapeHtml(group.pattern)} (${escapeHtml(v.locale)})" /></button>`,
+					)
+					.join("");
+
+				const localesHtml = group.variants
+					.map(
+						(v) =>
+							`<span class="${v.ok ? "" : "locale-fail"}">${escapeHtml(v.locale)}</span>`,
+					)
+					.join(", ");
+
+				const errBlocks = group.variants
+					.filter((v) => v.errors)
+					.map((v) => (group.variants.length > 1 ? `[${v.locale}]\n${v.errors}` : v.errors))
+					.join("\n\n");
+
+				const personaCatHtml = group.persona
+					? `<span class="cat-item">${USER_ICON_SVG}<span>${escapeHtml(group.persona)}</span></span>`
 					: "";
-				const imgSrc = escapeHtml(item.screenshot.replace(/\\/g, "/"));
-				const statusKey = item.ok ? "ok" : "fail";
-				const searchBlob = `${item.route} ${item.pattern} ${item.locale} ${errText}`.toLowerCase();
-				return `<article class="result-card ${statusKey}" data-index="${idx}" data-locale="${escapeHtml(item.locale)}" data-status="${statusKey}" data-route="${escapeHtml(item.route)}" data-pattern="${escapeHtml(item.pattern)}" data-search="${escapeHtml(searchBlob)}" data-src="${imgSrc}" data-status-code="${escapeHtml(item.status ?? "")}">
-					<button type="button" class="card-preview" data-open-lightbox="${idx}" aria-label="Preview ${escapeHtml(item.route)} (${escapeHtml(item.locale)})">
-						<img loading="lazy" src="${imgSrc}" alt="${escapeHtml(item.route)} (${escapeHtml(item.locale)})" />
-					</button>
-					<div class="card-body">
-						<div class="card-header">
-							<h3 class="card-title">${escapeHtml(item.route)}</h3>
-							<span class="status-badge badge-${statusKey}">${item.ok ? "Success" : "Failed"}</span>
+				const warningsCatHtml =
+					group.warningsCount > 0
+						? `<span class="cat-item cat-warn" title="Console warnings">${WARNING_ICON_SVG}<span>${group.warningsCount}</span></span>`
+						: "";
+
+				return `<article class="project-card ${statusKey}${shotCount >= 2 ? " has-two-thumbs" : ""}" data-index="${idx}" data-status="${statusKey}" data-pattern="${escapeHtml(group.pattern)}" data-route="${escapeHtml(group.route)}" data-external-url="${escapeHtml(group.externalUrl)}" data-search="${escapeHtml(searchBlob)}" data-variants='${escapeHtml(variantsJson)}'>
+					<div class="card-media" data-media-key="${escapeHtml(mediaKey)}">
+						${thumbsHtml}
+					</div>
+					<div class="card-details">
+						<div class="card-meta">
+							<h3 class="card-title">${escapeHtml(group.pattern)}</h3>
+							${subtitleHtml}
+							<div class="card-categories">
+								<span class="cat-item cat-status ${group.anyFail ? "cat-fail" : "cat-pass"}">${group.anyFail ? X_CIRCLE_SVG : CHECK_CIRCLE_SVG}<span>${escapeHtml(primaryStatus)}</span></span>
+								<span class="cat-item">${LANGUAGES_ICON_SVG}<span>${localesHtml}</span></span>
+								${personaCatHtml}
+								${warningsCatHtml}
+							</div>
 						</div>
-						<p class="card-subtitle">${escapeHtml(item.pattern)}</p>
-						<div class="card-tags">
-							<span class="card-tag">${escapeHtml(item.locale)}</span>
-							${item.status ? `<span class="card-tag">HTTP ${escapeHtml(item.status)}</span>` : ""}
-						</div>
-						${errHtml}
-						<div class="card-actions">
-							<button type="button" class="btn btn-sm" data-open-lightbox="${idx}">Preview</button>
-							<a class="btn btn-sm btn-transparent" href="${imgSrc}" target="_blank" rel="noopener">Open PNG</a>
-						</div>
+						<pre class="card-errors"${errBlocks ? "" : ' style="display:none;"'}>${escapeHtml(errBlocks)}</pre>
 					</div>
 				</article>`;
 			})
 			.join("\n");
 
-		const generatedAt = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
-
 		const html = `<!doctype html>
-<html lang="en">
+<html lang="en" class="dark-mode">
 <head>
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<title>${escapeHtml(title)} (${passed} OK / ${failed} FAIL)</title>
+	<title>${escapeHtml(title)} (${passed} Pass / ${failed} Fail)</title>
 	<style>
-		/* Palette & tokens mirrored from apps/frontend/src/assets/styles/global.scss & packages/assets/styles/variables.scss */
 		:root {
-			--brand-cyan-light: #1aa6b7;
-			--brand-cyan-dark: #88fefe;
-			--brand-cyan-dark-accent: #1dbed2;
-			--brand-orange-light: #e08325;
-			--brand-orange-dark: #ffa347;
-
+			--color-bg: #16181c;
+			--color-raised-bg: #26292f;
+			--color-dropdown-bg: #2e323a;
+			--color-button-bg: hsl(222, 13%, 30%);
+			--color-button-bg-hover: #494f58;
+			--color-divider: #474b54;
+			--color-text: #b0bac5;
+			--color-text-dark: #ecf9fb;
+			--color-secondary: #96a2b0;
+			--color-icon: #96a2b0;
+			--color-brand: #88fefe;
+			--color-brand-highlight: rgba(29, 190, 210, 0.25);
+			--color-brand-shadow: rgba(29, 190, 210, 0.7);
+			--color-green: #1bd96a;
+			--color-green-highlight: rgba(27, 217, 106, 0.2);
+			--color-red: #ff496e;
+			--color-red-highlight: rgba(255, 73, 110, 0.22);
+			--color-orange: #ffa347;
+			--color-warning-banner-text: hsl(0, 100%, 96%);
+			--color-warning-banner-bg: hsl(356, 18%, 18%);
+			--color-warning-banner-side: hsl(357, 78%, 40%);
+			--shadow-card: rgba(0, 0, 0, 0.25) 0px 2px 4px 0px;
+			--shadow-floating: 0px 8px 24px rgba(0, 0, 0, 0.45);
 			--size-rounded-xs: 0.5rem;
 			--size-rounded-sm: 0.75rem;
 			--size-rounded-card: 1rem;
-			--size-rounded-max: 999999999px;
-			--preview-height: 220px;
-
 			--font-standard: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Oxygen, Ubuntu, Roboto, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
 			--mono-font: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 		}
 
-		.light-mode {
-			color-scheme: light;
-			--color-secondary: #6b7280;
-			--color-text: hsl(221, 39%, 11%);
-			--color-text-dark: #1a202c;
-			--color-heading: #2c313d;
-			--color-bg: #e5e7eb;
-			--color-raised-bg: #ffffff;
-			--color-divider: hsl(220, 13%, 91%);
-			--color-divider-dark: #c8cdd3;
-			--color-brand: #1aa6b7;
-			--color-brand-highlight: rgba(26, 166, 183, 0.25);
-			--color-brand-shadow: rgba(26, 166, 183, 0.5);
-			--color-brand-inverted: #ffffff;
-			--color-button-bg: hsl(220, 13%, 91%);
-			--color-button-text: var(--color-text-dark);
-			--color-button-bg-hover: #d9dce0;
-			--color-button-text-hover: #1b1e24;
-			--color-green: #00af5c;
-			--color-green-bg: rgba(0, 175, 92, 0.12);
-			--color-red: #cb2245;
-			--color-red-bg: rgba(203, 34, 69, 0.12);
-			--color-warning-banner-text: hsl(0, 11%, 16%);
-			--color-warning-banner-bg: hsl(0, 100%, 95%);
-			--color-warning-banner-side: hsl(357, 78%, 40%);
-			--shadow-inset-sm: inset 0px -1px 2px hsla(221, 39%, 11%, 0.08);
-			--shadow-card: rgba(50, 50, 100, 0.1) 0px 2px 4px 0px;
-			--shadow-floating: hsla(0, 0%, 0%, 0.1) 0px 4px 6px -1px, hsla(0, 0%, 0%, 0.1) 0px 2px 4px -1px;
-			--hover-filter: brightness(96%);
-		}
-
-		.dark-mode {
-			color-scheme: dark;
-			--color-secondary: #96a2b0;
-			--color-text: #b0bac5;
-			--color-text-dark: #ecf9fb;
-			--color-heading: #c4cfdd;
-			--color-bg: #16181c;
-			--color-raised-bg: #26292f;
-			--color-divider: #474b54;
-			--color-divider-dark: #646c75;
-			--color-brand: #88fefe;
-			--color-brand-highlight: rgba(29, 190, 210, 0.25);
-			--color-brand-shadow: rgba(29, 190, 210, 0.5);
-			--color-brand-inverted: #000000;
-			--color-button-bg: hsl(222, 13%, 30%);
-			--color-button-text: var(--color-text);
-			--color-button-bg-hover: #494f58;
-			--color-button-text-hover: #ffffff;
-			--color-green: #1bd96a;
-			--color-green-bg: rgba(27, 217, 106, 0.2);
-			--color-red: #ff496e;
-			--color-red-bg: rgba(255, 73, 110, 0.2);
-			--color-warning-banner-text: hsl(0, 100%, 96%);
-			--color-warning-banner-bg: hsl(356, 18%, 18%);
-			--color-warning-banner-side: hsl(357, 78%, 40%);
-			--shadow-inset-sm: inset 0px -1px 1px hsla(221, 39%, 11%, 0.25);
-			--shadow-card: rgba(0, 0, 0, 0.25) 0px 2px 4px 0px;
-			--shadow-floating: hsla(0, 0%, 0%, 0.2) 0px 8px 20px -2px, rgba(0, 0, 0, 0.14) 0px 2px 6px -1px;
-			--hover-filter: brightness(115%);
-		}
-
-		.oled-mode {
-			color-scheme: dark;
-			--color-secondary: #96a2b0;
-			--color-text: #b0bac5;
-			--color-text-dark: #ecf9fb;
-			--color-heading: #c4cfdd;
-			--color-bg: #000000;
-			--color-raised-bg: #101013;
-			--color-divider: #2c3134;
-			--color-divider-dark: #2c3134;
-			--color-brand: #88fefe;
-			--color-brand-highlight: rgba(29, 190, 210, 0.25);
-			--color-brand-shadow: rgba(29, 190, 210, 0.5);
-			--color-brand-inverted: #000000;
-			--color-button-bg: #222329;
-			--color-button-text: var(--color-text);
-			--color-button-bg-hover: #2d2d32;
-			--color-button-text-hover: #ffffff;
-			--color-green: #1bd96a;
-			--color-green-bg: rgba(27, 217, 106, 0.2);
-			--color-red: #ff496e;
-			--color-red-bg: rgba(255, 73, 110, 0.2);
-			--color-warning-banner-text: hsl(0, 100%, 96%);
-			--color-warning-banner-bg: hsl(0, 45%, 11%);
-			--color-warning-banner-side: hsl(357, 78%, 40%);
-			--shadow-inset-sm: inset 0px -1px 1px hsla(221, 39%, 11%, 0.25);
-			--shadow-card: rgba(0, 0, 0, 0.45) 0px 2px 4px 0px;
-			--shadow-floating: rgba(0, 0, 0, 0.65) 0px 10px 28px;
-			--hover-filter: brightness(120%);
-		}
-
-		.retro-mode {
-			color-scheme: dark;
-			--color-secondary: #777a74;
-			--color-text: #c3c4b3;
-			--color-text-dark: #e6e2d1;
-			--color-heading: #e6e2d1;
-			--color-bg: #191917;
-			--color-raised-bg: #1d1e1b;
-			--color-divider: #3a3b38;
-			--color-divider-dark: #4f514c;
-			--color-brand: #88fefe;
-			--color-brand-highlight: rgba(29, 190, 210, 0.25);
-			--color-brand-shadow: rgba(29, 190, 210, 0.5);
-			--color-brand-inverted: #000000;
-			--color-button-bg: #3a3b38;
-			--color-button-text: var(--color-text);
-			--color-button-bg-hover: #494b47;
-			--color-button-text-hover: #e6e2d1;
-			--color-green: rgb(60, 219, 54);
-			--color-green-bg: rgba(60, 219, 54, 0.2);
-			--color-red: rgb(232, 32, 13);
-			--color-red-bg: rgba(232, 32, 13, 0.2);
-			--color-warning-banner-text: #e6e2d1;
-			--color-warning-banner-bg: hsl(8, 35%, 16%);
-			--color-warning-banner-side: rgb(232, 32, 13);
-			--shadow-inset-sm: inset 0px -1px 1px rgba(0, 0, 0, 0.25);
-			--shadow-card: rgba(0, 0, 0, 0.35) 0px 2px 4px 0px;
-			--shadow-floating: rgba(0, 0, 0, 0.5) 0px 10px 24px;
-			--hover-filter: brightness(115%);
-		}
-
 		* { box-sizing: border-box; }
 
-		body {
+		html, body {
 			margin: 0;
+			padding: 0;
 			background-color: var(--color-bg);
 			color: var(--color-text);
 			font-family: var(--font-standard);
 			font-size: 15px;
 			font-weight: 500;
+			color-scheme: dark;
 			min-height: 100vh;
 			line-height: 1.4;
 		}
 
 		a { color: inherit; text-decoration: none; }
-
-		button, select, input { font-family: inherit; }
+		button, input { font-family: inherit; }
 
 		button:focus-visible, a:focus-visible {
-			outline: 0.2rem solid var(--color-brand-shadow);
-			outline-offset: 1px;
+			outline: 2px solid var(--color-brand);
+			outline-offset: 2px;
 		}
 
-		.navbar {
+		.shell {
 			max-width: 80rem;
 			margin: 0 auto;
-			padding: 0.75rem 1.25rem;
-			min-height: 3.5rem;
+			padding: 0 1.25rem 2.5rem;
+		}
+
+		/* Row 1: Header with brand + Status NavTabs + Languages (max 2) dropdown */
+		.navbar {
+			min-height: 4rem;
+			padding: 0.75rem 0;
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
@@ -275,302 +348,227 @@ export function createGalleryTeardown(screenshotsDir, title) {
 		.brand {
 			display: inline-flex;
 			align-items: center;
-			gap: 0.65rem;
+			gap: 0.6rem;
 			color: var(--color-text-dark);
-			font-weight: 800;
+			font-weight: 500;
 			font-size: 1.15rem;
 			letter-spacing: -0.015em;
+			white-space: nowrap;
 		}
 
-		.nav-pills {
-			display: inline-flex;
+		.brand-commit {
+			color: var(--color-secondary);
+			font-size: 0.85rem;
+			font-weight: 400;
+			font-family: var(--mono-font);
+		}
+
+		.brand svg { width: 1.75rem; height: 1.75rem; flex: 0 0 auto; }
+
+		.header-filters {
+			display: flex;
 			align-items: center;
-			gap: 0.35rem;
+			gap: 0.65rem;
 			flex-wrap: wrap;
 		}
 
-		.nav-pill {
+		.reset-icon-btn {
+			display: none;
+			align-items: center;
+			justify-content: center;
+			width: 2.5rem;
+			height: 2.5rem;
+			padding: 0;
+			border: none;
+			border-radius: 0.75rem;
+			background-color: var(--color-raised-bg);
+			box-shadow: var(--shadow-card);
+			color: var(--color-secondary);
+			cursor: pointer;
+			transition: background-color 0.15s ease, color 0.15s ease;
+			flex: 0 0 auto;
+		}
+
+		.reset-icon-btn.visible { display: inline-flex; }
+		.reset-icon-btn svg { width: 1.05rem; height: 1.05rem; }
+		.reset-icon-btn:hover { background-color: #2f333b; color: var(--color-text-dark); }
+
+		.navtabs {
 			display: inline-flex;
 			align-items: center;
-			gap: 0.4rem;
-			padding: 0.45rem 0.85rem;
-			border-radius: var(--size-rounded-sm);
+			gap: 0.25rem;
+			padding: 0.25rem;
+			border-radius: 1rem;
+			background-color: var(--color-raised-bg);
+			box-shadow: var(--shadow-card);
+		}
+
+		.navtab-btn {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.45rem;
+			padding: 0.45rem 0.9rem;
+			border: none;
+			border-radius: 0.75rem;
+			background: transparent;
+			color: var(--color-secondary);
 			font-size: 0.875rem;
 			font-weight: 700;
-			color: var(--color-text);
-			background: transparent;
+			cursor: pointer;
+			transition: background-color 0.15s ease, color 0.15s ease;
+			white-space: nowrap;
 		}
 
-		.nav-pill.active {
-			background: var(--color-brand-highlight);
-			color: var(--color-text-dark);
-		}
+		.navtab-btn svg { width: 1.05rem; height: 1.05rem; flex: 0 0 auto; }
+		.navtab-btn:hover { color: var(--color-text-dark); background: rgba(255, 255, 255, 0.05); }
 
-		.nav-pill.ok {
+		.navtab-btn[data-status="pass"].active {
+			background-color: var(--color-green-highlight);
 			color: var(--color-green);
-			background: var(--color-green-bg);
 		}
 
-		.nav-pill.fail {
+		.navtab-btn[data-status="fail"].active {
+			background-color: var(--color-red-highlight);
 			color: var(--color-red);
-			background: var(--color-red-bg);
 		}
 
-		.nav-right {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.5rem;
-		}
-
-		.timestamp {
-			font-size: 0.78rem;
-			color: var(--color-secondary);
-			font-weight: 500;
-		}
-
-		.page-container {
-			max-width: 80rem;
-			margin: 0 auto;
-			padding: 0.5rem 1.25rem 2.5rem;
-			display: grid;
-			grid-template-columns: 18rem minmax(0, 1fr);
-			gap: 1rem;
-			align-items: start;
-		}
-
-		.sidebar {
-			display: flex;
-			flex-direction: column;
-			gap: 0.75rem;
-			position: sticky;
-			top: 1rem;
-		}
-
-		.base-card {
-			background-color: var(--color-raised-bg);
-			border-radius: var(--size-rounded-card);
-			padding: 1rem 1.125rem;
-			box-shadow: var(--shadow-card);
-			outline: 2px solid transparent;
-			outline-offset: -2px;
-		}
-
-		.facet-header {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			margin-bottom: 0.5rem;
-		}
-
-		.facet-title {
-			margin: 0;
-			font-size: 0.95rem;
-			font-weight: 800;
-			color: var(--color-text-dark);
-		}
-
-		.facet-action {
-			background: transparent;
-			border: none;
-			color: var(--color-brand);
+		.tab-count {
 			font-size: 0.78rem;
 			font-weight: 700;
-			padding: 0.1rem 0.25rem;
-			border-radius: 0.35rem;
+			opacity: 0.82;
+		}
+
+		/* Unified custom DropdownSelect matching site styling */
+		.dropdown { position: relative; }
+
+		.dropdown-trigger {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.45rem;
+			height: 2.5rem;
+			padding: 0 0.85rem;
+			border: none;
+			border-radius: 0.75rem;
+			background-color: var(--color-raised-bg);
+			box-shadow: var(--shadow-card);
+			color: var(--color-text-dark);
+			font-size: 0.875rem;
+			font-weight: 700;
 			cursor: pointer;
+			transition: background-color 0.12s ease, border-radius 0.12s ease;
+			white-space: nowrap;
 		}
 
-		.facet-action:hover { text-decoration: underline; }
+		.dropdown-trigger:hover { background-color: #2f333b; }
+		.dropdown-trigger .prefix { color: var(--color-text-dark); font-weight: 700; }
+		.dropdown-trigger .value { color: var(--color-secondary); font-weight: 600; }
+		.dropdown-trigger svg { width: 1rem; height: 1rem; color: var(--color-secondary); flex: 0 0 auto; }
+		.dropdown-trigger .chevron { display: inline-flex; transition: transform 0.18s ease; }
 
-		.facet-list {
-			display: flex;
+		.dropdown.open .dropdown-trigger {
+			border-radius: 0.75rem 0.75rem 0 0;
+			background-color: var(--color-dropdown-bg);
+		}
+		.dropdown.open .dropdown-trigger .chevron { transform: rotate(180deg); }
+
+		.dropdown-menu {
+			position: absolute;
+			top: 100%;
+			left: 0;
+			min-width: 100%;
+			width: max-content;
+			max-width: min(20rem, 90vw);
+			padding: 0.25rem 0;
+			border-radius: 0 0 0.75rem 0.75rem;
+			background-color: var(--color-dropdown-bg);
+			box-shadow: var(--shadow-floating);
+			display: none;
 			flex-direction: column;
-			gap: 0.25rem;
+			z-index: 30;
+			overflow: hidden;
 		}
 
-		.facet-option {
-			position: relative;
+		.dropdown.align-right .dropdown-menu {
+			left: auto;
+			right: 0;
+			border-radius: 0 0 0.75rem 0.75rem;
+		}
+
+		.dropdown.open .dropdown-menu { display: flex; }
+
+		.dropdown-item,
+		.dropdown-option {
 			display: flex;
 			align-items: center;
-			gap: 0.55rem;
-			padding: 0.4rem 0.55rem;
-			border-radius: var(--size-rounded-xs);
+			gap: 0.6rem;
+			width: 100%;
+			border: none;
+			background: transparent;
 			color: var(--color-text);
+			font-size: 0.875rem;
+			font-weight: 500;
+			padding: 0.55rem 0.9rem;
+			text-align: left;
 			cursor: pointer;
-			user-select: none;
+			white-space: nowrap;
 			transition: background-color 0.12s ease, color 0.12s ease;
 		}
 
-		.facet-option:hover {
-			background-color: var(--color-button-bg);
+		.dropdown-item:hover,
+		.dropdown-option:hover:not(:disabled) {
+			background-color: rgba(255, 255, 255, 0.06);
 			color: var(--color-text-dark);
 		}
 
-		.facet-option input {
-			position: absolute;
-			opacity: 0;
-			pointer-events: none;
+		.dropdown-item.selected {
+			color: var(--color-brand);
+			font-weight: 700;
+			background-color: rgba(29, 190, 210, 0.12);
 		}
 
-		.facet-check {
-			width: 1rem;
-			height: 1rem;
-			border-radius: 0.25rem;
-			background-color: var(--color-button-bg);
-			box-shadow: var(--shadow-inset-sm);
+		.dropdown-option.selected {
+			color: var(--color-text-dark);
+			font-weight: 700;
+		}
+
+		.dropdown-option:disabled {
+			opacity: 0.45;
+			cursor: not-allowed;
+		}
+
+		.order-badge {
+			width: 1.15rem;
+			height: 1.15rem;
+			border-radius: 0.35rem;
+			background: rgba(255, 255, 255, 0.08);
+			color: var(--color-secondary);
+			font-size: 0.72rem;
+			font-weight: 800;
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;
 			flex: 0 0 auto;
-			transition: background-color 0.12s ease;
 		}
 
-		.facet-option input:checked + .facet-check {
-			background-color: var(--color-brand);
+		.dropdown-option.selected .order-badge {
+			background: var(--color-brand-highlight);
+			color: var(--color-brand);
 		}
 
-		.facet-option input:checked + .facet-check::after {
-			content: "";
-			width: 0.45rem;
-			height: 0.25rem;
-			border-left: 2px solid var(--color-brand-inverted);
-			border-bottom: 2px solid var(--color-brand-inverted);
-			transform: rotate(-45deg) translate(0.5px, -0.5px);
-		}
+		.option-label { flex: 1 1 auto; }
 
-		.facet-option:has(input:checked) {
-			color: var(--color-text-dark);
-			font-weight: 700;
-		}
-
-		.facet-option[data-status="ok"] input:checked + .facet-check {
-			background-color: var(--color-green);
-		}
-
-		.facet-option[data-status="fail"] input:checked + .facet-check {
-			background-color: var(--color-red);
-		}
-
-		.facet-label {
-			flex: 1 1 auto;
-			font-size: 0.875rem;
-		}
-
-		.facet-count {
-			font-size: 0.78rem;
-			font-weight: 600;
-			color: var(--color-secondary);
-		}
-
-		.setting-row + .setting-row {
-			margin-top: 0.75rem;
-		}
-
-		.setting-label {
-			display: block;
-			font-size: 0.78rem;
-			font-weight: 700;
-			color: var(--color-secondary);
-			margin-bottom: 0.35rem;
-		}
-
-		.segmented {
-			display: grid;
-			grid-template-columns: repeat(2, 1fr);
-			gap: 0.25rem;
-			background: var(--color-bg);
-			padding: 0.2rem;
-			border-radius: var(--size-rounded-xs);
-		}
-
-		.segmented.cols-3 {
-			grid-template-columns: repeat(3, 1fr);
-		}
-
-		.segmented button {
-			background: transparent;
-			border: none;
-			border-radius: 0.375rem;
-			color: var(--color-secondary);
-			font-weight: 700;
-			font-size: 0.8rem;
-			padding: 0.35rem 0.5rem;
-			cursor: pointer;
-			transition: background-color 0.12s ease, color 0.12s ease;
-		}
-
-		.segmented button.active {
-			background: var(--color-raised-bg);
-			color: var(--color-text-dark);
-			box-shadow: var(--shadow-card);
-		}
-
-		.btn {
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			gap: 0.4rem;
-			background-color: var(--color-button-bg);
-			color: var(--color-button-text);
-			border: none;
-			border-radius: var(--size-rounded-sm);
-			padding: 0.5rem 0.9rem;
-			font-size: 0.875rem;
-			font-weight: 700;
-			box-shadow: var(--shadow-inset-sm);
-			cursor: pointer;
-			transition: filter 0.12s ease, background-color 0.12s ease, color 0.12s ease, transform 0.05s ease;
-		}
-
-		.btn:hover {
-			filter: var(--hover-filter);
-			color: var(--color-button-text-hover);
-		}
-
-		.btn:active { transform: scale(0.97); }
-		.btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; border-radius: var(--size-rounded-xs); }
-		.btn-block { width: 100%; }
-
-		.btn-transparent {
-			background: transparent;
-			box-shadow: none;
-			color: var(--color-secondary);
-		}
-
-		.btn-transparent:hover {
-			background: var(--color-button-bg);
-			filter: none;
-			color: var(--color-text-dark);
-		}
-
-		.select-control {
-			width: 100%;
-			background-color: var(--color-button-bg);
-			color: var(--color-button-text);
-			border: none;
-			border-radius: var(--size-rounded-sm);
-			padding: 0.45rem 0.7rem;
-			font-size: 0.85rem;
-			font-weight: 600;
-			min-height: 36px;
-			box-shadow: var(--shadow-inset-sm);
-			cursor: pointer;
-		}
-
-		.select-control:focus {
-			outline: none;
-			box-shadow: 0 0 0 0.2rem var(--color-brand-shadow);
-		}
-
-		.content {
+		/* Row 2: Search + Sort + View toggle + Showing count */
+		.controls-row {
 			display: flex;
-			flex-direction: column;
-			gap: 0.75rem;
-			min-width: 0;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.65rem;
+			margin: 0.35rem 0 1rem;
 		}
 
-		.search-bar {
+		.search-wrap {
 			position: relative;
+			flex: 1 1 260px;
 			display: flex;
 			align-items: center;
 			background-color: var(--color-raised-bg);
@@ -578,115 +576,105 @@ export function createGalleryTeardown(screenshotsDir, title) {
 			box-shadow: var(--shadow-card);
 		}
 
-		.search-bar svg {
+		.search-wrap svg {
 			position: absolute;
-			left: 0.9rem;
+			left: 0.85rem;
 			width: 1rem;
 			height: 1rem;
 			color: var(--color-secondary);
 			pointer-events: none;
 		}
 
-		.search-bar input {
+		.search-wrap input {
 			width: 100%;
-			min-height: 42px;
+			min-height: 2.5rem;
 			border: none;
+			border-radius: var(--size-rounded-sm);
 			background: transparent;
 			color: var(--color-text-dark);
-			padding: 0.6rem 2.4rem 0.6rem 2.5rem;
-			font-size: 0.925rem;
+			padding: 0.5rem 2.3rem 0.5rem 2.45rem;
+			font-size: 0.9rem;
 			font-weight: 500;
-			border-radius: var(--size-rounded-sm);
 			outline: none;
 		}
 
-		.search-bar input::placeholder {
-			color: var(--color-secondary);
-		}
-
-		.search-bar input:focus {
-			box-shadow: 0 0 0 0.22rem var(--color-brand-shadow);
-		}
+		.search-wrap input::placeholder { color: var(--color-secondary); opacity: 0.8; }
+		.search-wrap input:focus { box-shadow: 0 0 0 0.2rem var(--color-brand-shadow); }
 
 		.clear-btn {
 			position: absolute;
-			right: 0.5rem;
-			background: transparent;
+			right: 0.45rem;
+			width: 1.65rem;
+			height: 1.65rem;
 			border: none;
-			color: var(--color-secondary);
-			cursor: pointer;
-			font-size: 1.1rem;
-			line-height: 1;
-			padding: 0.25rem 0.45rem;
 			border-radius: 0.4rem;
+			background: transparent;
+			color: var(--color-secondary);
 			display: none;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			padding: 0;
 		}
 
+		.clear-btn svg { position: static; width: 0.95rem; height: 0.95rem; pointer-events: none; }
 		.clear-btn.visible { display: inline-flex; }
 		.clear-btn:hover { background: var(--color-button-bg); color: var(--color-text-dark); }
 
-		.toolbar-row {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			justify-content: space-between;
-			gap: 0.5rem;
-		}
-
-		.toolbar-controls {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: 0.5rem;
-		}
-
-		.inline-select {
+		.view-tabs {
 			display: inline-flex;
 			align-items: center;
-			gap: 0.45rem;
-			background: var(--color-raised-bg);
+			gap: 0.2rem;
+			padding: 0.2rem;
+			min-height: 2.5rem;
+			border-radius: var(--size-rounded-sm);
+			background-color: var(--color-raised-bg);
 			box-shadow: var(--shadow-card);
-			border-radius: var(--size-rounded-xs);
-			padding: 0 0.55rem 0 0.7rem;
-			font-size: 0.85rem;
-			color: var(--color-secondary);
-			min-height: 36px;
 		}
 
-		.inline-select select {
-			background: transparent;
-			color: var(--color-text-dark);
+		.view-btn {
+			width: 2.1rem;
+			height: 2.1rem;
 			border: none;
-			font-weight: 700;
-			font-size: 0.85rem;
+			border-radius: 0.5rem;
+			background: transparent;
+			color: var(--color-secondary);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
 			cursor: pointer;
-			padding: 0.35rem 0;
-			outline: none;
+			transition: background-color 0.15s ease, color 0.15s ease;
 		}
 
-		.inline-select select option {
-			background: var(--color-raised-bg);
-			color: var(--color-text-dark);
+		.view-btn svg { width: 1.05rem; height: 1.05rem; }
+		.view-btn:hover { color: var(--color-text-dark); }
+		.view-btn.active {
+			background-color: var(--color-brand-highlight);
+			color: var(--color-brand);
 		}
 
 		.results-count {
 			font-size: 0.85rem;
 			color: var(--color-secondary);
+			white-space: nowrap;
+			margin-left: auto;
 		}
 
 		.results-count strong { color: var(--color-text-dark); }
 
+		/* Cards grid */
 		.results-grid {
 			display: grid;
-			grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-			gap: 0.75rem;
+			grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+			gap: 0.85rem;
 		}
 
 		.results-grid.view-list {
 			grid-template-columns: 1fr;
+			gap: 0.5rem;
 		}
 
-		.result-card {
+		.project-card {
 			background-color: var(--color-raised-bg);
 			border-radius: var(--size-rounded-card);
 			box-shadow: var(--shadow-card);
@@ -695,143 +683,240 @@ export function createGalleryTeardown(screenshotsDir, title) {
 			flex-direction: column;
 			outline: 2px solid transparent;
 			outline-offset: -2px;
+			cursor: pointer;
 			transition: box-shadow 0.15s ease, outline-color 0.15s ease;
 		}
 
-		.result-card:hover {
-			box-shadow: var(--shadow-floating);
-		}
+		.project-card:hover { box-shadow: var(--shadow-floating); }
+		.project-card.fail { outline-color: var(--color-red); }
 
-		.result-card.fail {
-			outline-color: var(--color-red);
-		}
-
-		.results-grid.view-list .result-card {
-			flex-direction: row;
-			align-items: stretch;
-		}
-
-		.card-preview {
-			display: block;
+		/* Clean unobstructed media slot (1 or 2 full-bleed images, NO language overlays) */
+		.card-media {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 2px;
 			width: 100%;
+			aspect-ratio: 16 / 10;
 			padding: 0;
 			border: none;
 			background: var(--color-bg);
+			overflow: hidden;
+		}
+
+		.project-card.has-two-thumbs .card-media {
+			grid-template-columns: 1fr 1fr;
+			aspect-ratio: 16 / 5;
+		}
+
+		.card-thumb {
+			display: block;
+			width: 100%;
+			height: 100%;
+			min-width: 0;
+			min-height: 0;
+			padding: 0;
+			border: none;
+			background: transparent;
 			cursor: zoom-in;
 			overflow: hidden;
 		}
 
-		.results-grid.view-list .card-preview {
-			flex: 0 0 260px;
-		}
-
-		.card-preview img {
+		.card-media img {
 			width: 100%;
-			height: var(--preview-height);
+			height: 100%;
 			object-fit: cover;
 			object-position: top;
 			display: block;
+			transition: filter 0.15s ease;
 		}
 
-		.results-grid.view-list .card-preview img {
-			height: 100%;
-			min-height: 132px;
-			max-height: 200px;
-		}
+		.card-thumb:hover img { filter: brightness(0.9); }
 
-		.card-body {
-			padding: 0.875rem 1rem;
+		.card-details {
 			display: flex;
 			flex-direction: column;
-			gap: 0.35rem;
-			flex: 1 1 auto;
 			min-width: 0;
 		}
 
-		.card-header {
+		.card-meta {
+			padding: 0.85rem 1rem 0.9rem;
 			display: flex;
-			align-items: flex-start;
-			justify-content: space-between;
-			gap: 0.5rem;
+			flex-direction: column;
+			gap: 0.25rem;
+			min-width: 0;
 		}
 
+		/* Up to 2 lines for both titles and subtitles */
 		.card-title {
 			margin: 0;
-			font-size: 0.98rem;
+			font-size: 1rem;
 			font-weight: 800;
 			color: var(--color-text-dark);
+			line-height: 1.2;
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
 			word-break: break-word;
 		}
 
 		.card-subtitle {
 			margin: 0;
-			font-size: 0.8rem;
 			color: var(--color-secondary);
-			font-family: var(--mono-font);
+			font-size: 0.8rem;
+			font-weight: 500;
+			line-height: 1.22;
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
 			word-break: break-all;
 		}
 
-		.status-badge {
-			flex: 0 0 auto;
-			font-size: 0.72rem;
-			font-weight: 700;
-			padding: 0.18rem 0.55rem;
-			border-radius: var(--size-rounded-max);
+		.card-subtitle-link {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			width: fit-content;
+			max-width: 100%;
+			color: var(--color-secondary);
+			font-size: 0.8rem;
+			font-weight: 500;
+			line-height: 1.22;
+			transition: color 0.12s ease;
 		}
 
-		.badge-ok { background: var(--color-green-bg); color: var(--color-green); }
-		.badge-fail { background: var(--color-red-bg); color: var(--color-red); }
+		.card-subtitle-link span {
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+			word-break: break-all;
+		}
 
-		.card-tags {
+		.card-subtitle-link svg {
+			width: 0.85rem;
+			height: 0.85rem;
+			flex: 0 0 auto;
+		}
+
+		.card-subtitle-link:hover {
+			color: var(--color-text-dark);
+			text-decoration: underline;
+		}
+
+		.card-categories {
 			display: flex;
 			flex-wrap: wrap;
-			gap: 0.35rem;
-			margin-top: 0.1rem;
+			align-items: center;
+			gap: 0.75rem;
+			margin-top: 0.25rem;
+			font-size: 0.8rem;
+			font-weight: 600;
+			color: var(--color-icon);
 		}
 
-		.card-tag {
-			font-size: 0.74rem;
-			font-weight: 700;
-			color: var(--color-secondary);
-			background: var(--color-button-bg);
-			padding: 0.15rem 0.5rem;
-			border-radius: var(--size-rounded-max);
+		.cat-item {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.3rem;
 		}
+
+		.cat-item svg { width: 0.95rem; height: 0.95rem; flex: 0 0 auto; }
+		.cat-pass { color: var(--color-green); font-weight: 700; }
+		.cat-fail { color: var(--color-red); font-weight: 700; }
+		.cat-warn { color: var(--color-orange); font-weight: 700; }
+		.locale-fail { color: var(--color-red); font-weight: 700; }
 
 		.card-errors {
-			margin: 0.35rem 0 0;
-			padding: 0.6rem 0.75rem;
+			margin: 0 1rem 0.9rem;
+			padding: 0.55rem 0.75rem;
 			border-radius: var(--size-rounded-xs);
 			border-left: 3px solid var(--color-warning-banner-side);
 			background: var(--color-warning-banner-bg);
 			color: var(--color-warning-banner-text);
-			font-size: 0.75rem;
+			font-size: 0.74rem;
 			font-family: var(--mono-font);
 			white-space: pre-wrap;
 			word-break: break-word;
-			max-height: 160px;
+			max-height: 150px;
 			overflow: auto;
+			cursor: text;
 		}
 
-		.card-actions {
-			margin-top: auto;
-			padding-top: 0.45rem;
-			display: flex;
-			align-items: center;
-			justify-content: flex-end;
-			gap: 0.35rem;
+		/* Compact list mode: fixed 98px row (fits 2-line title + 2-line subtitle + tags cleanly) */
+		.results-grid.view-list .project-card {
+			display: grid;
+			grid-template-columns: 160px minmax(0, 1fr);
+			grid-template-rows: 98px auto;
+			align-items: stretch;
+		}
+
+		.results-grid.view-list .project-card.has-two-thumbs {
+			grid-template-columns: 282px minmax(0, 1fr);
+		}
+
+		.results-grid.view-list .card-media {
+			aspect-ratio: auto;
+			width: 100%;
+			height: 98px;
+			grid-column: 1;
+			grid-row: 1;
+		}
+
+		.results-grid.view-list .card-details { display: contents; }
+
+		.results-grid.view-list .card-meta {
+			grid-column: 2;
+			grid-row: 1;
+			height: 98px;
+			padding: 0.45rem 0.95rem;
+			justify-content: center;
+			gap: 0.16rem;
+			overflow: hidden;
+		}
+
+		.results-grid.view-list .card-title { font-size: 0.92rem; }
+		.results-grid.view-list .card-subtitle,
+		.results-grid.view-list .card-subtitle-link { font-size: 0.77rem; }
+		.results-grid.view-list .card-categories { margin-top: 0.12rem; font-size: 0.76rem; }
+
+		.results-grid.view-list .card-errors {
+			grid-column: 1 / -1;
+			grid-row: 2;
+			margin: 0;
+			border-radius: 0;
+			border-left: none;
+			border-top: 1px solid var(--color-divider);
 		}
 
 		.empty-state {
 			display: none;
 			text-align: center;
 			padding: 2.5rem 1.5rem;
+			border-radius: var(--size-rounded-card);
+			background-color: var(--color-raised-bg);
+			box-shadow: var(--shadow-card);
 		}
 
 		.empty-state.visible { display: block; }
-		.empty-state h2 { margin: 0 0 0.4rem; color: var(--color-text-dark); font-weight: 800; font-size: 1.2rem; }
+		.empty-state h2 { margin: 0 0 0.35rem; color: var(--color-text-dark); font-size: 1.15rem; font-weight: 800; }
 		.empty-state p { margin: 0 0 1rem; color: var(--color-secondary); }
 
+		.btn-reset {
+			background: var(--color-button-bg);
+			color: var(--color-text-dark);
+			border: none;
+			border-radius: var(--size-rounded-sm);
+			padding: 0.5rem 1rem;
+			font-size: 0.875rem;
+			font-weight: 700;
+			cursor: pointer;
+		}
+
+		.btn-reset:hover { background: var(--color-button-bg-hover); }
+
+		/* Lightbox modal: full-width screenshots + gallery.vue-style floating bottom bar */
 		.lightbox {
 			position: fixed;
 			inset: 0;
@@ -839,401 +924,771 @@ export function createGalleryTeardown(screenshotsDir, title) {
 			background: rgba(0, 0, 0, 0.72);
 			backdrop-filter: blur(4px);
 			display: none;
-			align-items: center;
-			justify-content: center;
+			flex-direction: column;
+			gap: 0.85rem;
 			padding: 1.25rem;
 		}
 
 		.lightbox.open { display: flex; }
 
-		.lightbox-dialog {
-			width: min(1240px, 100%);
-			max-height: 92vh;
-			background-color: var(--color-raised-bg);
-			border-radius: var(--size-rounded-card);
-			box-shadow: var(--shadow-floating);
+		.lightbox-body {
+			flex: 1 1 auto;
+			min-height: 0;
+			width: 100%;
+			overflow: auto;
 			display: flex;
 			flex-direction: column;
-			overflow: hidden;
 		}
 
-		.lightbox-header {
-			padding: 0.875rem 1.25rem;
-			border-bottom: 1px solid var(--color-divider);
+		.lightbox-floating {
+			flex: 0 0 auto;
+			width: 100%;
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
-			gap: 0.75rem;
+			flex-wrap: nowrap;
+			gap: 1rem;
+			padding: 0.75rem 1rem;
+			border-radius: var(--size-rounded-card);
+			background-color: var(--color-raised-bg);
+			box-shadow: var(--shadow-floating);
+		}
+
+		.lightbox-meta {
+			flex: 1 1 auto;
+			min-width: 0;
+			display: flex;
+			align-items: center;
 			flex-wrap: wrap;
+			gap: 0.25rem 0.75rem;
 		}
 
 		.lightbox-title {
-			display: flex;
-			align-items: center;
-			gap: 0.5rem;
 			color: var(--color-text-dark);
 			font-weight: 800;
-			font-size: 0.95rem;
-			word-break: break-all;
+			font-size: 0.98rem;
+			line-height: 1.25;
+			max-width: 100%;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.lightbox-meta .card-subtitle,
+		.lightbox-meta .card-subtitle-link {
+			max-width: 100%;
+			line-height: 1.25;
+		}
+
+		.lightbox-meta .card-subtitle {
+			display: block;
+			-webkit-line-clamp: unset;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			word-break: normal;
+		}
+
+		.lightbox-meta .card-subtitle-link span {
+			display: block;
+			-webkit-line-clamp: unset;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			word-break: normal;
 		}
 
 		.lightbox-actions {
+			flex: 0 0 auto;
+			margin-left: auto;
 			display: flex;
 			align-items: center;
-			gap: 0.35rem;
+			gap: 0.5rem;
 		}
 
-		.lightbox-body {
-			overflow: auto;
-			padding: 1.25rem;
-			background-color: var(--color-bg);
-			display: flex;
-			flex-direction: column;
-			gap: 0.75rem;
+		.circle-button {
+			width: 2rem;
+			height: 2rem;
+			padding: 0;
+			border: none;
+			border-radius: 9999px;
+			display: inline-flex;
 			align-items: center;
+			justify-content: center;
+			background-color: var(--color-button-bg);
+			color: var(--color-text);
+			box-shadow: inset 0px -1px 1px rgb(17 24 39 / 10%);
+			cursor: pointer;
+			transition: background-color 0.15s ease, color 0.15s ease;
+			flex: 0 0 auto;
 		}
 
-		.lightbox-body img {
-			max-width: 100%;
-			height: auto;
+		.circle-button svg { width: 1rem; height: 1rem; }
+
+		.circle-button:hover {
+			background-color: var(--color-button-bg-hover);
+			color: #ffffff;
+		}
+
+		.circle-button:active {
+			background-color: var(--color-button-bg-active);
+			color: #ffffff;
+		}
+
+		.lightbox-grid {
+			width: 100%;
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+			gap: 1rem;
+			align-items: start;
+			margin: auto 0;
+		}
+
+		.lightbox-grid.single-locale {
+			grid-template-columns: 1fr;
+		}
+
+		.lb-variant-img-btn {
+			display: block;
+			width: 100%;
+			padding: 0;
+			border: none;
+			background: var(--color-bg);
+			cursor: zoom-in;
+		}
+
+		.lb-variant-img-btn img {
+			transition: filter 0.15s ease;
+		}
+
+		.lb-variant-img-btn:hover img {
+			filter: brightness(0.92);
+		}
+
+		.lb-variant {
+			background: var(--color-raised-bg);
 			border-radius: var(--size-rounded-sm);
 			box-shadow: var(--shadow-card);
+			overflow: hidden;
 		}
 
-		.lightbox-errors { width: 100%; margin: 0; }
+		.lb-variant.is-fail { outline: 2px solid var(--color-red); outline-offset: -2px; }
 
-		@media (max-width: 900px) {
-			.page-container { grid-template-columns: 1fr; }
-			.sidebar { position: static; }
-			.results-grid.view-list .result-card { flex-direction: column; }
-			.results-grid.view-list .card-preview { flex: none; }
+		.lb-variant-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.5rem;
+			padding: 0.55rem 0.8rem;
+			border-bottom: 1px solid var(--color-divider);
+			font-size: 0.82rem;
+			font-weight: 700;
+		}
+
+		.lb-variant-left {
+			flex: 1 1 auto;
+			min-width: 0;
+			display: inline-flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 0.35rem 0.65rem;
+		}
+
+		.lb-variant-right {
+			flex: 0 0 auto;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.65rem;
+			white-space: nowrap;
+		}
+
+		.lb-meta-text {
+			color: var(--color-secondary);
+			font-weight: 500;
+			font-size: 0.78rem;
+			white-space: nowrap;
+		}
+
+		.lb-redirect {
+			color: var(--color-brand);
+			font-family: var(--mono-font);
+			font-size: 0.75rem;
+			font-weight: 500;
+			word-break: break-all;
+		}
+
+		.lb-variant img {
+			width: 100%;
+			height: auto;
+			display: block;
+			background: var(--color-bg);
+		}
+
+		.lb-variant .card-errors {
+			margin: 0;
+			border-radius: 0;
+			border-left: none;
+			border-top: 1px solid var(--color-divider);
+			max-height: none;
+		}
+
+		.lb-png-link {
+			flex: 0 0 auto;
+			white-space: nowrap;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.25rem;
+			color: var(--color-secondary);
+			font-size: 0.78rem;
+			font-weight: 600;
+		}
+
+		.lb-png-link svg { width: 0.85rem; height: 0.85rem; }
+		.lb-png-link:hover { color: var(--color-text-dark); }
+
+		@media (max-width: 720px) {
+			.results-count { margin-left: 0; }
+			.results-grid { grid-template-columns: 1fr; }
+			.results-grid.view-list .project-card,
+			.results-grid.view-list .project-card.has-two-thumbs { grid-template-columns: 140px minmax(0, 1fr); }
+			.lightbox-grid { grid-template-columns: 1fr; }
 		}
 	</style>
 </head>
 <body>
-	<header class="navbar">
-		<div class="brand">
-			${BRAND_LOGO_SVG}
-			<span>${escapeHtml(title)}</span>
-		</div>
-		<div class="nav-pills">
-			<span class="nav-pill active">${items.length} total</span>
-			<span class="nav-pill ok">${passed} success</span>
-			<span class="nav-pill fail">${failed} failed</span>
-		</div>
-		<div class="nav-right">
-			<span class="timestamp">${escapeHtml(generatedAt)}</span>
-			<select id="themeSelect" class="select-control" style="width:auto;" aria-label="Theme">
-				<option value="light">Light</option>
-				<option value="dark">Dark</option>
-				<option value="oled">OLED</option>
-				<option value="retro">Retro</option>
-			</select>
-		</div>
-	</header>
-
-	<div class="page-container">
-		<aside class="sidebar">
-			<section class="base-card">
-				<div class="facet-header">
-					<h2 class="facet-title">Status</h2>
-					<button type="button" class="facet-action" data-select-all="status">All</button>
-				</div>
-				<div class="facet-list">
-					<label class="facet-option" data-status="ok">
-						<input type="checkbox" name="status" value="ok" checked />
-						<span class="facet-check" aria-hidden="true"></span>
-						<span class="facet-label">Success</span>
-						<span class="facet-count">${passed}</span>
-					</label>
-					<label class="facet-option" data-status="fail">
-						<input type="checkbox" name="status" value="fail" checked />
-						<span class="facet-check" aria-hidden="true"></span>
-						<span class="facet-label">Failed</span>
-						<span class="facet-count">${failed}</span>
-					</label>
-				</div>
-			</section>
-
-			<section class="base-card">
-				<div class="facet-header">
-					<h2 class="facet-title">Languages</h2>
-					<button type="button" class="facet-action" data-select-all="locale">All</button>
-				</div>
-				<div class="facet-list">
-					${localeOptionsHtml}
-				</div>
-			</section>
-
-			<section class="base-card">
-				<div class="facet-header">
-					<h2 class="facet-title">Display</h2>
-				</div>
-				<div class="setting-row">
-					<span class="setting-label">View mode</span>
-					<div class="segmented" role="group" aria-label="View mode">
-						<button type="button" data-view="grid" class="active">Grid</button>
-						<button type="button" data-view="list">List</button>
+	<div class="shell">
+		<header class="navbar">
+			<div class="brand">
+				${BRAND_LOGO_SVG}
+				<span>${escapeHtml(title)}</span>
+				${commitLabel ? `<span class="brand-commit">${escapeHtml(commitLabel)}</span>` : ""}
+			</div>
+			<div class="header-filters">
+				<button type="button" class="reset-icon-btn" id="resetBtn" title="Reset filters" aria-label="Reset filters">${UNDO_ICON_SVG}</button>
+				<nav class="navtabs" aria-label="Status filter">
+					<button type="button" class="navtab-btn active" data-status="pass" aria-pressed="true">
+						${CHECK_CIRCLE_SVG}
+						<span>Pass</span>
+						<span class="tab-count">${passed}</span>
+					</button>
+					<button type="button" class="navtab-btn active" data-status="fail" aria-pressed="true">
+						${X_CIRCLE_SVG}
+						<span>Fail</span>
+						<span class="tab-count">${failed}</span>
+					</button>
+				</nav>
+				<div class="dropdown align-right" id="langDropdown">
+					<button type="button" class="dropdown-trigger" id="langTrigger" aria-expanded="false" aria-haspopup="true">
+						${LANGUAGES_ICON_SVG}
+						<span class="prefix">Languages:</span>
+						<span class="value" id="langLabel">${defaultLocales.length}/2</span>
+						<span class="chevron">${CHEVRON_SVG}</span>
+					</button>
+					<div class="dropdown-menu" role="group" aria-label="Select up to 2 languages">
+						${langOptionsHtml}
 					</div>
 				</div>
-				<div class="setting-row" id="previewSizeRow">
-					<span class="setting-label">Preview height</span>
-					<div class="segmented cols-3" role="group" aria-label="Preview height">
-						<button type="button" data-height="180px">S</button>
-						<button type="button" data-height="220px" class="active">M</button>
-						<button type="button" data-height="340px">L</button>
-					</div>
-				</div>
-				<div class="setting-row">
-					<button type="button" id="resetFilters" class="btn btn-block">Reset filters</button>
-				</div>
-			</section>
-		</aside>
+			</div>
+		</header>
 
-		<main class="content">
-			<div class="search-bar">
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<circle cx="11" cy="11" r="8"></circle>
-					<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-				</svg>
+		<div class="controls-row">
+			<div class="search-wrap">
+				${SEARCH_ICON_SVG}
 				<input id="searchInput" type="search" placeholder="Search routes, patterns, or errors..." autocomplete="off" />
-				<button type="button" id="clearSearch" class="clear-btn" aria-label="Clear search">&times;</button>
+				<button type="button" id="clearSearch" class="clear-btn" aria-label="Clear search">${X_ICON_SVG}</button>
 			</div>
-
-			<div class="toolbar-row">
-				<div class="toolbar-controls">
-					<label class="inline-select">
-						<span>Sort by:</span>
-						<select id="sortSelect" aria-label="Sort results">
-							<option value="default">Default</option>
-							<option value="fail-first">Failures first</option>
-							<option value="route-asc">Route (A–Z)</option>
-							<option value="route-desc">Route (Z–A)</option>
-						</select>
-					</label>
-				</div>
-				<div class="results-count" id="resultsMeta">
-					Showing <strong>${items.length}</strong> of <strong>${items.length}</strong> checks
+			<div class="dropdown" id="sortDropdown">
+				<button type="button" class="dropdown-trigger" id="sortTrigger" aria-expanded="false" aria-haspopup="listbox">
+					<span class="prefix">Sort by:</span>
+					<span class="value" id="sortLabel">Status</span>
+					<span class="chevron">${CHEVRON_SVG}</span>
+				</button>
+				<div class="dropdown-menu" role="listbox" aria-label="Sort results">
+					<button type="button" class="dropdown-item selected" role="option" data-sort="status">Status</button>
+					<button type="button" class="dropdown-item" role="option" data-sort="pattern-asc">Pattern (A–Z)</button>
+					<button type="button" class="dropdown-item" role="option" data-sort="pattern-desc">Pattern (Z–A)</button>
+					<button type="button" class="dropdown-item" role="option" data-sort="route-asc">URL (A–Z)</button>
+					<button type="button" class="dropdown-item" role="option" data-sort="route-desc">URL (Z–A)</button>
 				</div>
 			</div>
-
-			<section class="results-grid" id="resultsGrid">
-				${cards}
-			</section>
-
-			<div class="base-card empty-state" id="emptyState">
-				<h2>No matching screenshots</h2>
-				<p>Adjust your status, language, or search filters to view results.</p>
-				<button type="button" class="btn" id="emptyReset">Reset filters</button>
+			<div class="view-tabs" role="group" aria-label="View mode">
+				<button type="button" class="view-btn active" data-view="grid" title="Grid view" aria-label="Grid view">${GRID_ICON_SVG}</button>
+				<button type="button" class="view-btn" data-view="list" title="Compact list view" aria-label="Compact list view">${LIST_ICON_SVG}</button>
 			</div>
+			<div class="results-count" id="resultsMeta">
+				Showing <strong>${groups.length}</strong> of <strong>${groups.length}</strong> routes
+			</div>
+		</div>
+
+		<main class="results-grid" id="resultsGrid">
+			${cards}
 		</main>
+
+		<div class="empty-state" id="emptyState">
+			<h2>No matching screenshots</h2>
+			<p>Adjust your status, language, or search filters to view results.</p>
+			<button type="button" class="btn-reset" id="emptyReset">Reset filters</button>
+		</div>
 	</div>
 
 	<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
-		<div class="lightbox-dialog">
-			<div class="lightbox-header">
-				<div class="lightbox-title">
-					<span id="lbBadge" class="status-badge"></span>
-					<span id="lbLocale" class="card-tag"></span>
+		<div class="lightbox-body" id="lbBody">
+			<div class="lightbox-grid" id="lbGrid"></div>
+		</div>
+		<div class="lightbox-floating">
+			<div class="lightbox-meta">
+				<span class="lightbox-title" id="lbTitle"></span>
+				<a class="card-subtitle-link" id="lbExternal" href="#" target="_blank" rel="noopener" style="display:none;">
 					<span id="lbRoute"></span>
-				</div>
-				<div class="lightbox-actions">
-					<button type="button" class="btn btn-sm" id="lbPrev" aria-label="Previous screenshot">&larr;</button>
-					<button type="button" class="btn btn-sm" id="lbNext" aria-label="Next screenshot">&rarr;</button>
-					<a class="btn btn-sm" id="lbOpen" href="#" target="_blank" rel="noopener">Open PNG</a>
-					<button type="button" class="btn btn-sm" id="lbClose" aria-label="Close preview">&times;</button>
-				</div>
+					${EXTERNAL_ICON_SVG}
+				</a>
+				<span class="card-subtitle" id="lbRoutePlain" style="display:none;"></span>
 			</div>
-			<div class="lightbox-body">
-				<pre class="card-errors lightbox-errors" id="lbErrors" style="display:none;"></pre>
-				<img id="lbImg" src="" alt="" />
+			<div class="lightbox-actions">
+				<button type="button" class="circle-button" id="lbShowAll" title="Show all languages" aria-label="Show all languages" style="display:none;">${GRID_ICON_SVG}</button>
+				<button type="button" class="circle-button" id="lbPrev" aria-label="Previous route">${LEFT_ARROW_SVG}</button>
+				<button type="button" class="circle-button" id="lbNext" aria-label="Next route">${RIGHT_ARROW_SVG}</button>
+				<button type="button" class="circle-button" id="lbClose" aria-label="Close preview">${X_ICON_SVG}</button>
 			</div>
 		</div>
 	</div>
 
 	<script>
-		const root = document.documentElement;
+		const CHECK_ICON = ${JSON.stringify(CHECK_CIRCLE_SVG)};
+		const X_ICON = ${JSON.stringify(X_CIRCLE_SVG)};
+		const LANG_ICON = ${JSON.stringify(LANGUAGES_ICON_SVG)};
+		const EXT_ICON = ${JSON.stringify(EXTERNAL_ICON_SVG)};
+		const USER_ICON = ${JSON.stringify(USER_ICON_SVG)};
+		const WARN_ICON = ${JSON.stringify(WARNING_ICON_SVG)};
+		const MAX_LANGS = 2;
+		const DEFAULT_LOCALES = ${JSON.stringify(defaultLocales)};
+
 		const grid = document.getElementById("resultsGrid");
-		const cards = [...grid.querySelectorAll(".result-card")];
-		const statusInputs = [...document.querySelectorAll('input[name="status"]')];
-		const localeInputs = [...document.querySelectorAll('input[name="locale"]')];
+		const cards = [...grid.querySelectorAll(".project-card")];
+		const resetBtn = document.getElementById("resetBtn");
+		const statusButtons = [...document.querySelectorAll(".navtab-btn[data-status]")];
+		const langDropdown = document.getElementById("langDropdown");
+		const langTrigger = document.getElementById("langTrigger");
+		const langLabel = document.getElementById("langLabel");
+		const langOptions = [...document.querySelectorAll("[data-locale-option]")];
+		const sortDropdown = document.getElementById("sortDropdown");
+		const sortTrigger = document.getElementById("sortTrigger");
+		const sortLabel = document.getElementById("sortLabel");
+		const sortItems = [...document.querySelectorAll(".dropdown-item[data-sort]")];
 		const searchInput = document.getElementById("searchInput");
 		const clearSearch = document.getElementById("clearSearch");
-		const sortSelect = document.getElementById("sortSelect");
 		const resultsMeta = document.getElementById("resultsMeta");
 		const emptyState = document.getElementById("emptyState");
-		const themeSelect = document.getElementById("themeSelect");
-		const previewSizeRow = document.getElementById("previewSizeRow");
-
-		const THEME_CLASSES = ["light-mode", "dark-mode", "oled-mode", "retro-mode"];
-		const STORAGE_THEME = "icmods_smoke_theme";
 		const STORAGE_VIEW = "icmods_smoke_view";
-		const STORAGE_HEIGHT = "icmods_smoke_height";
 
-		function detectDefaultTheme() {
-			return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+		const selectedStatuses = new Set(["pass", "fail"]);
+		let selectedLocales = [...DEFAULT_LOCALES];
+		let sortMode = "status";
+		let visibleCards = [...cards];
+
+		function getVariants(card) {
+			try {
+				return JSON.parse(card.dataset.variants || "[]");
+			} catch {
+				return [];
+			}
 		}
 
-		function applyTheme(theme) {
-			const safe = ["light", "dark", "oled", "retro"].includes(theme) ? theme : detectDefaultTheme();
-			THEME_CLASSES.forEach((cls) => root.classList.remove(cls));
-			root.classList.add(safe + "-mode");
-			themeSelect.value = safe;
-			try { localStorage.setItem(STORAGE_THEME, safe); } catch {}
+		function syncLanguageUI() {
+			langLabel.textContent = selectedLocales.length + "/" + MAX_LANGS;
+			const atCap = selectedLocales.length >= MAX_LANGS;
+			for (const btn of langOptions) {
+				const loc = btn.dataset.localeOption;
+				const idx = selectedLocales.indexOf(loc);
+				const active = idx !== -1;
+				btn.classList.toggle("selected", active);
+				btn.setAttribute("aria-pressed", active ? "true" : "false");
+				btn.disabled = !active && atCap;
+				btn.querySelector(".order-badge").textContent = active ? String(idx + 1) : "";
+			}
+		}
+
+		function renderCardMedia(card) {
+			const variants = getVariants(card);
+			const chosen = selectedLocales
+				.map((loc) => variants.find((v) => v.locale === loc))
+				.filter(Boolean);
+			const media = card.querySelector(".card-media");
+			card.classList.toggle("has-two-thumbs", chosen.length >= 2);
+			const nextKey = chosen.map((v) => v.locale).join(",");
+			if (media.dataset.mediaKey === nextKey) return;
+			media.dataset.mediaKey = nextKey;
+			media.innerHTML = "";
+			for (const v of chosen) {
+				const btn = document.createElement("button");
+				btn.type = "button";
+				btn.className = "card-thumb";
+				btn.dataset.openLocale = v.locale;
+				btn.setAttribute("aria-label", "Open " + card.dataset.pattern + " (" + v.locale + ")");
+				const img = document.createElement("img");
+				img.loading = "lazy";
+				img.src = v.src;
+				img.alt = card.dataset.pattern + " (" + v.locale + ")";
+				btn.appendChild(img);
+				media.appendChild(btn);
+			}
+		}
+
+		function hasFilterChanges() {
+			if (selectedStatuses.size !== 2 || !selectedStatuses.has("pass") || !selectedStatuses.has("fail")) return true;
+			if (selectedLocales.length !== DEFAULT_LOCALES.length || selectedLocales.some((loc, i) => loc !== DEFAULT_LOCALES[i])) return true;
+			if (searchInput.value.trim().length > 0) return true;
+			if (sortMode !== "status") return true;
+			return false;
 		}
 
 		function applyView(mode) {
 			const isList = mode === "list";
 			grid.classList.toggle("view-list", isList);
-			previewSizeRow.style.display = isList ? "none" : "";
-			document.querySelectorAll("[data-view]").forEach((btn) => {
+			document.querySelectorAll(".view-btn").forEach((btn) => {
 				btn.classList.toggle("active", btn.dataset.view === (isList ? "list" : "grid"));
 			});
 			try { localStorage.setItem(STORAGE_VIEW, isList ? "list" : "grid"); } catch {}
 		}
 
-		function applyHeight(height) {
-			root.style.setProperty("--preview-height", height);
-			document.querySelectorAll("[data-height]").forEach((btn) => {
-				btn.classList.toggle("active", btn.dataset.height === height);
-			});
-			try { localStorage.setItem(STORAGE_HEIGHT, height); } catch {}
-		}
-
-		let visibleCards = [...cards];
-
 		function updateFilters() {
-			const selectedStatuses = new Set(statusInputs.filter((i) => i.checked).map((i) => i.value));
-			const selectedLocales = new Set(localeInputs.filter((i) => i.checked).map((i) => i.value));
+			syncLanguageUI();
 			const query = searchInput.value.trim().toLowerCase();
 			clearSearch.classList.toggle("visible", query.length > 0);
+			resetBtn.classList.toggle("visible", hasFilterChanges());
 
-			const sortMode = sortSelect.value;
 			const sorted = [...cards].sort((a, b) => {
-				if (sortMode === "fail-first") {
-					const diff = (a.dataset.status === "fail" ? 0 : 1) - (b.dataset.status === "fail" ? 0 : 1);
-					if (diff !== 0) return diff;
-				} else if (sortMode === "route-asc") {
-					return a.dataset.route.localeCompare(b.dataset.route) || a.dataset.locale.localeCompare(b.dataset.locale);
-				} else if (sortMode === "route-desc") {
-					return b.dataset.route.localeCompare(a.dataset.route) || a.dataset.locale.localeCompare(b.dataset.locale);
+				if (sortMode === "pattern-asc") {
+					return a.dataset.pattern.localeCompare(b.dataset.pattern);
 				}
-				return Number(a.dataset.index) - Number(b.dataset.index);
+				if (sortMode === "pattern-desc") {
+					return b.dataset.pattern.localeCompare(a.dataset.pattern);
+				}
+				if (sortMode === "route-asc") {
+					return a.dataset.route.localeCompare(b.dataset.route);
+				}
+				if (sortMode === "route-desc") {
+					return b.dataset.route.localeCompare(a.dataset.route);
+				}
+				const failDiff = (a.dataset.status === "fail" ? 0 : 1) - (b.dataset.status === "fail" ? 0 : 1);
+				return failDiff || a.dataset.pattern.localeCompare(b.dataset.pattern);
 			});
 
 			visibleCards = [];
 			for (const card of sorted) {
 				grid.appendChild(card);
-				const matchStatus = selectedStatuses.has(card.dataset.status);
-				const matchLocale = selectedLocales.has(card.dataset.locale);
-				const matchQuery = !query || card.dataset.search.includes(query);
-				const show = matchStatus && matchLocale && matchQuery;
+				renderCardMedia(card);
+				const show =
+					selectedLocales.length > 0 &&
+					selectedStatuses.has(card.dataset.status) &&
+					(!query || card.dataset.search.includes(query));
 				card.style.display = show ? "" : "none";
 				if (show) visibleCards.push(card);
 			}
 
-			resultsMeta.innerHTML = "Showing <strong>" + visibleCards.length + "</strong> of <strong>" + cards.length + "</strong> checks";
+			resultsMeta.innerHTML = "Showing <strong>" + visibleCards.length + "</strong> of <strong>" + cards.length + "</strong> routes";
 			emptyState.classList.toggle("visible", visibleCards.length === 0);
 		}
 
 		function resetAll() {
-			statusInputs.forEach((i) => { i.checked = true; });
-			localeInputs.forEach((i) => { i.checked = true; });
+			selectedStatuses.add("pass");
+			selectedStatuses.add("fail");
+			statusButtons.forEach((btn) => {
+				btn.classList.add("active");
+				btn.setAttribute("aria-pressed", "true");
+			});
+			selectedLocales = [...DEFAULT_LOCALES];
 			searchInput.value = "";
-			sortSelect.value = "default";
+			sortMode = "status";
+			sortLabel.textContent = "Status";
+			sortItems.forEach((btn) => btn.classList.toggle("selected", btn.dataset.sort === "status"));
 			updateFilters();
 		}
 
-		statusInputs.forEach((i) => i.addEventListener("change", updateFilters));
-		localeInputs.forEach((i) => i.addEventListener("change", updateFilters));
-		searchInput.addEventListener("input", updateFilters);
-		sortSelect.addEventListener("change", updateFilters);
-		clearSearch.addEventListener("click", () => { searchInput.value = ""; searchInput.focus(); updateFilters(); });
-		document.getElementById("resetFilters").addEventListener("click", resetAll);
-		document.getElementById("emptyReset").addEventListener("click", resetAll);
+		function closeDropdowns() {
+			langDropdown.classList.remove("open");
+			langTrigger.setAttribute("aria-expanded", "false");
+			sortDropdown.classList.remove("open");
+			sortTrigger.setAttribute("aria-expanded", "false");
+		}
 
-		document.querySelectorAll("[data-select-all]").forEach((btn) => {
+		statusButtons.forEach((btn) => {
 			btn.addEventListener("click", () => {
-				const inputs = btn.dataset.selectAll === "status" ? statusInputs : localeInputs;
-				inputs.forEach((i) => { i.checked = true; });
+				const key = btn.dataset.status;
+				if (selectedStatuses.has(key)) selectedStatuses.delete(key);
+				else selectedStatuses.add(key);
+				const active = selectedStatuses.has(key);
+				btn.classList.toggle("active", active);
+				btn.setAttribute("aria-pressed", active ? "true" : "false");
 				updateFilters();
 			});
 		});
 
-		document.querySelectorAll("[data-view]").forEach((btn) => {
+		langTrigger.addEventListener("click", (e) => {
+			e.stopPropagation();
+			const wasOpen = langDropdown.classList.contains("open");
+			closeDropdowns();
+			if (!wasOpen) {
+				langDropdown.classList.add("open");
+				langTrigger.setAttribute("aria-expanded", "true");
+			}
+		});
+		langOptions.forEach((btn) => {
+			btn.addEventListener("click", (e) => {
+				e.stopPropagation();
+				const loc = btn.dataset.localeOption;
+				const idx = selectedLocales.indexOf(loc);
+				if (idx !== -1) {
+					selectedLocales.splice(idx, 1);
+				} else if (selectedLocales.length < MAX_LANGS) {
+					selectedLocales.push(loc);
+				}
+				updateFilters();
+			});
+		});
+
+		sortTrigger.addEventListener("click", (e) => {
+			e.stopPropagation();
+			const wasOpen = sortDropdown.classList.contains("open");
+			closeDropdowns();
+			if (!wasOpen) {
+				sortDropdown.classList.add("open");
+				sortTrigger.setAttribute("aria-expanded", "true");
+			}
+		});
+		sortItems.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				sortMode = btn.dataset.sort;
+				sortLabel.textContent = btn.textContent;
+				sortItems.forEach((b) => b.classList.toggle("selected", b === btn));
+				closeDropdowns();
+				updateFilters();
+			});
+		});
+		document.addEventListener("click", (e) => {
+			if (!langDropdown.contains(e.target) && !sortDropdown.contains(e.target)) {
+				closeDropdowns();
+			}
+		});
+		searchInput.addEventListener("input", updateFilters);
+		clearSearch.addEventListener("click", () => { searchInput.value = ""; searchInput.focus(); updateFilters(); });
+		resetBtn.addEventListener("click", resetAll);
+		document.getElementById("emptyReset").addEventListener("click", resetAll);
+		document.querySelectorAll(".view-btn").forEach((btn) => {
 			btn.addEventListener("click", () => applyView(btn.dataset.view));
 		});
-		document.querySelectorAll("[data-height]").forEach((btn) => {
-			btn.addEventListener("click", () => applyHeight(btn.dataset.height));
-		});
-		themeSelect.addEventListener("change", () => applyTheme(themeSelect.value));
 
 		const lightbox = document.getElementById("lightbox");
-		const lbImg = document.getElementById("lbImg");
+		const lbBody = document.getElementById("lbBody");
+		const lbTitle = document.getElementById("lbTitle");
 		const lbRoute = document.getElementById("lbRoute");
-		const lbLocale = document.getElementById("lbLocale");
-		const lbBadge = document.getElementById("lbBadge");
-		const lbOpen = document.getElementById("lbOpen");
-		const lbErrors = document.getElementById("lbErrors");
+		const lbRoutePlain = document.getElementById("lbRoutePlain");
+		const lbExternal = document.getElementById("lbExternal");
+		const lbGrid = document.getElementById("lbGrid");
+		const lbShowAll = document.getElementById("lbShowAll");
 		let activeLightboxPos = -1;
+		let activeLightboxLocale = null;
 
-		function renderLightbox(pos) {
+		function renderLightbox(pos, locale = activeLightboxLocale) {
 			if (visibleCards.length === 0) return;
 			activeLightboxPos = (pos + visibleCards.length) % visibleCards.length;
 			const card = visibleCards[activeLightboxPos];
-			const isOk = card.dataset.status === "ok";
-			lbBadge.className = "status-badge " + (isOk ? "badge-ok" : "badge-fail");
-			lbBadge.textContent = isOk ? "Success" : "Failed";
-			lbLocale.textContent = card.dataset.locale;
+			const variants = getVariants(card);
+			const focusedVariant = locale ? variants.find((v) => v.locale === locale) : null;
+			activeLightboxLocale = focusedVariant ? focusedVariant.locale : null;
+			const shownVariants = focusedVariant ? [focusedVariant] : variants;
+
+			lbTitle.textContent = card.dataset.pattern;
 			lbRoute.textContent = card.dataset.route;
-			lbImg.src = card.dataset.src;
-			lbImg.alt = card.dataset.route + " (" + card.dataset.locale + ")";
-			lbOpen.href = card.dataset.src;
-			const errEl = card.querySelector(".card-errors");
-			if (errEl) {
-				lbErrors.textContent = errEl.textContent;
-				lbErrors.style.display = "";
+			lbRoutePlain.textContent = card.dataset.route;
+			if (card.dataset.externalUrl) {
+				lbExternal.href = card.dataset.externalUrl;
+				lbExternal.style.display = "";
+				lbRoutePlain.style.display = "none";
 			} else {
-				lbErrors.textContent = "";
-				lbErrors.style.display = "none";
+				lbExternal.removeAttribute("href");
+				lbExternal.style.display = "none";
+				lbRoutePlain.style.display = "";
 			}
+
+			lbShowAll.style.display = activeLightboxLocale ? "" : "none";
+			lbGrid.classList.toggle("single-locale", Boolean(activeLightboxLocale));
+			lbGrid.innerHTML = "";
+			for (const v of shownVariants) {
+				const cell = document.createElement("div");
+				cell.className = "lb-variant" + (v.ok ? "" : " is-fail");
+
+				const head = document.createElement("div");
+				head.className = "lb-variant-head";
+
+				const left = document.createElement("div");
+				left.className = "lb-variant-left";
+
+				const langSpan = document.createElement("span");
+				langSpan.className = "cat-item";
+				langSpan.innerHTML = LANG_ICON + "<span></span>";
+				langSpan.querySelector("span").textContent = v.locale;
+
+				const statusSpan = document.createElement("span");
+				statusSpan.className = "cat-item " + (v.ok ? "cat-pass" : "cat-fail");
+				statusSpan.innerHTML = (v.ok ? CHECK_ICON : X_ICON) + "<span></span>";
+				statusSpan.querySelector("span").textContent = v.statusLabel;
+
+				left.appendChild(langSpan);
+				left.appendChild(statusSpan);
+
+				if (v.persona) {
+					const roleSpan = document.createElement("span");
+					roleSpan.className = "cat-item lb-meta-text";
+					roleSpan.innerHTML = USER_ICON + "<span></span>";
+					roleSpan.querySelector("span").textContent = v.persona;
+					left.appendChild(roleSpan);
+				}
+
+				if (v.warningsCount > 0) {
+					const warnSpan = document.createElement("span");
+					warnSpan.className = "cat-item cat-warn";
+					warnSpan.title = v.warningsText || "Console warnings";
+					warnSpan.innerHTML = WARN_ICON + "<span></span>";
+					warnSpan.querySelector("span").textContent = String(v.warningsCount);
+					left.appendChild(warnSpan);
+				}
+
+				if (v.finalRoute) {
+					const redirectSpan = document.createElement("span");
+					redirectSpan.className = "lb-redirect";
+					redirectSpan.textContent = "→ " + v.finalRoute;
+					left.appendChild(redirectSpan);
+				}
+
+				const right = document.createElement("div");
+				right.className = "lb-variant-right";
+
+				const resSpan = document.createElement("span");
+				resSpan.className = "lb-meta-text";
+				resSpan.textContent = v.resolution || "";
+				if (!v.resolution) resSpan.style.display = "none";
+				right.appendChild(resSpan);
+
+				if (v.durationLabel) {
+					const durSpan = document.createElement("span");
+					durSpan.className = "lb-meta-text";
+					durSpan.textContent = v.durationLabel;
+					right.appendChild(durSpan);
+				}
+
+				const pngLink = document.createElement("a");
+				pngLink.className = "lb-png-link";
+				pngLink.href = v.src;
+				pngLink.target = "_blank";
+				pngLink.rel = "noopener";
+				pngLink.innerHTML = "<span>PNG</span>" + EXT_ICON;
+				right.appendChild(pngLink);
+
+				head.appendChild(left);
+				head.appendChild(right);
+
+				const img = document.createElement("img");
+				img.src = v.src;
+				img.alt = card.dataset.pattern + " (" + v.locale + ")";
+				if (!v.resolution) {
+					img.addEventListener("load", () => {
+						if (img.naturalWidth && img.naturalHeight) {
+							resSpan.textContent = img.naturalWidth + "×" + img.naturalHeight;
+							resSpan.style.display = "";
+						}
+					}, { once: true });
+				}
+
+				cell.appendChild(head);
+				if (activeLightboxLocale) {
+					cell.appendChild(img);
+				} else {
+					const expandBtn = document.createElement("button");
+					expandBtn.type = "button";
+					expandBtn.className = "lb-variant-img-btn";
+					expandBtn.dataset.expandLocale = v.locale;
+					expandBtn.setAttribute("aria-label", "Expand " + card.dataset.pattern + " (" + v.locale + ")");
+					expandBtn.appendChild(img);
+					cell.appendChild(expandBtn);
+				}
+
+				if (v.errors) {
+					const pre = document.createElement("pre");
+					pre.className = "card-errors";
+					pre.textContent = v.errors;
+					cell.appendChild(pre);
+				}
+
+				lbGrid.appendChild(cell);
+			}
+
+			lbBody.scrollTop = 0;
 			lightbox.classList.add("open");
+			document.body.style.overflow = "hidden";
+		}
+
+		function stepLightbox(delta) {
+			if (visibleCards.length === 0) return;
+			if (!activeLightboxLocale) {
+				renderLightbox(activeLightboxPos + delta, null);
+				return;
+			}
+			for (let step = 1; step <= visibleCards.length; step++) {
+				const candidate = (activeLightboxPos + delta * step + visibleCards.length * step) % visibleCards.length;
+				const hasLocale = getVariants(visibleCards[candidate]).some((v) => v.locale === activeLightboxLocale);
+				if (hasLocale) {
+					renderLightbox(candidate, activeLightboxLocale);
+					return;
+				}
+			}
 		}
 
 		function closeLightbox() {
 			lightbox.classList.remove("open");
+			document.body.style.overflow = "";
 			activeLightboxPos = -1;
+			activeLightboxLocale = null;
 		}
 
 		grid.addEventListener("click", (e) => {
-			const trigger = e.target.closest("[data-open-lightbox]");
-			if (!trigger) return;
-			const card = trigger.closest(".result-card");
+			if (e.target.closest("a, .card-errors")) return;
+			const card = e.target.closest(".project-card");
+			if (!card) return;
 			const pos = visibleCards.indexOf(card);
-			if (pos !== -1) renderLightbox(pos);
+			if (pos === -1) return;
+			const thumb = e.target.closest("[data-open-locale]");
+			renderLightbox(pos, thumb ? thumb.dataset.openLocale : null);
 		});
 
+		lbGrid.addEventListener("click", (e) => {
+			const expandBtn = e.target.closest("[data-expand-locale]");
+			if (!expandBtn) return;
+			renderLightbox(activeLightboxPos, expandBtn.dataset.expandLocale);
+		});
+
+		lbShowAll.addEventListener("click", () => renderLightbox(activeLightboxPos, null));
 		document.getElementById("lbClose").addEventListener("click", closeLightbox);
-		document.getElementById("lbPrev").addEventListener("click", () => renderLightbox(activeLightboxPos - 1));
-		document.getElementById("lbNext").addEventListener("click", () => renderLightbox(activeLightboxPos + 1));
+		document.getElementById("lbPrev").addEventListener("click", () => stepLightbox(-1));
+		document.getElementById("lbNext").addEventListener("click", () => stepLightbox(1));
 		lightbox.addEventListener("click", (e) => {
-			if (e.target === lightbox) closeLightbox();
+			if (e.target === lightbox || e.target === lbBody || e.target === lbGrid) closeLightbox();
 		});
 		window.addEventListener("keydown", (e) => {
+			if (e.key === "Escape") {
+				closeDropdowns();
+				if (lightbox.classList.contains("open")) closeLightbox();
+				return;
+			}
 			if (!lightbox.classList.contains("open")) return;
-			if (e.key === "Escape") closeLightbox();
-			else if (e.key === "ArrowLeft") renderLightbox(activeLightboxPos - 1);
-			else if (e.key === "ArrowRight") renderLightbox(activeLightboxPos + 1);
+			if (e.key === "ArrowLeft") stepLightbox(-1);
+			else if (e.key === "ArrowRight") stepLightbox(1);
 		});
 
 		try {
-			applyTheme(localStorage.getItem(STORAGE_THEME) || detectDefaultTheme());
 			applyView(localStorage.getItem(STORAGE_VIEW) || "grid");
-			applyHeight(localStorage.getItem(STORAGE_HEIGHT) || "220px");
 		} catch {
-			applyTheme(detectDefaultTheme());
 			applyView("grid");
-			applyHeight("220px");
 		}
 		updateFilters();
 	</script>
@@ -1241,7 +1696,7 @@ export function createGalleryTeardown(screenshotsDir, title) {
 </html>`;
 
 		fs.writeFileSync(path.join(screenshotsDir, "index.html"), html, "utf8");
-		console.log(`[gallery] Generated ${path.join(screenshotsDir, "index.html")} (${passed} OK / ${failed} FAIL)`);
+		console.log(`[gallery] Generated ${path.join(screenshotsDir, "index.html")} (${passed} Pass / ${failed} Fail routes)`);
 	};
 }
 

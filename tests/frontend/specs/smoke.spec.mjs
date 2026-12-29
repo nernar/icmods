@@ -55,6 +55,7 @@ for (const locale of locales) {
 
 				const page = await context.newPage();
 				const errors = [];
+				const warnings = [];
 
 				page.on("pageerror", (err) => errors.push(`pageerror: ${err.message}`));
 				page.on("console", (msg) => {
@@ -62,8 +63,12 @@ for (const locale of locales) {
 					if (msg.type() === "error" && !isIgnoredConsoleError(text)) {
 						errors.push(`console.error: ${text}`);
 					}
-					if (msg.type() === "warning" && /hydration/i.test(text)) {
-						errors.push(`hydration: ${text}`);
+					if (msg.type() === "warning") {
+						if (/hydration/i.test(text)) {
+							errors.push(`hydration: ${text}`);
+						} else if (!isIgnoredConsoleError(text)) {
+							warnings.push(text);
+						}
 					}
 					if (/Cannot load locale data/i.test(text)) {
 						errors.push(`i18n: ${text}`);
@@ -73,9 +78,15 @@ for (const locale of locales) {
 				await fetch(`http://127.0.0.1:${apiPort}/__e2e/reset`, { method: "POST" }).catch(() => {});
 
 				let status = 0;
+				let durationMs = 0;
+				let finalRoute = route.urlPath;
 				try {
+					const startedAt = Date.now();
 					const response = await page.goto(route.urlPath, { waitUntil: "networkidle", timeout: 20_000 });
+					durationMs = Date.now() - startedAt;
 					status = response?.status() ?? 0;
+					const parsedUrl = new URL(page.url());
+					finalRoute = parsedUrl.pathname + parsedUrl.search;
 					if (status >= 500) errors.push(`http: status ${status}`);
 					const html = await page.content();
 					if (html.includes("__nuxt_error")) errors.push("ssr: __nuxt_error marker found");
@@ -102,10 +113,15 @@ for (const locale of locales) {
 					locale,
 					pattern: route.pattern,
 					route: route.urlPath,
+					finalRoute,
+					persona: route.persona || null,
 					status,
+					durationMs,
+					warnings,
 					ok: filteredErrors.length === 0,
 					errors: filteredErrors,
 					screenshot: relShot,
+					capturedAt: new Date().toISOString(),
 				});
 
 				await context.close();
