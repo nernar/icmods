@@ -33,7 +33,7 @@
     "defaultMessage": "Загрузить изображение"
   },
   "collection.label.private": {
-    "defaultMessage": "Приватная"
+    "defaultMessage": "Скрыта"
   },
   "input.view.gallery": {
     "defaultMessage": "Галерея"
@@ -78,7 +78,7 @@
     "defaultMessage": "Пароль"
   },
   "label.public": {
-    "defaultMessage": "Публичный"
+    "defaultMessage": "Публичная"
   },
   "label.rejected": {
     "defaultMessage": "Отклонен"

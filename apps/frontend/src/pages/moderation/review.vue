@@ -1,6 +1,67 @@
 <template>
   <section class="universal-card">
     <h2>{{ formatMessage(messages.title) }}</h2>
+    <div class="mb-3">
+      <Chips
+        v-model="sectionMode"
+        :items="['queue', 'history']"
+        :format-label="formatSectionMode"
+        :capitalize="false"
+      />
+    </div>
+    <template v-if="sectionMode === 'history'">
+      <div v-if="loadingHistory" class="flex justify-center py-8">
+        <LogoAnimated />
+      </div>
+      <MascotMessage
+        v-else-if="historyHits.length === 0"
+        mood="clueless"
+        :message="formatMessage(messages.historyEmpty)"
+      />
+      <div v-else class="history-list">
+        <div
+          v-for="entry in historyHits"
+          :key="entry.id"
+          class="universal-card recessed history-row"
+        >
+          <div class="history-main">
+            <NuxtLink
+              :to="`/${entry.project_type || 'mod'}/${entry.project_slug || entry.project_id}/moderation`"
+              class="text-link history-project"
+            >
+              {{ entry.project_title }}
+            </NuxtLink>
+            <div class="history-status-change">
+              <Badge :type="entry.old_status" />
+              <span class="history-arrow">→</span>
+              <Badge :type="entry.new_status" />
+            </div>
+          </div>
+          <div class="history-meta">
+            <NuxtLink
+              v-if="entry.author_username"
+              :to="`/user/${entry.author_username}`"
+              class="iconified-link"
+            >
+              <Avatar :src="entry.author_avatar_url" circle size="xxs" raised />
+              <span>{{ entry.author_username }}</span>
+            </NuxtLink>
+            <span v-else>{{ formatMessage(messages.systemAuthor) }}</span>
+            <span class="history-date" v-tooltip="formatDateTime(entry.created)">
+              {{ formatRelativeTime(entry.created) }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div v-if="historyPageCount > 1" class="mt-4 flex justify-end">
+        <Pagination
+          :page="historyPage"
+          :count="historyPageCount"
+          @switch-page="setHistoryPage"
+        />
+      </div>
+    </template>
+    <template v-else>
     <div class="input-group">
       <Chips
         v-model="projectType"
@@ -95,11 +156,13 @@
       </span>
       <span v-else class="submitter-info"><UnknownIcon /> {{ formatMessage(messages.unknownDate) }}</span>
     </div>
+    </template>
   </section>
 </template>
 <script setup>
 import { defineMessages, useVIntl } from "@vintl/vintl";
-import { useDateFormat } from "@icmods/ui";
+import { MascotMessage, Pagination, useDateFormat } from "@icmods/ui";
+import LogoAnimated from "~/components/brand/LogoAnimated.vue";
 import Chips from "~/components/ui/Chips.vue";
 import Avatar from "~/components/ui/Avatar.vue";
 import UnknownIcon from "~/assets/images/utils/unknown.svg?component";
@@ -135,6 +198,56 @@ const messages = defineMessages({
   viewProject: { id: "moderation.review.view-project", defaultMessage: "View project" },
   submitted: { id: "moderation.review.submitted", defaultMessage: "Submitted" },
   unknownDate: { id: "moderation.review.unknown-date", defaultMessage: "Unknown queue date" },
+  tabQueue: { id: "moderation.review.tab.queue", defaultMessage: "Queue" },
+  tabHistory: { id: "moderation.review.tab.history", defaultMessage: "Review history" },
+  historyEmpty: { id: "moderation.review.history.empty", defaultMessage: "No review history yet." },
+  systemAuthor: { id: "moderation.messages.system", defaultMessage: "System" },
+});
+
+const HISTORY_LIMIT = 20;
+const sectionMode = ref("queue");
+const historyHits = ref([]);
+const historyTotal = ref(0);
+const historyPage = ref(1);
+const historyLoaded = ref(false);
+const loadingHistory = ref(false);
+const historyPageCount = computed(() => Math.max(1, Math.ceil(historyTotal.value / HISTORY_LIMIT)));
+
+function formatSectionMode(mode) {
+  return formatMessage(mode === "history" ? messages.tabHistory : messages.tabQueue);
+}
+
+async function fetchHistory() {
+  loadingHistory.value = true;
+  try {
+    const offset = (historyPage.value - 1) * HISTORY_LIMIT;
+    const res = await useBaseFetch(
+      `moderation/review_history?offset=${offset}&limit=${HISTORY_LIMIT}`,
+      { internal: true },
+    );
+    historyHits.value = res?.hits ?? [];
+    historyTotal.value = res?.total ?? 0;
+    historyLoaded.value = true;
+  } catch {
+    historyHits.value = [];
+    historyTotal.value = 0;
+  } finally {
+    loadingHistory.value = false;
+  }
+}
+
+function setHistoryPage(page) {
+  historyPage.value = page;
+  fetchHistory();
+  if (import.meta.client) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+watch(sectionMode, (mode) => {
+  if (mode === "history" && !historyLoaded.value) {
+    fetchHistory();
+  }
 });
 
 function formatTypeChip(type) {
@@ -322,5 +435,39 @@ async function goToProjects() {
   &.size-xs {
     margin-right: var(--spacing-card-xs);
   }
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-card-sm);
+}
+
+.history-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-card-sm);
+  margin-bottom: 0;
+}
+
+.history-main,
+.history-status-change,
+.history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.history-project {
+  font-weight: 700;
+}
+
+.history-arrow,
+.history-date {
+  color: var(--color-secondary);
+  font-size: var(--font-size-sm);
 }
 </style>

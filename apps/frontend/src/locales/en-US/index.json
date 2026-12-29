@@ -735,7 +735,7 @@
     "message": "Discover, share and just have fun with your favourite modifications and something brand new."
   },
   "landing.hero.title-prefix": {
-    "message": "Your pocket launcher with"
+    "message": "Your\u00A0pocket launcher\u00A0with"
   },
   "landing.slides.modpacks.description": {
     "message": "Experience the ultimate freedom in modding. Discover hundreds of community-made modpacks or create your own unique build from scratch."
@@ -1090,6 +1090,12 @@
   },
   "moderation.flags.ai-dumpcode": {
     "message": "Dumpcode"
+  },
+  "moderation.flags.ai-lock": {
+    "message": "Lock AI usage editing"
+  },
+  "moderation.flags.ai-unlock": {
+    "message": "Allow author to edit AI usage"
   },
   "moderation.flags.ai-none": {
     "message": "None"
@@ -3263,12 +3269,6 @@
   "settings.display.sidebar.festive-decorations.title": {
     "message": "Festive decorations"
   },
-  "settings.display.sidebar.hide-app-promos.description": {
-    "message": "Hides the \"Get Horizon\" buttons from primary navigation. The Horizon page can still be found on the landing page or in the footer."
-  },
-  "settings.display.sidebar.hide-app-promos.title": {
-    "message": "Hide Horizon promotions"
-  },
   "settings.display.sidebar.left-aligned-content-sidebar.title": {
     "message": "Left-aligned sidebar on content pages"
   },
@@ -5207,5 +5207,38 @@
   "settings.billing.subscription.action.update-method": { "message": "Update method" },
   "settings.billing.subscription.action.cancel": { "message": "Cancel" },
   "settings.billing.subscription.action.resubscribe": { "message": "Resubscribe" },
-  "settings.billing.subscription.action.subscribe": { "message": "Subscribe" }
+  "settings.billing.subscription.action.subscribe": { "message": "Subscribe" },
+  "moderation.overview.new-projects": { "message": "New projects" },
+  "moderation.overview.new-users": { "message": "New users" },
+  "moderation.overview.recent-messages": { "message": "Recent messages" },
+  "moderation.overview.open-all": { "message": "View all" },
+  "moderation.overview.view-all": { "message": "View all ({total})" },
+  "moderation.projects.page-title": { "message": "New projects — Inner Core Mods" },
+  "moderation.projects.sort.name": { "message": "Sort by" },
+  "moderation.projects.sort.label": { "message": "Sort by:" },
+  "moderation.projects.sort.created": { "message": "Created" },
+  "moderation.projects.sort.updated": { "message": "Updated" },
+  "moderation.projects.sort.latest-version": { "message": "Latest version" },
+  "moderation.projects.type.name": { "message": "Type" },
+  "moderation.projects.type.label": { "message": "Type:" },
+  "moderation.projects.empty": { "message": "No projects found." },
+  "moderation.users.page-title": { "message": "New users — Inner Core Mods" },
+  "moderation.users.empty": { "message": "No users found." },
+  "moderation.users.joined": { "message": "Joined {ago}" },
+  "moderation.users.projects-count": { "message": "{count} {count, plural, one {project} other {projects}}" },
+  "moderation.users.comments-count": { "message": "{count} {count, plural, one {comment} other {comments}}" },
+  "moderation.messages.page-title": { "message": "Recent messages — Inner Core Mods" },
+  "moderation.messages.empty": { "message": "No messages yet." },
+  "moderation.messages.system": { "message": "System" },
+  "moderation.messages.kind.comment": { "message": "Comment" },
+  "moderation.messages.kind.moderation": { "message": "Moderation" },
+  "moderation.messages.private": { "message": "Private" },
+  "moderation.messages.in-project": { "message": "in" },
+  "moderation.review.tab.queue": { "message": "Queue" },
+  "moderation.review.tab.history": { "message": "Review history" },
+  "moderation.review.history.empty": { "message": "No review history yet." },
+  "report.list.empty-history": { "message": "No closed reports yet." },
+  "report.list.tab.open": { "message": "Open" },
+  "report.list.tab.history": { "message": "History" },
+  "collection.edit.header": { "message": "Editing collection" }
 }

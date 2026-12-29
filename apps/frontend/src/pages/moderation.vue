@@ -4,8 +4,12 @@
       <aside class="universal-card">
         <h1>{{ formatMessage(messages.title) }}</h1>
         <NavStack>
-          <NavStackItem link="/moderation" :label="formatMessage(messages.overview)">
-            <IcmodsIcon aria-hidden="true" />
+          <NavStackItem
+            link="/moderation"
+            :label="formatMessage(messages.overview)"
+            :subpage-active="isOverviewSubpage"
+          >
+            <CompassIcon aria-hidden="true" />
           </NavStackItem>
           <NavStackItem link="/moderation/review" :label="formatMessage(messages.review)">
             <ModerationIcon aria-hidden="true" />
@@ -34,9 +38,16 @@ const messages = defineMessages({
 });
 import NavStackItem from "~/components/ui/NavStackItem.vue";
 
-import IcmodsIcon from "~/assets/images/logo.svg?component";
+import { CompassIcon } from "@icmods/assets";
 import ModerationIcon from "~/assets/images/sidebar/admin.svg?component";
 import ReportIcon from "~/assets/images/utils/report.svg?component";
+
+const route = useNativeRoute();
+const isOverviewSubpage = computed(() =>
+  ["/moderation/projects", "/moderation/users", "/moderation/messages"].some((prefix) =>
+    route.path.startsWith(prefix),
+  ),
+);
 
 definePageMeta({
   middleware: "auth",

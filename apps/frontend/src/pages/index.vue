@@ -5,13 +5,17 @@
       <h1 class="main-header">
         {{ formatMessage(messages.heroTitlePrefix) }}
         <div class="animate-strong">
-          <span>
-            <strong v-for="category in categories" class="main-header-strong">
+          <div class="animate-strong-sizer" aria-hidden="true">
+            <strong v-for="(category, idx) in categories" :key="'sizer-' + idx" class="main-header-strong">
               {{ category }}
-              <br />
+            </strong>
+          </div>
+          <div class="animate-strong-track">
+            <strong v-for="(category, idx) in categories" :key="'cat-' + idx" class="main-header-strong">
+              {{ category }}
             </strong>
             <strong class="main-header-strong">{{ categories[0] }}</strong>
-          </span>
+          </div>
         </div>
       </h1>
       <h2>
@@ -19,7 +23,18 @@
       </h2>
       <div class="button-group">
         <ButtonStyled color="brand" size="large">
-          <nuxt-link to="/mods"> <CompassIcon aria-hidden="true" /> {{ formatMessage(messages.discoverMods) }} </nuxt-link>
+          <a
+            v-if="!auth.user"
+            :target="$external()"
+            href="https://gitlab.com/zhekasmirnov/horizon-cloud-config/-/raw/master/horizon/app-x64-release.apk?inline=false"
+          >
+            <DownloadIcon aria-hidden="true" />
+            {{ formatMessage(messages.getHorizon) }}
+          </a>
+          <nuxt-link v-else to="/mods">
+            <CompassIcon aria-hidden="true" />
+            {{ formatMessage(messages.discoverMods) }}
+          </nuxt-link>
         </ButtonStyled>
         <ButtonStyled size="large" type="outlined">
           <nuxt-link v-if="!auth.user" to="/auth/sign-up" rel="noopener nofollow">
@@ -69,6 +84,7 @@
                   :key="'text-' + index"
                   class="text-group"
                   :class="{ active: activeSlideIndex === index }"
+                  :style="{ '--slide-row': index + 1 }"
                 >
                   <h2 class="main-header">{{ slide.titlePrefix }} <br /><span class="feature">{{ slide.titleHighlight }}</span></h2>
                   <p>{{ slide.desc }}</p>
@@ -102,7 +118,7 @@
                   v-for="(slide, index) in slides"
                   :key="'img-' + index"
                   class="img-wrapper"
-                  :style="{ zIndex: index + 1, clipPath: getClipPath(index) }"
+                  :style="{ zIndex: index + 1, clipPath: getClipPath(index), '--slide-row': index + 1 }"
                 >
                   <img
                     :src="slide.img"
@@ -304,7 +320,7 @@
 </template>
 <script setup>
 import { ButtonStyled } from "@icmods/ui";
-import { CompassIcon, LogInIcon, DashboardIcon } from "@icmods/assets";
+import { CompassIcon, DownloadIcon, LogInIcon, DashboardIcon } from "@icmods/assets";
 import CalendarIcon from "~/assets/images/utils/calendar.svg?component";
 import IcmodsIcon from "~/assets/images/logo.svg?component";
 import Avatar from "~/components/ui/Avatar.vue";
@@ -323,8 +339,9 @@ import { homePageProjects } from "~/generated/state.json";
 const { formatMessage } = useVIntl();
 
 const messages = defineMessages({
-  heroTitlePrefix: { id: "landing.hero.title-prefix", defaultMessage: "Your pocket launcher with" },
+  heroTitlePrefix: { id: "landing.hero.title-prefix", defaultMessage: "Your\u00A0pocket launcher\u00A0with" },
   heroSubtitle: { id: "landing.hero.subtitle", defaultMessage: "Discover, share and just have fun with your favourite modifications and something brand new." },
+  getHorizon: { id: "layout.action.get-horizon", defaultMessage: "Get Horizon" },
   discoverMods: { id: "landing.hero.discover-mods", defaultMessage: "Discover mods" },
   signUp: { id: "landing.hero.sign-up", defaultMessage: "Sign up" },
   goToDashboard: { id: "landing.hero.go-to-dashboard", defaultMessage: "Go to dashboard" },
@@ -524,6 +541,24 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
     gap: 1.25rem;
     margin: 0 auto 5rem;
     justify-content: center;
+  }
+  @media screen and (max-width: 640px) {
+    padding: 2.5rem 1rem 12rem;
+
+    .icmods-icon {
+      width: 9rem;
+      height: 9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h2 {
+      margin-bottom: 1.25rem;
+    }
+
+    .button-group {
+      margin: 0 auto 3.5rem;
+      flex-wrap: wrap;
+    }
   }
 }
 
@@ -777,54 +812,80 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
 }
 
 .animate-strong {
-  height: 1.2em;
-  line-height: 120%;
   position: relative;
   overflow: hidden;
-  display: flex;
-  justify-content: center;
+  line-height: 1.2;
+  display: grid;
+  width: 100%;
 
-  > span {
+  .animate-strong-sizer {
+    display: grid;
+    visibility: hidden;
+    pointer-events: none;
+
+    > strong {
+      grid-area: 1 / 1;
+      text-align: center;
+      padding-block: 0.06em;
+    }
+  }
+
+  .animate-strong-track {
     position: absolute;
     top: 0;
+    left: 0;
+    right: 0;
+    height: 700%;
+    display: grid;
+    grid-template-rows: repeat(7, 1fr);
     animation: slide 10s infinite;
 
     @media (prefers-reduced-motion) {
       animation-play-state: paused !important;
+    }
+
+    > strong {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      padding-block: 0.06em;
     }
   }
 
   @keyframes slide {
     0%,
     13% {
-      top: 0;
+      transform: translateY(0%);
     }
     17%,
     30% {
-      top: -1.2em;
+      transform: translateY(-14.285714%);
     }
     33%,
     46% {
-      top: -2.4em;
+      transform: translateY(-28.571429%);
     }
     50%,
     63% {
-      top: -3.6em;
+      transform: translateY(-42.857143%);
     }
     66%,
     79% {
-      top: -4.8em;
+      transform: translateY(-57.142857%);
     }
     83%,
     96% {
-      top: -6em;
+      transform: translateY(-71.428571%);
     }
     99.99997%,
     99.99998% {
-      top: -7.2em;
+      transform: translateY(-85.714286%);
     }
-    99.99999% {
-      top: 0;
+    99.99999%,
+    100% {
+      transform: translateY(0%);
     }
   }
 }
@@ -997,8 +1058,23 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
 }
 
 @media screen and (max-width: 896px) {
-  .timeline-era {
-    gap: 1.5rem;
+  .users-section .section-header {
+    display: none;
+  }
+
+  .features-tabs-section {
+    .timeline-era {
+      gap: 0.75rem;
+
+      .era-content .tab-pane .feature-item {
+        gap: 0;
+        padding: 0.45rem 0.5rem;
+
+        svg {
+          display: none;
+        }
+      }
+    }
   }
 }
 
@@ -1016,6 +1092,13 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
     align-items: center;
     justify-content: center;
     overflow: hidden;
+
+    @media screen and (max-width: 896px) {
+      height: 100svh;
+      align-items: stretch;
+      padding: 1.5rem 0 calc(var(--size-mobile-navbar-height) + 1.5rem);
+      box-sizing: border-box;
+    }
   }
 
   .presentation-container {
@@ -1028,10 +1111,11 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
     gap: 5rem;
 
     @media screen and (max-width: 896px) {
+      height: 100%;
       flex-direction: column;
-      justify-content: center;
-      gap: 1.5rem;
-      padding: 0 1.5rem;
+      justify-content: flex-start;
+      gap: 1.25rem;
+      padding: 0 1.25rem;
     }
   }
 
@@ -1043,7 +1127,8 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
 
     @media screen and (max-width: 896px) {
       flex: none;
-      height: 22rem;
+      height: auto;
+      display: grid;
     }
 
     .text-group {
@@ -1056,10 +1141,20 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
       transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
       pointer-events: none;
 
+      @media screen and (max-width: 896px) {
+        grid-area: 1 / 1;
+        position: static;
+        transform: translateX(-20px);
+      }
+
       &.active {
         opacity: 1;
         transform: translateY(-50%) translateX(0);
         pointer-events: auto;
+
+        @media screen and (max-width: 896px) {
+          transform: translateX(0);
+        }
       }
 
       p {
@@ -1096,8 +1191,7 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
         gap: 0.75rem;
 
         @media screen and (max-width: 896px) {
-          margin-top: 1.25rem;
-          gap: 0.5rem;
+          display: none;
         }
 
         .slide-feature {
@@ -1192,9 +1286,9 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
     border: 1px solid var(--landing-border-color);
 
     @media screen and (max-width: 896px) {
-      flex: none;
-      height: 35vh;
-      min-height: 18rem;
+      flex: 1 1 0;
+      height: auto;
+      min-height: 10rem;
       border-radius: 1.25rem;
     }
 
@@ -1211,6 +1305,61 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
         height: 100%;
         object-fit: cover;
         will-change: transform;
+      }
+    }
+  }
+}
+
+@media print {
+  .reveal-section {
+    height: auto;
+
+    .sticky-viewport {
+      position: static;
+      height: auto;
+      overflow: visible;
+    }
+
+    .presentation-container {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 2.5rem 3rem;
+      align-items: center;
+      padding: 2rem 3rem;
+    }
+
+    .info-block,
+    .image-showcase {
+      display: contents;
+    }
+
+    .text-group {
+      position: static;
+      opacity: 1 !important;
+      transform: none !important;
+      pointer-events: auto;
+      grid-column: 1;
+      grid-row: var(--slide-row);
+      break-inside: avoid;
+
+      .slide-feature {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    .img-wrapper {
+      position: static;
+      clip-path: none !important;
+      grid-column: 2;
+      grid-row: var(--slide-row);
+      border-radius: 1.5rem;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      break-inside: avoid;
+
+      img {
+        transform: none !important;
       }
     }
   }

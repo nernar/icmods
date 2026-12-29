@@ -428,6 +428,109 @@ function handleMock(method, pathname, query, bodyText, req) {
 	}
 
 	if (method === "GET" && pathname === "/_internal/moderation/projects") return { status: 200, body: [projectV3(projects[1])] };
+	if (method === "GET" && pathname === "/_internal/moderation/recent_projects") {
+		const sort = query.get("sort") || "created";
+		const pType = query.get("project_type") || "all";
+		const offset = Number(query.get("offset") || 0);
+		const limit = Number(query.get("limit") || 10);
+		let list = projects.map((p) => projectV3(p));
+		if (sort === "latest_version") list = list.filter((p) => Array.isArray(p.versions) && p.versions.length > 0);
+		if (pType !== "all") list = list.filter((p) => p.project_types.includes(pType));
+		return { status: 200, body: { hits: list.slice(offset, offset + limit), total: list.length, offset, limit } };
+	}
+	if (method === "GET" && pathname === "/_internal/moderation/recent_users") {
+		const offset = Number(query.get("offset") || 0);
+		const limit = Number(query.get("limit") || 10);
+		const list = [
+			{
+				id: users.admin.id,
+				username: users.admin.username,
+				avatar_url: users.admin.avatar_url,
+				role: users.admin.role,
+				created: users.admin.created,
+				projects_count: 2,
+				comments_count: 1,
+			},
+			{
+				id: users.user.id,
+				username: users.user.username,
+				avatar_url: users.user.avatar_url,
+				role: users.user.role,
+				created: users.user.created,
+				projects_count: 1,
+				comments_count: 2,
+			},
+		];
+		return { status: 200, body: { hits: list.slice(offset, offset + limit), total: list.length, offset, limit } };
+	}
+	if (method === "GET" && pathname === "/_internal/moderation/recent_messages") {
+		const offset = Number(query.get("offset") || 0);
+		const limit = Number(query.get("limit") || 10);
+		const userId = query.get("user_id");
+		let list = [
+			{
+				id: "E2EMSG01",
+				thread_id: "E2ETHR01",
+				thread_kind: "comment",
+				project_id: projects[0].id,
+				project_slug: projects[0].slug,
+				project_title: projects[0].title,
+				project_type: projects[0].project_type,
+				author_id: users.user.id,
+				author_username: users.user.username,
+				author_avatar_url: users.user.avatar_url,
+				body: "Looks great in E2E!",
+				private: false,
+				hide_identity: false,
+				created: "2026-12-28T11:00:00.000Z",
+			},
+			{
+				id: "E2EMSG02",
+				thread_id: "E2ETHR02",
+				thread_kind: "moderation",
+				project_id: projects[1].id,
+				project_slug: projects[1].slug,
+				project_title: projects[1].title,
+				project_type: projects[1].project_type,
+				author_id: users.admin.id,
+				author_username: users.admin.username,
+				author_avatar_url: users.admin.avatar_url,
+				body: "Please add a short changelog for the initial upload.",
+				private: false,
+				hide_identity: false,
+				created: "2026-12-28T10:30:00.000Z",
+			},
+		];
+		if (userId) list = list.filter((m) => m.author_id === userId || m.author_username === userId);
+		return { status: 200, body: { hits: list.slice(offset, offset + limit), total: list.length, offset, limit } };
+	}
+	if (method === "GET" && pathname === "/_internal/moderation/review_history") {
+		const offset = Number(query.get("offset") || 0);
+		const limit = Number(query.get("limit") || 10);
+		const list = [
+			{
+				id: "E2EREV01",
+				project_id: projects[0].id,
+				project_slug: projects[0].slug,
+				project_title: projects[0].title,
+				project_type: projects[0].project_type,
+				author_id: users.admin.id,
+				author_username: users.admin.username,
+				author_avatar_url: users.admin.avatar_url,
+				old_status: "processing",
+				new_status: "approved",
+				hide_identity: false,
+				created: "2026-12-27T15:00:00.000Z",
+			},
+		];
+		return { status: 200, body: { hits: list.slice(offset, offset + limit), total: list.length, offset, limit } };
+	}
+	if (method === "GET" && pathname === "/_internal/moderation/reports_history") {
+		const offset = Number(query.get("offset") || 0);
+		const limit = Number(query.get("limit") || 20);
+		const closed = reports.map((r) => ({ ...r, id: `${r.id}C`, closed: true }));
+		return { status: 200, body: { hits: closed.slice(offset, offset + limit), total: closed.length, offset, limit } };
+	}
 	if (method === "GET" && pathname === "/_internal/moderation/webhooks") return { status: 200, body: state.webhooks };
 	if (method === "POST" && pathname === "/_internal/moderation/webhooks") {
 		const created = { ...state.webhooks[0], id: `E2EWHK${state.webhooks.length + 1}`, ...(bodyText ? JSON.parse(bodyText) : {}) };

@@ -106,22 +106,6 @@
         />
       </div>
       <div class="adjacent-input small">
-        <label for="horizon-promos">
-          <span class="label__title">
-            {{ formatMessage(toggleFeatures.hideHorizonPromosTitle) }}
-          </span>
-          <span class="label__description">
-            {{ formatMessage(toggleFeatures.hideHorizonPromosDescription) }}
-          </span>
-        </label>
-        <input
-          id="horizon-promos"
-          v-model="cosmetics.hideHorizonPromos"
-          class="switch stylized-toggle"
-          type="checkbox"
-        />
-      </div>
-      <div class="adjacent-input small">
         <label for="search-layout-toggle">
           <span class="label__title">
             {{ formatMessage(toggleFeatures.rightAlignedFiltersSidebarTitle) }}
@@ -293,15 +277,6 @@ const toggleFeatures = defineMessages({
     id: "settings.display.sidebar.external-links-new-tab.description",
     defaultMessage:
       "Make links which go outside of Inner Core Mods open in a new tab. No matter this setting, links on the same domain and in Markdown descriptions will open in the same tab, and links on ads and edit pages will open in a new tab.",
-  },
-  hideHorizonPromosTitle: {
-    id: "settings.display.sidebar.hide-app-promos.title",
-    defaultMessage: "Hide Horizon promotions",
-  },
-  hideHorizonPromosDescription: {
-    id: "settings.display.sidebar.hide-app-promos.description",
-    defaultMessage:
-      'Hides the "Get Horizon" buttons from primary navigation. The Horizon page can still be found on the landing page or in the footer.',
   },
   rightAlignedFiltersSidebarTitle: {
     id: "settings.display.sidebar.right-aligned-filters-sidebar.title",

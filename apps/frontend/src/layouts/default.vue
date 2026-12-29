@@ -6,7 +6,7 @@
   <div class="pointer-events-none absolute inset-0 z-[-1]">
     <div id="absolute-background-teleport" class="relative"></div>
   </div>
-  <div ref="main_page" class="layout" :class="{ 'expanded-mobile-nav': isBrowseMenuOpen }">
+  <div ref="main_page" class="layout" :class="{ 'expanded-mobile-nav': isBrowseMenuOpen, 'is-landing': route.path === '/' }">
     <div
       v-if="auth.user && !auth.user.email_verified && route.path !== '/auth/verify-email'"
       class="email-nag"
@@ -99,18 +99,10 @@
         >
           <!-- <nuxt-link to="/servers"> <ServerIcon aria-hidden="true" /> Servers </nuxt-link> -->
         </ButtonStyled>
-        <ButtonStyled
-          v-if="!cosmetics.hideHorizonPromos"
-          type="transparent"
-          :highlighted="route.name === 'app'"
-        >
-          <a
-            :target="$external()"
-            href="https://gitlab.com/zhekasmirnov/horizon-cloud-config/-/raw/master/horizon/app-x64-release.apk?inline=false"
-          >
-            <DownloadIcon aria-hidden="true" />
-            <span class="hidden md:contents">{{ formatMessage(messages.getHorizon) }}</span>
-            <span class="contents md:hidden">Horizon</span>
+        <ButtonStyled type="transparent">
+          <a :href="docsUrl">
+            <BookTextIcon aria-hidden="true" />
+            {{ formatMessage(footerMessages.docs) }}
           </a>
         </ButtonStyled>
       </div>
@@ -450,6 +442,7 @@
 <script setup>
 import {
   BookmarkIcon,
+  BookTextIcon,
   LogInIcon,
   DownloadIcon,
   LibraryIcon,
@@ -485,7 +478,11 @@ import { getProjectTypeMessage } from "~/utils/i18n-project-type.ts";
 import CollectionCreateModal from "~/components/ui/CollectionCreateModal.vue";
 import OrganizationCreateModal from "~/components/ui/OrganizationCreateModal.vue";
 
-const { formatMessage } = useVIntl();
+const vintl = useVIntl();
+const { formatMessage } = vintl;
+const docsUrl = computed(() =>
+  vintl.locale?.toLowerCase().startsWith("ru") ? "/ru/docs" : "/docs",
+);
 
 const app = useNuxtApp();
 const auth = await useAuth();
@@ -1313,7 +1310,7 @@ function hideStagingBanner() {
     display: flex;
   }
 
-  main {
+  .layout:not(.is-landing) main {
     padding-top: 1.5rem;
   }
 }

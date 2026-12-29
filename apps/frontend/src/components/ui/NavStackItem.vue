@@ -1,5 +1,10 @@
 <template>
-  <NuxtLink v-if="link !== null" class="nav-link button-base" :to="link">
+  <NuxtLink
+    v-if="link !== null"
+    class="nav-link button-base"
+    :class="{ 'is-subpage-active': subpageActive }"
+    :to="link"
+  >
     <div class="nav-content">
       <slot />
       <span>{{ label }}</span>
@@ -59,6 +64,10 @@ export default {
       default: false,
       type: Boolean,
     },
+    subpageActive: {
+      default: false,
+      type: Boolean,
+    },
   },
 };
 </script>
@@ -104,9 +113,25 @@ export default {
     border-radius: 0.25rem;
 
     .nav-content {
-      color: var(--color-button-text-active);
+      color: var(--color-contrast, var(--color-button-text-active));
+      background-color: var(--color-brand-highlight);
+      box-shadow: none;
+
+      > :deep(svg) {
+        color: var(--color-brand);
+      }
+    }
+  }
+
+  &.is-subpage-active:not(.router-link-exact-active) {
+    .nav-content {
+      color: var(--color-contrast, var(--color-button-text-active));
       background-color: var(--color-button-bg);
       box-shadow: none;
+
+      > :deep(svg) {
+        color: var(--color-contrast, var(--color-button-text-active));
+      }
     }
   }
 

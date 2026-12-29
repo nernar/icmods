@@ -13,6 +13,11 @@ use std::collections::HashMap;
 
 pub fn config(cfg: &mut web::ServiceConfig) {
     cfg.route("moderation/projects", web::get().to(get_projects));
+    cfg.route("moderation/recent_projects", web::get().to(get_recent_projects));
+    cfg.route("moderation/recent_users", web::get().to(get_recent_users));
+    cfg.route("moderation/recent_messages", web::get().to(get_recent_messages));
+    cfg.route("moderation/review_history", web::get().to(get_review_history));
+    cfg.route("moderation/reports_history", web::get().to(get_reports_history));
     cfg.route("moderation/project/{id}", web::get().to(get_project_meta));
     cfg.route("moderation/project", web::post().to(set_project_meta));
     cfg.route("moderation/webhooks", web::get().to(list_webhooks));
@@ -622,5 +627,574 @@ pub async fn test_webhook(
         "ok": ok,
         "status_code": status_code,
         "error": error,
+    })))
+}
+
+#[derive(Deserialize)]
+pub struct PaginationQuery {
+    #[serde(default)]
+    pub offset: i64,
+    #[serde(default = "default_page_limit")]
+    pub limit: i64,
+}
+
+fn default_page_limit() -> i64 {
+    10
+}
+
+#[derive(Deserialize)]
+pub struct RecentProjectsQuery {
+    #[serde(default = "default_project_sort")]
+    pub sort: String,
+    #[serde(default = "default_project_type")]
+    pub project_type: String,
+    #[serde(default)]
+    pub offset: i64,
+    #[serde(default = "default_page_limit")]
+    pub limit: i64,
+}
+
+fn default_project_sort() -> String {
+    "created".to_string()
+}
+
+fn default_project_type() -> String {
+    "all".to_string()
+}
+
+#[derive(Deserialize)]
+pub struct RecentMessagesQuery {
+    #[serde(default)]
+    pub offset: i64,
+    #[serde(default = "default_page_limit")]
+    pub limit: i64,
+    pub user_id: Option<String>,
+}
+
+const PROJECT_TYPE_EXISTS_SQL: &str = "
+    EXISTS (
+        SELECT 1
+        FROM versions v_pt
+        INNER JOIN loaders_versions lv_pt ON v_pt.id = lv_pt.version_id
+        INNER JOIN loaders l_pt ON lv_pt.loader_id = l_pt.id
+        INNER JOIN loaders_project_types lpt_pt ON lpt_pt.joining_loader_id = l_pt.id
+        INNER JOIN project_types pt_pt ON pt_pt.id = lpt_pt.joining_project_type_id
+        WHERE v_pt.mod_id = m.id AND pt_pt.name = $1
+    )
+";
+
+pub async fn get_recent_projects(
+    req: HttpRequest,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    query: web::Query<RecentProjectsQuery>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<HttpResponse, ApiError> {
+    use sqlx::Row;
+    check_is_moderator_from_headers(
+        &req,
+        &**pool,
+        &redis,
+        &session_queue,
+        Some(&[Scopes::PROJECT_READ]),
+    )
+    .await?;
+
+    let offset = query.offset.max(0);
+    let limit = query.limit.clamp(1, 50);
+    let sort = match query.sort.as_str() {
+        "updated" => "updated",
+        "latest_version" => "latest_version",
+        _ => "created",
+    };
+    let project_type = query.project_type.trim().to_lowercase();
+    let filter_type = matches!(project_type.as_str(), "mod" | "modpack" | "server");
+
+    let mut conditions: Vec<String> = Vec::new();
+    if sort == "latest_version" {
+        conditions.push("EXISTS (SELECT 1 FROM versions v_any WHERE v_any.mod_id = m.id)".to_string());
+    }
+    if filter_type {
+        conditions.push(PROJECT_TYPE_EXISTS_SQL.to_string());
+    }
+    let where_clause = if conditions.is_empty() {
+        String::new()
+    } else {
+        format!("WHERE {}", conditions.join(" AND "))
+    };
+    let order_clause = match sort {
+        "updated" => "ORDER BY m.updated DESC, m.id DESC",
+        "latest_version" => {
+            "ORDER BY (SELECT MAX(v_max.date_published) FROM versions v_max WHERE v_max.mod_id = m.id) DESC, m.id DESC"
+        }
+        _ => "ORDER BY m.published DESC, m.id DESC",
+    };
+
+    let count_sql = format!("SELECT COUNT(*)::bigint AS total FROM mods m {}", where_clause);
+    let mut count_q = sqlx::query(&count_sql);
+    if filter_type {
+        count_q = count_q.bind(&project_type);
+    }
+    let total: i64 = count_q.fetch_one(&**pool).await?.get("total");
+
+    let limit_idx = if filter_type { 2 } else { 1 };
+    let offset_idx = limit_idx + 1;
+    let ids_sql = format!(
+        "SELECT m.id FROM mods m {} {} LIMIT ${} OFFSET ${}",
+        where_clause, order_clause, limit_idx, offset_idx
+    );
+    let mut ids_q = sqlx::query(&ids_sql);
+    if filter_type {
+        ids_q = ids_q.bind(&project_type);
+    }
+    let rows = ids_q.bind(limit).bind(offset).fetch_all(&**pool).await?;
+    let project_ids: Vec<database::models::ids::ProjectId> = rows
+        .into_iter()
+        .map(|row| database::models::ids::ProjectId(row.get::<i64, _>("id")))
+        .collect();
+
+    let fetched = database::Project::get_many_ids(&project_ids, &**pool, &redis).await?;
+    let mut by_id: HashMap<u64, crate::models::projects::Project> = fetched
+        .into_iter()
+        .map(|qp| {
+            let proj = crate::models::projects::Project::from(qp);
+            (proj.id.0, proj)
+        })
+        .collect();
+    let hits: Vec<crate::models::projects::Project> = project_ids
+        .into_iter()
+        .filter_map(|pid| by_id.remove(&(pid.0 as u64)))
+        .collect();
+
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "hits": hits,
+        "total": total,
+        "offset": offset,
+        "limit": limit,
+    })))
+}
+
+pub async fn get_recent_users(
+    req: HttpRequest,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    query: web::Query<PaginationQuery>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<HttpResponse, ApiError> {
+    use sqlx::Row;
+    check_is_moderator_from_headers(&req, &**pool, &redis, &session_queue, None).await?;
+
+    let offset = query.offset.max(0);
+    let limit = query.limit.clamp(1, 50);
+
+    let total: i64 = sqlx::query("SELECT COUNT(*)::bigint AS total FROM users")
+        .fetch_one(&**pool)
+        .await?
+        .get("total");
+
+    let rows = sqlx::query(
+        "
+        SELECT
+            u.id,
+            u.username,
+            u.avatar_url,
+            u.role,
+            u.created,
+            (
+                SELECT COUNT(DISTINCT m.id)::bigint
+                FROM team_members tm
+                INNER JOIN mods m ON m.team_id = tm.team_id
+                WHERE tm.user_id = u.id AND tm.accepted = TRUE
+            ) AS projects_count,
+            (
+                SELECT COUNT(*)::bigint
+                FROM threads_messages msg
+                INNER JOIN threads t ON t.id = msg.thread_id
+                WHERE msg.author_id = u.id
+                  AND t.thread_type IN ('comment', 'project')
+                  AND msg.body->>'type' = 'text'
+            ) AS comments_count
+        FROM users u
+        ORDER BY u.created DESC, u.id DESC
+        LIMIT $1 OFFSET $2
+        ",
+    )
+    .bind(limit)
+    .bind(offset)
+    .fetch_all(&**pool)
+    .await?;
+
+    let hits: Vec<serde_json::Value> = rows
+        .into_iter()
+        .map(|row| {
+            let id = crate::models::users::UserId(row.get::<i64, _>("id") as u64);
+            let username: String = row.get("username");
+            let avatar_url: Option<String> = row.get("avatar_url");
+            let role: String = row.get("role");
+            let created: chrono::DateTime<chrono::Utc> = row.get("created");
+            let projects_count: i64 = row.get("projects_count");
+            let comments_count: i64 = row.get("comments_count");
+            serde_json::json!({
+                "id": id,
+                "username": username,
+                "avatar_url": avatar_url,
+                "role": role,
+                "created": created,
+                "projects_count": projects_count,
+                "comments_count": comments_count,
+            })
+        })
+        .collect();
+
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "hits": hits,
+        "total": total,
+        "offset": offset,
+        "limit": limit,
+    })))
+}
+
+pub async fn get_recent_messages(
+    req: HttpRequest,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    query: web::Query<RecentMessagesQuery>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<HttpResponse, ApiError> {
+    use sqlx::Row;
+    check_is_moderator_from_headers(&req, &**pool, &redis, &session_queue, None).await?;
+
+    let offset = query.offset.max(0);
+    let limit = query.limit.clamp(1, 50);
+
+    let filter_user_id: Option<i64> = if let Some(raw_user) = query.user_id.as_deref() {
+        let trimmed = raw_user.trim();
+        if trimmed.is_empty() {
+            None
+        } else if let Ok(parsed) = crate::models::ids::base62_impl::parse_base62(trimmed) {
+            Some(parsed as i64)
+        } else {
+            let found = sqlx::query("SELECT id FROM users WHERE LOWER(username) = LOWER($1)")
+                .bind(trimmed)
+                .fetch_optional(&**pool)
+                .await?;
+            match found {
+                Some(row) => Some(row.get::<i64, _>("id")),
+                None => {
+                    return Ok(HttpResponse::Ok().json(serde_json::json!({
+                        "hits": [],
+                        "total": 0,
+                        "offset": offset,
+                        "limit": limit,
+                    })));
+                }
+            }
+        }
+    } else {
+        None
+    };
+
+    let (count_sql, list_sql) = if filter_user_id.is_some() {
+        (
+            "
+            SELECT COUNT(*)::bigint AS total
+            FROM threads_messages msg
+            INNER JOIN threads t ON t.id = msg.thread_id
+            INNER JOIN mods m ON m.id = t.mod_id
+            WHERE t.thread_type IN ('comment', 'project')
+              AND msg.body->>'type' = 'text'
+              AND msg.author_id = $1
+            ",
+            "
+            SELECT
+                msg.id,
+                msg.thread_id,
+                t.thread_type,
+                m.id AS project_id,
+                m.slug AS project_slug,
+                m.name AS project_title,
+                COALESCE((
+                    SELECT pt.name
+                    FROM versions v
+                    INNER JOIN loaders_versions lv ON v.id = lv.version_id
+                    INNER JOIN loaders l ON lv.loader_id = l.id
+                    INNER JOIN loaders_project_types lpt ON lpt.joining_loader_id = l.id
+                    INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id
+                    WHERE v.mod_id = m.id
+                    LIMIT 1
+                ), 'mod') AS project_type,
+                msg.author_id,
+                u.username AS author_username,
+                u.avatar_url AS author_avatar_url,
+                COALESCE(msg.body->>'body', '') AS body_text,
+                COALESCE((msg.body->>'private')::boolean, FALSE) AS is_private,
+                msg.hide_identity,
+                msg.created
+            FROM threads_messages msg
+            INNER JOIN threads t ON t.id = msg.thread_id
+            INNER JOIN mods m ON m.id = t.mod_id
+            LEFT JOIN users u ON u.id = msg.author_id
+            WHERE t.thread_type IN ('comment', 'project')
+              AND msg.body->>'type' = 'text'
+              AND msg.author_id = $1
+            ORDER BY msg.created DESC, msg.id DESC
+            LIMIT $2 OFFSET $3
+            ",
+        )
+    } else {
+        (
+            "
+            SELECT COUNT(*)::bigint AS total
+            FROM threads_messages msg
+            INNER JOIN threads t ON t.id = msg.thread_id
+            INNER JOIN mods m ON m.id = t.mod_id
+            WHERE t.thread_type IN ('comment', 'project')
+              AND msg.body->>'type' = 'text'
+            ",
+            "
+            SELECT
+                msg.id,
+                msg.thread_id,
+                t.thread_type,
+                m.id AS project_id,
+                m.slug AS project_slug,
+                m.name AS project_title,
+                COALESCE((
+                    SELECT pt.name
+                    FROM versions v
+                    INNER JOIN loaders_versions lv ON v.id = lv.version_id
+                    INNER JOIN loaders l ON lv.loader_id = l.id
+                    INNER JOIN loaders_project_types lpt ON lpt.joining_loader_id = l.id
+                    INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id
+                    WHERE v.mod_id = m.id
+                    LIMIT 1
+                ), 'mod') AS project_type,
+                msg.author_id,
+                u.username AS author_username,
+                u.avatar_url AS author_avatar_url,
+                COALESCE(msg.body->>'body', '') AS body_text,
+                COALESCE((msg.body->>'private')::boolean, FALSE) AS is_private,
+                msg.hide_identity,
+                msg.created
+            FROM threads_messages msg
+            INNER JOIN threads t ON t.id = msg.thread_id
+            INNER JOIN mods m ON m.id = t.mod_id
+            LEFT JOIN users u ON u.id = msg.author_id
+            WHERE t.thread_type IN ('comment', 'project')
+              AND msg.body->>'type' = 'text'
+            ORDER BY msg.created DESC, msg.id DESC
+            LIMIT $1 OFFSET $2
+            ",
+        )
+    };
+
+    let total: i64 = if let Some(uid) = filter_user_id {
+        sqlx::query(count_sql).bind(uid).fetch_one(&**pool).await?.get("total")
+    } else {
+        sqlx::query(count_sql).fetch_one(&**pool).await?.get("total")
+    };
+
+    let rows = if let Some(uid) = filter_user_id {
+        sqlx::query(list_sql)
+            .bind(uid)
+            .bind(limit)
+            .bind(offset)
+            .fetch_all(&**pool)
+            .await?
+    } else {
+        sqlx::query(list_sql)
+            .bind(limit)
+            .bind(offset)
+            .fetch_all(&**pool)
+            .await?
+    };
+
+    let hits: Vec<serde_json::Value> = rows
+        .into_iter()
+        .map(|row| {
+            let thread_type: String = row.get("thread_type");
+            let thread_kind = if thread_type == "comment" { "comment" } else { "moderation" };
+            let author_id = row
+                .get::<Option<i64>, _>("author_id")
+                .map(|v| crate::models::users::UserId(v as u64));
+            serde_json::json!({
+                "id": crate::models::threads::ThreadMessageId(row.get::<i64, _>("id") as u64),
+                "thread_id": crate::models::threads::ThreadId(row.get::<i64, _>("thread_id") as u64),
+                "thread_kind": thread_kind,
+                "project_id": crate::models::projects::ProjectId(row.get::<i64, _>("project_id") as u64),
+                "project_slug": row.get::<Option<String>, _>("project_slug"),
+                "project_title": row.get::<String, _>("project_title"),
+                "project_type": row.get::<String, _>("project_type"),
+                "author_id": author_id,
+                "author_username": row.get::<Option<String>, _>("author_username"),
+                "author_avatar_url": row.get::<Option<String>, _>("author_avatar_url"),
+                "body": row.get::<String, _>("body_text"),
+                "private": row.get::<bool, _>("is_private"),
+                "hide_identity": row.get::<bool, _>("hide_identity"),
+                "created": row.get::<chrono::DateTime<chrono::Utc>, _>("created"),
+            })
+        })
+        .collect();
+
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "hits": hits,
+        "total": total,
+        "offset": offset,
+        "limit": limit,
+    })))
+}
+
+pub async fn get_review_history(
+    req: HttpRequest,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    query: web::Query<PaginationQuery>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<HttpResponse, ApiError> {
+    use sqlx::Row;
+    check_is_moderator_from_headers(&req, &**pool, &redis, &session_queue, None).await?;
+
+    let offset = query.offset.max(0);
+    let limit = query.limit.clamp(1, 50);
+
+    let total: i64 = sqlx::query(
+        "
+        SELECT COUNT(*)::bigint AS total
+        FROM threads_messages msg
+        INNER JOIN threads t ON t.id = msg.thread_id
+        INNER JOIN mods m ON m.id = t.mod_id
+        WHERE t.thread_type = 'project'
+          AND msg.body->>'type' = 'status_change'
+        ",
+    )
+    .fetch_one(&**pool)
+    .await?
+    .get("total");
+
+    let rows = sqlx::query(
+        "
+        SELECT
+            msg.id,
+            m.id AS project_id,
+            m.slug AS project_slug,
+            m.name AS project_title,
+            COALESCE((
+                SELECT pt.name
+                FROM versions v
+                INNER JOIN loaders_versions lv ON v.id = lv.version_id
+                INNER JOIN loaders l ON lv.loader_id = l.id
+                INNER JOIN loaders_project_types lpt ON lpt.joining_loader_id = l.id
+                INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id
+                WHERE v.mod_id = m.id
+                LIMIT 1
+            ), 'mod') AS project_type,
+            msg.author_id,
+            u.username AS author_username,
+            u.avatar_url AS author_avatar_url,
+            COALESCE(msg.body->>'old_status', 'draft') AS old_status,
+            COALESCE(msg.body->>'new_status', 'draft') AS new_status,
+            msg.hide_identity,
+            msg.created
+        FROM threads_messages msg
+        INNER JOIN threads t ON t.id = msg.thread_id
+        INNER JOIN mods m ON m.id = t.mod_id
+        LEFT JOIN users u ON u.id = msg.author_id
+        WHERE t.thread_type = 'project'
+          AND msg.body->>'type' = 'status_change'
+        ORDER BY msg.created DESC, msg.id DESC
+        LIMIT $1 OFFSET $2
+        ",
+    )
+    .bind(limit)
+    .bind(offset)
+    .fetch_all(&**pool)
+    .await?;
+
+    let hits: Vec<serde_json::Value> = rows
+        .into_iter()
+        .map(|row| {
+            let author_id = row
+                .get::<Option<i64>, _>("author_id")
+                .map(|v| crate::models::users::UserId(v as u64));
+            serde_json::json!({
+                "id": crate::models::threads::ThreadMessageId(row.get::<i64, _>("id") as u64),
+                "project_id": crate::models::projects::ProjectId(row.get::<i64, _>("project_id") as u64),
+                "project_slug": row.get::<Option<String>, _>("project_slug"),
+                "project_title": row.get::<String, _>("project_title"),
+                "project_type": row.get::<String, _>("project_type"),
+                "author_id": author_id,
+                "author_username": row.get::<Option<String>, _>("author_username"),
+                "author_avatar_url": row.get::<Option<String>, _>("author_avatar_url"),
+                "old_status": row.get::<String, _>("old_status"),
+                "new_status": row.get::<String, _>("new_status"),
+                "hide_identity": row.get::<bool, _>("hide_identity"),
+                "created": row.get::<chrono::DateTime<chrono::Utc>, _>("created"),
+            })
+        })
+        .collect();
+
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "hits": hits,
+        "total": total,
+        "offset": offset,
+        "limit": limit,
+    })))
+}
+
+pub async fn get_reports_history(
+    req: HttpRequest,
+    pool: web::Data<PgPool>,
+    redis: web::Data<RedisPool>,
+    query: web::Query<PaginationQuery>,
+    session_queue: web::Data<AuthQueue>,
+) -> Result<HttpResponse, ApiError> {
+    use sqlx::Row;
+    check_is_moderator_from_headers(
+        &req,
+        &**pool,
+        &redis,
+        &session_queue,
+        Some(&[Scopes::REPORT_READ]),
+    )
+    .await?;
+
+    let offset = query.offset.max(0);
+    let limit = query.limit.clamp(1, 50);
+
+    let total: i64 = sqlx::query("SELECT COUNT(*)::bigint AS total FROM reports WHERE closed = TRUE")
+        .fetch_one(&**pool)
+        .await?
+        .get("total");
+
+    let rows = sqlx::query(
+        "
+        SELECT id
+        FROM reports
+        WHERE closed = TRUE
+        ORDER BY created DESC, id DESC
+        LIMIT $1 OFFSET $2
+        ",
+    )
+    .bind(limit)
+    .bind(offset)
+    .fetch_all(&**pool)
+    .await?;
+
+    let report_ids: Vec<database::models::ids::ReportId> = rows
+        .into_iter()
+        .map(|row| database::models::ids::ReportId(row.get::<i64, _>("id")))
+        .collect();
+
+    let query_reports = database::models::report_item::Report::get_many(&report_ids, &**pool).await?;
+    let hits: Vec<crate::models::v2::reports::LegacyReport> = query_reports
+        .into_iter()
+        .map(|r| crate::models::v2::reports::LegacyReport::from(crate::models::reports::Report::from(r)))
+        .collect();
+
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "hits": hits,
+        "total": total,
+        "offset": offset,
+        "limit": limit,
     })))
 }

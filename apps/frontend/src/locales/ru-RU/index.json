@@ -315,7 +315,7 @@
     "message": "Владелец"
   },
   "collection.label.private": {
-    "message": "Приватная"
+    "message": "Скрыта"
   },
   "collection.label.projects-count": {
     "message": "{count, plural, one {<stat>{count}</stat> проект} few {<stat>{count}</stat> проекта} many {<stat>{count}</stat> проектов} other {<stat>{count}</stat> проекта}}"
@@ -774,7 +774,7 @@
     "message": "Пароль"
   },
   "label.public": {
-    "message": "Опубликован"
+    "message": "Публичная"
   },
   "label.rejected": {
     "message": "Отклонен"
@@ -789,7 +789,7 @@
     "message": "Заголовок"
   },
   "label.unlisted": {
-    "message": "Скрыт"
+    "message": "По ссылке"
   },
   "label.visibility": {
     "message": "Видимость"
@@ -828,7 +828,7 @@
     "message": "Находи, делись и просто наслаждайся любимыми модификациями и чем-то совершенно новым."
   },
   "landing.hero.title-prefix": {
-    "message": "Твой карманный лаунчер для"
+    "message": "Твой\u00A0карманный лаунчер\u00A0для"
   },
   "landing.slides.modpacks.description": {
     "message": "Ощути полную свободу в моддинге. Открывай сотни сборок от сообщества или создай собственную уникальную сборку с нуля."
@@ -1183,6 +1183,12 @@
   },
   "moderation.flags.ai-dumpcode": {
     "message": "Dumpcode"
+  },
+  "moderation.flags.ai-lock": {
+    "message": "Запретить автору редактирование"
+  },
+  "moderation.flags.ai-unlock": {
+    "message": "Разрешить автору редактирование"
   },
   "moderation.flags.ai-none": {
     "message": "Нет"
@@ -3380,12 +3386,6 @@
   "settings.display.sidebar.festive-decorations.title": {
     "message": "Праздничное оформление"
   },
-  "settings.display.sidebar.hide-app-promos.description": {
-    "message": "Убрать кнопку «Скачть Horizon» с поисковых страниц. Ссылку на раздел с Horizon все еще можно найти на главной странице или в нижней части интерфейса."
-  },
-  "settings.display.sidebar.hide-app-promos.title": {
-    "message": "Скрыть кнопки загрузки Horizon"
-  },
   "settings.display.sidebar.left-aligned-content-sidebar.title": {
     "message": "Боковая панель слева на страницах контента"
   },
@@ -5372,5 +5372,38 @@
   "settings.billing.subscription.action.update-method": { "message": "Обновить способ" },
   "settings.billing.subscription.action.cancel": { "message": "Отменить" },
   "settings.billing.subscription.action.resubscribe": { "message": "Возобновить" },
-  "settings.billing.subscription.action.subscribe": { "message": "Оформить" }
+  "settings.billing.subscription.action.subscribe": { "message": "Оформить" },
+  "moderation.overview.new-projects": { "message": "Новые проекты" },
+  "moderation.overview.new-users": { "message": "Новые пользователи" },
+  "moderation.overview.recent-messages": { "message": "Последние сообщения" },
+  "moderation.overview.open-all": { "message": "Открыть все" },
+  "moderation.overview.view-all": { "message": "Показать все ({total})" },
+  "moderation.projects.page-title": { "message": "Новые проекты — Inner Core Mods" },
+  "moderation.projects.sort.name": { "message": "Сортировка" },
+  "moderation.projects.sort.label": { "message": "Сортировка:" },
+  "moderation.projects.sort.created": { "message": "Дата создания" },
+  "moderation.projects.sort.updated": { "message": "Последнее обновление" },
+  "moderation.projects.sort.latest-version": { "message": "Последняя версия" },
+  "moderation.projects.type.name": { "message": "Тип" },
+  "moderation.projects.type.label": { "message": "Тип:" },
+  "moderation.projects.empty": { "message": "Проекты не найдены." },
+  "moderation.users.page-title": { "message": "Новые пользователи — Inner Core Mods" },
+  "moderation.users.empty": { "message": "Пользователи не найдены." },
+  "moderation.users.joined": { "message": "Регистрация: {ago}" },
+  "moderation.users.projects-count": { "message": "{count} {count, plural, one {проект} few {проекта} many {проектов} other {проектов}}" },
+  "moderation.users.comments-count": { "message": "{count} {count, plural, one {комментарий} few {комментария} many {комментариев} other {комментариев}}" },
+  "moderation.messages.page-title": { "message": "Последние сообщения — Inner Core Mods" },
+  "moderation.messages.empty": { "message": "Сообщений пока нет." },
+  "moderation.messages.system": { "message": "Система" },
+  "moderation.messages.kind.comment": { "message": "Комментарий" },
+  "moderation.messages.kind.moderation": { "message": "Модерация" },
+  "moderation.messages.private": { "message": "Приватное" },
+  "moderation.messages.in-project": { "message": "в" },
+  "moderation.review.tab.queue": { "message": "Очередь" },
+  "moderation.review.tab.history": { "message": "История проверок" },
+  "moderation.review.history.empty": { "message": "История проверок пока пуста." },
+  "report.list.empty-history": { "message": "Закрытых жалоб пока нет." },
+  "report.list.tab.open": { "message": "Открытые" },
+  "report.list.tab.history": { "message": "История" },
+  "collection.edit.header": { "message": "Редактирование коллекции" }
 }

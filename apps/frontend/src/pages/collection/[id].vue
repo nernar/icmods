@@ -9,115 +9,101 @@
       :proceed-label="formatMessage(commonMessages.deleteLabel)"
       @proceed="deleteCollection()"
     />
+    <NewModal
+      v-if="canEdit"
+      ref="editModal"
+      :header="formatMessage(messages.editModalTitle)"
+    >
+      <div class="edit-collection-modal flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-4">
+          <Avatar
+            size="md"
+            :src="deletedIcon ? null : previewImage ? previewImage : collection.icon_url"
+          />
+          <div class="flex flex-col gap-2">
+            <FileInput
+              id="collection-icon"
+              :max-size="262144"
+              :show-icon="true"
+              accept="image/png,image/jpeg,image/gif,image/webp"
+              :prompt="formatMessage(messages.uploadIconButton)"
+              class="iconified-button"
+              :aria-label="formatMessage(messages.uploadIconButton)"
+              @change="showPreviewImage"
+            >
+              <UploadIcon aria-hidden="true" />
+            </FileInput>
+            <Button
+              v-if="!deletedIcon && (previewImage || collection.icon_url)"
+              @click="
+                () => {
+                  deletedIcon = true;
+                  icon = null;
+                  previewImage = null;
+                }
+              "
+            >
+              <TrashIcon aria-hidden="true" />
+              {{ formatMessage(messages.deleteIconButton) }}
+            </Button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="collection-title">
+            <span class="label__title">{{ formatMessage(commonMessages.titleLabel) }}</span>
+          </label>
+          <input id="collection-title" v-model="name" maxlength="255" type="text" />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="collection-description">
+            <span class="label__title">{{ formatMessage(commonMessages.descriptionLabel) }}</span>
+          </label>
+          <div class="textarea-wrapper">
+            <textarea id="collection-description" v-model="summary" maxlength="255" rows="4" />
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label for="visibility">
+            <span class="label__title">{{ formatMessage(commonMessages.visibilityLabel) }}</span>
+          </label>
+          <DropdownSelect
+            id="visibility"
+            v-model="visibility"
+            :options="['listed', 'unlisted', 'private']"
+            :disabled="visibility === 'rejected'"
+            :multiple="false"
+            :display-name="
+              (s) => {
+                if (s === 'listed') return formatMessage(commonMessages.publicLabel);
+                return formatMessage(commonMessages[`${s}Label`]);
+              }
+            "
+            :searchable="false"
+          />
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
+          <Button @click="editModal?.hide()">
+            <XIcon aria-hidden="true" />
+            {{ formatMessage(commonMessages.cancelButton) }}
+          </Button>
+          <Button color="primary" @click="saveChanges()">
+            <SaveIcon aria-hidden="true" />
+            {{ formatMessage(commonMessages.saveButton) }}
+          </Button>
+        </div>
+      </div>
+    </NewModal>
     <div class="normal-page">
       <div class="normal-page__sidebar">
         <div class="card">
-          <div class="card__overlay input-group">
-            <template v-if="canEdit && isEditing === false">
-              <Button @click="isEditing = true">
-                <EditIcon aria-hidden="true" />
-                {{ formatMessage(commonMessages.editButton) }}
-              </Button>
-              <Button id="delete-collection" @click="() => $refs.deleteModal.show()">
-                <TrashIcon aria-hidden="true" />
-                {{ formatMessage(commonMessages.deleteLabel) }}
-              </Button>
-            </template>
-            <template v-else-if="canEdit && isEditing === true">
-              <PopoutMenu class="btn">
-                <EditIcon aria-hidden="true" /> {{ formatMessage(messages.editIconButton) }}
-                <template #menu>
-                  <span class="icon-edit-menu">
-                    <FileInput
-                      id="project-icon"
-                      :max-size="262144"
-                      :show-icon="true"
-                      accept="image/png,image/jpeg,image/gif,image/webp"
-                      class="btn btn-transparent upload"
-                      style="white-space: nowrap"
-                      :aria-label="formatMessage(messages.uploadIconButton)"
-                      @change="showPreviewImage"
-                    >
-                      <UploadIcon aria-hidden="true" />
-                      {{ formatMessage(messages.uploadIconButton) }}
-                    </FileInput>
-                    <Button
-                      v-if="!deletedIcon && (previewImage || collection.icon_url)"
-                      style="white-space: nowrap"
-                      transparent
-                      @click="
-                        () => {
-                          deletedIcon = true;
-                          previewImage = null;
-                        }
-                      "
-                    >
-                      <TrashIcon aria-hidden="true" />
-                      {{ formatMessage(messages.deleteIconButton) }}
-                    </Button>
-                  </span>
-                </template>
-              </PopoutMenu>
-            </template>
+          <div class="page-header__icon">
+            <Avatar size="md" :src="collection.icon_url" />
           </div>
-          <!-- Editing -->
-          <template v-if="isEditing">
-            <div class="inputs universal-labels">
-              <div class="avatar-section">
-                <Avatar
-                  size="md"
-                  :src="deletedIcon ? null : previewImage ? previewImage : collection.icon_url"
-                />
-              </div>
-              <label for="collection-title">
-                <span class="label__title"> {{ formatMessage(commonMessages.titleLabel) }} </span>
-              </label>
-              <input id="collection-title" v-model="name" maxlength="255" type="text" />
-              <label for="collection-description">
-                <span class="label__title">
-                  {{ formatMessage(commonMessages.descriptionLabel) }}
-                </span>
-              </label>
-              <div class="textarea-wrapper">
-                <textarea id="collection-description" v-model="summary" maxlength="255" />
-              </div>
-              <label for="visibility">
-                <span class="label__title">
-                  {{ formatMessage(commonMessages.visibilityLabel) }}
-                </span>
-              </label>
-              <DropdownSelect
-                id="visibility"
-                v-model="visibility"
-                :options="['listed', 'unlisted', 'private']"
-                :disabled="visibility === 'rejected'"
-                :multiple="false"
-                :display-name="
-                  (s) => {
-                    if (s === 'listed') return formatMessage(commonMessages.publicLabel);
-                    return formatMessage(commonMessages[`${s}Label`]);
-                  }
-                "
-                :searchable="false"
-              />
-            </div>
-            <div class="push-right input-group">
-              <Button @click="isEditing = false">
-                <XIcon aria-hidden="true" />
-                {{ formatMessage(commonMessages.cancelButton) }}
-              </Button>
-              <Button color="primary" @click="saveChanges()">
-                <SaveIcon aria-hidden="true" />
-                {{ formatMessage(commonMessages.saveButton) }}
-              </Button>
-            </div>
-          </template>
-          <!-- Content -->
-          <template v-if="!isEditing">
-            <div class="page-header__icon">
-              <Avatar size="md" :src="collection.icon_url" />
-            </div>
-            <div class="page-header__text">
+          <div class="page-header__text">
               <h1 class="title">{{ collection.name }}</h1>
 
               <div>
@@ -234,8 +220,17 @@
                 Share
               </Button>
             </div> -->
+            <div v-if="canEdit" class="mt-4 flex flex-wrap gap-2">
+              <Button @click="openEditModal">
+                <EditIcon aria-hidden="true" />
+                {{ formatMessage(commonMessages.editButton) }}
+              </Button>
+              <Button id="delete-collection" @click="() => $refs.deleteModal.show()">
+                <TrashIcon aria-hidden="true" />
+                {{ formatMessage(commonMessages.deleteLabel) }}
+              </Button>
             </div>
-          </template>
+          </div>
         </div>
         <!-- <AdPlaceholder
           v-if="!auth.user || !isPermission(auth.user.badges, 1 << 0) || flags.showAdsWithPlus"
@@ -308,12 +303,7 @@
             <button
               v-if="canEdit"
               class="iconified-button remove-btn"
-              @click="
-                () => {
-                  removeProjects = [project];
-                  saveChanges();
-                }
-              "
+              @click="() => removeProjectFromCollection(project)"
             >
               <TrashIcon aria-hidden="true" />
               {{ formatMessage(messages.removeProjectButton) }}
@@ -363,7 +353,7 @@ import {
   PackageOpenIcon,
   ServerIcon,
 } from "@icmods/assets";
-import { PopoutMenu, FileInput, DropdownSelect, Avatar, Button, MascotMessage, commonMessages, useDateFormat } from "@icmods/ui";
+import { NewModal, FileInput, DropdownSelect, Avatar, Button, MascotMessage, commonMessages, useDateFormat } from "@icmods/ui";
 
 import WorldIcon from "assets/images/utils/world.svg";
 
@@ -399,6 +389,10 @@ const messages = defineMessages({
   editIconButton: {
     id: "collection.button.edit-icon",
     defaultMessage: "Edit icon",
+  },
+  editModalTitle: {
+    id: "collection.edit.header",
+    defaultMessage: "Editing collection",
   },
   deleteIconButton: {
     id: "collection.button.delete-icon",
@@ -471,7 +465,17 @@ const cosmetics = useCosmetics();
 const tags = useTags();
 const flags = useFeatureFlags();
 
-const isEditing = ref(false);
+const editModal = ref(null);
+
+function openEditModal(event) {
+  name.value = collection.value.name;
+  summary.value = collection.value.description;
+  visibility.value = collection.value.status;
+  icon.value = null;
+  deletedIcon.value = false;
+  previewImage.value = null;
+  editModal.value?.show(event);
+}
 
 function cycleSearchDisplayMode() {
   cosmetics.value.searchDisplayMode.collection = data.$cycleValue(
@@ -604,11 +608,37 @@ const previewImage = ref(null);
 const name = ref(collection.value.name);
 const summary = ref(collection.value.description);
 const visibility = ref(collection.value.status);
-const removeProjects = ref([]);
 
 async function unfollowProject(project) {
   await userFollowProject(project);
   projects.value = projects.value.filter((x) => x.id !== project.id);
+}
+
+async function removeProjectFromCollection(project) {
+  startLoading();
+  try {
+    const newProjectIds = (projects.value ?? [])
+      .filter((p) => p.id !== project.id)
+      .map((p) => p.id);
+    await useBaseFetch(`collection/${collection.value.id}`, {
+      method: "PATCH",
+      body: {
+        new_projects: newProjectIds,
+      },
+      apiVersion: 3,
+    });
+    await refreshCollection();
+    await refreshProjects();
+  } catch (err) {
+    addNotification({
+      group: "main",
+      title: formatMessage(commonMessages.errorNotificationTitle),
+      text: err?.data?.description || err,
+      type: "error",
+    });
+  }
+  await initUserCollections();
+  stopLoading();
 }
 
 async function saveChanges() {
@@ -629,19 +659,12 @@ async function saveChanges() {
       });
     }
 
-    const projectsToRemove = removeProjects.value?.map((p) => p.id) ?? [];
-    const newProjects = projects.value
-      .filter((p) => !projectsToRemove.includes(p.id))
-      .map((p) => p.id);
-    const newProjectIds = projectsToRemove.length > 0 ? newProjects : undefined;
-
     await useBaseFetch(`collection/${collection.value.id}`, {
       method: "PATCH",
       body: {
         name: name.value,
         description: summary.value,
         status: visibility.value,
-        new_projects: newProjectIds,
       },
       apiVersion: 3,
     });
@@ -652,9 +675,10 @@ async function saveChanges() {
     name.value = collection.value.name;
     summary.value = collection.value.description;
     visibility.value = collection.value.status;
-    removeProjects.value = [];
-
-    isEditing.value = false;
+    icon.value = null;
+    deletedIcon.value = false;
+    previewImage.value = null;
+    editModal.value?.hide();
   } catch (err) {
     addNotification({
       group: "main",
@@ -699,6 +723,10 @@ function showPreviewImage(files) {
 </script>
 
 <style scoped lang="scss">
+.edit-collection-modal {
+  min-width: min(26rem, calc(100vw - 4rem));
+}
+
 .animated-dropdown {
   // Omorphia's dropdowns are harcoded in width, so we need to override that
   width: 100% !important;
@@ -751,10 +779,6 @@ function showPreviewImage(files) {
     margin-block: 0;
   }
 
-  .card__overlay {
-    top: var(--spacing-card-lg);
-    right: var(--spacing-card-lg);
-  }
 }
 
 .collection-info {

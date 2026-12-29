@@ -49,17 +49,28 @@
         >
           {{ option.label }}
         </button>
-      </div>
-      <label class="ai-allow-edit">
-        <input
-          type="checkbox"
-          class="switch stylized-toggle"
-          :checked="!project.ai_usage_locked"
+        <button
+          v-tooltip="
+            project.ai_usage_locked
+              ? formatMessage(messages.aiUnlockEdit)
+              : formatMessage(messages.aiLockEdit)
+          "
+          type="button"
+          class="btn btn-sm icon-only"
+          :class="{ 'btn-orange': project.ai_usage_locked }"
+          :aria-label="
+            project.ai_usage_locked
+              ? formatMessage(messages.aiUnlockEdit)
+              : formatMessage(messages.aiLockEdit)
+          "
+          :aria-pressed="Boolean(project.ai_usage_locked)"
           :disabled="saving"
-          @change="patchFlag({ ai_usage_locked: !$event.target.checked })"
-        />
-        <span>{{ formatMessage(messages.aiAllowEdit) }}</span>
-      </label>
+          @click="patchFlag({ ai_usage_locked: !project.ai_usage_locked })"
+        >
+          <LockIcon v-if="project.ai_usage_locked" aria-hidden="true" />
+          <LockOpenIcon v-else aria-hidden="true" />
+        </button>
+      </div>
       <p v-if="project.ai_usage === 'dumpcode'" class="dumpcode-hint">
         {{ formatMessage(messages.dumpcodeHint) }}
       </p>
@@ -69,7 +80,7 @@
 
 <script setup>
 import { useVIntl, defineMessages } from "@vintl/vintl";
-import { CrownIcon, CodeIcon } from "@icmods/assets";
+import { CrownIcon, CodeIcon, LockIcon, LockOpenIcon } from "@icmods/assets";
 
 const { formatMessage } = useVIntl();
 const messages = defineMessages({
@@ -109,9 +120,13 @@ const messages = defineMessages({
     id: "moderation.flags.ai-dumpcode",
     defaultMessage: "Dumpcode",
   },
-  aiAllowEdit: {
-    id: "project.settings.general.ai-allow-edit",
-    defaultMessage: "Allow editing",
+  aiLockEdit: {
+    id: "moderation.flags.ai-lock",
+    defaultMessage: "Lock AI usage editing",
+  },
+  aiUnlockEdit: {
+    id: "moderation.flags.ai-unlock",
+    defaultMessage: "Allow author to edit AI usage",
   },
   dumpcodeHint: {
     id: "moderation.flags.dumpcode-hint",
@@ -233,15 +248,6 @@ async function patchFlag(body) {
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-red);
-}
-
-.ai-allow-edit {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: var(--font-size-sm);
-  color: var(--color-secondary);
-  cursor: pointer;
 }
 
 .btn-orange {

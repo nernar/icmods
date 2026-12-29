@@ -163,11 +163,11 @@
       </div>
       <div class="normal-page__content">
         <NavTabs
-          v-if="navLinks.length >= 2 || (projects.length > 0 && route.params.projectType !== 'collections')"
+          v-if="navLinks.length >= 2 || (projects.length > 0 && isProjectsTab)"
           class="mb-4"
           :links="navLinks"
         >
-          <template v-if="route.params.projectType !== 'collections' && projects.length > 0" #actions>
+          <template v-if="isProjectsTab && projects.length > 0" #actions>
             <button
               v-tooltip="
                 formatMessage(
@@ -189,7 +189,7 @@
         </NavTabs>
         <div v-if="projects.length > 0">
           <div
-            v-if="route.params.projectType !== 'collections'"
+            v-if="isProjectsTab"
             :class="'project-list display-mode--' + cosmetics.searchDisplayMode.user"
           >
             <ProjectCard
@@ -228,7 +228,7 @@
             />
           </div>
         </div>
-        <MascotMessage v-else-if="route.params.projectType !== 'collections'" mood="clueless">
+        <MascotMessage v-else-if="isProjectsTab" mood="clueless">
           <template #message>
             <IntlFormatted v-if="auth.user && auth.user.id === user.id" :message-id="messages.profileNoProjectsAuthLabel">
               <template #create-link="{ children }">
@@ -301,6 +301,12 @@
             <span v-else>{{ formatMessage(messages.profileNoCollectionsLabel) }}</span>
           </template>
         </MascotMessage>
+        <section
+          v-if="route.params.projectType === 'comments' && isModerator"
+          class="universal-card"
+        >
+          <ModerationMessagesList :user-id="user.id" :limit="20" paginated />
+        </section>
       </div>
       <div class="normal-page__sidebar">
         <div v-if="organizations.length > 0" class="card flex-card">
@@ -343,6 +349,7 @@ import {
   BoxIcon,
   GridIcon,
   ListIcon,
+  MessageIcon,
   PackageOpenIcon,
   ServerIcon,
   LinkIcon,
@@ -368,6 +375,7 @@ import {
 import { isStaff } from "~/helpers/users.js";
 import NavTabs from "~/components/ui/NavTabs.vue";
 import ProjectCard from "~/components/ui/ProjectCard.vue";
+import ModerationMessagesList from "~/components/ui/moderation/ModerationMessagesList.vue";
 import { reportUser } from "~/utils/report-helpers.ts";
 
 import DeveloperBadge from "~/assets/images/badges/developer.svg?component";
@@ -418,6 +426,7 @@ const extraMessages = defineMessages({
   moreOptions: { id: "profile.button.more-options", defaultMessage: "More options" },
   collectionWord: { id: "profile.label.collection", defaultMessage: "Collection" },
   orgIconAlt: { id: "profile.organization.icon-alt", defaultMessage: "Icon for {name}" },
+  commentsTab: { id: "project.comments.title", defaultMessage: "Comments" },
 });
 
 const messages = defineMessages({
@@ -661,22 +670,35 @@ const PROJECT_TYPE_ICONS = {
   collections: markRaw(LibraryIcon),
 };
 
-const navLinks = computed(() => [
-  {
-    label: formatMessage(commonMessages.allProjectType),
-    href: `/user/${user.value.username}`,
-  },
-  ...projectTypes.value
-    .map((x) => {
-      return {
-        label: formatMessage(getProjectTypeMessage(x, true)),
-        href: `/user/${user.value.username}/${x}s`,
-        icon: PROJECT_TYPE_ICONS[x],
-      };
-    })
-    .slice()
-    .sort((a, b) => a.label.localeCompare(b.label)),
-]);
+const isModerator = computed(() => Boolean(auth.value?.user && isStaff(auth.value.user)));
+const isProjectsTab = computed(() => !["collections", "comments"].includes(route.params.projectType));
+
+const navLinks = computed(() => {
+  const links = [
+    {
+      label: formatMessage(commonMessages.allProjectType),
+      href: `/user/${user.value.username}`,
+    },
+    ...projectTypes.value
+      .map((x) => {
+        return {
+          label: formatMessage(getProjectTypeMessage(x, true)),
+          href: `/user/${user.value.username}/${x}s`,
+          icon: PROJECT_TYPE_ICONS[x],
+        };
+      })
+      .slice()
+      .sort((a, b) => a.label.localeCompare(b.label)),
+  ];
+  if (isModerator.value) {
+    links.push({
+      label: formatMessage(extraMessages.commentsTab),
+      href: `/user/${user.value.username}/comments`,
+      icon: markRaw(MessageIcon),
+    });
+  }
+  return links;
+});
 </script>
 <script>
 export default defineNuxtComponent({
