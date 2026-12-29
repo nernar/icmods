@@ -25,7 +25,6 @@ import {
 import ConfirmModalWrapper from '@/components/ui/modal/ConfirmModalWrapper.vue'
 import { get_project, get_version_many } from '@/helpers/cache'
 import ModpackVersionModal from '@/components/ui/ModpackVersionModal.vue'
-import dayjs from 'dayjs'
 import type {
   InstanceSettingsTabProps,
 } from '../../../helpers/types'
@@ -66,7 +65,7 @@ if (props.instance.linked_data && props.instance.linked_data.project_id) {
           .then((versions: Version[] | null) => {
             const safeVersions = Array.isArray(versions) ? versions : []
             modpackVersions.value = [...safeVersions].sort((a, b) =>
-              dayjs(b.date_published).diff(dayjs(a.date_published)),
+              new Date(b.date_published).getTime() - new Date(a.date_published).getTime(),
             )
             modpackVersion.value =
               safeVersions.find(

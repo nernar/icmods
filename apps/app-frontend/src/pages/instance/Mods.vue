@@ -312,7 +312,6 @@ import ShareModalWrapper from '@/components/ui/modal/ShareModalWrapper.vue'
 import ConfirmModalWrapper from '@/components/ui/modal/ConfirmModalWrapper.vue'
 import MascotMessage from '@/components/ui/MascotMessage.vue'
 import { getInstanceSlug } from '@/helpers/utils.js'
-import dayjs from 'dayjs'
 
 const props = defineProps({
   instance: {
@@ -675,7 +674,7 @@ function updateSort(projects, sort, asc) {
   } else if (sort === 'Author') {
     sorted.sort((a, b) => (a.author || '').localeCompare(b.author || ''))
   } else if (sort === 'Updated') {
-    sorted.sort((a, b) => dayjs(b.updated).diff(dayjs(a.updated)))
+    sorted.sort((a, b) => new Date(b.updated).getTime() - new Date(a.updated).getTime())
   }
   if (!asc) {
     sorted.reverse()

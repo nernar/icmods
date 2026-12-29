@@ -235,7 +235,6 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import dayjs from 'dayjs'
 import { useVIntl, defineMessages } from '@vintl/vintl'
 import {
   CheckCircleIcon,
@@ -503,7 +502,7 @@ const sortedMessages = computed(() => {
   if (props.thread?.messages) {
     return props.thread.messages
       .slice()
-      .sort((a, b) => dayjs(a.created) - dayjs(b.created))
+      .sort((a, b) => new Date(a.created).getTime() - new Date(b.created).getTime())
   }
   return []
 })

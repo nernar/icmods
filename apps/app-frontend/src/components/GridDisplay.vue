@@ -18,7 +18,6 @@ import {
   XIcon,
 } from '@icmods/assets'
 import { Button, DropdownSelect } from '@icmods/ui'
-import dayjs from 'dayjs'
 import { computed, ref } from 'vue'
 import { useVIntl, defineMessages } from '@vintl/vintl'
 
@@ -211,19 +210,19 @@ const filteredResults = computed(() => {
 
   if (sortBy.value === 'Last played') {
     instances.sort((a, b) => {
-      return dayjs(b.last_played ?? 0).diff(dayjs(a.last_played ?? 0))
+      return new Date(b.last_played ?? 0).getTime() - new Date(a.last_played ?? 0).getTime()
     })
   }
 
   if (sortBy.value === 'Date created') {
     instances.sort((a, b) => {
-      return dayjs(b.date_created).diff(dayjs(a.date_created))
+      return new Date(b.date_created).getTime() - new Date(a.date_created).getTime()
     })
   }
 
   if (sortBy.value === 'Date modified') {
     instances.sort((a, b) => {
-      return dayjs(b.date_modified).diff(dayjs(a.date_modified))
+      return new Date(b.date_modified).getTime() - new Date(a.date_modified).getTime()
     })
   }
 

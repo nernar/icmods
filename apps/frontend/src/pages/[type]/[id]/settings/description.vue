@@ -39,7 +39,7 @@ import { useVIntl, defineMessages } from "@vintl/vintl";
 import { MarkdownEditor } from "@icmods/ui";
 import Chips from "~/components/ui/Chips.vue";
 import SaveIcon from "~/assets/images/utils/save.svg?component";
-import { renderHighlightedString } from "~/helpers/highlight.js";
+import { renderHighlightedString } from "@icmods/utils";
 import { useImageUpload } from "~/composables/image-upload.ts";
 
 const messages = defineMessages({

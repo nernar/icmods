@@ -8,7 +8,6 @@
     "web:build": "turbo run build --filter=@icmods/frontend",
     "web:intl:extract": "pnpm run --filter=@icmods/frontend intl:extract",
     "app:intl:extract": "pnpm run --filter=@icmods/app-frontend intl:extract",
-    "pages:build": "NITRO_PRESET=cloudflare-pages pnpm --filter frontend run build",
     "build": "turbo run build --continue",
     "lint": "turbo run lint --continue",
     "test": "turbo run test --continue",

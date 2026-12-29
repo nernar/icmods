@@ -168,7 +168,7 @@
               editPatIndex = index;
               name = pat.name;
               scopesVal = pat.scopes;
-              expires = $dayjs(pat.expires).format('YYYY-MM-DD');
+              expires = formatDateInput(pat.expires);
               $refs.patModal.show();
             }
           "
@@ -313,6 +313,15 @@ const deletePatIndex = ref(null);
 
 const loading = ref(false);
 
+function formatDateInput(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 const { data: pats, refresh } = await useAsyncData("pat", () => useBaseFetch("pat"));
 
 async function createPat() {
@@ -324,7 +333,7 @@ async function createPat() {
       body: {
         name: name.value,
         scopes: Number(scopesVal.value),
-        expires: data.$dayjs(expires.value).toISOString(),
+        expires: new Date(expires.value).toISOString(),
       },
     });
     pats.value.push(res);
@@ -350,7 +359,7 @@ async function editPat() {
       body: {
         name: name.value,
         scopes: Number(scopesVal.value),
-        expires: data.$dayjs(expires.value).toISOString(),
+        expires: new Date(expires.value).toISOString(),
       },
     });
     await refresh();

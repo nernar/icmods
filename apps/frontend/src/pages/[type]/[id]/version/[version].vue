@@ -573,7 +573,7 @@ import { defineMessages, useVIntl } from "@vintl/vintl";
 import { Multiselect } from "vue-multiselect";
 import { acceptFileFromProjectType } from "~/helpers/fileUtils.js";
 import { inferVersionInfo } from "~/helpers/infer.js";
-import { renderHighlightedString } from "~/helpers/highlight.js";
+import { renderHighlightedString } from "@icmods/utils";
 import { reportVersion } from "~/utils/report-helpers.ts";
 import { useImageUpload } from "~/composables/image-upload.ts";
 

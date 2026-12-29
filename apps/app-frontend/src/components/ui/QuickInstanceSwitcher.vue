@@ -1,7 +1,6 @@
 <script setup>
 import { list } from '@/helpers/profile'
 import { handleError } from '@/store/notifications'
-import dayjs from 'dayjs'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useTheming } from '@/store/state'
 import { profile_listener } from '@/helpers/events.js'
@@ -69,16 +68,16 @@ const getInstances = async () => {
   if (!mounted || !Array.isArray(profiles)) return
 
   allProfiles.value = [...profiles].sort((a, b) => {
-    const dateACreated = dayjs(a.created)
-    const dateAPlayed = a.last_played ? dayjs(a.last_played) : dayjs(0)
+    const dateACreated = new Date(a.created).getTime()
+    const dateAPlayed = a.last_played ? new Date(a.last_played).getTime() : 0
 
-    const dateBCreated = dayjs(b.created)
-    const dateBPlayed = b.last_played ? dayjs(b.last_played) : dayjs(0)
+    const dateBCreated = new Date(b.created).getTime()
+    const dateBPlayed = b.last_played ? new Date(b.last_played).getTime() : 0
 
-    const dateA = dateACreated.isAfter(dateAPlayed) ? dateACreated : dateAPlayed
-    const dateB = dateBCreated.isAfter(dateBPlayed) ? dateBCreated : dateBPlayed
+    const dateA = dateACreated > dateAPlayed ? dateACreated : dateAPlayed
+    const dateB = dateBCreated > dateBPlayed ? dateBCreated : dateBPlayed
 
-    if (dateA.isSame(dateB)) {
+    if (dateA === dateB) {
       return a.name.localeCompare(b.name)
     }
 

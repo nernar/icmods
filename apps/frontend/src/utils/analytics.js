@@ -1,11 +1,4 @@
-import dayjs from "dayjs";
-
 import { ref, watch, computed } from "vue";
-
-// note: build step can miss unix import for some reason, so
-// we have to import it like this
-
-const { unix } = dayjs; // eslint-disable-line import/no-named-as-default-member
 
 export function useCountryNames(style = "long") {
   const formattingOptions = { type: "region", style };
@@ -29,7 +22,7 @@ export const countryCodeToFlag = (code) => {
 };
 
 export const formatTimestamp = (timestamp) => {
-  return unix(timestamp).format();
+  return new Date(timestamp * 1000).toISOString();
 };
 
 export const formatPercent = (value, sum) => {
@@ -394,8 +387,8 @@ export const useFetchAllAnalytics = (
     [() => startDate.value, () => endDate.value, () => timeResolution.value, () => projects.value],
     async () => {
       const q = {
-        start_date: dayjs(startDate.value).toISOString(),
-        end_date: dayjs(endDate.value).toISOString(),
+        start_date: new Date(startDate.value).toISOString(),
+        end_date: new Date(endDate.value).toISOString(),
         resolution_minutes: timeResolution.value,
       };
 

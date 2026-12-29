@@ -34,7 +34,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     const authorMembers = {};
 
     for (const version of versions.sort(
-      (a, b) => nuxtApp.$dayjs(a.date_published) - nuxtApp.$dayjs(b.date_published),
+      (a, b) => new Date(a.date_published).getTime() - new Date(b.date_published).getTime(),
     )) {
       if (visitedVersions.includes(version.version_number)) {
         visitedVersions.push(version.version_number);
@@ -78,7 +78,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           return { duplicate: false, ...version };
         }
       })
-      .sort((a, b) => nuxtApp.$dayjs(b.date_published) - nuxtApp.$dayjs(a.date_published));
+      .sort((a, b) => new Date(b.date_published).getTime() - new Date(a.date_published).getTime());
   });
   nuxtApp.provide("getProjectTypeForDisplay", (type, categories) => {
     if (type === "mod") {

@@ -78,7 +78,7 @@ import { DownloadIcon } from "@icmods/assets";
 
 import VersionFilterControl from "@icmods/ui/src/components/version/VersionFilterControl.vue";
 import { defineMessages, useVIntl } from "@vintl/vintl";
-import { renderHighlightedString } from "~/helpers/highlight.js";
+import { renderHighlightedString } from "@icmods/utils";
 
 const { formatMessage } = useVIntl();
 const { formatDate } = useDateFormat();

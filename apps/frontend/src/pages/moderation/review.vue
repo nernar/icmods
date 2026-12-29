@@ -159,7 +159,7 @@ const app = useNuxtApp();
 
 const router = useRouter();
 
-const now = app.$dayjs();
+const now = Date.now();
 const TIME_24H = 86400000;
 const TIME_48H = TIME_24H * 2;
 
@@ -220,7 +220,7 @@ if (projects.value) {
         ? members.value.flat().find((x) => x.team_id === project.team_id && x.role === "Owner")
         : null;
       project.org = orgs.value ? orgs.value.find((x) => x.id === project.organization) : null;
-      project.age = project.queued ? now - app.$dayjs(project.queued) : Number.MAX_VALUE;
+      project.age = project.queued ? now - new Date(project.queued).getTime() : Number.MAX_VALUE;
       project.age_warning = "";
       if (project.age > TIME_24H * 2) {
         project.age_warning = "danger";

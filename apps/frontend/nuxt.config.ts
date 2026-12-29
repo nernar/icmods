@@ -1,7 +1,7 @@
 import { promises as fs } from "fs";
 import { pathToFileURL } from "node:url";
 import svgLoader from "vite-svg-loader";
-import { resolve, basename, relative } from "pathe";
+import { resolve, basename, relative } from "node:path";
 import { defineNuxtConfig } from "nuxt/config";
 import { $fetch } from "ofetch";
 import { globIterate } from "glob";

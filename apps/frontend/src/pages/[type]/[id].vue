@@ -873,7 +873,6 @@ import {
   renderString,
 } from "@icmods/utils";
 import { navigateTo } from "#app";
-import dayjs from "dayjs";
 // TODO: There should be Horizon, but we haven't those...
 import HorizonIcon from "~/assets/images/logo.svg?component";
 import Accordion from "~/components/ui/Accordion.vue";
@@ -1138,7 +1137,7 @@ const filteredBeta = computed(() => {
     (x) =>
       x.version_type === "beta" &&
       (!filteredRelease.value ||
-        dayjs(x.date_published).isAfter(dayjs(filteredRelease.value.date_published))),
+        new Date(x.date_published).getTime() > new Date(filteredRelease.value.date_published).getTime()),
   );
 });
 
@@ -1147,9 +1146,9 @@ const filteredAlpha = computed(() => {
     (x) =>
       x.version_type === "alpha" &&
       (!filteredRelease.value ||
-        dayjs(x.date_published).isAfter(dayjs(filteredRelease.value.date_published))) &&
+        new Date(x.date_published).getTime() > new Date(filteredRelease.value.date_published).getTime()) &&
       (!filteredBeta.value ||
-        dayjs(x.date_published).isAfter(dayjs(filteredBeta.value.date_published))),
+        new Date(x.date_published).getTime() > new Date(filteredBeta.value.date_published).getTime()),
   );
 });
 

@@ -2,8 +2,6 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 
-import dayjs from 'dayjs'
-
 export const external = (cosmetics) => (cosmetics.externalLinksNewTab ? '_blank' : '')
 
 // Only use on the complete list of versions for a project,
@@ -14,7 +12,7 @@ export const computeVersions = (versions, members) => {
   const authorMembers = {}
 
   for (const version of versions.sort(
-    (a, b) => dayjs(a.date_published) - dayjs(b.date_published),
+    (a, b) => new Date(a.date_published).getTime() - new Date(b.date_published).getTime(),
   )) {
     if (visitedVersions.includes(version.version_number)) {
       visitedVersions.push(version.version_number)
@@ -57,7 +55,7 @@ export const computeVersions = (versions, members) => {
       }
       return { duplicate: false, ...version }
     })
-    .sort((a, b) => dayjs(b.date_published) - dayjs(a.date_published))
+    .sort((a, b) => new Date(b.date_published).getTime() - new Date(a.date_published).getTime())
 }
 
 export const sortedCategories = (tags) => {

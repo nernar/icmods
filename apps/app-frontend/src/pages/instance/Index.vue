@@ -209,9 +209,6 @@ import {
   get_organization_many,
   get_project_many,
 } from '@/helpers/cache.js'
-import dayjs from 'dayjs'
-import duration from 'dayjs/plugin/duration'
-import relativeTime from 'dayjs/plugin/relativeTime'
 import ExportModal from '@/components/ui/ExportModal.vue'
 import InstanceSettingsModal from '@/components/ui/modal/InstanceSettingsModal.vue'
 
@@ -337,9 +334,6 @@ const messages = defineMessages({
 
 const props = defineProps(['id'])
 
-dayjs.extend(duration)
-dayjs.extend(relativeTime)
-
 const route = useRoute()
 const router = useRouter()
 
@@ -419,7 +413,7 @@ const initProjects = (cacheBehaviour) => {
         icon: file.project_icon || null,
         disabled: fileName.endsWith('.disabled'),
         updateVersion: file.update_version_id,
-        updated: dayjs(0),
+        updated: new Date(0),
         has_config: Boolean(file.has_config),
         outdated: !!file.update_version_id,
         project_type: file.project_type === 'shaderpack' ? 'shader' : file.project_type,
@@ -460,7 +454,7 @@ const initProjects = (cacheBehaviour) => {
           description: project?.description ?? item.description,
           version: version?.version_number ?? item.version,
           icon: project?.icon_url ?? item.icon,
-          updated: version ? dayjs(version.date_published) : item.updated,
+          updated: version ? new Date(version.date_published) : item.updated,
           project_type: project?.project_type ?? item.project_type,
           data: project ?? item.data,
         }
@@ -561,7 +555,7 @@ async function fetchInstance() {
               if (!mounted || seq !== fetchSeq) return
               const safeVersions = Array.isArray(versions) ? versions : []
               icmodsVersions.value = [...safeVersions].sort(
-                (a, b) => dayjs(b.date_published) - dayjs(a.date_published),
+                (a, b) => new Date(b.date_published).getTime() - new Date(a.date_published).getTime(),
               )
             })
         }
@@ -698,19 +692,18 @@ const timePlayed = computed(() => {
 })
 
 const timePlayedHumanized = computed(() => {
-  const duration = dayjs.duration(timePlayed.value, 'seconds')
-  const hours = Math.floor(duration.asHours())
+  const totalSeconds = Math.max(0, Math.floor(timePlayed.value))
+  const hours = Math.floor(totalSeconds / 3600)
   if (hours >= 1) {
     return hours + ' hour' + (hours > 1 ? 's' : '')
   }
 
-  const minutes = Math.floor(duration.asMinutes())
+  const minutes = Math.floor(totalSeconds / 60)
   if (minutes >= 1) {
     return minutes + ' minute' + (minutes > 1 ? 's' : '')
   }
 
-  const seconds = Math.floor(duration.asSeconds())
-  return seconds + ' second' + (seconds > 1 ? 's' : '')
+  return totalSeconds + ' second' + (totalSeconds > 1 ? 's' : '')
 })
 
 onUnmounted(() => {

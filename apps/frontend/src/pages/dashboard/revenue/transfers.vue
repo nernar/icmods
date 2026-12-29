@@ -118,7 +118,6 @@ import { defineMessages, useVIntl } from "@vintl/vintl";
 import { XIcon, PayPalIcon, UnknownIcon } from "@icmods/assets";
 import { capitalizeString } from "@icmods/utils";
 import { Badge, Breadcrumbs, DropdownSelect, useDateFormat } from "@icmods/ui";
-import dayjs from "dayjs";
 import TremendousIcon from "~/assets/images/external/tremendous.svg?component";
 import VenmoIcon from "~/assets/images/external/venmo-small.svg?component";
 
@@ -231,11 +230,11 @@ const { data: payouts, refresh } = await useAsyncData(`payout`, () =>
 );
 
 const sortedPayouts = computed(() =>
-  payouts.value.sort((a, b) => dayjs(b.created) - dayjs(a.created)),
+  payouts.value.sort((a, b) => new Date(b.created).getTime() - new Date(a.created).getTime()),
 );
 
 const years = computed(() => {
-  const values = sortedPayouts.value.map((x) => dayjs(x.created).year());
+  const values = sortedPayouts.value.map((x) => new Date(x.created).getFullYear());
   return ["all", ...new Set(values)];
 });
 
@@ -250,7 +249,7 @@ const selectedMethod = ref("all");
 
 const filteredPayouts = computed(() =>
   sortedPayouts.value
-    .filter((x) => selectedYear.value === "all" || dayjs(x.created).year() === selectedYear.value)
+    .filter((x) => selectedYear.value === "all" || new Date(x.created).getFullYear() === selectedYear.value)
     .filter((x) => selectedMethod.value === "all" || x.method === selectedMethod.value),
 );
 

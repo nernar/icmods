@@ -13,7 +13,6 @@ import { get_project, get_version_many } from '@/helpers/cache.js'
 import { getGameVersion } from '@/helpers/utils.js'
 import { create_profile_and_install as packInstall } from '@/helpers/pack.js'
 import { trackEvent } from '@/helpers/analytics.js'
-import dayjs from 'dayjs'
 
 export const useInstall = defineStore('installStore', {
   state: () => ({
@@ -122,7 +121,7 @@ export const install = async (projectId, versionId, instancePath, source, callba
       }
 
       const projectVersions = [...safeVersions].sort(
-        (a, b) => dayjs(b.date_published) - dayjs(a.date_published),
+        (a, b) => new Date(b.date_published).getTime() - new Date(a.date_published).getTime(),
       )
 
       let version
@@ -196,7 +195,7 @@ export const install = async (projectId, versionId, instancePath, source, callba
         return
       }
       const versions = [...rawVersions].sort(
-        (a, b) => dayjs(b.date_published) - dayjs(a.date_published),
+        (a, b) => new Date(b.date_published).getTime() - new Date(a.date_published).getTime(),
       )
 
       const installStore = useInstall()
@@ -241,7 +240,7 @@ export const installVersionDependencies = async (profile, version) => {
       const rawDepVersions =
         (await get_version_many(depProject.versions, 'must_revalidate').catch(handleError)) ?? []
       const depVersions = [...rawDepVersions].sort(
-        (a, b) => dayjs(b.date_published) - dayjs(a.date_published),
+        (a, b) => new Date(b.date_published).getTime() - new Date(a.date_published).getTime(),
       )
 
       const latest = depVersions.find(

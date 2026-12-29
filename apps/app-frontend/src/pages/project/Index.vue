@@ -204,8 +204,6 @@ import {
 
 import { get_categories, get_game_versions, get_loaders } from '@/helpers/tags'
 import { get as getInstance, get_projects as getInstanceProjects } from '@/helpers/profile'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
 import { useRoute } from 'vue-router'
 import { defineMessages, useVIntl } from '@vintl/vintl'
 import { computed, ref, shallowRef, watch } from 'vue'
@@ -220,8 +218,6 @@ import InstanceIndicator from '@/components/ui/InstanceIndicator.vue'
 import MascotMessage from '@/components/ui/MascotMessage.vue'
 import { openUrl } from '@/helpers/intents'
 import { getGameVersion } from '@/helpers/utils.js'
-
-dayjs.extend(relativeTime)
 
 const { formatMessage } = useVIntl()
 const messages = defineMessages({
@@ -369,7 +365,7 @@ async function fetchProjectData() {
   instance.value = fetchedInstance ?? null
   instanceProjects.value = fetchedInstanceProjects ?? null
 
-  versions.value = versions.value.sort((a, b) => dayjs(b.date_published) - dayjs(a.date_published))
+  versions.value = versions.value.sort((a, b) => new Date(b.date_published).getTime() - new Date(a.date_published).getTime())
 
   if (instanceProjects.value) {
     const installedFile = Object.values(instanceProjects.value).find(

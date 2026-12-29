@@ -28,7 +28,6 @@
 
 <script setup>
 import { computed } from 'vue'
-import dayjs from 'dayjs'
 import { defineMessages, useVIntl } from '@vintl/vintl'
 import { ChevronRightIcon } from '@icmods/assets'
 import AutoLink from '../base/AutoLink.vue'
@@ -97,7 +96,7 @@ const members = computed(() => {
 const displayMessages = computed(() => {
   const sortedMessages = (props.thread.messages || [])
     .slice()
-    .sort((a, b) => dayjs(a.created) - dayjs(b.created))
+    .sort((a, b) => new Date(a.created).getTime() - new Date(b.created).getTime())
   if (props.messages.length > 0) {
     return sortedMessages.filter((msg) => props.messages.includes(msg.id))
   }
