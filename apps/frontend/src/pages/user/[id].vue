@@ -297,10 +297,10 @@
             </nuxt-link>
           </div>
         </div>
-        <div v-if="badges.length > 0" class="card flex-card">
+        <div v-if="visibleBadges.length > 0" class="card flex-card">
           <h2 class="text-lg text-contrast">{{ formatMessage(messages.profileBadges) }}</h2>
           <div class="flex flex-wrap gap-2">
-            <div v-for="badge in badges" :key="badge">
+            <div v-for="badge in visibleBadges" :key="badge">
               <DeveloperBadge v-if="badge === 'developer'" class="h-14 w-14" />
               <ModeratorBadge v-else-if="badge === 'moderator'" class="h-14 w-14" />
               <LegendaryMillionBadge v-else-if="badge === 'legendary-million'" class="h-14 w-14" />
@@ -608,6 +608,17 @@ const badges = computed(() => {
 
   return badges;
 });
+
+const RENDERABLE_BADGES = new Set([
+  "developer",
+  "moderator",
+  "legendary-million",
+  "adopter",
+  "modding-pioneer",
+  "mighty-servant",
+]);
+
+const visibleBadges = computed(() => badges.value.filter((badge) => RENDERABLE_BADGES.has(badge)));
 
 async function copyId() {
   await navigator.clipboard.writeText(user.value.id);

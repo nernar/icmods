@@ -700,7 +700,7 @@ useSeoMeta({
 .search-background {
   width: 100%;
   height: 20rem;
-  background-image: url("https://minecraft.wiki/images/The_Garden_Awakens_Key_Art_No_Creaking.jpg?9968c");
+  background-image: linear-gradient(to bottom, var(--color-brand-highlight), transparent);
   background-size: cover;
   background-position: center;
   pointer-events: none;

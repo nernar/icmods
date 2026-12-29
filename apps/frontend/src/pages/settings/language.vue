@@ -288,13 +288,7 @@ function getItemLabel(locale: Locale) {
       <h2 class="text-2xl">{{ formatMessage(commonSettingsMessages.language) }}</h2>
 
       <div class="card-description">
-        <IntlFormatted :message-id="messages.languagesDescription">
-          <template #crowdin-link="{ children }">
-            <a href="https://crowdin.com/project/modrinth">
-              <component :is="() => children" />
-            </a>
-          </template>
-        </IntlFormatted>
+        {{ formatMessage(messages.languagesDescription) }}
       </div>
 
       <div class="search-container">

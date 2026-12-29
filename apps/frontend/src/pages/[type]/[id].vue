@@ -619,7 +619,7 @@
                       auth.user ? reportProject(project.id) : navigateTo('/auth/sign-in'),
                     color: 'red',
                     hoverOnly: true,
-                    shown: !currentMember,
+                    shown: !isActualMember,
                   },
                   { id: 'copy-id', action: () => copyId() },
                 ]"
@@ -1339,6 +1339,12 @@ const currentMember = computed(() => {
   }
 
   return val;
+});
+
+const isActualMember = computed(() => {
+  if (!auth.value.user) return false;
+  if (allMembers.value.some((x) => x.user.id === auth.value.user.id)) return true;
+  return Boolean(organization.value?.members?.some((x) => x.user.id === auth.value.user.id));
 });
 
 versions.value = data.$computeVersions(versions.value, allMembers.value);

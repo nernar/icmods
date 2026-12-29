@@ -131,7 +131,7 @@ impl From<DBNotification> for Notification {
                             action_route: (
                                 "DELETE".to_string(),
                                 format!(
-                                    "organization/{organization_id}/members/{}",
+                                    "team/{team_id}/members/{}",
                                     UserId::from(notif.user_id)
                                 ),
                             ),

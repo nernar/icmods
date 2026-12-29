@@ -126,7 +126,6 @@ const config = {
         },
       },
       backgroundImage: {
-        mazeBg: "var(--landing-maze-bg)",
         mazeGradientBg: "var(--landing-maze-gradient-bg)",
         landing: {
           mazeOuterBg: "var(--landing-maze-outer-bg)",

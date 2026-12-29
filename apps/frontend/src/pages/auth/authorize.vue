@@ -195,7 +195,7 @@ const onAuthorize = async () => {
     }
 
     throw new Error(formatMessage(messages.noRedirectUrlError));
-  } catch {
+  } catch (err) {
     data.$notify({
       group: "main",
       title: formatMessage(commonMessages.errorNotificationTitle),
@@ -209,6 +209,7 @@ const onReject = async () => {
   try {
     const res = await useBaseFetch("oauth/reject", {
       method: "POST",
+      internal: true,
       body: {
         flow: authorizationData.value.flow_id,
       },
@@ -222,7 +223,7 @@ const onReject = async () => {
     }
 
     throw new Error(formatMessage(messages.noRedirectUrlError));
-  } catch {
+  } catch (err) {
     data.$notify({
       group: "main",
       title: formatMessage(commonMessages.errorNotificationTitle),

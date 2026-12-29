@@ -494,8 +494,6 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
 
 <style lang="scss" scoped>
 .landing-hero {
-  background-image: var(--landing-maze-bg);
-  background-size: cover;
   object-fit: contain;
   padding: 6rem 1rem 12rem 1rem;
 
