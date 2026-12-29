@@ -1,6 +1,6 @@
 import type { DarkTheme } from "./theme/index.ts";
 
-export type DisplayMode = "list" | "gallery" | "grid";
+export type DisplayMode = "list" | "grid";
 
 export type DisplayLocation =
   | "mod"
@@ -41,7 +41,7 @@ export default defineNuxtPlugin({
         preferredDarkTheme: "dark",
         searchDisplayMode: {
           mod: "list",
-          modpack: "gallery",
+          modpack: "grid",
           server: "grid",
           user: "list",
           collection: "list",
@@ -50,6 +50,14 @@ export default defineNuxtPlugin({
         festiveDecorations: true,
       }),
     });
+
+    if (cosmetics.value?.searchDisplayMode) {
+      for (const key of Object.keys(cosmetics.value.searchDisplayMode) as DisplayLocation[]) {
+        if ((cosmetics.value.searchDisplayMode[key] as string) === "gallery") {
+          cosmetics.value.searchDisplayMode[key] = "grid";
+        }
+      }
+    }
 
     return { provide: { cosmetics } };
   },

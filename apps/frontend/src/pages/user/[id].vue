@@ -162,9 +162,31 @@
         </ContentPageHeader>
       </div>
       <div class="normal-page__content">
-        <div v-if="navLinks.length >= 2" class="mb-4 max-w-full overflow-x-auto">
-          <NavTabs :links="navLinks" />
-        </div>
+        <NavTabs
+          v-if="navLinks.length >= 2 || (projects.length > 0 && route.params.projectType !== 'collections')"
+          class="mb-4"
+          :links="navLinks"
+        >
+          <template v-if="route.params.projectType !== 'collections' && projects.length > 0" #actions>
+            <button
+              v-tooltip="
+                formatMessage(
+                  commonMessages[`${cosmetics.searchDisplayMode.user || 'list'}InputView`],
+                )
+              "
+              :aria-label="
+                formatMessage(
+                  commonMessages[`${cosmetics.searchDisplayMode.user || 'list'}InputView`],
+                )
+              "
+              class="square-button !rounded-xl"
+              @click="cycleSearchDisplayMode()"
+            >
+              <GridIcon v-if="cosmetics.searchDisplayMode.user === 'grid'" />
+              <ListIcon v-else />
+            </button>
+          </template>
+        </NavTabs>
         <div v-if="projects.length > 0">
           <div
             v-if="route.params.projectType !== 'collections'"
@@ -319,6 +341,10 @@
 import {
   LibraryIcon,
   BoxIcon,
+  GridIcon,
+  ListIcon,
+  PackageOpenIcon,
+  ServerIcon,
   LinkIcon,
   LockIcon,
   XIcon,
@@ -623,6 +649,18 @@ async function copyId() {
   await navigator.clipboard.writeText(user.value.id);
 }
 
+function cycleSearchDisplayMode() {
+  cosmetics.value.searchDisplayMode.user =
+    cosmetics.value.searchDisplayMode.user === "grid" ? "list" : "grid";
+}
+
+const PROJECT_TYPE_ICONS = {
+  mod: markRaw(BoxIcon),
+  modpack: markRaw(PackageOpenIcon),
+  server: markRaw(ServerIcon),
+  collections: markRaw(LibraryIcon),
+};
+
 const navLinks = computed(() => [
   {
     label: formatMessage(commonMessages.allProjectType),
@@ -633,6 +671,7 @@ const navLinks = computed(() => [
       return {
         label: formatMessage(getProjectTypeMessage(x, true)),
         href: `/user/${user.value.username}/${x}s`,
+        icon: PROJECT_TYPE_ICONS[x],
       };
     })
     .slice()

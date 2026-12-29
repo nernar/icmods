@@ -3236,9 +3236,6 @@
   "settings.display.project-list-layouts.user": {
     "message": "User profile pages"
   },
-  "settings.display.project-list-layouts.view.gallery": {
-    "message": "Gallery"
-  },
   "settings.display.project-list-layouts.view.grid": {
     "message": "Grid"
   },
@@ -3741,7 +3738,7 @@
     "message": "Moderation webhooks"
   },
   "settings.applications.webhooks.description": {
-    "message": "Receive signed HTTP POST notifications (X-ICMods-Signature-256) when projects enter review, reports are created, or AutoMod rejects a project."
+    "message": "Receive signed HTTP POST notifications (X-ICMods-Signature-256) when projects enter review, reports are created, or Zorix rejects a project."
   },
   "settings.applications.webhooks.action.new": {
     "message": "New Webhook"
@@ -3768,7 +3765,7 @@
     "message": "Report created"
   },
   "settings.applications.webhooks.event.automod-rejected": {
-    "message": "AutoMod rejected"
+    "message": "Zorix rejected"
   },
   "settings.applications.webhooks.modal.enabled": {
     "message": "Enabled"
@@ -3970,9 +3967,6 @@
   },
   "search.view-mode.list": {
     "message": "List"
-  },
-  "search.view-mode.gallery": {
-    "message": "Gallery"
   },
   "project.invite.title": {
     "message": "Invitation to join project"

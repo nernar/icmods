@@ -242,40 +242,42 @@
         /> -->
       </div>
       <div class="normal-page__content">
-        <nav class="navigation-card">
-          <NavRow
-            :links="[
-              {
-                label: formatMessage(commonMessages.allProjectType),
-                href: `/collection/${collection.id}`,
-              },
-              ...projectTypes.map((x) => {
-                return {
-                  label: formatMessage(getProjectTypeMessage(x, true)),
-                  href: `/collection/${collection.id}/${x}s`,
-                };
-              }),
-            ]"
-          />
-          <button
-            v-tooltip="
-              formatMessage(
-                commonMessages[`${cosmetics.searchDisplayMode.collection || 'list'}InputView`],
-              )
-            "
-            :aria-label="
-              formatMessage(
-                commonMessages[`${cosmetics.searchDisplayMode.collection || 'list'}InputView`],
-              )
-            "
-            class="square-button"
-            @click="cycleSearchDisplayMode()"
-          >
-            <GridIcon v-if="cosmetics.searchDisplayMode.collection === 'grid'" />
-            <ImageIcon v-else-if="cosmetics.searchDisplayMode.collection === 'gallery'" />
-            <ListIcon v-else />
-          </button>
-        </nav>
+        <NavTabs
+          class="mb-4"
+          :links="[
+            {
+              label: formatMessage(commonMessages.allProjectType),
+              href: `/collection/${collection.id}`,
+            },
+            ...projectTypes.map((x) => {
+              return {
+                label: formatMessage(getProjectTypeMessage(x, true)),
+                href: `/collection/${collection.id}/${x}s`,
+                icon: { mod: markRaw(BoxIcon), modpack: markRaw(PackageOpenIcon), server: markRaw(ServerIcon) }[x],
+              };
+            }),
+          ]"
+        >
+          <template #actions>
+            <button
+              v-tooltip="
+                formatMessage(
+                  commonMessages[`${cosmetics.searchDisplayMode.collection || 'list'}InputView`],
+                )
+              "
+              :aria-label="
+                formatMessage(
+                  commonMessages[`${cosmetics.searchDisplayMode.collection || 'list'}InputView`],
+                )
+              "
+              class="square-button !rounded-xl"
+              @click="cycleSearchDisplayMode()"
+            >
+              <GridIcon v-if="cosmetics.searchDisplayMode.collection === 'grid'" />
+              <ListIcon v-else />
+            </button>
+          </template>
+        </NavTabs>
 
         <div
           v-if="filteredProjects.length > 0"
@@ -354,11 +356,12 @@ import {
   LinkIcon,
   LockIcon,
   GridIcon,
-  ImageIcon,
   ListIcon,
   UpdatedIcon,
   LibraryIcon,
   BoxIcon,
+  PackageOpenIcon,
+  ServerIcon,
 } from "@icmods/assets";
 import { PopoutMenu, FileInput, DropdownSelect, Avatar, Button, MascotMessage, commonMessages, useDateFormat } from "@icmods/ui";
 
@@ -366,7 +369,7 @@ import WorldIcon from "assets/images/utils/world.svg";
 
 import { addNotification } from "~/composables/notifs.js";
 import ModalConfirm from "~/components/ui/ModalConfirm.vue";
-import NavRow from "~/components/ui/NavRow.vue";
+import NavTabs from "~/components/ui/NavTabs.vue";
 import ProjectCard from "~/components/ui/ProjectCard.vue";
 import AdPlaceholder from "~/components/ui/AdPlaceholder.vue";
 

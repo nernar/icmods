@@ -28,7 +28,7 @@ export const useTags = () =>
       behaviorPackLoaders: ["behaviorpack"],
       modLoaders: ["coreengine"],
     },
-    projectViewModes: ["list", "grid", "gallery"],
+    projectViewModes: ["list", "grid"],
     approvedStatuses: ["approved", "archived", "unlisted", "private"],
     rejectedStatuses: ["rejected", "withheld"],
     staffRoles: ["moderator", "admin"],

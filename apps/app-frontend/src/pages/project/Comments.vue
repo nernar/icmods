@@ -5,6 +5,16 @@
     </h2>
     <p class="m-0 text-sm text-secondary">
       <IntlFormatted :message-id="messages.commentsDisclaimer">
+        <template #rules-link="{ children }">
+          <a
+            href="https://inner-core.org/legal/rules"
+            class="text-link hover:underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <component :is="() => children" />
+          </a>
+        </template>
         <template #issues-link="{ children }">
           <a
             v-if="project?.issues_url"
@@ -74,7 +84,7 @@ const messages = defineMessages({
   commentsDisclaimer: {
     id: 'project.comments.disclaimer',
     defaultMessage:
-      "All comments are published publicly on Inner Core Mods. Remember that comments are not the place for bug reports — submit them via the project's <issues-link>Issues</issues-link> link or contact the author via socials.",
+      "All comments are published publicly and visible to everyone who visits this page, access to your account may be restricted for violating <rules-link>content rules</rules-link>. Remember also that comments are not the place for bug reports — submit them via the project's <issues-link>Issues</issues-link> link or contact the author via socials.",
   },
   loadFailed: {
     id: 'project.comments.load-failed',

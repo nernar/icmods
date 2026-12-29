@@ -758,9 +758,6 @@
   "settings.display.theme.preferred-light-theme": {
     "defaultMessage": "Preferred light theme"
   },
-  "settings.display.theme.retro": {
-    "defaultMessage": "Retro"
-  },
   "settings.display.theme.system": {
     "defaultMessage": "Sync with system"
   },

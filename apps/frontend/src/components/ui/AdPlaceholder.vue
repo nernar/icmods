@@ -8,7 +8,7 @@
         ref="adPlaceholder"
         class="h-36"
         style="display: none"
-        src="@/assets/images/sad-expression.webp"
+        :src="exhaustedZorix"
       />
     </div>
     <div
@@ -28,6 +28,7 @@
 </template>
 <script setup>
 import { defineMessages, useVIntl } from "@vintl/vintl";
+import exhaustedZorix from "@icmods/ui/src/assets/zorix/exhausted.webp";
 
 const { formatMessage } = useVIntl();
 const messages = defineMessages({

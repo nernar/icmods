@@ -48,10 +48,6 @@ const colorTheme = defineMessages({
     id: 'settings.display.theme.oled',
     defaultMessage: 'OLED',
   },
-  retro: {
-    id: 'settings.display.theme.retro',
-    defaultMessage: 'Retro',
-  },
   preferredLight: {
     id: 'settings.display.theme.preferred-light-theme',
     defaultMessage: 'Preferred light theme',

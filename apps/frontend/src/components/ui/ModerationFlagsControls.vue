@@ -50,10 +50,7 @@
           {{ option.label }}
         </button>
       </div>
-      <label
-        v-if="project.ai_usage_locked || (project.ai_usage && project.ai_usage !== 'none')"
-        class="ai-allow-edit"
-      >
+      <label class="ai-allow-edit">
         <input
           type="checkbox"
           class="switch stylized-toggle"

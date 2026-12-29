@@ -1398,7 +1398,7 @@
     "message": "Comments"
   },
   "project.comments.disclaimer": {
-    "message": "All comments are published publicly on Inner Core Mods. Remember that comments are not the place for bug reports — submit them via the project's <issues-link>Issues</issues-link> link or contact the author via socials."
+    "message": "All comments are published publicly and visible to everyone who visits this page, access to your account may be restricted for violating <rules-link>content rules</rules-link>. Remember also that comments are not the place for bug reports — submit them via the project's <issues-link>Issues</issues-link> link or contact the author via socials."
   },
   "project.comments.load-failed": {
     "message": "Failed to load comments."

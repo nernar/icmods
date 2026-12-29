@@ -656,19 +656,6 @@ a,
   @extend .universal-body;
 }
 
-.navigation-card {
-  @extend .base-card;
-
-  padding-inline: var(--gap-xl);
-  padding-block: var(--gap-md);
-
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  row-gap: 0.5rem;
-}
-
 // UTILITY
 
 .wrap-as-needed {

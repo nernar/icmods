@@ -234,7 +234,7 @@
         />
       </div>
       <div
-        v-if="isModerator && (project.ai_usage_locked || (project.ai_usage && project.ai_usage !== 'none'))"
+        v-if="isModerator"
         class="adjacent-input small"
       >
         <label for="project-ai-allow-edit">
@@ -585,13 +585,9 @@ const patchData = computed(() => {
     }
   }
   if (isModerator.value) {
-    if ("ai_usage" in data && data.ai_usage === "none") {
-      data.ai_usage_locked = false;
-    } else {
-      const nextLocked = !allowAuthorEditAi.value;
-      if (nextLocked !== Boolean(props.project.ai_usage_locked)) {
-        data.ai_usage_locked = nextLocked;
-      }
+    const nextLocked = !allowAuthorEditAi.value;
+    if (nextLocked !== Boolean(props.project.ai_usage_locked) || "ai_usage" in data) {
+      data.ai_usage_locked = nextLocked;
     }
   }
   if (tags.value.approvedStatuses.includes(props.project.status)) {

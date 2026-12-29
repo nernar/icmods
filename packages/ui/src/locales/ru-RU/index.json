@@ -773,9 +773,6 @@
   "settings.display.theme.preferred-light-theme": {
     "defaultMessage": "Предпочитаемая светлая тема"
   },
-  "settings.display.theme.retro": {
-    "defaultMessage": "Ретро"
-  },
   "settings.display.theme.system": {
     "defaultMessage": "Как в системе"
   },

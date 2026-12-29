@@ -1,7 +1,7 @@
 import type { CookieOptions } from "#app";
 
-export type ProjectDisplayMode = "list" | "grid" | "gallery";
-export type DarkColorTheme = "dark" | "oled" | "retro";
+export type ProjectDisplayMode = "list" | "grid";
+export type DarkColorTheme = "dark" | "oled";
 
 export interface NumberFlag {
   min: number;
@@ -36,7 +36,7 @@ export const DEFAULT_FEATURE_FLAGS = validateValues({
 
   // Project display modes
   // modSearchDisplayMode: 'list',
-  // modpackSearchDisplayMode: 'gallery',
+  // modpackSearchDisplayMode: 'grid',
   // userProjectDisplayMode: 'list',
   // collectionProjectDisplayMode: 'list',
 } as const);

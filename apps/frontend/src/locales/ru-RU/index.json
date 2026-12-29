@@ -734,9 +734,6 @@
   "dashboard.withdraw.title": {
     "message": "Вывод средств"
   },
-  "input.view.gallery": {
-    "message": "Галерея"
-  },
   "input.view.grid": {
     "message": "Сетка"
   },
@@ -3356,9 +3353,6 @@
   "settings.display.project-list-layouts.user": {
     "message": "Проекты в профиле"
   },
-  "settings.display.project-list-layouts.view.gallery": {
-    "message": "Галерея"
-  },
   "settings.display.project-list-layouts.view.grid": {
     "message": "Сетка"
   },
@@ -3433,9 +3427,6 @@
   },
   "settings.display.theme.preferred-light-theme": {
     "message": "Предпочитаемая светлая тема"
-  },
-  "settings.display.theme.retro": {
-    "message": "Ретро"
   },
   "settings.display.theme.system": {
     "message": "Системная"
@@ -3912,7 +3903,7 @@
     "message": "Вебхуки модерации"
   },
   "settings.applications.webhooks.description": {
-    "message": "Получайте подписанные HTTP POST уведомления (X-ICMods-Signature-256), когда проекты отправляются на проверку, создаются жалобы или AutoMod отклоняет проект."
+    "message": "Получайте подписанные HTTP POST уведомления (X-ICMods-Signature-256), когда проекты отправляются на проверку, создаются жалобы или Зорикс отклоняет проект."
   },
   "settings.applications.webhooks.action.new": {
     "message": "Новый вебхук"
@@ -3939,7 +3930,7 @@
     "message": "Новая жалоба"
   },
   "settings.applications.webhooks.event.automod-rejected": {
-    "message": "Отклонено AutoMod"
+    "message": "Отклонено Зориксом"
   },
   "settings.applications.webhooks.modal.enabled": {
     "message": "Включён"
@@ -4141,9 +4132,6 @@
   },
   "search.view-mode.list": {
     "message": "Список"
-  },
-  "search.view-mode.gallery": {
-    "message": "Галерея"
   },
   "project.invite.title": {
     "message": "Приглашение в проект"

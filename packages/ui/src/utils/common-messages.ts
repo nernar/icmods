@@ -69,10 +69,6 @@ export const commonMessages = defineMessages({
     id: 'label.followed-projects',
     defaultMessage: 'Followed projects',
   },
-  galleryInputView: {
-    id: 'input.view.gallery',
-    defaultMessage: 'Gallery view',
-  },
   gridInputView: {
     id: 'input.view.grid',
     defaultMessage: 'Grid view',

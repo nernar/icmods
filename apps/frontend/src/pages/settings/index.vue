@@ -62,25 +62,9 @@
                   <div class="example-card card"></div>
                   <div class="example-card card"></div>
                   <div class="example-card card"></div>
-                  <div class="example-card card"></div>
-                  <div class="example-card card"></div>
                 </div>
               </template>
               {{ formatMessage(projectListLayouts.viewGrid) }}
-            </PreviewSelectButton>
-            <PreviewSelectButton
-              :checked="cosmetics.searchDisplayMode[projectType.id] === 'gallery'"
-              @select="() => (cosmetics.searchDisplayMode[projectType.id] = 'gallery')"
-            >
-              <template #preview>
-                <div class="layout-gallery-mode">
-                  <div class="example-card card"></div>
-                  <div class="example-card card"></div>
-                  <div class="example-card card"></div>
-                  <div class="example-card card"></div>
-                </div>
-              </template>
-              {{ formatMessage(projectListLayouts.viewGallery) }}
             </PreviewSelectButton>
           </div>
         </div>
@@ -281,10 +265,6 @@ const projectListLayouts = defineMessages({
     id: "settings.display.project-list-layouts.view.grid",
     defaultMessage: "Grid",
   },
-  viewGallery: {
-    id: "settings.display.project-list-layouts.view.gallery",
-    defaultMessage: "Gallery",
-  },
 });
 
 const toggleFeatures = defineMessages({
@@ -370,13 +350,7 @@ const systemTheme = useMountedValue((mounted): Theme => {
   return systemTheme_ === "light" ? theme.preferences.light : theme.preferences.dark;
 });
 
-const themeOptions = computed(() => {
-  const options: ("system" | Theme)[] = ["system", "light", "dark", "oled"];
-  if (flags.value.developerMode || theme.preferred === "retro") {
-    options.push("retro");
-  }
-  return options;
-});
+const themeOptions = computed((): ("system" | Theme)[] => ["system", "light", "dark", "oled"]);
 
 function updateColorTheme(value: Theme | "system") {
   if (value !== "system") {
@@ -450,17 +424,6 @@ const listTypes = computed(() => {
     }
 
     .layout-grid-mode {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: var(--_layout-gap);
-
-      .example-card {
-        width: calc((var(--_layout-width) - 2 * var(--_layout-gap)) / 3);
-        height: calc((var(--_layout-height) - var(--_layout-gap)) / 2);
-      }
-    }
-
-    .layout-gallery-mode {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: var(--_layout-gap);

@@ -185,11 +185,33 @@
             </button>
           </div>
         </div>
-        <div v-if="navLinks.length > 2" class="mb-4 max-w-full overflow-x-auto">
-          <NavTabs :links="navLinks" />
-        </div>
+        <NavTabs
+          v-if="navLinks.length >= 2 || projects?.length > 0"
+          class="mb-4"
+          :links="navLinks"
+        >
+          <template v-if="projects?.length > 0" #actions>
+            <button
+              v-tooltip="
+                formatMessage(
+                  commonMessages[`${cosmetics.searchDisplayMode.user || 'list'}InputView`],
+                )
+              "
+              :aria-label="
+                formatMessage(
+                  commonMessages[`${cosmetics.searchDisplayMode.user || 'list'}InputView`],
+                )
+              "
+              class="square-button !rounded-xl"
+              @click="cycleSearchDisplayMode()"
+            >
+              <GridIcon v-if="cosmetics.searchDisplayMode.user === 'grid'" />
+              <ListIcon v-else />
+            </button>
+          </template>
+        </NavTabs>
         <template v-if="projects?.length > 0">
-          <div class="project-list display-mode--list">
+          <div :class="'project-list display-mode--' + (cosmetics.searchDisplayMode.user || 'list')">
             <ProjectCard
               v-for="project in (route.params.projectType !== undefined
                 ? projects.filter((x) =>
@@ -245,6 +267,10 @@
 <script setup>
 import {
   BoxIcon,
+  GridIcon,
+  ListIcon,
+  PackageOpenIcon,
+  ServerIcon,
   MoreVerticalIcon,
   UsersIcon,
   SettingsIcon,
@@ -512,6 +538,17 @@ useSeoMeta({
   ogImage: organization.value.icon_url ?? "https://cdn.inner-core.org/artwork/placeholder.png",
 });
 
+function cycleSearchDisplayMode() {
+  cosmetics.value.searchDisplayMode.user =
+    cosmetics.value.searchDisplayMode.user === "grid" ? "list" : "grid";
+}
+
+const PROJECT_TYPE_ICONS = {
+  mod: markRaw(BoxIcon),
+  modpack: markRaw(PackageOpenIcon),
+  server: markRaw(ServerIcon),
+};
+
 const navLinks = computed(() => [
   {
     label: formatMessage(commonMessages.allProjectType),
@@ -522,6 +559,7 @@ const navLinks = computed(() => [
       return {
         label: formatMessage(getProjectTypeMessage(x, true)),
         href: `/organization/${organization.value.slug}/${x}s`,
+        icon: PROJECT_TYPE_ICONS[x],
       };
     })
     .slice()

@@ -123,7 +123,6 @@
               @click="cycleSearchDisplayMode()"
             >
               <GridIcon v-if="cosmetics.searchDisplayMode[projectType.id] === 'grid'" />
-              <ImageIcon v-else-if="cosmetics.searchDisplayMode[projectType.id] === 'gallery'" />
               <ListIcon v-else />
             </button>
           </ButtonStyled>
@@ -234,7 +233,6 @@ import SearchIcon from "~/assets/images/utils/search.svg?component";
 import FilterIcon from "~/assets/images/utils/filter.svg?component";
 import GridIcon from "~/assets/images/utils/grid.svg?component";
 import ListIcon from "~/assets/images/utils/list.svg?component";
-import ImageIcon from "~/assets/images/utils/image.svg?component";
 import AdPlaceholder from "~/components/ui/AdPlaceholder.vue";
 
 const filtersMenuOpen = ref(false);
@@ -257,7 +255,6 @@ const messages = defineMessages({
   seoDescription: { id: "search.seo.description", defaultMessage: "Search and browse hundreds of Inner Core {type}s on Inner Core Mods with instant, accurate search results. Our filters help you quickly find the best Inner Core {type}s." },
   viewModeGrid: { id: "search.view-mode.grid", defaultMessage: "Grid" },
   viewModeList: { id: "search.view-mode.list", defaultMessage: "List" },
-  viewModeGallery: { id: "search.view-mode.gallery", defaultMessage: "Gallery" },
 });
 
 const pageTitleByType = defineMessages({
@@ -304,7 +301,6 @@ const seoDescriptionByType = defineMessages({
 
 function formatDisplayMode(mode) {
   if (mode === "grid") return formatMessage(messages.viewModeGrid);
-  if (mode === "gallery") return formatMessage(messages.viewModeGallery);
   return formatMessage(messages.viewModeList);
 }
 
@@ -339,8 +335,7 @@ const providedFilters = computed(() => []);
 
 const maxResultsForView = ref({
   list: [5, 10, 15, 20, 50, 100],
-  grid: [6, 12, 18, 24, 48, 96],
-  gallery: [6, 10, 16, 20, 50, 100],
+  grid: [6, 10, 16, 20, 50, 100],
 });
 
 const currentMaxResultsOptions = computed(

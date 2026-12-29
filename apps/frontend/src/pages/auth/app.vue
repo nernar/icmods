@@ -1,33 +1,39 @@
 <template>
-  <div class="auth-app">
+  <div>
     <template v-if="!flowId">
       <h1>{{ formatMessage(messages.invalidTitle) }}</h1>
-      <p>{{ formatMessage(messages.invalidDescription) }}</p>
+      <section class="auth-form">
+        <p>{{ formatMessage(messages.invalidDescription) }}</p>
+      </section>
     </template>
     <template v-else-if="approved">
       <h1>{{ formatMessage(messages.approvedTitle) }}</h1>
-      <p>{{ formatMessage(messages.approvedDescription) }}</p>
+      <section class="auth-form">
+        <p>{{ formatMessage(messages.approvedDescription) }}</p>
+      </section>
     </template>
     <template v-else-if="auth.user">
       <h1>{{ formatMessage(messages.title) }}</h1>
-      <div class="auth-app__user">
-        <Avatar :src="auth.user.avatar_url" :alt="auth.user.username" size="48px" circle />
-        <div class="auth-app__meta">
-          <strong>{{ auth.user.username }}</strong>
-          <span>{{ formatMessage(messages.signedInAs) }}</span>
+      <section class="auth-form">
+        <div class="auth-app__user">
+          <Avatar :src="auth.user.avatar_url" :alt="auth.user.username" size="48px" circle />
+          <div class="auth-app__meta">
+            <strong>{{ auth.user.username }}</strong>
+            <span>{{ formatMessage(messages.signedInAs) }}</span>
+          </div>
         </div>
-      </div>
-      <p>{{ formatMessage(messages.description) }}</p>
-      <div class="auth-app__actions">
-        <button class="btn" :disabled="pending" @click="cancel">
-          <XIcon aria-hidden="true" />
-          {{ formatMessage(commonMessages.cancelButton) }}
-        </button>
-        <button class="btn btn-primary" :disabled="pending" @click="approve">
-          <CheckIcon aria-hidden="true" />
-          {{ formatMessage(messages.approveButton) }}
-        </button>
-      </div>
+        <p>{{ formatMessage(messages.description) }}</p>
+        <div class="auth-app__actions">
+          <button class="btn" :disabled="pending" @click="cancel">
+            <XIcon aria-hidden="true" />
+            {{ formatMessage(commonMessages.cancelButton) }}
+          </button>
+          <button class="btn btn-primary" :disabled="pending" @click="approve">
+            <CheckIcon aria-hidden="true" />
+            {{ formatMessage(messages.approveButton) }}
+          </button>
+        </div>
+      </section>
     </template>
   </div>
 </template>
@@ -123,12 +129,6 @@ function cancel() {
 </script>
 
 <style scoped lang="scss">
-.auth-app {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-md);
-}
-
 .auth-app__user {
   display: flex;
   align-items: center;

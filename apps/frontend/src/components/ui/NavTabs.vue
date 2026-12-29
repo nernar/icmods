@@ -1,7 +1,8 @@
 <template>
   <nav
     ref="scrollContainer"
-    class="navtabs card-shadow experimental-styles-within relative flex w-fit max-w-full overflow-x-auto overflow-y-hidden rounded-2xl bg-bg-raised p-1 text-sm font-bold"
+    class="navtabs card-shadow experimental-styles-within relative flex max-w-full items-center overflow-x-auto overflow-y-hidden rounded-2xl bg-bg-raised p-1 text-sm font-bold"
+    :class="$slots.actions ? 'w-full' : 'w-fit'"
   >
     <NuxtLink
       v-for="(link, index) in filteredLinks"
@@ -15,9 +16,12 @@
         'text-contrast': activeIndex === index && subpageSelected,
       }"
     >
-      <component :is="link.icon" v-if="link.icon" class="size-5" />
+      <component :is="link.icon" v-if="link.icon && activeIndex === index" aria-hidden="true" class="size-5 shrink-0" />
       <span class="text-nowrap">{{ link.label }}</span>
     </NuxtLink>
+    <div v-if="$slots.actions" class="z-[1] ml-auto flex shrink-0 items-center gap-1 pl-2">
+      <slot name="actions" />
+    </div>
     <div
       :class="`navtabs-transition pointer-events-none absolute h-[calc(100%-0.5rem)] overflow-hidden rounded-xl p-1 ${
         subpageSelected ? 'bg-button-bg' : 'bg-button-bgSelected'
@@ -35,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted, nextTick, type Component } from "vue";
 
 const route = useNativeRoute();
 
@@ -43,7 +47,7 @@ interface Tab {
   label: string;
   href: string;
   shown?: boolean;
-  icon?: string;
+  icon?: Component;
   subpages?: string[];
 }
 
@@ -92,14 +96,14 @@ function pickLink() {
   activeIndex.value = index;
 
   if (activeIndex.value !== -1) {
-    startAnimation();
+    nextTick(() => startAnimation());
   } else {
     sliderLeft.value = 0;
     sliderRight.value = 0;
   }
 }
 
-function startAnimation() {
+function startAnimation(instant = false) {
   const el = tabLinkElements.value[activeIndex.value]?.$el;
 
   if (!el || !el.offsetParent) return;
@@ -111,7 +115,7 @@ function startAnimation() {
     bottom: el.offsetParent.offsetHeight - el.offsetTop - el.offsetHeight,
   };
 
-  if (sliderLeft.value === 4 && sliderRight.value === 4) {
+  if (instant || (sliderLeft.value === 4 && sliderRight.value === 4)) {
     sliderLeft.value = newValues.left;
     sliderRight.value = newValues.right;
     sliderTop.value = newValues.top;
@@ -145,8 +149,19 @@ function startAnimation() {
   }
 }
 
+function handleResize() {
+  if (activeIndex.value !== -1) {
+    startAnimation(true);
+  }
+}
+
 onMounted(() => {
+  window.addEventListener("resize", handleResize);
   pickLink();
+});
+
+onUnmounted(() => {
+  window.removeEventListener("resize", handleResize);
 });
 
 watch(

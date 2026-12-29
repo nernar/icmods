@@ -828,6 +828,10 @@ import {
   AlignLeftIcon as DescriptionIcon,
   DownloadIcon,
   ExternalIcon,
+  ImageIcon as GalleryIcon,
+  HistoryIcon,
+  MessageIcon,
+  ShieldIcon,
   GameIcon,
   HeartIcon,
   InfoIcon,
@@ -1639,31 +1643,37 @@ const navLinks = computed(() => {
     {
       label: formatMessage(messages.descriptionTab),
       href: projectUrl,
+      icon: markRaw(DescriptionIcon),
     },
     {
       label: formatMessage(messages.galleryTab),
       href: `${projectUrl}/gallery`,
+      icon: markRaw(GalleryIcon),
       shown: project.value.gallery.length > 0 || !!currentMember.value,
     },
     {
       label: formatMessage(extraMessages.commentsTab),
       href: `${projectUrl}/comments`,
+      icon: markRaw(MessageIcon),
       shown: isApproved(project.value),
     },
     {
       label: formatMessage(extraMessages.changelogTab),
       href: `${projectUrl}/changelog`,
+      icon: markRaw(HistoryIcon),
       shown: versions.value.length > 0,
     },
     {
       label: formatMessage(messages.versionsTab),
       href: `${projectUrl}/versions`,
+      icon: markRaw(VersionIcon),
       shown: versions.value.length > 0 || !!currentMember.value,
       subpages: [`${projectUrl}/version/`],
     },
     {
       label: formatMessage(messages.moderationTab),
       href: `${projectUrl}/moderation`,
+      icon: markRaw(ShieldIcon),
       shown:
         !!currentMember.value &&
         (isRejected(project.value) || isUnderReview(project.value) || isStaff(auth.value.user)),

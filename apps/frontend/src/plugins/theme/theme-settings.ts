@@ -17,7 +17,12 @@ export function useThemeSettings(getDefaultTheme?: () => Theme) {
   });
 
   // reset theme settings to a default value if the cookie is missing or contains invalid value
-  if ($settings.value == null || typeof $settings.value !== "object") {
+  if (
+    $settings.value == null ||
+    typeof $settings.value !== "object" ||
+    ($settings.value.preference as string) === "retro" ||
+    ($settings.value.value as string) === "retro"
+  ) {
     $settings.value = {
       preference: "system",
       value: getDefaultTheme(),

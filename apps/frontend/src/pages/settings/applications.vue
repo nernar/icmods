@@ -541,7 +541,7 @@ const webhookMessages = defineMessages({
   sectionDescription: {
     id: "settings.applications.webhooks.description",
     defaultMessage:
-      "Receive signed HTTP POST notifications (X-ICMods-Signature-256) when projects enter review, reports are created, or AutoMod rejects a project.",
+      "Receive signed HTTP POST notifications (X-ICMods-Signature-256) when projects enter review, reports are created, or Zorix rejects a project.",
   },
   newWebhook: {
     id: "settings.applications.webhooks.action.new",
@@ -577,7 +577,7 @@ const webhookMessages = defineMessages({
   },
   eventAutomodRejected: {
     id: "settings.applications.webhooks.event.automod-rejected",
-    defaultMessage: "AutoMod rejected",
+    defaultMessage: "Zorix rejected",
   },
   enabledLabel: {
     id: "settings.applications.webhooks.modal.enabled",

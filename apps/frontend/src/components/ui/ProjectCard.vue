@@ -358,7 +358,7 @@ export default {
   }
 }
 
-.display-mode--gallery .project-card,
+
 .display-mode--grid .project-card {
   padding: 0 0 var(--spacing-card-bg) 0;
   grid-template: "gallery gallery" "icon title" "description  description" "tags tags" "stats stats";
@@ -451,25 +451,6 @@ export default {
     .buttons:not(:empty) + .date {
       flex-basis: 100%;
     }
-  }
-}
-
-.display-mode--grid .project-card {
-  .gallery {
-    display: none;
-  }
-
-  .icon {
-    margin-top: calc(var(--spacing-card-bg) - var(--spacing-card-sm));
-
-    img,
-    svg {
-      border: none;
-    }
-  }
-
-  .title {
-    margin-top: calc(var(--spacing-card-bg) - var(--spacing-card-sm));
   }
 }
 
