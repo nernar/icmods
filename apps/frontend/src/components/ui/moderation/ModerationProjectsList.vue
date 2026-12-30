@@ -78,7 +78,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { defineMessages, useVIntl } from "@vintl/vintl";
 import {
   DropdownSelect,
@@ -88,6 +88,8 @@ import {
 import ProjectCard from "~/components/ui/ProjectCard.vue";
 import LogoAnimated from "~/components/brand/LogoAnimated.vue";
 import ViewModeToggle from "~/components/ui/ViewModeToggle.vue";
+
+const emit = defineEmits(["update:total"]);
 
 const props = defineProps({
   limit: {
@@ -160,6 +162,18 @@ const { data, pending, refresh } = await useAsyncData(
 const hits = computed(() => data.value?.hits ?? []);
 const total = computed(() => data.value?.total ?? 0);
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / props.limit)));
+
+onMounted(() => {
+  if (data.value != null) {
+    emit("update:total", total.value);
+  }
+});
+
+watch(total, (val) => {
+  if (data.value != null) {
+    emit("update:total", val);
+  }
+});
 
 watch([sortValue, typeValue], () => {
   currentPage.value = 1;

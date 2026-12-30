@@ -166,8 +166,9 @@
           v-if="navLinks.length >= 2 || (projects.length > 0 && isProjectsTab)"
           class="mb-4"
           :links="navLinks"
+          :full-width="hasTabActions"
         >
-          <template v-if="isProjectsTab && projects.length > 0" #actions>
+          <template v-if="showViewToggle" #actions>
             <ViewModeToggle
               :mode="cosmetics.searchDisplayMode.user || 'list'"
               size="nav"
@@ -228,7 +229,10 @@
             <span v-else>{{ formatMessage(messages.profileNoProjectsLabel) }}</span>
           </template>
         </MascotMessage>
-        <div v-if="['collections'].includes(route.params.projectType)" class="collections-grid">
+        <div
+          v-if="isCollectionsTab && collections.length > 0"
+          :class="'collections-list display-mode--' + (cosmetics.searchDisplayMode.user || 'list')"
+        >
           <nuxt-link
             v-for="collection in collections"
             :key="collection.id"
@@ -654,11 +658,18 @@ const PROJECT_TYPE_ICONS = {
   mod: markRaw(BoxIcon),
   modpack: markRaw(PackageOpenIcon),
   server: markRaw(ServerIcon),
-  collections: markRaw(LibraryIcon),
+  collection: markRaw(LibraryIcon),
 };
 
 const isModerator = computed(() => Boolean(auth.value?.user && isStaff(auth.value.user)));
+const isCollectionsTab = computed(() => route.params.projectType === "collections");
 const isProjectsTab = computed(() => !["collections", "comments"].includes(route.params.projectType));
+const hasTabActions = computed(() => projects.value.length > 0 || collections.value.length > 0);
+const showViewToggle = computed(
+  () =>
+    (isProjectsTab.value && projects.value.length > 0) ||
+    (isCollectionsTab.value && collections.value.length > 0),
+);
 
 const navLinks = computed(() => {
   const links = [
@@ -694,7 +705,7 @@ export default defineNuxtComponent({
 </script>
 
 <style lang="scss" scoped>
-.collections-grid {
+.collections-list {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
 
@@ -763,4 +774,73 @@ export default defineNuxtComponent({
     }
   }
 }
+
+
+.collections-list.display-mode--list {
+    grid-template-columns: 1fr;
+    gap: var(--gap-md);
+
+    .collection-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-rows: auto auto;
+      column-gap: var(--gap-md);
+      row-gap: var(--gap-xs);
+      align-items: start;
+    }
+
+    .collection {
+      display: contents;
+
+      .icon {
+        grid-column: 1;
+        grid-row: 1 / 3;
+        width: 4.5rem !important;
+        height: 4.5rem !important;
+      }
+
+      .details {
+        grid-column: 2;
+        grid-row: 1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--gap-sm);
+      }
+    }
+
+    .description {
+      grid-column: 2;
+      grid-row: 2;
+      flex-grow: 0;
+      color: var(--color-base);
+      font-size: 15px;
+    }
+
+    .stat-bar {
+      grid-column: 3;
+      grid-row: 1 / 3;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: var(--gap-xs);
+      margin-top: 0;
+      white-space: nowrap;
+    }
+
+    @media screen and (max-width: 640px) {
+      .collection-item {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      .stat-bar {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: var(--gap-md);
+      }
+    }
+  }
 </style>

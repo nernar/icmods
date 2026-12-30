@@ -481,7 +481,9 @@ import OrganizationCreateModal from "~/components/ui/OrganizationCreateModal.vue
 const vintl = useVIntl();
 const { formatMessage } = vintl;
 const docsUrl = computed(() =>
-  vintl.locale?.toLowerCase().startsWith("ru") ? "/ru/docs" : "/docs",
+  vintl.locale?.toLowerCase().startsWith("ru")
+    ? "https://docs.inner-core.org/ru/docs"
+    : "https://docs.inner-core.org/docs",
 );
 
 const app = useNuxtApp();

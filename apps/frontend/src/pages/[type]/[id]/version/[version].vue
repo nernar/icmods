@@ -166,13 +166,12 @@
         <div>
           <h3>{{ formatMessage(messages.gameVersions) }}</h3>
           <div class="game-version-pills">
-            <span
-              v-for="gameVersion in version.game_versions"
-              :key="gameVersion"
-              class="version-pill"
+            <TagItem
+              v-for="gameVersion in displayedGameVersions"
+              :key="`version-tag-${gameVersion}`"
             >
               {{ gameVersion }}
-            </span>
+            </TagItem>
           </div>
         </div>
         <div class="version-id-block">
@@ -532,13 +531,13 @@
   </div>
 </template>
 <script>
-import { commonMessages, ButtonStyled, Checkbox, Chips, ConfirmModal, MarkdownEditor, UserChip, useDateFormat } from "@icmods/ui";
+import { commonMessages, ButtonStyled, Checkbox, Chips, ConfirmModal, MarkdownEditor, TagItem, UserChip, useDateFormat } from "@icmods/ui";
 import { CalendarIcon } from "@icmods/assets";
 import { defineMessages, useVIntl } from "@vintl/vintl";
 import { Multiselect } from "vue-multiselect";
 import { acceptFileFromProjectType } from "~/helpers/fileUtils.js";
 import { inferVersionInfo } from "~/helpers/infer.js";
-import { renderHighlightedString } from "@icmods/utils";
+import { formatVersionsForDisplay, renderHighlightedString } from "@icmods/utils";
 import { reportVersion } from "~/utils/report-helpers.ts";
 import { useImageUpload } from "~/composables/image-upload.ts";
 import { formatRoleLabel } from "~/utils/roles.ts";
@@ -939,6 +938,12 @@ export default defineNuxtComponent({
     };
   },
   computed: {
+    displayedGameVersions() {
+      return formatVersionsForDisplay(
+        this.version.game_versions ?? [],
+        this.tags?.gameVersions ?? [],
+      );
+    },
     fieldErrors() {
       return (
         this.version.version_number === "" ||
@@ -1371,22 +1376,9 @@ export default defineNuxtComponent({
 
     .game-version-pills {
       display: flex;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
-    }
-
-    .version-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.25rem 0.625rem;
-      border-radius: var(--size-rounded-sm);
-      background-color: var(--color-bg);
-      color: var(--color-base);
-      font-size: var(--font-size-sm);
-      font-weight: 600;
-      line-height: 1.25;
-      white-space: nowrap;
+      gap: 0.25rem;
     }
 
     .team-member {

@@ -524,6 +524,7 @@ const onTransferOwnership = useClientTry(async (teamId, uid) => {
 }
 
 .member {
+  background-color: var(--color-table-alternate-row);
   .member-header {
     display: flex;
     justify-content: space-between;

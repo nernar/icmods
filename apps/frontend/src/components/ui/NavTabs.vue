@@ -2,7 +2,7 @@
   <nav
     ref="scrollContainer"
     class="navtabs card-shadow experimental-styles-within relative flex max-w-full items-center overflow-x-auto overflow-y-hidden rounded-2xl bg-bg-raised p-1 text-sm font-bold"
-    :class="$slots.actions ? 'w-full' : 'w-fit'"
+    :class="fullWidth || $slots.actions ? 'w-full' : 'w-fit'"
   >
     <NuxtLink
       v-for="(link, index) in filteredLinks"
@@ -54,6 +54,7 @@ interface Tab {
 const props = defineProps<{
   links: Tab[];
   query?: string;
+  fullWidth?: boolean;
 }>();
 
 const scrollContainer = ref<HTMLElement | null>(null);

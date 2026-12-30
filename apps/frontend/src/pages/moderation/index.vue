@@ -34,33 +34,33 @@
       <div class="section-head">
         <h2>{{ formatMessage(messages.newProjects) }}</h2>
         <NuxtLink to="/moderation/projects" class="btn">
-          {{ formatMessage(messages.openAll) }}
+          {{ formatMessage(messages.openAll) }}<template v-if="projectsTotal !== null"> ({{ formatNumber(projectsTotal, false) }})</template>
           <RightArrowIcon aria-hidden="true" />
         </NuxtLink>
       </div>
-      <ModerationProjectsList :limit="4" :show-controls="false" view-all-link="/moderation/projects" />
+      <ModerationProjectsList :limit="4" :show-controls="false" @update:total="projectsTotal = $event" />
     </section>
 
     <section class="universal-card">
       <div class="section-head">
         <h2>{{ formatMessage(messages.newUsers) }}</h2>
         <NuxtLink to="/moderation/users" class="btn">
-          {{ formatMessage(messages.openAll) }}
+          {{ formatMessage(messages.openAll) }}<template v-if="usersTotal !== null"> ({{ formatNumber(usersTotal, false) }})</template>
           <RightArrowIcon aria-hidden="true" />
         </NuxtLink>
       </div>
-      <ModerationUsersList :limit="4" view-mode="grid" view-all-link="/moderation/users" />
+      <ModerationUsersList :limit="4" view-mode="grid" @update:total="usersTotal = $event" />
     </section>
 
     <section class="universal-card">
       <div class="section-head">
         <h2>{{ formatMessage(messages.recentMessages) }}</h2>
         <NuxtLink to="/moderation/messages" class="btn">
-          {{ formatMessage(messages.openAll) }}
+          {{ formatMessage(messages.openAll) }}<template v-if="messagesTotal !== null"> ({{ formatNumber(messagesTotal, false) }})</template>
           <RightArrowIcon aria-hidden="true" />
         </NuxtLink>
       </div>
-      <ModerationMessagesList :limit="4" view-mode="grid" view-all-link="/moderation/messages" />
+      <ModerationMessagesList :limit="4" view-mode="grid" @update:total="messagesTotal = $event" />
     </section>
   </div>
 </template>
@@ -92,6 +92,9 @@ useHead({
 });
 
 const { data: stats } = await useAsyncData("statistics", () => useBaseFetch("statistics"));
+const projectsTotal = ref(null);
+const usersTotal = ref(null);
+const messagesTotal = ref(null);
 </script>
 
 <style scoped lang="scss">

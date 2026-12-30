@@ -30,7 +30,7 @@
         <div class="mte-source">{{ block.sourceText }}</div>
         <textarea
           ref="activeTextarea"
-          :value="block.targetText"
+          :value="draftValue"
           :placeholder="placeholder"
           :disabled="disabled"
           rows="1"
@@ -90,6 +90,7 @@ const emit = defineEmits<{
 }>()
 
 const editingIndex = ref<number | null>(null)
+const draftValue = ref('')
 const activeTextarea = ref<HTMLTextAreaElement | HTMLTextAreaElement[] | null>(null)
 
 function getTextareaEl(): HTMLTextAreaElement | null {
@@ -111,6 +112,12 @@ function getBlockTooltip(block: AlignedTranslationBlock): string | undefined {
 
 async function startEdit(index: number) {
   if (props.disabled) return
+  const block = props.blocks.find((b) => b.sourceIndex === index)
+  draftValue.value = block
+    ? block.targetText.trim()
+      ? block.targetText
+      : block.sourceText
+    : ''
   editingIndex.value = index
   await nextTick()
   const el = getTextareaEl()
@@ -124,6 +131,7 @@ async function startEdit(index: number) {
 
 function stopEdit() {
   editingIndex.value = null
+  draftValue.value = ''
 }
 
 function focusAdjacentBlock(currentSourceIndex: number, delta: number) {
@@ -154,6 +162,7 @@ function ensureAlignedBlocksForEdit() {
 function onBlockInput(idx: number, event: Event) {
   const el = event.target as HTMLTextAreaElement | null
   if (!el) return
+  draftValue.value = el.value
   resizeTextarea(el)
   const aligned = ensureAlignedBlocksForEdit()
   if (!aligned[idx]) return
@@ -185,12 +194,12 @@ function onBlockInput(idx: number, event: Event) {
   }
 
   &.is-editable:not(.is-editing):hover {
-    background-color: var(--color-bg);
+    background-color: color-mix(in srgb, var(--color-button-bg) 50%, transparent);
     cursor: text;
   }
 
   &.is-editing {
-    background-color: var(--color-bg);
+    background-color: var(--color-button-bg);
     padding-block: 0.45rem;
   }
 }

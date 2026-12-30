@@ -154,9 +154,10 @@
               v-html="renderHighlightedString(source.body || '')"
             />
             <MarkdownEditor
-              v-model="bodyDraft"
+              :model-value="fullEditorText"
               :on-image-upload="onUploadHandler"
               :disabled="isReadOnly"
+              @update:model-value="onFullBodyInput"
             />
           </template>
         </template>
@@ -465,6 +466,7 @@ const activeSavedTranslation = computed(
 
 const descriptionDraft = ref("");
 const bodyDraft = ref("");
+const fullEditorText = ref("");
 const galleryDraft = ref({});
 const editorMode = ref("blocks");
 const onlyUntranslated = ref(false);
@@ -534,13 +536,41 @@ function syncDraftsFromActive() {
   galleryDraft.value = copy;
 }
 
-watch(activeLocale, syncDraftsFromActive, { immediate: true });
+function syncFullEditorText() {
+  fullEditorText.value = bodyDraft.value.trim()
+    ? bodyDraft.value
+    : (source.value.body || "");
+}
+
+function onFullBodyInput(value) {
+  fullEditorText.value = value;
+  bodyDraft.value = value;
+}
+
+watch(editorMode, (mode) => {
+  if (mode === "full") {
+    syncFullEditorText();
+  }
+});
+
+watch(activeLocale, () => {
+  syncDraftsFromActive();
+  if (editorMode.value === "full") {
+    syncFullEditorText();
+  }
+}, { immediate: true });
 watch(source, () => {
   if (isViewingPrimary.value) syncDraftsFromActive();
+  if (editorMode.value === "full" && !bodyDraft.value.trim()) {
+    syncFullEditorText();
+  }
 });
 watch(activeSavedTranslation, (val, oldVal) => {
   if (val?.locale !== oldVal?.locale || val?.updated_at !== oldVal?.updated_at) {
     syncDraftsFromActive();
+    if (editorMode.value === "full") {
+      syncFullEditorText();
+    }
   }
 });
 

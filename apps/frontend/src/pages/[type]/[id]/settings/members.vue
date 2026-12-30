@@ -1120,6 +1120,10 @@ const updateMembers = async () => {
   gap: var(--spacing-card-sm);
 
   > .member {
+    background-color: var(--color-table-alternate-row);
+  }
+
+  > .member {
     margin-bottom: 0;
   }
 }

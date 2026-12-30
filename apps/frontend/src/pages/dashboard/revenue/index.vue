@@ -87,7 +87,6 @@
       <input
         id="venmo"
         v-model="auth.user.payout_data.venmo_handle"
-        class="mt-4"
         type="search"
         name="search"
         placeholder="@example"
