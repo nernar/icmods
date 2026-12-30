@@ -160,7 +160,7 @@
           </template>
         </div>
       </div>
-      <div class="input-group">
+      <div class="token-actions">
         <button
           class="iconified-button raised-button"
           @click="
@@ -412,13 +412,36 @@ async function removePat(id) {
 .token {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.75rem;
+
+  .token-actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, auto);
+    align-items: stretch;
+    gap: 0.5rem;
+    flex-shrink: 0;
+
+    .iconified-button {
+      width: 100%;
+      justify-content: flex-start;
+    }
+  }
+
+  @media screen and (max-width: 799px) {
+    .token-actions {
+      grid-auto-flow: row;
+      grid-template-rows: none;
+      grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+      width: 100%;
+    }
+  }
 
   @media screen and (min-width: 800px) {
     flex-direction: row;
-    align-items: center;
+    align-items: flex-start;
 
-    .input-group {
+    .token-actions {
       margin-left: auto;
     }
   }

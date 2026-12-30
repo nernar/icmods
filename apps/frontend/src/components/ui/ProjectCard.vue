@@ -330,7 +330,7 @@ export default {
   }
 
   .stats {
-    align-self: stretch;
+    align-self: center;
   }
 
   @media screen and (max-width: 750px) {
@@ -529,7 +529,7 @@ export default {
   }
 
   .date {
-    margin-top: auto;
+    margin-top: 0;
   }
 
   @media screen and (max-width: 750px) {
@@ -575,6 +575,10 @@ export default {
   gap: var(--spacing-card-sm);
   align-items: flex-end;
   flex-grow: 1;
+
+  &:empty {
+    display: none;
+  }
 }
 
 .small-mode {

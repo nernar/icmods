@@ -1,11 +1,37 @@
 <template>
   <div>
-    <div v-if="moderation" class="mb-4">
-      <Chips
-        v-model="viewMode"
-        :items="['open', 'history']"
-        :format-label="formatViewMode"
-      />
+    <div v-if="moderation" class="reports-toolbar mb-3">
+      <button
+        type="button"
+        class="btn control-height"
+        :class="{ 'btn-primary': viewMode === 'history' }"
+        :aria-pressed="viewMode === 'history'"
+        @click="viewMode = viewMode === 'history' ? 'open' : 'history'"
+      >
+        <HistoryIcon aria-hidden="true" />
+        {{ formatMessage(messages.tabHistory) }}
+      </button>
+      <DropdownSelect
+        v-slot="{ selected }"
+        v-model="selectedTypeOption"
+        class="!w-auto"
+        :name="formatMessage(messages.typeLabel)"
+        :options="reportTypeSelectOptions"
+        :display-name="(opt) => reportTypeSelectOptions.find((t) => t.value === opt?.value)?.label ?? opt?.label"
+      >
+        <span class="font-semibold text-primary">{{ formatMessage(messages.typeLabel) }} </span>
+        <span class="font-semibold text-secondary">{{ selected }}</span>
+      </DropdownSelect>
+      <button
+        v-tooltip="formatMessage(messages.resetFilter)"
+        type="button"
+        class="reset-filter-btn"
+        :aria-label="formatMessage(messages.resetFilter)"
+        :disabled="reportType === 'all'"
+        @click="reportType = 'all'"
+      >
+        <FilterXIcon aria-hidden="true" />
+      </button>
     </div>
 
     <div v-if="loadingHistory" class="flex justify-center py-8">
@@ -22,9 +48,11 @@
         :auth="auth"
         class="universal-card recessed"
       />
-      <p v-if="displayedReports.length === 0">
-        {{ formatMessage(viewMode === "history" ? messages.emptyHistory : messages.empty) }}
-      </p>
+      <MascotMessage
+        v-if="displayedReports.length === 0"
+        mood="clueless"
+        :message="emptyMessage"
+      />
       <div
         v-if="moderation && viewMode === 'history' && historyPageCount > 1"
         class="mt-4 flex justify-end"
@@ -42,14 +70,15 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { defineMessages, useVIntl } from "@vintl/vintl";
-import { Pagination } from "@icmods/ui";
-import Chips from "~/components/ui/Chips.vue";
+import { FilterXIcon, HistoryIcon } from "@icmods/assets";
+import { DropdownSelect, MascotMessage, Pagination } from "@icmods/ui";
 import ReportInfo from "~/components/ui/report/ReportInfo.vue";
 import LogoAnimated from "~/components/brand/LogoAnimated.vue";
 import { addReportMessage } from "~/helpers/threads.js";
 
 const config = useRuntimeConfig();
 const vintl = useVIntl();
+const tags = useTags();
 const { formatMessage } = vintl;
 const apiBase = import.meta.server ? config.apiBaseUrl : config.public.apiBaseUrl;
 const internalBase = apiBase.match(/\/v\d\//)
@@ -66,9 +95,18 @@ function fetchWithContext(path, internal = false) {
 }
 const messages = defineMessages({
   empty: { id: "report.list.empty", defaultMessage: "You don't have any active reports." },
+  emptyModeration: { id: "report.list.empty-moderation", defaultMessage: "No active reports." },
   emptyHistory: { id: "report.list.empty-history", defaultMessage: "No closed reports yet." },
+  typeLabel: { id: "report.list.type-label", defaultMessage: "Type:" },
+  resetFilter: { id: "report.list.reset-filter", defaultMessage: "Reset filter" },
   tabOpen: { id: "report.list.tab.open", defaultMessage: "Open" },
   tabHistory: { id: "report.list.tab.history", defaultMessage: "History" },
+  typeAll: { id: "report.list.type.all", defaultMessage: "All" },
+  typeSpam: { id: "report.submit.type.spam", defaultMessage: "Spam" },
+  typeCopyright: { id: "report.submit.type.copyright", defaultMessage: "Copyright" },
+  typeInappropriate: { id: "report.submit.type.inappropriate", defaultMessage: "Inappropriate" },
+  typeMalicious: { id: "report.submit.type.malicious", defaultMessage: "Malicious" },
+  typeNameSquatting: { id: "report.submit.type.name-squatting", defaultMessage: "Name squatting" },
 });
 
 const props = defineProps({
@@ -84,6 +122,7 @@ const props = defineProps({
 
 const HISTORY_LIMIT = 20;
 const viewMode = ref("open");
+const reportType = ref("all");
 const reports = ref([]);
 const historyReports = ref([]);
 const historyTotal = ref(0);
@@ -91,23 +130,65 @@ const historyPage = ref(1);
 const historyLoaded = ref(false);
 const loadingHistory = ref(false);
 
+const reportTypeOptions = computed(() => {
+  const fromTags = Array.isArray(tags.value?.reportTypes) ? tags.value.reportTypes : [];
+  const fromLoaded = [...reports.value, ...historyReports.value]
+    .map((r) => r.report_type)
+    .filter(Boolean);
+  return ["all", ...new Set([...fromTags, ...fromLoaded])];
+});
+
+const reportTypeSelectOptions = computed(() =>
+  reportTypeOptions.value.map((value) => ({
+    value,
+    label: formatReportTypeChip(value),
+  })),
+);
+
+const selectedTypeOption = computed({
+  get: () =>
+    reportTypeSelectOptions.value.find((opt) => opt.value === reportType.value) ??
+    reportTypeSelectOptions.value[0],
+  set: (opt) => {
+    reportType.value = opt?.value ?? "all";
+  },
+});
+
+const emptyMessage = computed(() => {
+  if (viewMode.value === "history") return formatMessage(messages.emptyHistory);
+  if (props.moderation) return formatMessage(messages.emptyModeration);
+  return formatMessage(messages.empty);
+});
+
+function formatReportTypeChip(value) {
+  if (value === "all") return formatMessage(messages.typeAll);
+  if (value === "spam") return formatMessage(messages.typeSpam);
+  if (value === "copyright") return formatMessage(messages.typeCopyright);
+  if (value === "inappropriate") return formatMessage(messages.typeInappropriate);
+  if (value === "malicious") return formatMessage(messages.typeMalicious);
+  if (value === "name-squatting") return formatMessage(messages.typeNameSquatting);
+  return value ? value.charAt(0).toUpperCase() + value.slice(1) : "";
+}
+
 const filteredReports = computed(() =>
   reports.value.filter(
     (x) =>
       (props.moderation || x.reporterUser?.id === props.auth.user?.id) &&
-      (viewMode.value === "open" ? x.open : !x.open),
+      (viewMode.value === "open" ? x.open : !x.open) &&
+      (reportType.value === "all" || x.report_type === reportType.value),
   ),
 );
 
-const displayedReports = computed(() =>
-  props.moderation && viewMode.value === "history" ? historyReports.value : filteredReports.value,
-);
+const displayedReports = computed(() => {
+  if (props.moderation && viewMode.value === "history") {
+    return reportType.value === "all"
+      ? historyReports.value
+      : historyReports.value.filter((x) => x.report_type === reportType.value);
+  }
+  return filteredReports.value;
+});
 
 const historyPageCount = computed(() => Math.max(1, Math.ceil(historyTotal.value / HISTORY_LIMIT)));
-
-function formatViewMode(mode) {
-  return formatMessage(mode === "history" ? messages.tabHistory : messages.tabOpen);
-}
 
 async function hydrateReports(rawList) {
   if (!Array.isArray(rawList) || rawList.length === 0) return [];
@@ -176,10 +257,14 @@ async function fetchHistory() {
   loadingHistory.value = true;
   try {
     const offset = (historyPage.value - 1) * HISTORY_LIMIT;
-    const res = await fetchWithContext(
-      `moderation/reports_history?offset=${offset}&limit=${HISTORY_LIMIT}`,
-      true,
-    );
+    const params = new URLSearchParams({
+      offset: String(offset),
+      limit: String(HISTORY_LIMIT),
+    });
+    if (reportType.value !== "all") {
+      params.set("report_type", reportType.value);
+    }
+    const res = await fetchWithContext(`moderation/reports_history?${params.toString()}`, true);
     historyTotal.value = res?.total ?? 0;
     historyReports.value = await hydrateReports(res?.hits ?? []);
     historyLoaded.value = true;
@@ -205,9 +290,71 @@ watch(viewMode, (mode) => {
   }
 });
 
+watch(reportType, () => {
+  if (props.moderation && viewMode.value === "history") {
+    historyPage.value = 1;
+    fetchHistory();
+  }
+});
+
 const { data: initialReports } = await useAsyncData("report-hydrated", async () => {
   const raw = await fetchWithContext("report?count=1000");
   return await hydrateReports(raw ?? []);
 });
 reports.value = initialReports.value ?? [];
 </script>
+
+<style scoped lang="scss">
+.reports-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.control-height {
+  height: 40px;
+}
+
+.reset-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md, 0.75rem);
+  background-color: var(--color-button-bg);
+  color: var(--color-base);
+  box-shadow:
+    var(--shadow-inset-sm),
+    0 0 0 0 transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    opacity 0.15s ease,
+    scale 0.1s ease;
+
+  svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  &:not(:disabled):hover,
+  &:not(:disabled):focus-visible {
+    background-color: var(--color-button-bg-hover);
+  }
+
+  &:not(:disabled):active {
+    scale: 0.96;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+</style>

@@ -1,5 +1,48 @@
 <template>
   <div class="moderation-users">
+    <div v-if="showControls" class="users-toolbar mb-3">
+      <DropdownSelect
+        v-slot="{ selected }"
+        v-model="selectedProjectsOption"
+        class="!w-auto"
+        :name="formatMessage(messages.filterProjectsLabel)"
+        :options="presenceOptions"
+        :display-name="(opt) => presenceOptions.find((o) => o.value === opt?.value)?.label ?? opt?.label"
+      >
+        <span class="font-semibold text-primary">{{ formatMessage(messages.filterProjectsLabel) }} </span>
+        <span class="font-semibold text-secondary">{{ selected }}</span>
+      </DropdownSelect>
+      <DropdownSelect
+        v-slot="{ selected }"
+        v-model="selectedCommentsOption"
+        class="!w-auto"
+        :name="formatMessage(messages.filterCommentsLabel)"
+        :options="presenceOptions"
+        :display-name="(opt) => presenceOptions.find((o) => o.value === opt?.value)?.label ?? opt?.label"
+      >
+        <span class="font-semibold text-primary">{{ formatMessage(messages.filterCommentsLabel) }} </span>
+        <span class="font-semibold text-secondary">{{ selected }}</span>
+      </DropdownSelect>
+      <button
+        v-tooltip="formatMessage(messages.resetFilter)"
+        type="button"
+        class="reset-filter-btn"
+        :aria-label="formatMessage(messages.resetFilter)"
+        :disabled="hasProjects === 'all' && hasComments === 'all'"
+        @click="resetFilters"
+      >
+        <FilterXIcon aria-hidden="true" />
+      </button>
+      <ViewModeToggle :mode="activeViewMode" @click="toggleViewMode" />
+      <Pagination
+        v-if="paginated && pageCount > 1"
+        :page="currentPage"
+        :count="pageCount"
+        class="mx-auto sm:ml-auto sm:mr-0"
+        @switch-page="setPage"
+      />
+    </div>
+
     <div v-if="pending" class="flex justify-center py-8">
       <LogoAnimated />
     </div>
@@ -8,7 +51,7 @@
       mood="clueless"
       :message="formatMessage(messages.empty)"
     />
-    <div v-else class="users-list">
+    <div v-else :class="`users-list display-mode--${activeViewMode}`">
       <NuxtLink
         v-for="item in hits"
         :key="item.id"
@@ -20,8 +63,15 @@
           <div class="user-meta">
             <div class="user-title">
               <strong>{{ item.username }}</strong>
-              <span v-if="item.role && item.role !== 'developer'" class="role-pill">
-                {{ item.role }}
+              <span
+                v-if="item.role && item.role !== 'developer' && roleIconMeta[item.role]"
+                v-tooltip="formatMessage(roleIconMeta[item.role].label)"
+                class="role-icon"
+                :class="`is-${item.role}`"
+                :aria-label="formatMessage(roleIconMeta[item.role].label)"
+                role="img"
+              >
+                <component :is="roleIconMeta[item.role].icon" aria-hidden="true" />
               </span>
             </div>
             <span class="user-date" v-tooltip="formatDateTime(item.created)">
@@ -54,11 +104,12 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { defineMessages, useVIntl } from "@vintl/vintl";
-import { BoxIcon, MessageIcon } from "@icmods/assets";
-import { Avatar, MascotMessage, Pagination, useDateFormat } from "@icmods/ui";
+import { BoxIcon, FilterXIcon, IcmodsIcon, MessageIcon, PlusIcon, ScaleIcon } from "@icmods/assets";
+import { Avatar, DropdownSelect, MascotMessage, Pagination, useDateFormat } from "@icmods/ui";
 import LogoAnimated from "~/components/brand/LogoAnimated.vue";
+import ViewModeToggle from "~/components/ui/ViewModeToggle.vue";
 
 const props = defineProps({
   limit: {
@@ -72,6 +123,14 @@ const props = defineProps({
   viewAllLink: {
     type: String,
     default: null,
+  },
+  viewMode: {
+    type: String,
+    default: "list",
+  },
+  showControls: {
+    type: Boolean,
+    default: false,
   },
 });
 
@@ -88,19 +147,97 @@ const messages = defineMessages({
     id: "moderation.users.comments-count",
     defaultMessage: "{count} {count, plural, one {comment} other {comments}}",
   },
+  filterProjectsLabel: {
+    id: "moderation.users.filter.projects",
+    defaultMessage: "Projects:",
+  },
+  filterCommentsLabel: {
+    id: "moderation.users.filter.comments",
+    defaultMessage: "Comments:",
+  },
+  filterAll: { id: "report.list.type.all", defaultMessage: "All" },
+  filterYes: { id: "moderation.users.filter.yes", defaultMessage: "Has" },
+  filterNo: { id: "moderation.users.filter.no", defaultMessage: "None" },
+  resetFilter: { id: "report.list.reset-filter", defaultMessage: "Reset filter" },
+  roleAdmin: { id: "badge.role.admin", defaultMessage: "Horizon Team" },
+  roleModerator: { id: "badge.role.moderator", defaultMessage: "Moderator" },
+  roleCreator: { id: "badge.role.creator", defaultMessage: "Creator" },
+  rolePlus: { id: "badge.role.plus", defaultMessage: "Inner Core Plus" },
   viewAll: { id: "moderation.overview.view-all", defaultMessage: "View all ({total})" },
 });
+
+const roleIconMeta = {
+  admin: { icon: IcmodsIcon, label: messages.roleAdmin },
+  moderator: { icon: ScaleIcon, label: messages.roleModerator },
+  creator: { icon: BoxIcon, label: messages.roleCreator },
+  plus: { icon: PlusIcon, label: messages.rolePlus },
+};
+
+const hasProjects = ref("all");
+const hasComments = ref("all");
+const localViewMode = ref(props.viewMode);
+
+const activeViewMode = computed(() => (props.showControls ? localViewMode.value : props.viewMode));
+
+function toggleViewMode() {
+  localViewMode.value = localViewMode.value === "grid" ? "list" : "grid";
+}
+
+const presenceOptions = computed(() => [
+  { value: "all", label: formatMessage(messages.filterAll) },
+  { value: "yes", label: formatMessage(messages.filterYes) },
+  { value: "no", label: formatMessage(messages.filterNo) },
+]);
+
+const selectedProjectsOption = computed({
+  get: () =>
+    presenceOptions.value.find((opt) => opt.value === hasProjects.value) ??
+    presenceOptions.value[0],
+  set: (opt) => {
+    hasProjects.value = opt?.value ?? "all";
+  },
+});
+
+const selectedCommentsOption = computed({
+  get: () =>
+    presenceOptions.value.find((opt) => opt.value === hasComments.value) ??
+    presenceOptions.value[0],
+  set: (opt) => {
+    hasComments.value = opt?.value ?? "all";
+  },
+});
+
+function resetFilters() {
+  hasProjects.value = "all";
+  hasComments.value = "all";
+}
 
 const currentPage = ref(1);
 const offset = computed(() => (props.paginated ? (currentPage.value - 1) * props.limit : 0));
 
 const { data, pending, refresh } = await useAsyncData(
   `moderation/recent_users/${props.limit}/${props.paginated}`,
-  () =>
-    useBaseFetch(`moderation/recent_users?offset=${offset.value}&limit=${props.limit}`, {
+  () => {
+    const params = new URLSearchParams({
+      offset: String(offset.value),
+      limit: String(props.limit),
+    });
+    if (hasProjects.value !== "all") {
+      params.set("has_projects", hasProjects.value === "yes" ? "true" : "false");
+    }
+    if (hasComments.value !== "all") {
+      params.set("has_comments", hasComments.value === "yes" ? "true" : "false");
+    }
+    return useBaseFetch(`moderation/recent_users?${params.toString()}`, {
       internal: true,
-    }),
+    });
+  },
 );
+
+watch([hasProjects, hasComments], () => {
+  currentPage.value = 1;
+  refresh();
+});
 
 const hits = computed(() => data.value?.hits ?? []);
 const total = computed(() => data.value?.total ?? 0);
@@ -116,10 +253,64 @@ function setPage(page) {
 </script>
 
 <style scoped lang="scss">
+.users-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.reset-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md, 0.75rem);
+  background-color: var(--color-button-bg);
+  color: var(--color-base);
+  box-shadow:
+    var(--shadow-inset-sm),
+    0 0 0 0 transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    opacity 0.15s ease,
+    scale 0.1s ease;
+
+  svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  &:not(:disabled):hover,
+  &:not(:disabled):focus-visible {
+    background-color: var(--color-button-bg-hover);
+  }
+
+  &:not(:disabled):active {
+    scale: 0.96;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+
 .users-list {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-card-sm);
+
+  &.display-mode--grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  }
 }
 
 .user-row {
@@ -128,6 +319,7 @@ function setPage(page) {
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-card-md);
+  padding: 0.75rem 1rem;
   margin-bottom: 0;
   color: inherit;
   text-decoration: none;
@@ -153,19 +345,38 @@ function setPage(page) {
 
 .user-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
   color: var(--color-text-dark);
 }
 
-.role-pill {
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  text-transform: capitalize;
-  padding: 0.1rem 0.45rem;
-  border-radius: var(--size-rounded-max);
-  background-color: var(--color-button-bg);
-  color: var(--color-secondary);
+.role-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  &.is-admin {
+    color: var(--color-brand);
+  }
+
+  &.is-moderator {
+    color: var(--color-orange);
+  }
+
+  &.is-creator {
+    color: var(--color-blue);
+  }
+
+  &.is-plus {
+    color: var(--color-purple);
+  }
 }
 
 .user-date {

@@ -274,6 +274,20 @@ export const teamMembers = [
 	},
 ];
 
+export const reviewTeamMembers = [
+	{
+		team_id: "E2ETEM02",
+		user: publicUsers.e2e_admin,
+		role: "Owner",
+		is_owner: true,
+		permissions: 1023,
+		organization_permissions: 1023,
+		accepted: true,
+		payouts_split: 100,
+		ordering: 0,
+	},
+];
+
 export const organization = {
 	id: "E2EORG01",
 	slug: "example-org",

@@ -9,16 +9,8 @@
       :proceed-label="formatMessage(messages.delete)"
       @proceed="deleteVersion()"
     />
+    <div :class="isEditing ? 'version-page__edit-header' : 'version-top-row'">
     <div class="version-page__title universal-card">
-      <Breadcrumbs
-        :current-title="version.name"
-        :link-stack="[
-          {
-            href: getPreviousLink(),
-            label: getPreviousLabel(),
-          },
-        ]"
-      />
       <div class="version-header">
         <template v-if="isEditing">
           <input
@@ -31,6 +23,23 @@
         <h2 :class="{ 'sr-only': isEditing }">
           {{ version.name }}
         </h2>
+        <template v-if="!isEditing">
+          <Badge
+            v-if="version.version_type === 'release'"
+            type="release"
+            color="brand"
+          />
+          <Badge
+            v-else-if="version.version_type === 'beta'"
+            type="beta"
+            color="orange"
+          />
+          <Badge
+            v-else-if="version.version_type === 'alpha'"
+            type="alpha"
+            color="red"
+          />
+        </template>
         <div v-if="version.featured" class="featured">
           <StarIcon aria-hidden="true" />
           {{ formatMessage(messages.featured) }}
@@ -39,6 +48,16 @@
           <StarIcon aria-hidden="true" />
           {{ formatMessage(messages.autoFeatured) }}
         </div>
+      </div>
+      <div v-if="!isEditing" class="version-meta">
+        <span class="meta-item">
+          <DownloadIcon aria-hidden="true" />
+          {{ formatDownloads(version.downloads) }}
+        </span>
+        <span v-tooltip="formatDateTime(version.date_published)" class="meta-item">
+          <CalendarIcon aria-hidden="true" />
+          {{ formatDateTime(version.date_published) }}
+        </span>
       </div>
       <div v-if="newFiles.length === 0 && version.files.length === 0 && !replaceFile" class="known-errors">
         <ul>
@@ -123,9 +142,8 @@
             {{ formatMessage(messages.report) }}
           </button>
         </ButtonStyled>
-        <ButtonStyled>
+        <ButtonStyled v-if="currentMember">
           <nuxt-link
-            v-if="currentMember"
             class="action"
             :to="`/${project.project_type}/${
               project.slug ? project.slug : project.id
@@ -135,16 +153,109 @@
             {{ formatMessage(messages.edit) }}
           </nuxt-link>
         </ButtonStyled>
-        <ButtonStyled>
-          <button v-if="currentMember" @click="$refs.modal_confirm.show()">
+        <ButtonStyled v-if="currentMember">
+          <button @click="$refs.modal_confirm.show()">
             <TrashIcon aria-hidden="true" />
             {{ formatMessage(messages.delete) }}
           </button>
         </ButtonStyled>
       </div>
     </div>
+    <template v-if="!isEditing">
+      <div class="universal-card version-side-card">
+        <div>
+          <h3>{{ formatMessage(messages.gameVersions) }}</h3>
+          <div class="game-version-pills">
+            <span
+              v-for="gameVersion in version.game_versions"
+              :key="gameVersion"
+              class="version-pill"
+            >
+              {{ gameVersion }}
+            </span>
+          </div>
+        </div>
+        <div class="version-id-block">
+          <h3>{{ formatMessage(messages.versionId) }}</h3>
+          <CopyCode :text="version.id" />
+        </div>
+      </div>
+    </template>
+    </div>
+    <div v-if="isEditing" class="version-page__metadata universal-card full-width-inputs">
+      <h3>{{ formatMessage(messages.metadata) }}</h3>
+      <div class="metadata-edit-grid">
+        <div>
+          <h4>{{ formatMessage(messages.releaseChannel) }}</h4>
+          <Multiselect
+            v-model="version.version_type"
+            class="input"
+            :placeholder="formatMessage(messages.selectOne)"
+            :options="['release', 'beta', 'alpha']"
+            :custom-label="formatReleaseChannel"
+            :searchable="false"
+            :close-on-select="true"
+            :show-labels="false"
+            :allow-empty="false"
+          />
+        </div>
+        <div>
+          <h4>{{ formatMessage(messages.versionNumber) }}</h4>
+          <div class="iconified-input">
+            <label class="hidden" for="version-number">{{ formatMessage(messages.versionNumber) }}</label>
+            <HashIcon aria-hidden="true" />
+            <input
+              id="version-number"
+              v-model="version.version_number"
+              type="text"
+              autocomplete="off"
+              maxlength="54"
+            />
+          </div>
+        </div>
+        <div>
+          <h4>{{ formatMessage(messages.gameVersions) }}</h4>
+          <multiselect
+            v-model="version.game_versions"
+            :options="
+              tags.gameVersions
+                .filter((it) => it.version_type === 'release')
+                .map((x) => x.version)
+            "
+            :loading="tags.gameVersions.length === 0"
+            :multiple="true"
+            :searchable="false"
+            :show-no-results="false"
+            :close-on-select="false"
+            :clear-on-select="false"
+            :show-labels="false"
+            :limit="6"
+            :hide-selected="true"
+            :custom-label="(version) => version"
+            :placeholder="formatMessage(messages.chooseVersionsPlaceholder)"
+          />
+        </div>
+      </div>
+    </div>
     <div class="version-page__changelog universal-card">
-      <h3>{{ formatMessage(messages.changelog) }}</h3>
+      <div class="changelog-head">
+        <h3>{{ formatMessage(messages.changelog) }}</h3>
+        <UserChip
+          v-if="!isEditing && version.author"
+          :to="'/user/' + version.author.user.username"
+          :src="version.author.avatar_url"
+          :alt="version.author.user.username"
+          :name="version.author.name"
+          :is-owner="Boolean(version.author.is_owner)"
+          :subtitle="
+            version.author.role
+              ? formatRoleLabel(version.author.role, formatMessage)
+              : version.author_id === 'GVFjtWTf'
+                ? formatMessage(messages.archivist)
+                : ''
+          "
+        />
+      </div>
       <template v-if="isEditing">
         <div class="changelog-editor-spacing">
           <MarkdownEditor v-model="version.changelog" :on-image-upload="onImageUpload" />
@@ -418,157 +529,11 @@
         </div>
       </template>
     </div>
-    <div class="version-page__metadata">
-      <div class="universal-card full-width-inputs">
-        <h3>{{ formatMessage(messages.metadata) }}</h3>
-        <div>
-          <h4>{{ formatMessage(messages.releaseChannel) }}</h4>
-          <Multiselect
-            v-if="isEditing"
-            v-model="version.version_type"
-            class="input"
-            :placeholder="formatMessage(messages.selectOne)"
-            :options="['release', 'beta', 'alpha']"
-            :custom-label="formatReleaseChannel"
-            :searchable="false"
-            :close-on-select="true"
-            :show-labels="false"
-            :allow-empty="false"
-          />
-          <template v-else>
-            <Badge
-              v-if="version.version_type === 'release'"
-              class="value"
-              type="release"
-              color="brand"
-            />
-            <Badge
-              v-else-if="version.version_type === 'beta'"
-              class="value"
-              type="beta"
-              color="orange"
-            />
-            <Badge
-              v-else-if="version.version_type === 'alpha'"
-              class="value"
-              type="alpha"
-              color="red"
-            />
-          </template>
-        </div>
-        <div>
-          <h4>{{ formatMessage(messages.versionNumber) }}</h4>
-          <div v-if="isEditing" class="iconified-input">
-            <label class="hidden" for="version-number">{{ formatMessage(messages.versionNumber) }}</label>
-            <HashIcon aria-hidden="true" />
-            <input
-              id="version-number"
-              v-model="version.version_number"
-              type="text"
-              autocomplete="off"
-              maxlength="54"
-            />
-          </div>
-          <span v-else>{{ version.version_number }}</span>
-        </div>
-        <!-- TODO: Do we really need to support other loaders, like ModPE and such? -->
-        <!-- div v-if="isEditing">
-          <h4>Loaders</h4>
-          <Multiselect
-            v-if="isEditing"
-            v-model="version.loaders"
-            :options="
-              tags.loaders
-                .filter((x) =>
-                  x.supported_project_types.includes(project.actualProjectType.toLowerCase()),
-                )
-                .map((it) => it.name)
-            "
-            :custom-label="(value) => $formatCategory(value)"
-            :loading="tags.loaders.length === 0"
-            :multiple="true"
-            :searchable="true"
-            :show-no-results="false"
-            :close-on-select="false"
-            :clear-on-select="false"
-            :show-labels="false"
-            :limit="6"
-            :hide-selected="true"
-            placeholder="Choose loaders..."
-          />
-          <Categories v-else :categories="version.loaders" :type="project.actualProjectType" />
-        </div -->
-        <div>
-          <h4>{{ formatMessage(messages.gameVersions) }}</h4>
-          <template v-if="isEditing">
-            <multiselect
-              v-model="version.game_versions"
-              :options="
-                tags.gameVersions
-                  .filter((it) => it.version_type === 'release')
-                  .map((x) => x.version)
-              "
-              :loading="tags.gameVersions.length === 0"
-              :multiple="true"
-              :searchable="false"
-              :show-no-results="false"
-              :close-on-select="false"
-              :clear-on-select="false"
-              :show-labels="false"
-              :limit="6"
-              :hide-selected="true"
-              :custom-label="(version) => version"
-              :placeholder="formatMessage(messages.chooseVersionsPlaceholder)"
-            />
-          </template>
-          <span v-else>{{ $formatVersion(version.game_versions) }}</span>
-        </div>
-        <div v-if="!isEditing">
-          <h4>{{ formatMessage(messages.downloads) }}</h4>
-          <span>{{ version.downloads }}</span>
-        </div>
-        <div v-if="!isEditing">
-          <h4>{{ formatMessage(messages.publicationDate) }}</h4>
-          <span>
-            {{ formatDateTime(version.date_published) }}
-          </span>
-        </div>
-        <div v-if="!isEditing && version.author">
-          <h4>{{ formatMessage(messages.publisher) }}</h4>
-          <div
-            class="team-member columns button-transparent"
-            @click="$router.push('/user/' + version.author.user.username)"
-          >
-            <Avatar
-              :src="version.author.avatar_url"
-              :alt="version.author.user.username"
-              size="sm"
-              circle
-            />
-
-            <div class="member-info">
-              <nuxt-link :to="'/user/' + version.author.user.username" class="name">
-                <p>
-                  {{ version.author.name }}
-                </p>
-              </nuxt-link>
-              <p v-if="version.author.role" class="role">
-                {{ version.author.role }}
-              </p>
-              <p v-else-if="version.author_id === 'GVFjtWTf'" class="role">{{ formatMessage(messages.archivist) }}</p>
-            </div>
-          </div>
-        </div>
-        <div v-if="!isEditing">
-          <h4>{{ formatMessage(messages.versionId) }}</h4>
-          <CopyCode :text="version.id" />
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 <script>
-import { commonMessages, ButtonStyled, ConfirmModal, MarkdownEditor, useDateFormat } from "@icmods/ui";
+import { commonMessages, ButtonStyled, Checkbox, Chips, ConfirmModal, MarkdownEditor, UserChip, useDateFormat } from "@icmods/ui";
+import { CalendarIcon } from "@icmods/assets";
 import { defineMessages, useVIntl } from "@vintl/vintl";
 import { Multiselect } from "vue-multiselect";
 import { acceptFileFromProjectType } from "~/helpers/fileUtils.js";
@@ -576,14 +541,12 @@ import { inferVersionInfo } from "~/helpers/infer.js";
 import { renderHighlightedString } from "@icmods/utils";
 import { reportVersion } from "~/utils/report-helpers.ts";
 import { useImageUpload } from "~/composables/image-upload.ts";
+import { formatRoleLabel } from "~/utils/roles.ts";
 
 import Avatar from "~/components/ui/Avatar.vue";
 import Badge from "~/components/ui/Badge.vue";
-import Breadcrumbs from "~/components/ui/Breadcrumbs.vue";
 import CopyCode from "~/components/ui/CopyCode.vue";
 import Categories from "~/components/ui/search/Categories.vue";
-import Chips from "~/components/ui/Chips.vue";
-import Checkbox from "~/components/ui/Checkbox.vue";
 import FileInput from "~/components/ui/FileInput.vue";
 
 import FileIcon from "~/assets/images/utils/file.svg?component";
@@ -615,6 +578,7 @@ export default defineNuxtComponent({
     Chips,
     Categories,
     DownloadIcon,
+    CalendarIcon,
     EditIcon,
     TrashIcon,
     StarIcon,
@@ -628,8 +592,8 @@ export default defineNuxtComponent({
     UploadIcon,
     BackIcon,
     Avatar,
+    UserChip,
     Badge,
-    Breadcrumbs,
     CopyCode,
     Multiselect,
     BoxIcon,
@@ -682,8 +646,10 @@ export default defineNuxtComponent({
     },
   },
   async setup(props) {
-    const { formatMessage } = useVIntl();
+    const vintl = useVIntl();
+    const { formatMessage } = vintl;
     const { formatDateTime, formatShortDate } = useDateFormat();
+    const formatDownloads = (count) => new Intl.NumberFormat(vintl.locale).format(count ?? 0);
     const messages = defineMessages({
       deleteConfirmTitle: { id: "project.version.delete-modal.title", defaultMessage: "Are you sure you want to delete this version?" },
       deleteConfirmDescription: { id: "project.version.delete-modal.description", defaultMessage: "This will remove this version forever (like really forever)." },
@@ -937,6 +903,7 @@ export default defineNuxtComponent({
     return {
       formatMessage,
       formatDateTime,
+      formatDownloads,
       messages,
       commonMessages,
       auth,
@@ -1055,6 +1022,7 @@ export default defineNuxtComponent({
     },
     acceptFileFromProjectType,
     renderHighlightedString,
+    formatRoleLabel,
     formatDependencyType(type) {
       if (type === "required") return this.formatMessage(this.messages.dependencyRequired);
       if (type === "optional") return this.formatMessage(this.messages.dependencyOptional);
@@ -1365,36 +1333,92 @@ export default defineNuxtComponent({
 }
 
 .version-page {
-  display: grid;
+  display: flex;
+  flex-direction: column;
 
-  grid-template:
-    "title" auto
-    "changelog" auto
-    "dependencies" auto
-    "metadata" auto
-    "files" auto
-    / 1fr;
+  .version-top-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--spacing-card-md);
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    margin-bottom: calc(var(--spacing-card-md) - 0.25rem);
 
-  @media (min-width: 1200px) {
-    grid-template:
-      "title title" auto
-      "changelog metadata" auto
-      "dependencies metadata" auto
-      "files metadata" auto
-      "dummy metadata" 1fr
-      / 1fr 20rem;
+    > .universal-card {
+      margin-bottom: 0;
+    }
+
+    > .version-page__title {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    > .version-side-card {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.75rem;
+
+      h3 {
+        font-size: var(--font-size-nm);
+        margin: 0 0 0.5rem 0;
+      }
+    }
+
+    .game-version-pills {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.625rem;
+      border-radius: var(--size-rounded-sm);
+      background-color: var(--color-bg);
+      color: var(--color-base);
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .team-member {
+      display: flex;
+      align-items: center;
+      padding: 0.25rem 0.5rem;
+      margin: -0.25rem -0.5rem;
+      cursor: pointer;
+
+      .member-info {
+        overflow: hidden;
+        margin: auto 0 auto 0.75rem;
+
+        .name {
+          font-weight: bold;
+        }
+
+        p {
+          font-size: var(--font-size-sm);
+          margin: 0.2rem 0;
+          white-space: nowrap;
+        }
+      }
+    }
   }
 
-  column-gap: var(--spacing-card-md);
-
   .version-page__title {
-    grid-area: title;
-
     .version-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 1rem;
+      margin-bottom: 0.5rem;
       gap: var(--spacing-card-md);
 
       h2,
@@ -1422,6 +1446,30 @@ export default defineNuxtComponent({
       }
     }
 
+    .version-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1rem;
+      color: var(--color-base);
+      font-size: var(--font-size-nm);
+      font-weight: 600;
+
+      .meta-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+
+        svg {
+          width: 1.5rem;
+          height: 1.5rem;
+          color: var(--color-secondary);
+          flex-shrink: 0;
+        }
+      }
+    }
+
     .known-errors {
       margin-bottom: 1rem;
     }
@@ -1433,12 +1481,23 @@ export default defineNuxtComponent({
   }
 
   .version-page__changelog {
-    grid-area: changelog;
     overflow-x: hidden;
+
+    .changelog-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+
+      h3 {
+        margin: 0;
+      }
+    }
   }
 
   .version-page__dependencies {
-    grid-area: dependencies;
 
     .dependency {
       align-items: center;
@@ -1496,7 +1555,6 @@ export default defineNuxtComponent({
   }
 
   .version-page__files {
-    grid-area: files;
 
     .file {
       --text-color: var(--color-button-text);
@@ -1576,29 +1634,19 @@ export default defineNuxtComponent({
 }
 
 .version-page__metadata {
-  grid-area: metadata;
-
-  h4 {
-    margin: 1rem 0 0.25rem 0;
+  h3 {
+    font-size: var(--font-size-lg);
+    margin: 0 0 0.75rem 0;
   }
 
-  .team-member {
-    align-items: center;
-    padding: 0.25rem 0.5rem;
+  .metadata-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--spacing-card-md);
+  }
 
-    .member-info {
-      overflow: hidden;
-      margin: auto 0 auto 0.75rem;
-
-      .name {
-        font-weight: bold;
-      }
-
-      p {
-        font-size: var(--font-size-sm);
-        margin: 0.2rem 0;
-      }
-    }
+  h4 {
+    margin: 0 0 0.375rem 0;
   }
 }
 

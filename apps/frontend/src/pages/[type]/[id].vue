@@ -5,22 +5,6 @@
   <div v-if="route.name.startsWith('type-id-settings')" class="normal-page">
     <div class="normal-page__sidebar">
       <aside class="universal-card">
-        <Breadcrumbs
-          :current-title="formatMessage(extraMessages.settings)"
-          :link-stack="[
-            {
-              href: organization
-                ? `/organization/${organization.slug}/settings/projects`
-                : `/dashboard/projects`,
-              label: formatMessage(extraMessages.projects),
-            },
-            {
-              href: `/${project.project_type}/${project.slug ? project.slug : project.id}`,
-              label: project.title,
-              allowTrimming: true,
-            },
-          ]"
-        />
         <div class="settings-header">
           <Avatar
             :src="project.icon_url"
@@ -881,7 +865,6 @@ import Accordion from "~/components/ui/Accordion.vue";
 import AdPlaceholder from "~/components/ui/AdPlaceholder.vue";
 import AutomaticAccordion from "~/components/ui/AutomaticAccordion.vue";
 import Badge from "~/components/ui/Badge.vue";
-import Breadcrumbs from "~/components/ui/Breadcrumbs.vue";
 import CollectionCreateModal from "~/components/ui/CollectionCreateModal.vue";
 import MessageBanner from "~/components/ui/MessageBanner.vue";
 import ModerationChecklist from "~/components/ui/ModerationChecklist.vue";

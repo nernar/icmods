@@ -3108,7 +3108,7 @@
     "message": "Закрыть"
   },
   "settings.account.providers.action.manage": {
-    "message": "Управлять провайдерами"
+    "message": "Управлять"
   },
   "settings.account.providers.action.remove": {
     "message": "Удалить"
@@ -3933,7 +3933,7 @@
     "message": "Отклонено Зориксом"
   },
   "settings.applications.webhooks.modal.enabled": {
-    "message": "Включён"
+    "message": "Включен"
   },
   "settings.applications.webhooks.action.create": {
     "message": "Создать вебхук"
@@ -4257,7 +4257,7 @@
     "message": "проект"
   },
   "project.publishing.status-value.rejected": {
-    "message": "отклонён"
+    "message": "отклонен"
   },
   "project.publishing.status-value.withheld": {
     "message": "скрыт модерацией"
@@ -4368,7 +4368,7 @@
     "message": "Жалоба {id} — Inner Core Mods"
   },
   "report.list.empty": {
-    "message": "Активных жалоб нет."
+    "message": "У вас нет активных жалоб."
   },
   "report.info.user": {
     "message": "Пользователь"
@@ -4422,7 +4422,7 @@
     "message": "Загрузчики и/или версии игры допустимы, если это порт другого мода (например: Gravestones for 1.20)"
   },
   "moderation.checklist.step.title.exc-2": {
-    "message": "Загрузчики допустимы, если проект разделён по платформам (не рекомендуется)"
+    "message": "Загрузчики допустимы, если проект разделен по платформам (не рекомендуется)"
   },
   "moderation.checklist.step.title.opt-1": {
     "message": "Содержит лишнюю информацию"
@@ -4485,7 +4485,7 @@
     "message": "Не на английском"
   },
   "moderation.checklist.step.description.opt-5": {
-    "message": "Незавершённое"
+    "message": "Незавершенное"
   },
   "moderation.checklist.step.description.opt-6": {
     "message": "Заголовки вместо обычного текста"
@@ -4596,7 +4596,7 @@
     "message": "Нет"
   },
   "moderation.checklist.step.rules.filler-1": {
-    "message": "Объясните автору, в чём нарушение правил контента."
+    "message": "Объясните автору, в чем нарушение правил контента."
   },
   "moderation.checklist.step.private.question": {
     "message": "Этот модпак предназначен для приватного сервера?"
@@ -4821,7 +4821,7 @@
     "message": "Отправить жалобу"
   },
   "report.submit.intro-1": {
-    "message": "Моддинг должен быть безопасным для всех, поэтому команда Inner Core Mods серьёзно относится к нарушениям и вредоносному контенту. Если вы столкнулись с материалами, нарушающими наши <terms-link>Условия использования</terms-link> или <rules-link>Правила</rules-link>, сообщите о них здесь."
+    "message": "Моддинг должен быть безопасным для всех, поэтому команда Inner Core Mods серьезно относится к нарушениям и вредоносному контенту. Если вы столкнулись с материалами, нарушающими наши <terms-link>Условия использования</terms-link> или <rules-link>Правила</rules-link>, сообщите о них здесь."
   },
   "report.submit.intro-2": {
     "message": "Эта форма предназначена исключительно для жалоб на нарушения и вредный контент администрации Inner Core Mods. Об ошибках в конкретных проектах сообщайте через трекер проблем проекта или его канал в Discord."
@@ -4894,6 +4894,12 @@
   },
   "report.submit.error.body": {
     "message": "Опишите причину жалобы"
+  },
+  "report.submit.invalid-target": {
+    "message": "Ссылка на жалобу некорректна или объект не найден."
+  },
+  "report.submit.go-home": {
+    "message": "На главную"
   },
   "organization.create.header": {
     "message": "Создание организации"
@@ -4989,7 +4995,7 @@
     "message": "получил статус"
   },
   "notification.status.updated-from": {
-    "message": "изменён со статуса"
+    "message": "изменен со статуса"
   },
   "notification.status.to": {
     "message": "на"
@@ -5118,7 +5124,7 @@
     "message": "Приглашения в команду"
   },
   "flags.default-label": {
-    "message": "По умолчанию:"
+    "message": "По умолчанию"
   },
   "flags.title": {
     "message": "Флаги функций"
@@ -5290,7 +5296,7 @@
   },
   "project.settings.localization": { "message": "Локализация" },
   "project.settings.localization.title": { "message": "Локализация" },
-  "project.settings.localization.intro": { "message": "Переведите название, краткое и полное описание проекта. Каждый язык хранится цельным Markdown, а непереведённые поля автоматически берутся из основного языка." },
+  "project.settings.localization.intro": { "message": "Переведите название, краткое и полное описание проекта. Каждый язык хранится цельным Markdown, а непереведенные поля автоматически берутся из основного языка." },
   "project.settings.localization.primary-language": { "message": "Основной язык" },
   "project.settings.localization.primary-language-desc": { "message": "Исходный язык полей в «Основных», «Описании» и «Галерее». Все переводы отсчитываются относительно него." },
   "project.settings.localization.primary-badge": { "message": "основной" },
@@ -5303,7 +5309,7 @@
   "project.settings.localization.progress": { "message": "{percent}% ({completed}/{total} блоков)" },
   "project.settings.localization.outdated": { "message": "Устарел" },
   "project.settings.localization.complete": { "message": "Актуален" },
-  "project.settings.localization.changed": { "message": "Оригинал изменён" },
+  "project.settings.localization.changed": { "message": "Оригинал изменен" },
   "project.settings.localization.editor-mode": { "message": "Режим редактора" },
   "project.settings.localization.mode-paragraphs": { "message": "По абзацам" },
   "project.settings.localization.mode-full": { "message": "Весь Markdown" },
@@ -5324,11 +5330,11 @@
   "project.settings.localization.non-translatable": { "message": "Блок кода или разделитель переносится автоматически из оригинала." },
   "project.settings.localization.delete": { "message": "Удалить" },
   "project.settings.localization.delete-title": { "message": "Удалить перевод?" },
-  "project.settings.localization.delete-desc": { "message": "Перевод на {locale} будет удалён безвозвратно." },
-  "project.settings.localization.saved-title": { "message": "Перевод сохранён" },
-  "project.settings.localization.saved-text": { "message": "Ваш перевод успешно сохранён." },
-  "project.settings.localization.deleted-title": { "message": "Перевод удалён" },
-  "project.settings.localization.deleted-text": { "message": "Перевод удалён." },
+  "project.settings.localization.delete-desc": { "message": "Перевод на {locale} будет удален безвозвратно." },
+  "project.settings.localization.saved-title": { "message": "Перевод сохранен" },
+  "project.settings.localization.saved-text": { "message": "Ваш перевод успешно сохранен." },
+  "project.settings.localization.deleted-title": { "message": "Перевод удален" },
+  "project.settings.localization.deleted-text": { "message": "Перевод удален." },
   "project.settings.localization.read-only": { "message": "Для редактирования переводов нужно право на изменение деталей или описания." },
   "project.settings.localization.preview": { "message": "Предпросмотр" },
   "project.settings.localization.edit": { "message": "Редактировать" },
@@ -5359,9 +5365,9 @@
   "settings.billing.interval.yearly": { "message": "год" },
   "settings.billing.subscription.none": { "message": "Нет активных подписок." },
   "settings.billing.subscription.active": { "message": "Ваша текущая подписка:" },
-  "settings.billing.subscription.processing": { "message": "Ваш платёж обрабатывается. Привилегии станут доступны после завершения оплаты." },
+  "settings.billing.subscription.processing": { "message": "Ваш платеж обрабатывается. Привилегии станут доступны после завершения оплаты." },
   "settings.billing.subscription.cancelled": { "message": "Вы отменили подписку." },
-  "settings.billing.subscription.cancelled-hint": { "message": "Привилегии сохранятся до конца текущего расчётного периода." },
+  "settings.billing.subscription.cancelled-hint": { "message": "Привилегии сохранятся до конца текущего расчетного периода." },
   "settings.billing.subscription.failed": { "message": "Не удалось списать оплату за подписку. Пожалуйста, обновите способ оплаты." },
   "settings.billing.subscription.price-interval": { "message": "{price} / {interval}" },
   "settings.billing.subscription.price-month": { "message": "{price} / месяц" },
@@ -5400,10 +5406,57 @@
   "moderation.messages.private": { "message": "Приватное" },
   "moderation.messages.in-project": { "message": "в" },
   "moderation.review.tab.queue": { "message": "Очередь" },
-  "moderation.review.tab.history": { "message": "История проверок" },
+  "moderation.review.tab.history": { "message": "История" },
   "moderation.review.history.empty": { "message": "История проверок пока пуста." },
   "report.list.empty-history": { "message": "Закрытых жалоб пока нет." },
+  "report.list.empty-moderation": { "message": "Активных жалоб нет." },
+  "report.list.reset-filter": { "message": "Сбросить фильтр" },
+  "report.list.type-label": { "message": "Тип:" },
   "report.list.tab.open": { "message": "Открытые" },
   "report.list.tab.history": { "message": "История" },
-  "collection.edit.header": { "message": "Редактирование коллекции" }
+  "collection.edit.header": { "message": "Редактирование коллекции" },
+  "role.owner": { "message": "Владелец" },
+  "role.member": { "message": "Участник" },
+  "role.developer": { "message": "Разработчик" },
+  "organization.settings.members.active-members": { "message": "Активные участники" },
+  "project.settings.members.active-members": { "message": "Активные участники" },
+  "project.settings.members.org-members": { "message": "Участники организации" },
+  "report.list.type.all": { "message": "Все" },
+  "admin.billing.page-title": { "message": "Подписки {username} — Inner Core Mods" },
+  "admin.billing.title": { "message": "Подписки {username}" },
+  "admin.billing.empty": { "message": "Подписок нет." },
+  "admin.billing.status.active": { "message": "Активна" },
+  "admin.billing.status.canceled": { "message": "Отменена" },
+  "admin.billing.status.cancelled": { "message": "Отменена" },
+  "admin.billing.status.past_due": { "message": "Просрочена" },
+  "admin.billing.status.unpaid": { "message": "Не оплачена" },
+  "admin.billing.status.trialing": { "message": "Пробный период" },
+  "admin.billing.status.incomplete": { "message": "Не завершена" },
+  "admin.billing.status.paused": { "message": "Приостановлена" },
+  "admin.billing.charge-type.payment": { "message": "Платеж" },
+  "admin.billing.charge-type.subscription": { "message": "Подписка" },
+  "admin.billing.charge-type.refund": { "message": "Возврат" },
+  "admin.billing.refund.title": { "message": "Возврат списания" },
+  "admin.billing.refund.type.label": { "message": "Тип возврата" },
+  "admin.billing.refund.type.desc": { "message": "Тип оформляемого возврата." },
+  "admin.billing.refund.type.full": { "message": "Полный" },
+  "admin.billing.refund.type.partial": { "message": "Частичный" },
+  "admin.billing.refund.amount.label": { "message": "Сумма" },
+  "admin.billing.refund.amount.desc": { "message": "Укажите сумму в центах USD. Например, для $2 введите 200 (чистая сумма: {net})." },
+  "admin.billing.refund.unprovision.label": { "message": "Отозвать доступ" },
+  "admin.billing.refund.unprovision.desc": { "message": "Отзывать ли привилегии подписки после возврата." },
+  "admin.billing.refund.button": { "message": "Вернуть средства" },
+  "admin.billing.refund.cancel": { "message": "Отмена" },
+  "admin.billing.refund.error-title": { "message": "Ошибка возврата" },
+  "project.settings.localization.untranslated-only": { "message": "Непереведенное" },
+  "project.settings.localization.all-translated": { "message": "Этот язык закончен, можно выдохнуть." },
+  "flags.default.enabled": { "message": "По умолчанию <state>включено</state>" },
+  "flags.default.disabled": { "message": "По умолчанию <state>отключено</state>" },
+  "flags.reset-all": { "message": "Сбросить все" },
+  "revenue.transfers.empty": { "message": "У вас пока не было переводов." },
+  "revenue.transfers.empty-filtered": { "message": "По выбранным фильтрам переводов нет." },
+  "moderation.users.filter.projects": { "message": "Проекты:" },
+  "moderation.users.filter.comments": { "message": "Комментарии:" },
+  "moderation.users.filter.yes": { "message": "Есть" },
+  "moderation.users.filter.no": { "message": "Нет" }
 }

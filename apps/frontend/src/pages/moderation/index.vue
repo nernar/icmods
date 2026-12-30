@@ -38,7 +38,7 @@
           <RightArrowIcon aria-hidden="true" />
         </NuxtLink>
       </div>
-      <ModerationProjectsList :limit="10" view-all-link="/moderation/projects" />
+      <ModerationProjectsList :limit="4" :show-controls="false" view-all-link="/moderation/projects" />
     </section>
 
     <section class="universal-card">
@@ -49,7 +49,7 @@
           <RightArrowIcon aria-hidden="true" />
         </NuxtLink>
       </div>
-      <ModerationUsersList :limit="10" view-all-link="/moderation/users" />
+      <ModerationUsersList :limit="4" view-mode="grid" view-all-link="/moderation/users" />
     </section>
 
     <section class="universal-card">
@@ -60,7 +60,7 @@
           <RightArrowIcon aria-hidden="true" />
         </NuxtLink>
       </div>
-      <ModerationMessagesList :limit="10" view-all-link="/moderation/messages" />
+      <ModerationMessagesList :limit="4" view-mode="grid" view-all-link="/moderation/messages" />
     </section>
   </div>
 </template>

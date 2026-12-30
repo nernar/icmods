@@ -20,6 +20,7 @@ import {
 	projectV3,
 	publicUsers,
 	reports,
+	reviewTeamMembers,
 	searchHit,
 	statistics,
 	tags,
@@ -366,7 +367,7 @@ function handleMock(method, pathname, query, bodyText, req) {
 	if (method === "GET" && /^\/v3\/user\/[^/]+\/organizations$/.test(pathname)) return { status: 200, body: [organization] };
 	if (method === "GET" && /^\/v3\/user\/[^/]+\/oauth_apps$/.test(pathname)) return { status: 200, body: [oauthApp] };
 
-	if (method === "GET" && /^\/v[23]\/teams$/.test(pathname)) return { status: 200, body: [teamMembers] };
+	if (method === "GET" && /^\/v[23]\/teams$/.test(pathname)) return { status: 200, body: [teamMembers, reviewTeamMembers] };
 	if (method === "GET" && /^\/v[23]\/team\/[^/]+\/members$/.test(pathname)) return { status: 200, body: teamMembers };
 	if (method === "DELETE" && /^\/v[23]\/team\/[^/]+\/members\/[^/]+$/.test(pathname)) return { status: 204, body: null };
 
@@ -433,7 +434,31 @@ function handleMock(method, pathname, query, bodyText, req) {
 		const pType = query.get("project_type") || "all";
 		const offset = Number(query.get("offset") || 0);
 		const limit = Number(query.get("limit") || 10);
-		let list = projects.map((p) => projectV3(p));
+		let list = [
+			...projects.map((p) => projectV3(p)),
+			projectV3({
+				...projects[0],
+				id: "E2EPRJ03",
+				slug: "energy-pipes",
+				title: "Energy Pipes",
+				description: "Mock third project for moderation overview grid.",
+				downloads: 540,
+				followers: 18,
+				versions: ["E2EVER01"],
+			}),
+			projectV3({
+				...projects[1],
+				id: "E2EPRJ04",
+				slug: "sky-pack",
+				project_type: "modpack",
+				title: "Sky Pack",
+				description: "Mock fourth modpack for moderation overview.",
+				status: "approved",
+				downloads: 210,
+				followers: 9,
+				versions: ["E2EVER01"],
+			}),
+		];
 		if (sort === "latest_version") list = list.filter((p) => Array.isArray(p.versions) && p.versions.length > 0);
 		if (pType !== "all") list = list.filter((p) => p.project_types.includes(pType));
 		return { status: 200, body: { hits: list.slice(offset, offset + limit), total: list.length, offset, limit } };
@@ -441,7 +466,9 @@ function handleMock(method, pathname, query, bodyText, req) {
 	if (method === "GET" && pathname === "/_internal/moderation/recent_users") {
 		const offset = Number(query.get("offset") || 0);
 		const limit = Number(query.get("limit") || 10);
-		const list = [
+		const hasProjects = query.get("has_projects");
+		const hasComments = query.get("has_comments");
+		let list = [
 			{
 				id: users.admin.id,
 				username: users.admin.username,
@@ -460,13 +487,36 @@ function handleMock(method, pathname, query, bodyText, req) {
 				projects_count: 1,
 				comments_count: 2,
 			},
+			{
+				id: users.horizoneer.id,
+				username: users.horizoneer.username,
+				avatar_url: users.horizoneer.avatar_url,
+				role: "moderator",
+				created: users.horizoneer.created,
+				projects_count: 0,
+				comments_count: 4,
+			},
+			{
+				id: "E2EUSR04",
+				username: "e2e_builder",
+				avatar_url: null,
+				role: "developer",
+				created: "2026-12-01T10:00:00.000Z",
+				projects_count: 3,
+				comments_count: 0,
+			},
 		];
+		if (hasProjects === "true") list = list.filter((u) => u.projects_count > 0);
+		if (hasProjects === "false") list = list.filter((u) => u.projects_count === 0);
+		if (hasComments === "true") list = list.filter((u) => u.comments_count > 0);
+		if (hasComments === "false") list = list.filter((u) => u.comments_count === 0);
 		return { status: 200, body: { hits: list.slice(offset, offset + limit), total: list.length, offset, limit } };
 	}
 	if (method === "GET" && pathname === "/_internal/moderation/recent_messages") {
 		const offset = Number(query.get("offset") || 0);
 		const limit = Number(query.get("limit") || 10);
 		const userId = query.get("user_id");
+		const messageType = query.get("message_type");
 		let list = [
 			{
 				id: "E2EMSG01",
@@ -500,8 +550,43 @@ function handleMock(method, pathname, query, bodyText, req) {
 				hide_identity: false,
 				created: "2026-12-28T10:30:00.000Z",
 			},
+			{
+				id: "E2EMSG03",
+				thread_id: "E2ETHR01",
+				thread_kind: "comment",
+				project_id: projects[0].id,
+				project_slug: projects[0].slug,
+				project_title: projects[0].title,
+				project_type: projects[0].project_type,
+				author_id: users.horizoneer.id,
+				author_username: users.horizoneer.username,
+				author_avatar_url: users.horizoneer.avatar_url,
+				body: "Works cleanly on 1.16.201-arm64.",
+				private: false,
+				hide_identity: false,
+				created: "2026-12-28T09:15:00.000Z",
+			},
+			{
+				id: "E2EMSG04",
+				thread_id: "E2ETHR02",
+				thread_kind: "moderation",
+				project_id: projects[1].id,
+				project_slug: projects[1].slug,
+				project_title: projects[1].title,
+				project_type: projects[1].project_type,
+				author_id: users.admin.id,
+				author_username: users.admin.username,
+				author_avatar_url: users.admin.avatar_url,
+				body: "Checked license metadata, looks ready after changelog.",
+				private: true,
+				hide_identity: false,
+				created: "2026-12-28T08:45:00.000Z",
+			},
 		];
 		if (userId) list = list.filter((m) => m.author_id === userId || m.author_username === userId);
+		if (messageType === "comment") list = list.filter((m) => m.thread_kind === "comment");
+		if (messageType === "moderation") list = list.filter((m) => m.thread_kind === "moderation");
+		if (messageType === "private") list = list.filter((m) => m.private === true);
 		return { status: 200, body: { hits: list.slice(offset, offset + limit), total: list.length, offset, limit } };
 	}
 	if (method === "GET" && pathname === "/_internal/moderation/review_history") {
@@ -528,7 +613,12 @@ function handleMock(method, pathname, query, bodyText, req) {
 	if (method === "GET" && pathname === "/_internal/moderation/reports_history") {
 		const offset = Number(query.get("offset") || 0);
 		const limit = Number(query.get("limit") || 20);
-		const closed = reports.map((r) => ({ ...r, id: `${r.id}C`, closed: true }));
+		const reportType = query.get("report_type");
+		let closed = [
+			...reports.map((r) => ({ ...r, id: `${r.id}C`, closed: true })),
+			...reports.map((r) => ({ ...r, id: `${r.id}S`, report_type: "copyright", body: "Resolved copyright claim.", closed: true })),
+		];
+		if (reportType && reportType !== "all") closed = closed.filter((r) => r.report_type === reportType);
 		return { status: 200, body: { hits: closed.slice(offset, offset + limit), total: closed.length, offset, limit } };
 	}
 	if (method === "GET" && pathname === "/_internal/moderation/webhooks") return { status: 200, body: state.webhooks };

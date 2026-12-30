@@ -1,7 +1,7 @@
 <template>
   <section class="universal-card">
     <h2>{{ formatMessage(messages.title) }}</h2>
-    <ModerationMessagesList :limit="20" paginated />
+    <ModerationMessagesList :limit="20" show-controls paginated />
   </section>
 </template>
 

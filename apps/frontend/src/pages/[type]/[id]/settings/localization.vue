@@ -32,6 +32,17 @@
       <div class="section-head">
         <h2>{{ formatMessage(messages.translationLanguage) }}</h2>
         <div class="input-group">
+          <button
+            v-if="activeLocale && !isViewingPrimary"
+            type="button"
+            class="btn control-height filter-chip"
+            :class="{ selected: onlyUntranslated }"
+            :aria-pressed="onlyUntranslated"
+            @click="onlyUntranslated = !onlyUntranslated"
+          >
+            <CheckIcon v-if="onlyUntranslated" aria-hidden="true" />
+            <span>{{ formatMessage(messages.untranslatedOnly) }}</span>
+          </button>
           <DropdownSelect
             v-if="editableLocales.length > 0"
             v-model="activeLocale"
@@ -72,127 +83,139 @@
       />
 
       <template v-else>
-        <div class="label">
-          <label for="loc-description">
-            <span class="label__title">{{ formatMessage(messages.summaryFieldLabel) }}</span>
-          </label>
-        </div>
-        <div
-          class="diff-gutter summary-gutter"
-          :class="{
-            'is-outdated': !isViewingPrimary && progress.descriptionOutdated,
-            'is-missing': !isViewingPrimary && !descriptionDraft.trim(),
-          }"
-          :title="isViewingPrimary ? undefined : getFieldTooltip(!descriptionDraft.trim(), progress.descriptionOutdated)"
-        >
-          <div class="textarea-wrapper summary-input">
-            <textarea
-              id="loc-description"
-              v-model="descriptionDraft"
-              :placeholder="source.description"
-              :disabled="isReadOnly"
-            />
-          </div>
-        </div>
-
-        <div class="section-head section-head--body">
-          <div class="label">
-            <h3>
-              <span class="label__title">{{ formatMessage(messages.bodyFieldLabel) }}</span>
-            </h3>
-          </div>
-          <Chips
-            v-model="editorMode"
-            :items="['blocks', 'full']"
-            :format-label="formatEditorMode"
-            :capitalize="false"
-          />
-        </div>
-
-        <p v-if="!isViewingPrimary && progress.structureDiverged" class="known-errors">
-          {{ formatMessage(messages.structureDivergedWarning) }}
-        </p>
-
-        <MarkdownTranslationEditor
-          v-if="editorMode === 'blocks'"
-          v-model="bodyDraft"
-          :source="source.body"
-          :blocks="displayedBlocks"
-          :disabled="isReadOnly"
-          :source-changed-label="formatMessage(messages.changedBadge)"
-          :missing-label="formatMessage(messages.missingBadge)"
+        <MascotMessage
+          v-if="allTranslated"
+          mood="clueless"
+          :message="formatMessage(messages.allTranslatedMessage)"
         />
 
-        <template v-else>
-          <div v-if="!isViewingPrimary" class="source-toggle-row">
-            <Toggle id="loc-show-primary" v-model="showPrimarySource" />
-            <label for="loc-show-primary">{{ formatMessage(messages.showPrimarySource) }}</label>
+        <template v-if="showSummarySection">
+          <div class="label">
+            <label for="loc-description">
+              <span class="label__title">{{ formatMessage(messages.summaryFieldLabel) }}</span>
+            </label>
           </div>
           <div
-            v-if="!isViewingPrimary && showPrimarySource"
-            class="universal-card recessed markdown-body"
-            v-html="renderHighlightedString(source.body || '')"
-          />
-          <MarkdownEditor
-            v-model="bodyDraft"
-            :on-image-upload="onUploadHandler"
-            :disabled="isReadOnly"
-          />
+            class="diff-gutter summary-gutter"
+            :class="{
+              'is-outdated': !isViewingPrimary && progress.descriptionOutdated,
+              'is-missing': !isViewingPrimary && !descriptionDraft.trim(),
+            }"
+            :title="isViewingPrimary ? undefined : getFieldTooltip(!descriptionDraft.trim(), progress.descriptionOutdated)"
+          >
+            <div class="textarea-wrapper summary-input">
+              <textarea
+                id="loc-description"
+                v-model="descriptionDraft"
+                :placeholder="source.description"
+                :disabled="isReadOnly"
+              />
+            </div>
+          </div>
         </template>
 
-        <div class="label">
-          <h3>
-            <span class="label__title">{{ formatMessage(messages.galleryFieldLabel) }}</span>
-          </h3>
-        </div>
-        <p v-if="translatableGallery.length === 0" class="label__description">
-          {{ formatMessage(messages.galleryEmpty) }}
-        </p>
-        <div v-else class="items">
-          <div
-            v-for="item in translatableGallery"
-            :key="item.key"
-            class="card recessed gallery-item"
-          >
-            <img :src="item.url" :alt="item.title || 'gallery-image'" />
-            <div class="gallery-body">
-              <div
-                v-if="item.title"
-                class="gallery-field"
-                :class="{ 'is-missing': !isViewingPrimary && !getGalleryDraft(item.key).title.trim() }"
-                :title="isViewingPrimary ? undefined : getFieldTooltip(!getGalleryDraft(item.key).title.trim(), false)"
-              >
-                <input
-                  :value="getGalleryDraft(item.key).title"
-                  type="text"
-                  maxlength="64"
-                  :placeholder="item.title"
-                  :disabled="isReadOnly"
-                  @input="setGalleryDraftField(item.key, 'title', $event.target.value)"
-                />
-              </div>
-              <div
-                v-if="item.description"
-                class="gallery-field"
-                :class="{ 'is-missing': !isViewingPrimary && !getGalleryDraft(item.key).description.trim() }"
-                :title="isViewingPrimary ? undefined : getFieldTooltip(!getGalleryDraft(item.key).description.trim(), false)"
-              >
-                <div class="textarea-wrapper">
-                  <textarea
-                    :value="getGalleryDraft(item.key).description"
-                    rows="2"
-                    maxlength="255"
-                    :placeholder="item.description"
+        <template v-if="showBodySection">
+          <div class="section-head section-head--body">
+            <div class="label">
+              <h3>
+                <span class="label__title">{{ formatMessage(messages.bodyFieldLabel) }}</span>
+              </h3>
+            </div>
+            <Chips
+              v-model="editorMode"
+              :items="['blocks', 'full']"
+              :format-label="formatEditorMode"
+              :capitalize="false"
+            />
+          </div>
+
+          <p v-if="!isViewingPrimary && progress.structureDiverged" class="known-errors">
+            {{ formatMessage(messages.structureDivergedWarning) }}
+          </p>
+
+          <MarkdownTranslationEditor
+            v-if="editorMode === 'blocks'"
+            v-model="bodyDraft"
+            :source="source.body"
+            :blocks="displayedBlocks"
+            :disabled="isReadOnly"
+            :source-changed-label="formatMessage(messages.changedBadge)"
+            :missing-label="formatMessage(messages.missingBadge)"
+          />
+
+          <template v-else>
+            <div v-if="!isViewingPrimary" class="source-toggle-row">
+              <Toggle id="loc-show-primary" v-model="showPrimarySource" />
+              <label for="loc-show-primary">{{ formatMessage(messages.showPrimarySource) }}</label>
+            </div>
+            <div
+              v-if="!isViewingPrimary && showPrimarySource"
+              class="universal-card recessed markdown-body"
+              v-html="renderHighlightedString(source.body || '')"
+            />
+            <MarkdownEditor
+              v-model="bodyDraft"
+              :on-image-upload="onUploadHandler"
+              :disabled="isReadOnly"
+            />
+          </template>
+        </template>
+
+        <template v-if="showGallerySection">
+          <div class="label">
+            <h3>
+              <span class="label__title">{{ formatMessage(messages.galleryFieldLabel) }}</span>
+            </h3>
+          </div>
+          <p v-if="translatableGallery.length === 0" class="label__description">
+            {{ formatMessage(messages.galleryEmpty) }}
+          </p>
+          <div v-else class="items">
+            <div
+              v-for="item in visibleGallery"
+              :key="item.key"
+              class="card recessed gallery-item"
+            >
+              <img :src="item.url" :alt="item.title || 'gallery-image'" />
+              <div class="gallery-body">
+                <div
+                  v-if="shouldShowGalleryField(item, 'title')"
+                  class="gallery-field"
+                  :class="{ 'is-missing': !isViewingPrimary && !getGalleryDraft(item.key).title.trim() }"
+                  :title="isViewingPrimary ? undefined : getFieldTooltip(!getGalleryDraft(item.key).title.trim(), false)"
+                >
+                  <input
+                    :value="getGalleryDraft(item.key).title"
+                    type="text"
+                    maxlength="64"
+                    :placeholder="item.title"
                     :disabled="isReadOnly"
-                    @input="setGalleryDraftField(item.key, 'description', $event.target.value)"
+                    @input="setGalleryDraftField(item.key, 'title', $event.target.value)"
                   />
+                </div>
+                <div
+                  v-if="shouldShowGalleryField(item, 'description')"
+                  class="gallery-field"
+                  :class="{ 'is-missing': !isViewingPrimary && !getGalleryDraft(item.key).description.trim() }"
+                  :title="isViewingPrimary ? undefined : getFieldTooltip(!getGalleryDraft(item.key).description.trim(), false)"
+                >
+                  <div class="textarea-wrapper">
+                    <textarea
+                      :value="getGalleryDraft(item.key).description"
+                      rows="2"
+                      maxlength="255"
+                      :placeholder="item.description"
+                      :disabled="isReadOnly"
+                      @input="setGalleryDraftField(item.key, 'description', $event.target.value)"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </template>
 
-        <div class="input-group save-row">
+        <div v-if="!allTranslated || hasChanges" class="input-group save-row">
           <button
             type="button"
             class="iconified-button brand-button"
@@ -215,6 +238,7 @@
 import { computed, ref, watch } from "vue";
 import { defineMessages, useVIntl } from "@vintl/vintl";
 import {
+  CheckIcon,
   PlusIcon,
   SaveIcon,
   TrashIcon,
@@ -321,6 +345,14 @@ const messages = defineMessages({
   readOnlyHint: {
     id: "project.settings.localization.read-only",
     defaultMessage: "You need Edit Details or Edit Body permission to edit translations.",
+  },
+  untranslatedOnly: {
+    id: "project.settings.localization.untranslated-only",
+    defaultMessage: "Untranslated",
+  },
+  allTranslatedMessage: {
+    id: "project.settings.localization.all-translated",
+    defaultMessage: "This language is done, take a breather.",
   },
 });
 
@@ -435,9 +467,15 @@ const descriptionDraft = ref("");
 const bodyDraft = ref("");
 const galleryDraft = ref({});
 const editorMode = ref("blocks");
+const onlyUntranslated = ref(false);
 const showPrimarySource = ref(false);
 const saving = ref(false);
 const savingPrimary = ref(false);
+const pendingSnapshot = ref({
+  summary: true,
+  blockIndices: new Set(),
+  galleryKeys: {},
+});
 
 function normalizeGalleryMap(raw) {
   const out = {};
@@ -522,6 +560,53 @@ const draftRecord = computed(() =>
 
 const progress = computed(() => computeTranslationProgress(source.value, draftRecord.value));
 
+function capturePendingSnapshot() {
+  if (isViewingPrimary.value || !activeLocale.value) {
+    pendingSnapshot.value = { summary: false, blockIndices: new Set(), galleryKeys: {} };
+    return;
+  }
+  const current = draftRecord.value;
+  const currentProgress = computeTranslationProgress(source.value, current);
+  const blockIndices = new Set(
+    currentProgress.blocks
+      .filter((b) => b.translatable && (b.status === "missing" || b.status === "outdated"))
+      .map((b) => b.sourceIndex),
+  );
+  const galleryKeys = {};
+  for (const item of translatableGallery.value) {
+    const draftItem = current?.gallery?.[item.key] || {};
+    const needTitle = Boolean(item.title && !String(draftItem.title || "").trim());
+    const needDesc = Boolean(item.description && !String(draftItem.description || "").trim());
+    if (needTitle || needDesc) {
+      galleryKeys[item.key] = { title: needTitle, description: needDesc };
+    }
+  }
+  const summaryPending = Boolean(
+    currentProgress.descriptionOutdated || !String(current?.description || "").trim(),
+  );
+  pendingSnapshot.value = {
+    summary: summaryPending,
+    blockIndices,
+    galleryKeys,
+  };
+}
+
+watch(
+  [onlyUntranslated, activeLocale, activeSavedTranslation, source],
+  () => {
+    if (onlyUntranslated.value) {
+      capturePendingSnapshot();
+    }
+  },
+  { immediate: true },
+);
+
+const isFilteringUntranslated = computed(() => onlyUntranslated.value && !isViewingPrimary.value);
+
+const showSummarySection = computed(
+  () => !isFilteringUntranslated.value || pendingSnapshot.value.summary,
+);
+
 const displayedBlocks = computed(() => {
   if (isViewingPrimary.value) {
     return progress.value.blocks.map((b) => ({
@@ -530,8 +615,41 @@ const displayedBlocks = computed(() => {
       status: b.translatable ? "translated" : "passthrough",
     }));
   }
+  if (isFilteringUntranslated.value) {
+    return progress.value.blocks.filter(
+      (b) => b.translatable && pendingSnapshot.value.blockIndices.has(b.sourceIndex),
+    );
+  }
   return progress.value.blocks;
 });
+
+const showBodySection = computed(
+  () => !isFilteringUntranslated.value || pendingSnapshot.value.blockIndices.size > 0,
+);
+
+const visibleGallery = computed(() => {
+  if (!isFilteringUntranslated.value) return translatableGallery.value;
+  return translatableGallery.value.filter((item) => Boolean(pendingSnapshot.value.galleryKeys[item.key]));
+});
+
+const showGallerySection = computed(() => {
+  if (!isFilteringUntranslated.value) return true;
+  return visibleGallery.value.length > 0;
+});
+
+function shouldShowGalleryField(item, field) {
+  if (!item[field]) return false;
+  if (!isFilteringUntranslated.value) return true;
+  return Boolean(pendingSnapshot.value.galleryKeys[item.key]?.[field]);
+}
+
+const allTranslated = computed(
+  () =>
+    isFilteringUntranslated.value &&
+    !showSummarySection.value &&
+    !showBodySection.value &&
+    !showGallerySection.value,
+);
 
 const hasChanges = computed(() => {
   if (!activeLocale.value || isViewingPrimary.value) return false;
@@ -676,6 +794,21 @@ async function deleteActiveTranslation() {
 
 .control-height {
   height: 40px;
+}
+
+.filter-chip {
+  svg {
+    width: 1em;
+    height: 1em;
+  }
+
+  &.selected {
+    color: var(--color-contrast);
+    background-color: var(--color-brand-highlight);
+    box-shadow:
+      inset 0 0 0 transparent,
+      0 0 0 2px var(--color-brand);
+  }
 }
 
 .delete-icon-btn {

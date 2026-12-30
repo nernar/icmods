@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content="15" />
+    <title>Inner Core Mods — Updating</title>
+    <link rel="icon" type="image/x-icon" href="/favicon-light.ico" media="(prefers-color-scheme:no-preference)" />
+    <link rel="icon" type="image/x-icon" href="/favicon-light.ico" media="(prefers-color-scheme:light)" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" media="(prefers-color-scheme:dark)" />
+    <style>
+      :root {
+        --brand-cyan-light: #1aa6b7;
+        --brand-cyan-dark: #88fefe;
+        --brand-cyan-accent: #1dbed2;
+        --brand-orange: #fc8b11;
+        --brand-orange-soft: #ffddb8;
+
+        --color-bg: #e5e7eb;
+        --color-raised-bg: #ffffff;
+        --color-text: hsl(221, 39%, 11%);
+        --color-text-dark: #1a202c;
+        --color-secondary: #6b7280;
+        --color-brand: #1aa6b7;
+        --color-brand-inverted: #ffffff;
+        --shadow-inset-sm: inset 0 -1px 2px hsla(221, 39%, 11%, 0.15);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --color-bg: #16181c;
+          --color-raised-bg: #26292f;
+          --color-text: #b0bac5;
+          --color-text-dark: #ecf9fb;
+          --color-secondary: #96a2b0;
+          --color-brand: #88fefe;
+          --color-brand-inverted: #000000;
+          --shadow-inset-sm: inset 0 -1px 1px hsla(221, 39%, 11%, 0.25);
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--color-bg);
+        color: var(--color-text);
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .main {
+        margin: 1.5rem auto;
+        width: calc(100% - 4rem);
+        text-align: center;
+      }
+
+      @media screen and (min-width: 800px) {
+        .main {
+          width: 680px;
+        }
+      }
+
+      .logo {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 8.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .logo svg {
+        width: 8.5rem;
+        height: 8.5rem;
+      }
+
+      .animate {
+        transform-origin: center;
+        transform-box: fill-box;
+        animation-fill-mode: forwards;
+      }
+
+      .animate--outer {
+        animation: spin 6s infinite linear;
+      }
+
+      .animate--inner {
+        animation: spin 4s infinite linear reverse;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .animate--outer,
+        .animate--inner {
+          animation: none;
+        }
+      }
+
+      h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--color-text-dark);
+      }
+
+      .error-message {
+        margin: 0 0 0.5rem 0;
+        font-weight: 500;
+        color: var(--color-secondary);
+      }
+
+      .button-group {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1.25rem;
+      }
+
+      .iconified-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 1rem;
+        margin: 0;
+        border: none;
+        border-radius: 0.75rem;
+        background-color: var(--color-raised-bg);
+        color: var(--color-text);
+        box-shadow: var(--shadow-inset-sm);
+        font: inherit;
+        font-size: 1rem;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        transition: filter 0.2s ease-in-out;
+      }
+
+      .iconified-button:hover {
+        filter: brightness(0.95);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .iconified-button:hover {
+          filter: brightness(1.2);
+        }
+      }
+
+      .brand-button {
+        background-color: var(--color-brand);
+        color: var(--color-brand-inverted);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="main" role="status" aria-live="polite">
+      <div class="logo" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <defs>
+            <clipPath id="innerLogoMask">
+              <path d="m512 512h-512l512-512z" fill="none" />
+            </clipPath>
+            <clipPath id="outerLogoMask">
+              <path d="m0 512v-512h512z" fill="none" />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#innerLogoMask)">
+            <path
+              d="m512 256a256 256 0 0 1-256 256 256 256 0 0 1-256-256 256 256 0 0 1 256-256 256 256 0 0 1 256 256z"
+              fill="var(--brand-cyan-light, #1aa6b7)"
+            />
+            <path
+              d="m293.94 89.587c97.43 15.431 163.9 106.92 148.47 204.35-15.431 97.43-106.92 163.9-204.35 148.47-97.43-15.431-163.9-106.92-148.47-204.35 15.431-97.43 106.92-163.9 204.35-148.47z"
+              fill="var(--brand-orange, #fc8b11)"
+            />
+            <path
+              class="animate--inner animate"
+              d="m274.74 104.81-17.01 35.797-22.621 3.5827-27.239-28.789-29.546 15.054 7.2812 38.959-16.195 16.196-38.959-7.2806-15.055 29.546 28.79 27.238-3.5831 22.623-35.798 17.009 5.1883 32.752 39.302 5.1147 10.398 20.407-18.964 34.802 23.448 23.448 34.802-18.962 20.407 10.398 5.1159 39.302 32.751 5.1873 17.01-35.797 22.621-3.5827 27.239 28.789 29.546-15.054-7.2812-38.959 16.195-16.196 38.959 7.2806 15.055-29.546-28.79-27.238 3.5831-22.623 35.798-17.009-5.1883-32.752-39.302-5.1147-10.398-20.407 18.964-34.802-23.448-23.448-34.802 18.962-20.407-10.398-5.1159-39.302zm3.6693 82.818a79.351 79.351 0 0 1 65.961 90.787 79.351 79.351 0 0 1-90.787 65.961 79.351 79.351 0 0 1-65.961-90.787 79.351 79.351 0 0 1 90.787-65.961z"
+              fill="var(--brand-orange-soft, #ffddb8)"
+            />
+            <path d="m64.252 425.61 361.36-361.36 22.135 22.135-361.36 361.36z" fill="#1aa6b7" />
+          </g>
+          <g clip-path="url(#outerLogoMask)">
+            <path
+              d="m512 256a256 256 0 0 1-256 256 256 256 0 0 1-256-256 256 256 0 0 1 256-256 256 256 0 0 1 256 256z"
+              fill="var(--brand-cyan-dark, #88fefe)"
+            />
+            <path
+              class="animate--outer animate--shadow animate"
+              d="m268.51 25.438-24.331 51.203-32.356 5.1246-38.962-41.178-42.262 21.533 10.414 55.725-23.164 23.166-55.725-10.414-21.534 42.261 41.18 38.962-5.125 32.358-51.204 24.328 7.4211 46.848 56.216 7.3162 14.872 29.189-27.124 49.781 33.539 33.539 49.78-27.124 29.189 14.872 7.317 56.216 46.846 7.4197 24.332-51.203 32.356-5.1245 38.962 41.179 42.262-21.533-10.415-55.726 23.165-23.164 55.725 10.414 21.534-42.262-41.18-38.961 5.125-32.358 51.204-24.329-7.4209-46.847-56.216-7.3161-14.873-29.19 27.125-49.779-33.539-33.539-49.78 27.123-29.189-14.872-7.318-56.216zm5.2485 118.46c61.913 9.8061 0 0 0 0z"
+              fill="var(--brand-cyan-accent, #1dbed2)"
+            />
+            <path
+              class="animate--outer animate"
+              d="m232.28 26.32-16.021 54.379-31.156 10.123-44.924-34.576-38.373 27.879 19.003 53.41-19.255 26.504-56.668-1.568-14.658 45.109 46.768 32.04v32.761l-46.768 32.039 14.658 45.11 56.668-1.568 19.255 26.503-19.003 53.411 38.373 27.879 44.924-34.577 31.156 10.123 16.021 54.379h47.43l16.022-54.379 31.156-10.123 44.924 34.577 38.373-27.879-19.004-53.411 19.256-26.503 56.668 1.568 14.658-45.11-46.768-32.039v-32.761l46.768-32.04-14.658-45.109-56.668 1.568-19.256-26.504 19.004-53.41-38.373-27.879-44.924 34.576-31.156-10.123-16.022-54.379zm23.715 116.18c62.685 0 113.5 50.816 113.5 113.5 0 62.685-50.815 113.5-113.5 113.5-62.684 0-113.5-50.816-113.5-113.5 0-62.684 50.816-113.5 113.5-113.5z"
+              fill="#fff"
+            />
+          </g>
+        </svg>
+      </div>
+      <h1 id="title">We're working hard on an update, please check back in a few minutes!</h1>
+      <p id="subtitle" class="error-message">Or stay on this page — it will refresh automatically.</p>
+      <div class="button-group">
+        <button id="retry-btn" type="button" class="iconified-button brand-button" onclick="window.location.reload()">
+          Try again
+        </button>
+        <a id="discord-btn" href="https://discord.gg/UbmjP8zeFz" class="iconified-button" rel="noopener">
+          Get help on Discord
+        </a>
+      </div>
+    </main>
+    <script>
+      (function () {
+        var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+        var isRu = langs.some(function (l) {
+          return String(l).toLowerCase().indexOf("ru") === 0;
+        });
+        if (!isRu) return;
+        document.documentElement.lang = "ru";
+        document.title = "Inner Core Mods — Обновление";
+        document.getElementById("title").textContent = "Мы усердно трудимся над обновлением, возвращайтесь через пару минут!";
+        document.getElementById("subtitle").textContent = "Либо оставайтесь на странице, она обновится автоматически.";
+        document.getElementById("retry-btn").textContent = "Повторить";
+        document.getElementById("discord-btn").textContent = "Помощь в Discord";
+      })();
+    </script>
+  </body>
+</html>

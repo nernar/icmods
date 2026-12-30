@@ -20,35 +20,27 @@
         </AutoLink>
         <hr v-if="sortedMembers.length > 0" class="w-full border-button-border my-0.5" />
       </template>
-      <AutoLink
+      <UserChip
         v-for="member in sortedMembers"
         :key="`member-${member.id}`"
-        class="flex gap-2 items-center w-fit text-primary leading-[1.2] group"
         :to="userLink(member.user.username)"
-        :target="linkTarget ?? null"
-      >
-        <Avatar :src="member.user.avatar_url" :alt="member.user.username" size="32px" circle />
-        <div class="flex flex-col">
-          <span class="flex flex-row flex-nowrap items-center gap-1 group-hover:underline">
-            {{ member.user.username }}
-            <CrownIcon
-              v-if="member.is_owner"
-              v-tooltip="formatMessage(messages.owner)"
-              class="text-brand-orange"
-            />
-            <ExternalIcon v-if="linkTarget === '_blank'" />
-          </span>
-          <span class="text-secondary text-sm font-medium">{{ member.role }}</span>
-        </div>
-      </AutoLink>
+        :src="member.user.avatar_url"
+        :alt="member.user.username"
+        :name="member.user.username"
+        :subtitle="formatRole(member.role)"
+        :is-owner="member.is_owner"
+        :owner-tooltip="formatMessage(messages.owner)"
+        :link-target="linkTarget"
+      />
     </div>
   </div>
 </template>
 <script setup lang="ts">
-import { CrownIcon, ExternalIcon, OrganizationIcon } from '@icmods/assets'
+import { OrganizationIcon } from '@icmods/assets'
 import { useVIntl, defineMessages } from '@vintl/vintl'
 import Avatar from '../base/Avatar.vue'
 import AutoLink from '../base/AutoLink.vue'
+import UserChip from '../base/UserChip.vue'
 import { computed } from 'vue'
 
 const { formatMessage } = useVIntl()
@@ -118,5 +110,20 @@ const messages = defineMessages({
     id: 'project.about.creators.owner',
     defaultMessage: 'Project owner',
   },
+  roleOwner: {
+    id: 'project.about.creators.role.owner',
+    defaultMessage: 'Owner',
+  },
+  roleMember: {
+    id: 'project.about.creators.role.member',
+    defaultMessage: 'Member',
+  },
 })
+
+function formatRole(role: string) {
+  const normalized = role?.trim().toLowerCase()
+  if (normalized === 'owner') return formatMessage(messages.roleOwner)
+  if (normalized === 'member') return formatMessage(messages.roleMember)
+  return role
+}
 </script>

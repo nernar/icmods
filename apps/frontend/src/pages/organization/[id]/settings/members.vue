@@ -60,12 +60,21 @@
         </Button>
       </div>
     </div>
-    <div
-      v-for="(member, index) in allTeamMembers"
-      :key="member.user.id"
-      class="member universal-card"
-      :class="{ open: openTeamMembers.includes(member.user.id) }"
-    >
+    <div v-if="allTeamMembers.length > 0" class="universal-card">
+      <div class="label">
+        <h3>
+          <span class="label__title size-card-header">{{
+            formatMessage(messages.activeMembers)
+          }}</span>
+        </h3>
+      </div>
+      <div class="members-list">
+        <div
+          v-for="(member, index) in allTeamMembers"
+          :key="member.user.id"
+          class="member universal-card recessed"
+          :class="{ open: openTeamMembers.includes(member.user.id) }"
+        >
       <div class="member-header">
         <div class="info">
           <Avatar :src="member.user.avatar_url" :alt="member.user.username" size="sm" circle />
@@ -74,7 +83,7 @@
               <p>{{ member.user.username }}</p>
               <CrownIcon v-if="member.is_owner" v-tooltip="formatMessage(messages.ownerTooltip)" />
             </nuxt-link>
-            <p>{{ member.role }}</p>
+            <p>{{ formatRoleLabel(member.role, formatMessage) }}</p>
           </div>
         </div>
         <div class="side-buttons">
@@ -217,6 +226,8 @@
         </div>
       </div>
     </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -235,6 +246,7 @@ import CrownIcon from "~/assets/images/utils/crown.svg?component";
 
 import { removeTeamMember } from "~/helpers/teams.js";
 import { isPermission } from "~/utils/permissions.ts";
+import { formatRoleLabel } from "~/utils/roles.ts";
 
 const { formatMessage } = useVIntl();
 
@@ -242,6 +254,10 @@ const messages = defineMessages({
   manageMembers: {
     id: "organization.settings.members.title",
     defaultMessage: "Manage members",
+  },
+  activeMembers: {
+    id: "organization.settings.members.active-members",
+    defaultMessage: "Active members",
   },
   inviteMemberTitle: {
     id: "organization.settings.members.invite.title",
@@ -497,6 +513,16 @@ const onTransferOwnership = useClientTry(async (teamId, uid) => {
 </script>
 
 <style lang="scss" scoped>
+.members-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-card-sm);
+
+  > .member {
+    margin-bottom: 0;
+  }
+}
+
 .member {
   .member-header {
     display: flex;
@@ -559,11 +585,6 @@ const onTransferOwnership = useClientTry(async (teamId, uid) => {
     .content {
       display: flex;
     }
-  }
-}
-:deep(.checkbox-outer) {
-  button.checkbox {
-    border: none;
   }
 }
 </style>

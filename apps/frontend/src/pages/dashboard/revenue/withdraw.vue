@@ -1,10 +1,5 @@
 <template>
   <section class="universal-card">
-    <Breadcrumbs
-      :current-title="formatMessage(messages.title)"
-      :link-stack="[{ href: '/dashboard/revenue', label: formatMessage(messages.revenueLabel) }]"
-    />
-
     <h2>{{ formatMessage(messages.title) }}</h2>
 
     <h3>{{ formatMessage(messages.regionTitle) }}</h3>
@@ -221,7 +216,7 @@ import {
   XIcon,
   TransferIcon,
 } from "@icmods/assets";
-import { Chips, Checkbox, Breadcrumbs } from "@icmods/ui";
+import { Chips, Checkbox } from "@icmods/ui";
 import { all } from "iso-3166-1";
 import VenmoIcon from "~/assets/images/external/venmo.svg?component";
 

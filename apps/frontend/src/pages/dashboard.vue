@@ -7,10 +7,18 @@
           <NavStackItem link="/dashboard" :label="formatMessage(messages.overview)">
             <DashboardIcon aria-hidden="true" />
           </NavStackItem>
-          <NavStackItem link="/dashboard/notifications" :label="formatMessage(messages.notifications)">
+          <NavStackItem
+            link="/dashboard/notifications"
+            :label="formatMessage(messages.notifications)"
+            :subpage-active="route.path.startsWith('/dashboard/notifications/')"
+          >
             <NotificationsIcon aria-hidden="true" />
           </NavStackItem>
-          <NavStackItem link="/dashboard/reports" :label="formatMessage(messages.activeReports)">
+          <NavStackItem
+            link="/dashboard/reports"
+            :label="formatMessage(messages.activeReports)"
+            :subpage-active="route.path.startsWith('/dashboard/report/')"
+          >
             <ReportIcon aria-hidden="true" />
           </NavStackItem>
           <NavStackItem link="/dashboard/analytics" :label="formatMessage(messages.analytics)">
@@ -30,7 +38,11 @@
           >
             <LibraryIcon aria-hidden="true" />
           </NavStackItem>
-          <NavStackItem link="/dashboard/revenue" :label="formatMessage(messages.revenue)">
+          <NavStackItem
+            link="/dashboard/revenue"
+            :label="formatMessage(messages.revenue)"
+            :subpage-active="route.path.startsWith('/dashboard/revenue/')"
+          >
             <CurrencyIcon aria-hidden="true" />
           </NavStackItem>
         </NavStack>

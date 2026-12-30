@@ -506,6 +506,12 @@
   "project.about.creators.organization": {
     "defaultMessage": "Organization"
   },
+  "project.about.creators.role.owner": {
+    "defaultMessage": "Owner"
+  },
+  "project.about.creators.role.member": {
+    "defaultMessage": "Member"
+  },
   "project.about.creators.owner": {
     "defaultMessage": "Project owner"
   },

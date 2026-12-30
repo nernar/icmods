@@ -1,13 +1,54 @@
 <template>
   <section class="universal-card">
     <h2>{{ formatMessage(messages.title) }}</h2>
-    <div class="mb-3">
-      <Chips
-        v-model="sectionMode"
-        :items="['queue', 'history']"
-        :format-label="formatSectionMode"
-        :capitalize="false"
-      />
+    <div class="review-toolbar mb-3">
+      <button
+        type="button"
+        class="btn control-height"
+        :class="{ 'btn-primary': sectionMode === 'history' }"
+        :aria-pressed="sectionMode === 'history'"
+        @click="sectionMode = sectionMode === 'history' ? 'queue' : 'history'"
+      >
+        <HistoryIcon aria-hidden="true" />
+        {{ formatMessage(messages.tabHistory) }}
+      </button>
+      <template v-if="sectionMode === 'queue'">
+        <DropdownSelect
+          v-slot="{ selected }"
+          v-model="selectedTypeOption"
+          class="!w-auto"
+          :name="formatMessage(messages.typeLabel)"
+          :options="projectTypeSelectOptions"
+          :display-name="(opt) => projectTypeSelectOptions.find((t) => t.value === opt?.value)?.label ?? opt?.label"
+        >
+          <span class="font-semibold text-primary">{{ formatMessage(messages.typeLabel) }} </span>
+          <span class="font-semibold text-secondary">{{ selected }}</span>
+        </DropdownSelect>
+        <button
+          v-tooltip="formatMessage(messages.resetFilter)"
+          type="button"
+          class="reset-filter-btn"
+          :aria-label="formatMessage(messages.resetFilter)"
+          :disabled="projectType === 'all'"
+          @click="projectType = 'all'"
+        >
+          <FilterXIcon aria-hidden="true" />
+        </button>
+        <button v-if="oldestFirst" type="button" class="iconified-button control-height push-right" @click="oldestFirst = false">
+          <SortDescIcon />{{ formatMessage(messages.sortOldest) }}
+        </button>
+        <button v-else type="button" class="iconified-button control-height push-right" @click="oldestFirst = true">
+          <SortAscIcon />{{ formatMessage(messages.sortNewest) }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-highlight control-height"
+          :disabled="projectsFiltered.length === 0"
+          @click="goToProjects()"
+        >
+          <ModerationIcon /> {{ formatMessage(messages.startModerating) }}
+        </button>
+      </template>
     </div>
     <template v-if="sectionMode === 'history'">
       <div v-if="loadingHistory" class="flex justify-center py-8">
@@ -62,109 +103,89 @@
       </div>
     </template>
     <template v-else>
-    <div class="input-group">
-      <Chips
-        v-model="projectType"
-        :items="projectTypes"
-        :format-label="formatTypeChip"
-      />
-      <button v-if="oldestFirst" class="iconified-button push-right" @click="oldestFirst = false">
-        <SortDescIcon />{{ formatMessage(messages.sortOldest) }}
-      </button>
-      <button v-else class="iconified-button push-right" @click="oldestFirst = true">
-        <SortAscIcon />{{ formatMessage(messages.sortNewest) }}
-      </button>
-      <button
-        class="btn btn-highlight"
-        :disabled="projectsFiltered.length === 0"
-        @click="goToProjects()"
+      <p v-if="projectType !== 'all'" class="project-count">
+        {{ formatMessage(messages.countFiltered, { shown: projectsFiltered.length, total: projects.length }) }}
+      </p>
+      <p v-else class="project-count">{{ formatMessage(messages.countAll, { total: projects.length }) }}</p>
+      <p v-if="projectsOver24Hours.length > 0" class="warning project-count">
+        <WarningIcon /> {{ formatMessage(messages.over24h, { count: projectsOver24Hours.length }) }}
+      </p>
+      <p v-if="projectsOver48Hours.length > 0" class="danger project-count">
+        <WarningIcon /> {{ formatMessage(messages.over48h, { count: projectsOver48Hours.length }) }}
+      </p>
+      <div
+        v-for="project in projectsSorted"
+        :key="`project-${project.id}`"
+        class="universal-card recessed project"
       >
-        <ModerationIcon /> {{ formatMessage(messages.startModerating) }}
-      </button>
-    </div>
-    <p v-if="projectType !== 'all'" class="project-count">
-      {{ formatMessage(messages.countFiltered, { shown: projectsFiltered.length, total: projects.length }) }}
-    </p>
-    <p v-else class="project-count">{{ formatMessage(messages.countAll, { total: projects.length }) }}</p>
-    <p v-if="projectsOver24Hours.length > 0" class="warning project-count">
-      <WarningIcon /> {{ formatMessage(messages.over24h, { count: projectsOver24Hours.length }) }}
-    </p>
-    <p v-if="projectsOver48Hours.length > 0" class="danger project-count">
-      <WarningIcon /> {{ formatMessage(messages.over48h, { count: projectsOver48Hours.length }) }}
-    </p>
-    <div
-      v-for="project in projectsFiltered.sort((a, b) => {
-        if (oldestFirst) {
-          return b.age - a.age;
-        } else {
-          return a.age - b.age;
-        }
-      })"
-      :key="`project-${project.id}`"
-      class="universal-card recessed project"
-    >
-      <div class="project-title">
-        <div class="mobile-row">
+        <div class="project-title">
+          <div class="project-main-row">
+            <nuxt-link
+              :to="`/${project.inferred_project_type}/${project.slug}`"
+              class="iconified-link entity-link"
+            >
+              <EntityAvatar
+                :src="project.icon_url"
+                :alt="project.name"
+                :kind="project.inferred_project_type"
+                size="xs"
+                raised
+              />
+              <span class="title">{{ project.name }}</span>
+            </nuxt-link>
+            <template v-if="project.owner">
+              <span class="by-label">{{ formatMessage(messages.by) }}</span>
+              <nuxt-link
+                :to="`/user/${project.owner.user.username}`"
+                class="iconified-link"
+              >
+                <Avatar :src="project.owner.user.avatar_url" circle size="xxs" raised />
+                <span>{{ project.owner.user.username }}</span>
+              </nuxt-link>
+            </template>
+            <template v-else-if="project.org">
+              <span class="by-label">{{ formatMessage(messages.by) }}</span>
+              <nuxt-link
+                :to="`/organization/${project.org.slug}`"
+                class="iconified-link"
+              >
+                <Avatar :src="project.org.icon_url" circle size="xxs" raised />
+                <span>{{ project.org.name }}</span>
+              </nuxt-link>
+            </template>
+          </div>
+          <div class="project-request-row">
+            <span>{{ formatMessage(messages.requesting) }}</span>
+            <Badge :type="project.requested_status ? project.requested_status : 'approved'" />
+          </div>
+        </div>
+        <div class="project-action">
           <nuxt-link
             :to="`/${project.inferred_project_type}/${project.slug}`"
-            class="iconified-stacked-link"
+            class="iconified-button raised-button"
           >
-            <Avatar :src="project.icon_url" size="xs" no-shadow raised />
-            <span class="stacked">
-              <span class="title">{{ project.name }}</span>
-              <span>{{ formatTypeSingular(project.inferred_project_type) }}</span>
-            </span>
+            <EyeIcon /> {{ formatMessage(messages.viewProject) }}
           </nuxt-link>
         </div>
-        <div class="mobile-row">
-          {{ formatMessage(messages.by) }}
-          <nuxt-link
-            v-if="project.owner"
-            :to="`/user/${project.owner.user.username}`"
-            class="iconified-link"
-          >
-            <Avatar :src="project.owner.user.avatar_url" circle size="xxs" raised />
-            <span>{{ project.owner.user.username }}</span>
-          </nuxt-link>
-          <nuxt-link
-            v-else-if="project.org"
-            :to="`/organization/${project.org.slug}`"
-            class="iconified-link"
-          >
-            <Avatar :src="project.org.icon_url" circle size="xxs" raised />
-            <span>{{ project.org.name }}</span>
-          </nuxt-link>
-        </div>
-        <div class="mobile-row">
-          {{ formatMessage(messages.requesting) }}
-          <Badge :type="project.requested_status ? project.requested_status : 'approved'" />
-        </div>
+        <span v-if="project.queued" :class="`submitter-info ${project.age_warning}`">
+          <WarningIcon v-if="project.age_warning" />
+          {{ formatMessage(messages.submitted) }}
+          <span v-tooltip="formatDateTime(project.queued)">{{
+            formatRelativeTime(project.queued)
+          }}</span>
+        </span>
+        <span v-else class="submitter-info"><UnknownIcon /> {{ formatMessage(messages.unknownDate) }}</span>
       </div>
-      <div class="input-group">
-        <nuxt-link
-          :to="`/${project.inferred_project_type}/${project.slug}`"
-          class="iconified-button raised-button"
-          ><EyeIcon /> {{ formatMessage(messages.viewProject) }}</nuxt-link
-        >
-      </div>
-      <span v-if="project.queued" :class="`submitter-info ${project.age_warning}`">
-        <WarningIcon v-if="project.age_warning" />
-        {{ formatMessage(messages.submitted) }}
-        <span v-tooltip="formatDateTime(project.queued)">{{
-          formatRelativeTime(project.queued)
-        }}</span>
-      </span>
-      <span v-else class="submitter-info"><UnknownIcon /> {{ formatMessage(messages.unknownDate) }}</span>
-    </div>
     </template>
   </section>
 </template>
 <script setup>
 import { defineMessages, useVIntl } from "@vintl/vintl";
-import { MascotMessage, Pagination, useDateFormat } from "@icmods/ui";
+import { DropdownSelect, MascotMessage, Pagination, useDateFormat } from "@icmods/ui";
+import { FilterXIcon, HistoryIcon } from "@icmods/assets";
 import LogoAnimated from "~/components/brand/LogoAnimated.vue";
-import Chips from "~/components/ui/Chips.vue";
 import Avatar from "~/components/ui/Avatar.vue";
+import EntityAvatar from "~/components/ui/EntityAvatar.vue";
 import UnknownIcon from "~/assets/images/utils/unknown.svg?component";
 import EyeIcon from "~/assets/images/utils/eye.svg?component";
 import SortAscIcon from "~/assets/images/utils/sort-asc.svg?component";
@@ -179,13 +200,12 @@ const { formatDateTime, formatRelativeTime } = useDateFormat();
 const messages = defineMessages({
   pageTitle: { id: "moderation.review.page-title", defaultMessage: "Review projects — Inner Core Mods" },
   title: { id: "moderation.review.title", defaultMessage: "Review projects" },
+  typeLabel: { id: "report.list.type-label", defaultMessage: "Type:" },
+  resetFilter: { id: "report.list.reset-filter", defaultMessage: "Reset filter" },
   typeAll: { id: "moderation.review.type.all", defaultMessage: "All" },
   typeMod: { id: "moderation.review.type.mod", defaultMessage: "Mods" },
   typeModpack: { id: "moderation.review.type.modpack", defaultMessage: "Modpacks" },
   typeServer: { id: "moderation.review.type.server", defaultMessage: "Servers" },
-  singularMod: { id: "moderation.review.singular.mod", defaultMessage: "Mod" },
-  singularModpack: { id: "moderation.review.singular.modpack", defaultMessage: "Modpack" },
-  singularServer: { id: "moderation.review.singular.server", defaultMessage: "Server" },
   sortOldest: { id: "moderation.review.sort.oldest", defaultMessage: "Sorting by oldest" },
   sortNewest: { id: "moderation.review.sort.newest", defaultMessage: "Sorting by newest" },
   startModerating: { id: "moderation.review.start", defaultMessage: "Start moderating" },
@@ -199,7 +219,7 @@ const messages = defineMessages({
   submitted: { id: "moderation.review.submitted", defaultMessage: "Submitted" },
   unknownDate: { id: "moderation.review.unknown-date", defaultMessage: "Unknown queue date" },
   tabQueue: { id: "moderation.review.tab.queue", defaultMessage: "Queue" },
-  tabHistory: { id: "moderation.review.tab.history", defaultMessage: "Review history" },
+  tabHistory: { id: "moderation.review.tab.history", defaultMessage: "History" },
   historyEmpty: { id: "moderation.review.history.empty", defaultMessage: "No review history yet." },
   systemAuthor: { id: "moderation.messages.system", defaultMessage: "System" },
 });
@@ -212,10 +232,6 @@ const historyPage = ref(1);
 const historyLoaded = ref(false);
 const loadingHistory = ref(false);
 const historyPageCount = computed(() => Math.max(1, Math.ceil(historyTotal.value / HISTORY_LIMIT)));
-
-function formatSectionMode(mode) {
-  return formatMessage(mode === "history" ? messages.tabHistory : messages.tabQueue);
-}
 
 async function fetchHistory() {
   loadingHistory.value = true;
@@ -250,19 +266,12 @@ watch(sectionMode, (mode) => {
   }
 });
 
-function formatTypeChip(type) {
+function formatTypeOption(type) {
   if (type === "all") return formatMessage(messages.typeAll);
   if (type === "mod") return formatMessage(messages.typeMod);
   if (type === "modpack") return formatMessage(messages.typeModpack);
   if (type === "server") return formatMessage(messages.typeServer);
   return formatProjectType(type) + "s";
-}
-
-function formatTypeSingular(type) {
-  if (type === "mod") return formatMessage(messages.singularMod);
-  if (type === "modpack") return formatMessage(messages.singularModpack);
-  if (type === "server") return formatMessage(messages.singularServer);
-  return formatProjectType(type);
 }
 
 useHead({
@@ -284,11 +293,15 @@ const projectType = ref("all");
 const oldestFirst = ref(true);
 
 const projectsFiltered = computed(() =>
-  projects.value.filter(
+  (projects.value ?? []).filter(
     (x) =>
       projectType.value === "all" ||
       app.$getProjectTypeForUrl(x.project_types[0], x.loaders) === projectType.value,
   ),
+);
+
+const projectsSorted = computed(() =>
+  [...projectsFiltered.value].sort((a, b) => (oldestFirst.value ? b.age - a.age : a.age - b.age)),
 );
 
 const projectsOver24Hours = computed(() =>
@@ -297,11 +310,6 @@ const projectsOver24Hours = computed(() =>
 const projectsOver48Hours = computed(() =>
   projectsFiltered.value.filter((project) => project.age >= TIME_48H),
 );
-const projectTypePlural = computed(() =>
-  projectType.value === "all"
-    ? "projects"
-    : (formatProjectType(projectType.value) + "s").toLowerCase(),
-);
 
 const projectTypes = computed(() => {
   const set = new Set();
@@ -309,45 +317,68 @@ const projectTypes = computed(() => {
 
   if (projects.value) {
     for (const project of projects.value) {
-      set.add(project.inferred_project_type);
+      set.add(project.inferred_project_type ?? app.$getProjectTypeForUrl(project.project_types[0], project.loaders));
     }
   }
 
   return [...set];
 });
 
+const projectTypeSelectOptions = computed(() =>
+  projectTypes.value.map((value) => ({
+    value,
+    label: formatTypeOption(value),
+  })),
+);
+
+const selectedTypeOption = computed({
+  get: () =>
+    projectTypeSelectOptions.value.find((opt) => opt.value === projectType.value) ??
+    projectTypeSelectOptions.value[0],
+  set: (opt) => {
+    projectType.value = opt?.value ?? "all";
+  },
+});
+
 if (projects.value) {
-  const teamIds = projects.value.map((x) => x.team_id);
+  const teamIds = projects.value.map((x) => x.team_id || x.team).filter(Boolean);
   const organizationIds = projects.value.filter((x) => x.organization).map((x) => x.organization);
 
   const url = `teams?ids=${encodeURIComponent(JSON.stringify(teamIds))}`;
   const orgUrl = `organizations?ids=${encodeURIComponent(JSON.stringify(organizationIds))}`;
   const { data: result } = await useAsyncData(url, () => useBaseFetch(url));
-  const { data: orgs } = await useAsyncData(orgUrl, () => useBaseFetch(orgUrl, { apiVersion: 3 }));
+  const { data: orgs } = organizationIds.length
+    ? await useAsyncData(orgUrl, () => useBaseFetch(orgUrl, { apiVersion: 3 }))
+    : { data: ref([]) };
 
   if (result.value) {
     members.value = result.value;
-
-    projects.value = projects.value.map((project) => {
-      project.owner = members.value
-        ? members.value.flat().find((x) => x.team_id === project.team_id && x.role === "Owner")
-        : null;
-      project.org = orgs.value ? orgs.value.find((x) => x.id === project.organization) : null;
-      project.age = project.queued ? now - new Date(project.queued).getTime() : Number.MAX_VALUE;
-      project.age_warning = "";
-      if (project.age > TIME_24H * 2) {
-        project.age_warning = "danger";
-      } else if (project.age > TIME_24H) {
-        project.age_warning = "warning";
-      }
-      project.inferred_project_type = app.$getProjectTypeForUrl(
-        project.project_types[0],
-        project.loaders,
-      );
-      return project;
-    });
   }
+
+  const allMembers = members.value ? members.value.flat() : [];
+  projects.value = projects.value.map((project) => {
+    const projectTeamId = project.team_id || project.team;
+    project.owner =
+      allMembers.find((x) => x.team_id === projectTeamId && x.role === "Owner") ||
+      allMembers.find((x) => x.team_id === projectTeamId && x.is_owner) ||
+      allMembers.find((x) => x.team_id === projectTeamId) ||
+      null;
+    project.org = orgs.value ? orgs.value.find((x) => x.id === project.organization) : null;
+    project.age = project.queued ? now - new Date(project.queued).getTime() : Number.MAX_VALUE;
+    project.age_warning = "";
+    if (project.age > TIME_24H * 2) {
+      project.age_warning = "danger";
+    } else if (project.age > TIME_24H) {
+      project.age_warning = "warning";
+    }
+    project.inferred_project_type = app.$getProjectTypeForUrl(
+      project.project_types[0],
+      project.loaders,
+    );
+    return project;
+  });
 }
+
 async function goToProjects() {
   const project = projectsFiltered.value[0];
   await router.push({
@@ -364,6 +395,63 @@ async function goToProjects() {
 }
 </script>
 <style lang="scss" scoped>
+.review-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.control-height {
+  height: 40px;
+}
+
+.push-right {
+  margin-left: auto;
+}
+
+.reset-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md, 0.75rem);
+  background-color: var(--color-button-bg);
+  color: var(--color-base);
+  box-shadow:
+    var(--shadow-inset-sm),
+    0 0 0 0 transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    opacity 0.15s ease,
+    scale 0.1s ease;
+
+  svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  &:not(:disabled):hover,
+  &:not(:disabled):focus-visible {
+    background-color: var(--color-button-bg-hover);
+  }
+
+  &:not(:disabled):active {
+    scale: 0.96;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+
 .project {
   display: flex;
   flex-direction: column;
@@ -372,6 +460,7 @@ async function goToProjects() {
     display: grid;
     grid-template: "title action" "date action";
     grid-template-columns: 1fr auto;
+    align-items: center;
   }
 }
 
@@ -401,32 +490,36 @@ async function goToProjects() {
   }
 }
 
-.input-group {
+.project-action {
   grid-area: action;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
 }
 
 .project-title {
+  grid-area: title;
   display: flex;
-  gap: var(--spacing-card-xs);
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.project-main-row,
+.project-request-row {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
 
-  .mobile-row {
-    display: contents;
-  }
+.project-request-row {
+  color: var(--color-secondary);
+  font-size: var(--font-size-sm);
+}
 
-  @media screen and (max-width: 800px) {
-    flex-direction: column;
-    align-items: flex-start;
-
-    .mobile-row {
-      display: flex;
-      flex-direction: row;
-      gap: var(--spacing-card-xs);
-      align-items: center;
-      flex-wrap: wrap;
-    }
-  }
+.by-label {
+  color: var(--color-secondary);
 }
 
 :deep(.avatar) {

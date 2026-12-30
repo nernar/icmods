@@ -105,7 +105,7 @@
 <script>
 import { useVIntl, defineMessages } from "@vintl/vintl";
 import Multiselect from "vue-multiselect";
-import Checkbox from "~/components/ui/Checkbox";
+import { Checkbox } from "@icmods/ui";
 import SaveIcon from "~/assets/images/utils/save.svg?component";
 
 const messages = defineMessages({

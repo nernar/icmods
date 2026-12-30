@@ -1,7 +1,7 @@
 <template>
   <span
     :class="
-      'badge flex items-center gap-1 font-semibold text-secondary ' + color + ' type--' + type
+      'badge flex items-center gap-1 font-bold ' + color + ' type--' + type
     "
   >
     <template v-if="color">
@@ -114,6 +114,7 @@ defineProps({
 <style lang="scss" scoped>
 .badge {
   --badge-color: var(--color-secondary);
+  color: var(--badge-color);
 
   .circle {
     width: 0.5rem;

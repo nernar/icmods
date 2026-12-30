@@ -5,26 +5,28 @@
         :to="`/${$getProjectTypeForUrl(report.project.project_type, report.project.loaders)}/${
           report.project.slug
         }`"
-        class="iconified-stacked-link"
+        class="iconified-link entity-link"
       >
-        <Avatar :src="report.project.icon_url" size="xs" no-shadow :raised="raised" />
-        <div class="stacked">
-          <span class="title">{{ report.project.title }}</span>
-          <span>{{
-            $formatProjectType(
-              $getProjectTypeForUrl(report.project.project_type, report.project.loaders),
-            )
-          }}</span>
-        </div>
+        <EntityAvatar
+          :src="report.project.icon_url"
+          :alt="report.project.title"
+          :kind="$getProjectTypeForUrl(report.project.project_type, report.project.loaders)"
+          size="xs"
+          :raised="raised"
+        />
+        <span class="title">{{ report.project.title }}</span>
       </nuxt-link>
     </div>
     <div v-else-if="report.item_type === 'user' && report.user" class="item-info">
-      <nuxt-link :to="`/user/${report.user.username}`" class="iconified-stacked-link">
-        <Avatar :src="report.user.avatar_url" circle size="xs" no-shadow :raised="raised" />
-        <div class="stacked">
-          <span class="title">{{ report.user.username }}</span>
-          <span>{{ formatMessage(messages.user) }}</span>
-        </div>
+      <nuxt-link :to="`/user/${report.user.username}`" class="iconified-link entity-link">
+        <EntityAvatar
+          :src="report.user.avatar_url"
+          :alt="report.user.username"
+          kind="user"
+          size="xs"
+          :raised="raised"
+        />
+        <span class="title">{{ report.user.username }}</span>
       </nuxt-link>
     </div>
     <div
@@ -32,22 +34,19 @@
       class="item-info"
     >
       <nuxt-link
-        :to="`/project/${report.project.slug}/version/${report.version.id}`"
-        class="iconified-link"
+        :to="`/${$getProjectTypeForUrl(report.project.project_type, report.project.loaders)}/${report.project.slug}/version/${report.version.id}`"
+        class="iconified-stacked-link entity-link"
       >
-        <div class="backed-svg" :class="{ raised: raised }"><VersionIcon /></div>
-        <span class="title">{{ report.version.name }}</span>
-      </nuxt-link>
-      {{ formatMessage(messages.of) }}
-      <nuxt-link :to="`/project/${report.project.slug}`" class="iconified-stacked-link">
-        <Avatar :src="report.project.icon_url" size="xs" no-shadow :raised="raised" />
+        <EntityAvatar
+          :src="report.project.icon_url"
+          :alt="report.project.title"
+          kind="version"
+          size="xs"
+          :raised="raised"
+        />
         <div class="stacked">
-          <span class="title">{{ report.project.title }}</span>
-          <span>{{
-            $formatProjectType(
-              $getProjectTypeForUrl(report.project.project_type, report.project.loaders),
-            )
-          }}</span>
+          <span class="title">{{ report.version.name }}</span>
+          <span class="entity-subtitle">{{ report.project.title }}</span>
         </div>
       </nuxt-link>
     </div>
@@ -109,10 +108,10 @@ import { defineMessages, useVIntl } from "@vintl/vintl";
 import { useDateFormat } from "@icmods/ui";
 import { renderHighlightedString } from "@icmods/utils";
 import Avatar from "~/components/ui/Avatar.vue";
+import EntityAvatar from "~/components/ui/EntityAvatar.vue";
 import Badge from "~/components/ui/Badge.vue";
 import ReportIcon from "~/assets/images/utils/report.svg?component";
 import UnknownIcon from "~/assets/images/utils/unknown.svg?component";
-import VersionIcon from "~/assets/images/utils/version.svg?component";
 import ThreadSummary from "~/components/ui/thread/ThreadSummary.vue";
 import CopyCode from "~/components/ui/CopyCode.vue";
 
@@ -194,10 +193,19 @@ const flags = useFeatureFlags();
     color: var(--color-heading);
     grid-area: title;
 
-    img,
-    .backed-svg {
-      margin-right: var(--spacing-card-xs);
+    .entity-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
 
+    .entity-subtitle {
+      font-size: var(--font-size-sm);
+      color: var(--color-secondary);
+    }
+
+    > .backed-svg {
+      margin-right: var(--spacing-card-xs);
     }
   }
 

@@ -254,23 +254,11 @@
           ]"
         >
           <template #actions>
-            <button
-              v-tooltip="
-                formatMessage(
-                  commonMessages[`${cosmetics.searchDisplayMode.collection || 'list'}InputView`],
-                )
-              "
-              :aria-label="
-                formatMessage(
-                  commonMessages[`${cosmetics.searchDisplayMode.collection || 'list'}InputView`],
-                )
-              "
-              class="square-button !rounded-xl"
+            <ViewModeToggle
+              :mode="cosmetics.searchDisplayMode.collection || 'list'"
+              size="nav"
               @click="cycleSearchDisplayMode()"
-            >
-              <GridIcon v-if="cosmetics.searchDisplayMode.collection === 'grid'" />
-              <ListIcon v-else />
-            </button>
+            />
           </template>
         </NavTabs>
 
@@ -345,8 +333,6 @@ import {
   TrashIcon,
   LinkIcon,
   LockIcon,
-  GridIcon,
-  ListIcon,
   UpdatedIcon,
   LibraryIcon,
   BoxIcon,
@@ -360,6 +346,7 @@ import WorldIcon from "assets/images/utils/world.svg";
 import { addNotification } from "~/composables/notifs.js";
 import ModalConfirm from "~/components/ui/ModalConfirm.vue";
 import NavTabs from "~/components/ui/NavTabs.vue";
+import ViewModeToggle from "~/components/ui/ViewModeToggle.vue";
 import ProjectCard from "~/components/ui/ProjectCard.vue";
 import AdPlaceholder from "~/components/ui/AdPlaceholder.vue";
 

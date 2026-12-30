@@ -524,11 +524,10 @@ function getMessages() {
 .notification {
   display: grid;
   grid-template:
-    "icon title"
-    "actions actions"
-    "date date";
-  grid-template-columns: min-content 1fr;
-  grid-template-rows: min-content min-content min-content;
+    "icon title actions"
+    "date date actions";
+  grid-template-columns: min-content 1fr auto;
+  grid-template-rows: min-content min-content;
   gap: var(--spacing-card-sm);
 
   &.compact {
@@ -541,12 +540,11 @@ function getMessages() {
 
   &.has-body {
     grid-template:
-      "icon title"
-      "body body"
-      "actions actions"
-      "date date";
-    grid-template-columns: min-content 1fr;
-    grid-template-rows: min-content auto auto min-content;
+      "icon title actions"
+      "body body actions"
+      "date date actions";
+    grid-template-columns: min-content 1fr auto;
+    grid-template-rows: min-content auto min-content;
 
     &.compact {
       grid-template:
@@ -644,8 +642,59 @@ function getMessages() {
   .notification__actions {
     grid-area: actions;
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+    align-items: stretch;
+    align-self: flex-start;
+    justify-self: end;
     gap: var(--spacing-card-sm);
+
+    .input-group {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(2, auto);
+      align-items: stretch;
+      gap: 0.5rem;
+
+      .iconified-button {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      @media screen and (max-width: 640px) {
+        grid-auto-flow: row;
+        grid-template-rows: none;
+        grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+      }
+    }
+  }
+
+  &.compact .notification__actions {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  @media screen and (max-width: 640px) {
+    &:not(.compact) {
+      grid-template:
+        "icon title"
+        "actions actions"
+        "date date";
+      grid-template-columns: min-content 1fr;
+
+      &.has-body {
+        grid-template:
+          "icon title"
+          "body body"
+          "actions actions"
+          "date date";
+        grid-template-columns: min-content 1fr;
+      }
+
+      .notification__actions {
+        justify-self: stretch;
+        width: 100%;
+      }
+    }
   }
 
   .notification__actions .iconified-button.square-button svg {

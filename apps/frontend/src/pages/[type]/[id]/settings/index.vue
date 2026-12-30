@@ -201,7 +201,7 @@
           class="small-multiselect"
           :placeholder="formatMessage(messages.selectOne)"
           :options="tags.approvedStatuses"
-          :custom-label="(value) => formatProjectStatus(value)"
+          :custom-label="formatVisibilityLabel"
           :searchable="false"
           :close-on-select="true"
           :show-labels="false"
@@ -289,7 +289,6 @@
 import { useVIntl, defineMessages } from "@vintl/vintl";
 import { Multiselect } from "vue-multiselect";
 
-import { formatProjectStatus } from "@icmods/utils";
 import Avatar from "~/components/ui/Avatar.vue";
 import ModalConfirm from "~/components/ui/ModalConfirm.vue";
 import FileInput from "~/components/ui/FileInput.vue";
@@ -549,6 +548,23 @@ const projectTypeMessages = defineMessages({
   server: { id: "project.publishing.type.server", defaultMessage: "server" },
   project: { id: "project.publishing.type.project", defaultMessage: "project" },
 });
+
+const statusMessages = defineMessages({
+  approved: { id: "badge.status.public", defaultMessage: "Public" },
+  unlisted: { id: "badge.status.unlisted", defaultMessage: "Unlisted" },
+  withheld: { id: "badge.status.unlisted", defaultMessage: "Unlisted" },
+  private: { id: "badge.status.private", defaultMessage: "Private" },
+  scheduled: { id: "badge.status.scheduled", defaultMessage: "Scheduled" },
+  draft: { id: "badge.status.draft", defaultMessage: "Draft" },
+  archived: { id: "badge.status.archived", defaultMessage: "Archived" },
+  rejected: { id: "badge.status.rejected", defaultMessage: "Rejected" },
+  low_quality: { id: "badge.status.low-quality", defaultMessage: "Low quality" },
+  processing: { id: "badge.status.under-review", defaultMessage: "Under review" },
+});
+
+function formatVisibilityLabel(value) {
+  return statusMessages[value] ? formatMessage(statusMessages[value]) : value;
+}
 
 function formatSideType(value) {
   return sideTypeMessages[value] ? formatMessage(sideTypeMessages[value]) : value;

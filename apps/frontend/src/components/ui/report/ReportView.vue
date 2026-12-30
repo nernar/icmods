@@ -1,11 +1,6 @@
 <template>
   <div>
     <section class="universal-card">
-      <Breadcrumbs
-        v-if="breadcrumbsStack"
-        :current-title="formatMessage(messages.breadcrumb, { id: reportId })"
-        :link-stack="breadcrumbsStack"
-      />
       <h2>{{ formatMessage(messages.details) }}</h2>
       <ReportInfo :report="report" :show-thread="false" :show-message="false" :auth="auth" />
     </section>
@@ -23,7 +18,6 @@
 </template>
 <script setup>
 import { defineMessages, useVIntl } from "@vintl/vintl";
-import Breadcrumbs from "~/components/ui/Breadcrumbs.vue";
 
 const { formatMessage } = useVIntl();
 const messages = defineMessages({
@@ -40,10 +34,6 @@ const props = defineProps({
   reportId: {
     type: String,
     required: true,
-  },
-  breadcrumbsStack: {
-    type: Array,
-    default: null,
   },
   auth: {
     type: Object,

@@ -1,33 +1,33 @@
 <template>
   <NewModal ref="refundModal">
     <template #title>
-      <span class="text-lg font-extrabold text-contrast">Refund charge</span>
+      <span class="text-lg font-extrabold text-contrast">{{ formatMessage(messages.refundTitle) }}</span>
     </template>
     <div class="flex flex-col gap-3">
       <div class="flex flex-col gap-2">
-        <label for="visibility" class="flex flex-col gap-1">
+        <label for="refund-type" class="flex flex-col gap-1">
           <span class="text-lg font-semibold text-contrast">
-            Refund type
+            {{ formatMessage(messages.refundTypeLabel) }}
             <span class="text-brand-red">*</span>
           </span>
-          <span> The type of refund to issue. </span>
+          <span>{{ formatMessage(messages.refundTypeDesc) }}</span>
         </label>
         <DropdownSelect
           id="refund-type"
           v-model="refundType"
           :options="refundTypes"
-          name="Refund type"
+          :display-name="formatRefundType"
+          :name="formatMessage(messages.refundTypeLabel)"
         />
       </div>
       <div v-if="refundType === 'partial'" class="flex flex-col gap-2">
         <label for="amount" class="flex flex-col gap-1">
           <span class="text-lg font-semibold text-contrast">
-            Amount
+            {{ formatMessage(messages.amountLabel) }}
             <span class="text-brand-red">*</span>
           </span>
           <span>
-            Enter the amount in cents of USD. For example for $2, enter 200. (net
-            {{ selectedCharge.net }})
+            {{ formatMessage(messages.amountDesc, { net: selectedCharge?.net ?? 0 }) }}
           </span>
         </label>
         <input id="amount" v-model="refundAmount" type="number" autocomplete="off" />
@@ -35,10 +35,10 @@
       <div class="flex flex-col gap-2">
         <label for="unprovision" class="flex flex-col gap-1">
           <span class="text-lg font-semibold text-contrast">
-            Unprovision
+            {{ formatMessage(messages.unprovisionLabel) }}
             <span class="text-brand-red">*</span>
           </span>
-          <span> Whether or not the subscription should be unprovisioned on refund. </span>
+          <span>{{ formatMessage(messages.unprovisionDesc) }}</span>
         </label>
         <Toggle
           id="unprovision"
@@ -51,33 +51,36 @@
         <ButtonStyled color="brand">
           <button :disabled="refunding" @click="refundCharge">
             <CheckIcon aria-hidden="true" />
-            Refund charge
+            {{ formatMessage(messages.refundButton) }}
           </button>
         </ButtonStyled>
         <ButtonStyled>
           <button @click="refundModal.hide()">
             <XIcon aria-hidden="true" />
-            Cancel
+            {{ formatMessage(messages.cancel) }}
           </button>
         </ButtonStyled>
       </div>
     </div>
   </NewModal>
   <div class="normal-page no-sidebar">
-    <h1>{{ user.username }}'s subscriptions</h1>
+    <h1>{{ formatMessage(messages.title, { username: user.username }) }}</h1>
     <div class="normal-page__content">
+      <div v-if="subscriptionCharges.length === 0" class="card text-secondary">
+        {{ formatMessage(messages.empty) }}
+      </div>
       <div v-for="subscription in subscriptionCharges" :key="subscription.id" class="card">
         <span class="font-extrabold text-contrast">
           <template v-if="subscription.product?.metadata?.type === 'midas'">
-            Inner Core Plus
+            {{ formatMessage(messages.innerCorePlus) }}
           </template>
-          <template v-else> Unknown product </template>
+          <template v-else>{{ formatMessage(messages.unknownProduct) }}</template>
           <template v-if="subscription.interval">
-            {{ subscription.interval }}
+            ({{ formatInterval(subscription.interval) }})
           </template>
         </span>
         <div class="mb-4 mt-2 flex items-center gap-1">
-          {{ subscription.status }} ⋅ {{ formatMessage(commonMessages.dateTooltip, { date: new Date(subscription.created) }) }}
+          {{ formatSubscriptionStatus(subscription.status) }} ⋅ {{ formatMessage(commonMessages.dateTooltip, { date: new Date(subscription.created) }) }}
           <template v-if="subscription.metadata?.id"> ⋅ {{ subscription.metadata.id }}</template>
         </div>
         <div
@@ -89,22 +92,22 @@
             <div class="flex items-center gap-1">
               <Badge
                 :color="charge.status === 'succeeded' ? 'green' : 'red'"
-                :type="charge.status"
+                :type="formatChargeStatus(charge.status)"
               />
               ⋅
-              {{ charge.type }}
+              {{ formatChargeType(charge.type) }}
               ⋅
               {{ formatMessage(commonMessages.dateTooltip, { date: new Date(charge.due) }) }}
               ⋅
               <span>{{ formatPrice(vintl.locale, charge.amount, charge.currency_code) }}</span>
-              <template v-if="subscription.interval"> ⋅ {{ subscription.interval }} </template>
+              <template v-if="subscription.interval"> ⋅ {{ formatInterval(subscription.interval) }} </template>
             </div>
             <button
               v-if="charge.status === 'succeeded' && charge.type !== 'refund'"
               class="btn"
               @click="showRefundModal(charge)"
             >
-              Refund charge
+              {{ formatMessage(messages.refundButton) }}
             </button>
           </div>
         </div>
@@ -113,6 +116,7 @@
   </div>
 </template>
 <script setup>
+import { defineMessages, useVIntl } from "@vintl/vintl";
 import { commonMessages, Badge, NewModal, ButtonStyled, DropdownSelect, Toggle } from "@icmods/ui";
 import { formatPrice } from "@icmods/utils";
 import { CheckIcon, XIcon } from "@icmods/assets";
@@ -124,11 +128,86 @@ const vintl = useVIntl();
 const { formatMessage } = vintl;
 
 const messages = defineMessages({
-  userNotFoundError: {
-    id: "admin.billing.error.not-found",
-    defaultMessage: "User not found",
-  },
+  pageTitle: { id: "admin.billing.page-title", defaultMessage: "{username}'s subscriptions — Inner Core Mods" },
+  title: { id: "admin.billing.title", defaultMessage: "{username}'s subscriptions" },
+  empty: { id: "admin.billing.empty", defaultMessage: "No subscriptions found." },
+  userNotFoundError: { id: "admin.billing.error.not-found", defaultMessage: "User not found" },
+  innerCorePlus: { id: "badge.role.plus", defaultMessage: "Inner Core Plus" },
+  unknownProduct: { id: "settings.billing.charges.unknown-product", defaultMessage: "Unknown product" },
+  intervalMonthly: { id: "settings.billing.charges.interval.monthly", defaultMessage: "monthly" },
+  intervalYearly: { id: "settings.billing.charges.interval.yearly", defaultMessage: "yearly" },
+  statusSucceeded: { id: "settings.billing.charges.status.succeeded", defaultMessage: "Succeeded" },
+  statusFailed: { id: "settings.billing.charges.status.failed", defaultMessage: "Failed" },
+  statusProcessing: { id: "settings.billing.charges.status.processing", defaultMessage: "Processing" },
+  statusRefunded: { id: "settings.billing.charges.status.refunded", defaultMessage: "Refunded" },
+  subActive: { id: "admin.billing.status.active", defaultMessage: "Active" },
+  subCanceled: { id: "admin.billing.status.canceled", defaultMessage: "Canceled" },
+  subCancelled: { id: "admin.billing.status.cancelled", defaultMessage: "Cancelled" },
+  subPastDue: { id: "admin.billing.status.past_due", defaultMessage: "Past due" },
+  subUnpaid: { id: "admin.billing.status.unpaid", defaultMessage: "Unpaid" },
+  subTrialing: { id: "admin.billing.status.trialing", defaultMessage: "Trialing" },
+  subIncomplete: { id: "admin.billing.status.incomplete", defaultMessage: "Incomplete" },
+  subPaused: { id: "admin.billing.status.paused", defaultMessage: "Paused" },
+  chargePayment: { id: "admin.billing.charge-type.payment", defaultMessage: "Payment" },
+  chargeSubscription: { id: "admin.billing.charge-type.subscription", defaultMessage: "Subscription" },
+  chargeRefund: { id: "admin.billing.charge-type.refund", defaultMessage: "Refund" },
+  refundTitle: { id: "admin.billing.refund.title", defaultMessage: "Refund charge" },
+  refundTypeLabel: { id: "admin.billing.refund.type.label", defaultMessage: "Refund type" },
+  refundTypeDesc: { id: "admin.billing.refund.type.desc", defaultMessage: "The type of refund to issue." },
+  refundTypeFull: { id: "admin.billing.refund.type.full", defaultMessage: "Full" },
+  refundTypePartial: { id: "admin.billing.refund.type.partial", defaultMessage: "Partial" },
+  amountLabel: { id: "admin.billing.refund.amount.label", defaultMessage: "Amount" },
+  amountDesc: { id: "admin.billing.refund.amount.desc", defaultMessage: "Enter the amount in cents of USD. For example for $2, enter 200 (net {net})." },
+  unprovisionLabel: { id: "admin.billing.refund.unprovision.label", defaultMessage: "Unprovision" },
+  unprovisionDesc: { id: "admin.billing.refund.unprovision.desc", defaultMessage: "Whether or not the subscription should be unprovisioned on refund." },
+  refundButton: { id: "admin.billing.refund.button", defaultMessage: "Refund charge" },
+  cancel: { id: "admin.billing.refund.cancel", defaultMessage: "Cancel" },
+  refundErrorTitle: { id: "admin.billing.refund.error-title", defaultMessage: "Error refunding" },
 });
+
+const intervalMap = {
+  monthly: messages.intervalMonthly,
+  yearly: messages.intervalYearly,
+};
+const chargeStatusMap = {
+  succeeded: messages.statusSucceeded,
+  failed: messages.statusFailed,
+  processing: messages.statusProcessing,
+  refunded: messages.statusRefunded,
+};
+const subscriptionStatusMap = {
+  active: messages.subActive,
+  canceled: messages.subCanceled,
+  cancelled: messages.subCancelled,
+  past_due: messages.subPastDue,
+  unpaid: messages.subUnpaid,
+  trialing: messages.subTrialing,
+  incomplete: messages.subIncomplete,
+  paused: messages.subPaused,
+};
+const chargeTypeMap = {
+  payment: messages.chargePayment,
+  subscription: messages.chargeSubscription,
+  refund: messages.chargeRefund,
+};
+
+function formatInterval(interval) {
+  return intervalMap[interval] ? formatMessage(intervalMap[interval]) : interval;
+}
+function formatChargeStatus(status) {
+  return chargeStatusMap[status] ? formatMessage(chargeStatusMap[status]) : status;
+}
+function formatSubscriptionStatus(status) {
+  return subscriptionStatusMap[status] ? formatMessage(subscriptionStatusMap[status]) : status;
+}
+function formatChargeType(type) {
+  return chargeTypeMap[type] ? formatMessage(chargeTypeMap[type]) : type;
+}
+function formatRefundType(type) {
+  if (type === "full") return formatMessage(messages.refundTypeFull);
+  if (type === "partial") return formatMessage(messages.refundTypePartial);
+  return type;
+}
 
 const { data: user } = await useAsyncData(`user/${route.params.id}`, () =>
   useBaseFetch(`user/${route.params.id}`),
@@ -141,6 +220,10 @@ if (!user.value) {
     message: formatMessage(messages.userNotFoundError),
   });
 }
+
+useHead({
+  title: () => formatMessage(messages.pageTitle, { username: user.value?.username ?? "" }),
+});
 
 let subscriptions, charges, refreshCharges;
 try {
@@ -209,7 +292,7 @@ async function refundCharge() {
   } catch (err) {
     data.$notify({
       group: "main",
-      title: "Error refunding",
+      title: formatMessage(messages.refundErrorTitle),
       text: err.data?.description ?? err,
       type: "error",
     });

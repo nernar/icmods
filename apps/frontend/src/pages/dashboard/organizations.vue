@@ -165,7 +165,6 @@ const openCreateOrgModal = (event) => {
         display: flex;
         align-items: center;
         gap: var(--gap-md);
-        margin-top: auto;
       }
 
       .stats {

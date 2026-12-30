@@ -1,9 +1,110 @@
 <template>
   <div class="page">
     <Card>
-      <div class="content">
+      <div v-if="isInvalidReport" class="content invalid-report">
+        <MascotMessage mood="clueless" :message="formatMessage(messages.invalidTargetMessage)">
+          <ButtonStyled color="brand">
+            <nuxt-link to="/">
+              <HomeIcon aria-hidden="true" />
+              {{ formatMessage(messages.goHome) }}
+            </nuxt-link>
+          </ButtonStyled>
+        </MascotMessage>
+      </div>
+      <div v-else class="content">
         <div>
           <h1 class="card-title-adjustments">{{ formatMessage(messages.title) }}</h1>
+          <nuxt-link
+            v-if="reportItem === 'project' && targetProject"
+            :to="`/${$getProjectTypeForUrl(targetProject.project_type, targetProject.loaders)}/${targetProject.slug || targetProject.id}`"
+            class="report-target-card"
+            target="_blank"
+          >
+            <EntityAvatar
+              :src="targetProject.icon_url"
+              :alt="targetProject.title"
+              :kind="$getProjectTypeForUrl(targetProject.project_type, targetProject.loaders)"
+              size="sm"
+              raised
+            />
+            <div class="target-info">
+              <div class="target-title-row">
+                <span class="target-title">{{ targetProject.title }}</span>
+              </div>
+              <p v-if="targetProject.description" class="target-subtitle">
+                {{ targetProject.description }}
+              </p>
+            </div>
+            <ExternalIcon class="target-external" aria-hidden="true" />
+          </nuxt-link>
+          <nuxt-link
+            v-else-if="reportItem === 'version' && targetVersion && targetProject"
+            :to="`/${$getProjectTypeForUrl(targetProject.project_type, targetProject.loaders)}/${targetProject.slug || targetProject.id}/version/${targetVersion.id}`"
+            class="report-target-card"
+            target="_blank"
+          >
+            <EntityAvatar
+              :src="targetProject.icon_url"
+              :alt="targetProject.title"
+              kind="version"
+              size="sm"
+              raised
+            />
+            <div class="target-info">
+              <div class="target-title-row">
+                <span class="target-title">{{ targetVersion.name }}</span>
+                <Badge
+                  v-if="targetVersion.version_type === 'release'"
+                  type="release"
+                  color="brand"
+                />
+                <Badge
+                  v-else-if="targetVersion.version_type === 'beta'"
+                  type="beta"
+                  color="orange"
+                />
+                <Badge
+                  v-else-if="targetVersion.version_type === 'alpha'"
+                  type="alpha"
+                  color="red"
+                />
+              </div>
+              <p class="target-subtitle">
+                <span>{{ targetProject.title }}</span>
+                <span v-if="targetVersion.date_published">
+                  {{ formatDateTime(targetVersion.date_published) }}
+                </span>
+              </p>
+            </div>
+            <ExternalIcon class="target-external" aria-hidden="true" />
+          </nuxt-link>
+          <nuxt-link
+            v-else-if="reportItem === 'user' && targetUser"
+            :to="`/user/${targetUser.username}`"
+            class="report-target-card"
+            target="_blank"
+          >
+            <EntityAvatar
+              :src="targetUser.avatar_url"
+              :alt="targetUser.username"
+              kind="user"
+              size="sm"
+              raised
+            />
+            <div class="target-info">
+              <div class="target-title-row">
+                <span class="target-title">{{ targetUser.username }}</span>
+                <Badge
+                  v-if="targetUser.role && targetUser.role !== 'developer'"
+                  :type="targetUser.role"
+                />
+              </div>
+              <p v-if="targetUser.created" class="target-subtitle">
+                {{ formatDateTime(targetUser.created) }}
+              </p>
+            </div>
+            <ExternalIcon class="target-external" aria-hidden="true" />
+          </nuxt-link>
           <div>
             <p>
               <IntlFormatted :message-id="messages.intro1">
@@ -24,32 +125,6 @@
           </div>
         </div>
         <div class="report-info-section">
-          <div class="report-info-item">
-            <label for="report-item">{{ formatMessage(messages.itemTypeLabel) }}</label>
-            <DropdownSelect
-              id="report-item"
-              v-model="reportItem"
-              name="report-item"
-              :options="reportItems"
-              :display-name="formatReportItem"
-              :multiple="false"
-              :searchable="false"
-              :show-no-results="false"
-              :show-labels="false"
-              :placeholder="formatMessage(messages.itemTypePlaceholder)"
-            />
-          </div>
-          <div class="report-info-item">
-            <label for="report-item-id">{{ formatMessage(messages.itemIdLabel) }}</label>
-            <input
-              id="report-item-id"
-              v-model="reportItemID"
-              type="text"
-              :placeholder="formatMessage(messages.itemIdPlaceholder)"
-              autocomplete="off"
-              :disabled="reportItem === ''"
-            />
-          </div>
           <div class="report-info-item">
             <label for="report-type">{{ formatMessage(messages.reasonLabel) }}</label>
             <DropdownSelect
@@ -98,11 +173,19 @@
 
 <script setup lang="ts">
 import { defineMessages, useVIntl } from "@vintl/vintl";
-import { Card, Button, MarkdownEditor, DropdownSelect } from "@icmods/ui";
-import { SaveIcon } from "@icmods/assets";
+import { Card, Button, ButtonStyled, MarkdownEditor, DropdownSelect, MascotMessage, useDateFormat } from "@icmods/ui";
+import {
+  SaveIcon,
+  HomeIcon,
+  ExternalIcon,
+} from "@icmods/assets";
+import EntityAvatar from "~/components/ui/EntityAvatar.vue";
+import Badge from "~/components/ui/Badge.vue";
 import { useImageUpload } from "~/composables/image-upload.ts";
 
-const { formatMessage } = useVIntl();
+const vintl = useVIntl();
+const { formatMessage } = vintl;
+const { formatDateTime } = useDateFormat();
 const messages = defineMessages({
   pageTitle: { id: "report.submit.page-title", defaultMessage: "Submit a Report — Inner Core Mods" },
   title: { id: "report.submit.title", defaultMessage: "Submit a Report" },
@@ -147,6 +230,14 @@ const messages = defineMessages({
   errorItemId: { id: "report.submit.error.item-id", defaultMessage: "Please enter a report item ID" },
   errorReason: { id: "report.submit.error.reason", defaultMessage: "Please select a report type" },
   errorBody: { id: "report.submit.error.body", defaultMessage: "Please enter a report body" },
+  invalidTargetMessage: {
+    id: "report.submit.invalid-target",
+    defaultMessage: "This report link is invalid or the target could not be found.",
+  },
+  goHome: {
+    id: "report.submit.go-home",
+    defaultMessage: "Go to home page",
+  },
 });
 
 useHead({
@@ -156,6 +247,8 @@ useHead({
 const tags = useTags();
 const route = useNativeRoute();
 const router = useRouter();
+const runtimeConfig = useRuntimeConfig();
+const initialLocale = vintl.locale;
 
 const auth = await useAuth();
 
@@ -176,11 +269,58 @@ const reportItem = ref<string>(accessQuery("item"));
 const reportItemID = ref<string>(accessQuery("itemID"));
 const reportType = ref<string>("");
 
-const reportItems = ["project", "version", "user"];
+const validReportItems = ["project", "version", "user"];
 const reportTypes = computed(() => tags.value.reportTypes);
+
+const initialToken = auth.value?.token;
+
+const fetchTarget = async (path: string) => {
+  const headers: Record<string, string> = {};
+  if (initialToken) headers.Authorization = initialToken;
+  if (initialLocale) headers["Accept-Language"] = initialLocale;
+  return await $fetch<any>(`${runtimeConfig.public.apiBaseUrl}${path}`, { headers });
+};
+
+const { data: targetData } = await useAsyncData(
+  `report-target:${reportItem.value}:${reportItemID.value}`,
+  async () => {
+    const item = reportItem.value;
+    const id = reportItemID.value.trim();
+    if (!validReportItems.includes(item) || !id) {
+      return { invalid: true, project: null, version: null, user: null };
+    }
+    try {
+      if (item === "project") {
+        const project = await fetchTarget(`project/${encodeURIComponent(id)}`);
+        return { invalid: !project?.id, project: project || null, version: null, user: null };
+      }
+      if (item === "version") {
+        const version = await fetchTarget(`version/${encodeURIComponent(id)}`);
+        if (!version?.id) return { invalid: true, project: null, version: null, user: null };
+        const project = version.project_id
+          ? await fetchTarget(`project/${encodeURIComponent(version.project_id)}`).catch(() => null)
+          : null;
+        return { invalid: !project?.id, project, version, user: null };
+      }
+      if (item === "user") {
+        const user = await fetchTarget(`user/${encodeURIComponent(id)}`);
+        return { invalid: !user?.id, project: null, version: null, user: user || null };
+      }
+    } catch {
+      return { invalid: true, project: null, version: null, user: null };
+    }
+    return { invalid: true, project: null, version: null, user: null };
+  },
+);
+
+const isInvalidReport = computed(() => Boolean(targetData.value?.invalid));
+const targetProject = computed(() => targetData.value?.project ?? null);
+const targetVersion = computed(() => targetData.value?.version ?? null);
+const targetUser = computed(() => targetData.value?.user ?? null);
 
 const canSubmit = computed(() => {
   return (
+    !isInvalidReport.value &&
     reportItem.value !== "" &&
     reportItemID.value !== "" &&
     reportType.value !== "" &&
@@ -189,16 +329,12 @@ const canSubmit = computed(() => {
 });
 
 const submissionValidation = () => {
+  if (isInvalidReport.value) {
+    throw new Error(formatMessage(messages.invalidTargetMessage));
+  }
+
   if (!canSubmit.value) {
     throw new Error(formatMessage(messages.errorAllFields));
-  }
-
-  if (reportItem.value === "") {
-    throw new Error(formatMessage(messages.errorItemType));
-  }
-
-  if (reportItemID.value === "") {
-    throw new Error(formatMessage(messages.errorItemId));
   }
 
   if (reportType.value === "") {
@@ -215,13 +351,6 @@ const submissionValidation = () => {
 const capitalizeString = (value?: string) => {
   if (!value) return "";
   return value?.charAt(0).toUpperCase() + value?.slice(1);
-};
-
-const formatReportItem = (value?: string) => {
-  if (value === "project") return formatMessage(messages.itemProject);
-  if (value === "version") return formatMessage(messages.itemVersion);
-  if (value === "user") return formatMessage(messages.itemUser);
-  return capitalizeString(value);
 };
 
 const formatReportType = (value?: string) => {
@@ -341,6 +470,71 @@ const onImageUpload = async (file: File) => {
   // Disable horizontal stretch
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
+
+  &.invalid-report {
+    padding-block: var(--gap-lg);
+  }
+}
+
+.report-target-card {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-block: var(--spacing-card-sm) var(--spacing-card-md);
+  padding: 0.75rem 1rem;
+  border-radius: var(--size-rounded-sm);
+  background-color: var(--color-bg);
+  text-decoration: none;
+  color: inherit;
+  transition: filter 0.15s ease;
+
+  &:hover {
+    filter: brightness(1.06);
+  }
+
+  .target-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .target-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .target-title {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-dark);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .target-subtitle {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: var(--font-size-sm);
+    color: var(--color-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .target-external {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--color-secondary);
+    flex-shrink: 0;
+  }
 }
 
 .report-info-section {

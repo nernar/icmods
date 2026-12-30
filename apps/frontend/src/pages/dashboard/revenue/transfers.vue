@@ -1,47 +1,55 @@
 <template>
   <div>
     <section class="universal-card payout-history">
-      <Breadcrumbs
-        :current-title="formatMessage(messages.title)"
-        :link-stack="[{ href: '/dashboard/revenue', label: formatMessage(messages.revenueLabel) }]"
-      />
       <h2>{{ formatMessage(messages.title) }}</h2>
       <p>{{ formatMessage(messages.description) }}</p>
-      <div class="input-group">
-        <DropdownSelect
-          v-model="selectedYear"
-          :options="years"
-          :display-name="(x) => (x === 'all' ? formatMessage(messages.allYears) : x)"
-          :name="formatMessage(messages.yearFilterName)"
+      <template v-if="sortedPayouts.length > 0">
+        <div class="input-group">
+          <DropdownSelect
+            v-model="selectedYear"
+            :options="years"
+            :display-name="(x) => (x === 'all' ? formatMessage(messages.allYears) : x)"
+            :name="formatMessage(messages.yearFilterName)"
+          />
+          <DropdownSelect
+            v-model="selectedMethod"
+            :options="methods"
+            :display-name="formatMethodLabel"
+            :name="formatMessage(messages.methodFilterName)"
+          />
+        </div>
+        <p>
+          {{
+            selectedYear !== "all"
+              ? selectedMethod !== "all"
+                ? formatMessage(messages.transfersTotalYearMethod, {
+                    amount: $formatMoney(totalAmount),
+                    year: selectedYear,
+                    method: selectedMethod,
+                  })
+                : formatMessage(messages.transfersTotalYear, {
+                    amount: $formatMoney(totalAmount),
+                    year: selectedYear,
+                  })
+              : selectedMethod !== "all"
+                ? formatMessage(messages.transfersTotalMethod, {
+                    amount: $formatMoney(totalAmount),
+                    method: selectedMethod,
+                  })
+                : formatMessage(messages.transfersTotal, { amount: $formatMoney(totalAmount) })
+          }}
+        </p>
+        <MascotMessage
+          v-if="filteredPayouts.length === 0"
+          mood="clueless"
+          :message="formatMessage(messages.emptyFiltered)"
         />
-        <DropdownSelect
-          v-model="selectedMethod"
-          :options="methods"
-          :display-name="formatMethodLabel"
-          :name="formatMessage(messages.methodFilterName)"
-        />
-      </div>
-      <p>
-        {{
-          selectedYear !== "all"
-            ? selectedMethod !== "all"
-              ? formatMessage(messages.transfersTotalYearMethod, {
-                  amount: $formatMoney(totalAmount),
-                  year: selectedYear,
-                  method: selectedMethod,
-                })
-              : formatMessage(messages.transfersTotalYear, {
-                  amount: $formatMoney(totalAmount),
-                  year: selectedYear,
-                })
-            : selectedMethod !== "all"
-              ? formatMessage(messages.transfersTotalMethod, {
-                  amount: $formatMoney(totalAmount),
-                  method: selectedMethod,
-                })
-              : formatMessage(messages.transfersTotal, { amount: $formatMoney(totalAmount) })
-        }}
-      </p>
+      </template>
+      <MascotMessage
+        v-else
+        mood="clueless"
+        :message="formatMessage(messages.emptyState)"
+      />
       <div
         v-for="payout in filteredPayouts"
         :key="payout.id"
@@ -117,7 +125,7 @@
 import { defineMessages, useVIntl } from "@vintl/vintl";
 import { XIcon, PayPalIcon, UnknownIcon } from "@icmods/assets";
 import { capitalizeString } from "@icmods/utils";
-import { Badge, Breadcrumbs, DropdownSelect, useDateFormat } from "@icmods/ui";
+import { Badge, DropdownSelect, MascotMessage, useDateFormat } from "@icmods/ui";
 import TremendousIcon from "~/assets/images/external/tremendous.svg?component";
 import VenmoIcon from "~/assets/images/external/venmo-small.svg?component";
 
@@ -205,6 +213,14 @@ const messages = defineMessages({
   transfersTotalYearMethod: {
     id: "revenue.transfers.total.year_method",
     defaultMessage: "You have withdrawn {amount} in {year} through {method}.",
+  },
+  emptyState: {
+    id: "revenue.transfers.empty",
+    defaultMessage: "No transfers yet.",
+  },
+  emptyFiltered: {
+    id: "revenue.transfers.empty-filtered",
+    defaultMessage: "No transfers match the selected filters.",
   },
 });
 

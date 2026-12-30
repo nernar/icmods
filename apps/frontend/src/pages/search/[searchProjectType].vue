@@ -116,16 +116,11 @@
               <button @click="filtersMenuOpen = true"><FilterIcon /> {{ formatMessage(messages.filterResults) }}</button>
             </ButtonStyled>
           </div>
-          <ButtonStyled circular>
-            <button
-              v-tooltip="formatMessage(messages.viewModeTooltip, { mode: formatDisplayMode(cosmetics.searchDisplayMode[projectType.id]) })"
-              :aria-label="formatMessage(messages.viewModeTooltip, { mode: formatDisplayMode(cosmetics.searchDisplayMode[projectType.id]) })"
-              @click="cycleSearchDisplayMode()"
-            >
-              <GridIcon v-if="cosmetics.searchDisplayMode[projectType.id] === 'grid'" />
-              <ListIcon v-else />
-            </button>
-          </ButtonStyled>
+          <ViewModeToggle
+            :mode="cosmetics.searchDisplayMode[projectType.id]"
+            :label="formatMessage(messages.viewModeTooltip, { mode: formatDisplayMode(cosmetics.searchDisplayMode[projectType.id]) })"
+            @click="cycleSearchDisplayMode()"
+          />
           <Pagination
             :page="currentPage"
             :count="pageCount"
@@ -231,8 +226,7 @@ import LogoAnimated from "~/components/brand/LogoAnimated.vue";
 
 import SearchIcon from "~/assets/images/utils/search.svg?component";
 import FilterIcon from "~/assets/images/utils/filter.svg?component";
-import GridIcon from "~/assets/images/utils/grid.svg?component";
-import ListIcon from "~/assets/images/utils/list.svg?component";
+import ViewModeToggle from "~/components/ui/ViewModeToggle.vue";
 import AdPlaceholder from "~/components/ui/AdPlaceholder.vue";
 
 const filtersMenuOpen = ref(false);

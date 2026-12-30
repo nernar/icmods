@@ -55,12 +55,21 @@
         </button>
       </div>
     </Card>
-    <div
-      v-for="(member, index) in allTeamMembers"
-      :key="member.user.id"
-      class="universal-card member"
-      :class="{ open: openTeamMembers.includes(member.user.id) }"
-    >
+    <div v-if="allTeamMembers.length > 0" class="universal-card">
+      <div class="label">
+        <h3>
+          <span class="label__title size-card-header">{{
+            formatMessage(messages.activeMembers)
+          }}</span>
+        </h3>
+      </div>
+      <div class="members-list">
+        <div
+          v-for="(member, index) in allTeamMembers"
+          :key="member.user.id"
+          class="universal-card recessed member"
+          :class="{ open: openTeamMembers.includes(member.user.id) }"
+        >
       <div class="member-header">
         <div class="info">
           <Avatar :src="member.avatar_url" :alt="member.username" size="sm" circle />
@@ -69,7 +78,7 @@
               <p>{{ member.name }}</p>
               <CrownIcon v-if="member.is_owner" v-tooltip="formatMessage(messages.projectOwner)" />
             </nuxt-link>
-            <p>{{ member.role }}</p>
+            <p>{{ formatRoleLabel(member.role, formatMessage) }}</p>
           </div>
         </div>
         <div class="side-buttons">
@@ -239,6 +248,8 @@
         </div>
       </div>
     </div>
+      </div>
+    </div>
     <section class="universal-card">
       <div class="label">
         <span class="label__title size-card-header">{{
@@ -302,12 +313,21 @@
         {{ formatMessage(messages.removeFromOrg) }}
       </button>
     </section>
-    <div
-      v-for="(member, index) in allOrgMembers"
-      :key="member.user.id"
-      class="universal-card member"
-      :class="{ open: openTeamMembers.includes(member.user.id) }"
-    >
+    <div v-if="allOrgMembers.length > 0" class="universal-card">
+      <div class="label">
+        <h3>
+          <span class="label__title size-card-header">{{
+            formatMessage(messages.orgMembers)
+          }}</span>
+        </h3>
+      </div>
+      <div class="members-list">
+        <div
+          v-for="(member, index) in allOrgMembers"
+          :key="member.user.id"
+          class="universal-card recessed member"
+          :class="{ open: openTeamMembers.includes(member.user.id) }"
+        >
       <div class="member-header">
         <div class="info">
           <Avatar :src="member.user.avatar_url" :alt="member.user.username" size="sm" circle />
@@ -316,7 +336,7 @@
               <p>{{ member.user.username }}</p>
               <CrownIcon v-if="member.is_owner" v-tooltip="formatMessage(messages.orgOwner)" />
             </nuxt-link>
-            <p>{{ member.role }}</p>
+            <p>{{ formatRoleLabel(member.role, formatMessage) }}</p>
           </div>
         </div>
         <div class="side-buttons">
@@ -502,6 +522,8 @@
         </div>
       </div>
     </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -520,6 +542,7 @@ import OrganizationIcon from "~/assets/images/utils/organization.svg?component";
 import CrownIcon from "~/assets/images/utils/crown.svg?component";
 
 import { removeSelfFromTeam } from "~/helpers/teams.js";
+import { formatRoleLabel } from "~/utils/roles.ts";
 
 const { formatMessage } = useVIntl();
 const messages = defineMessages({
@@ -538,6 +561,14 @@ const messages = defineMessages({
   title: {
     id: "project.settings.members.title",
     defaultMessage: "Manage members",
+  },
+  activeMembers: {
+    id: "project.settings.members.active-members",
+    defaultMessage: "Active members",
+  },
+  orgMembers: {
+    id: "project.settings.members.org-members",
+    defaultMessage: "Organization members",
   },
   inviteTitle: {
     id: "project.settings.members.invite-title",
@@ -1069,7 +1100,6 @@ const updateMembers = async () => {
       display: flex;
       align-items: center;
       gap: var(--gap-md);
-      margin-top: auto;
     }
 
     .stats {
@@ -1081,6 +1111,16 @@ const updateMembers = async () => {
         color: var(--color-secondary);
       }
     }
+  }
+}
+
+.members-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-card-sm);
+
+  > .member {
+    margin-bottom: 0;
   }
 }
 

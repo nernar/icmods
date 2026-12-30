@@ -663,12 +663,23 @@ fn default_project_type() -> String {
 }
 
 #[derive(Deserialize)]
+pub struct RecentUsersQuery {
+    #[serde(default)]
+    pub offset: i64,
+    #[serde(default = "default_page_limit")]
+    pub limit: i64,
+    pub has_projects: Option<bool>,
+    pub has_comments: Option<bool>,
+}
+
+#[derive(Deserialize)]
 pub struct RecentMessagesQuery {
     #[serde(default)]
     pub offset: i64,
     #[serde(default = "default_page_limit")]
     pub limit: i64,
     pub user_id: Option<String>,
+    pub message_type: Option<String>,
 }
 
 const PROJECT_TYPE_EXISTS_SQL: &str = "
@@ -778,7 +789,7 @@ pub async fn get_recent_users(
     req: HttpRequest,
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
-    query: web::Query<PaginationQuery>,
+    query: web::Query<RecentUsersQuery>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     use sqlx::Row;
@@ -787,38 +798,74 @@ pub async fn get_recent_users(
     let offset = query.offset.max(0);
     let limit = query.limit.clamp(1, 50);
 
-    let total: i64 = sqlx::query("SELECT COUNT(*)::bigint AS total FROM users")
-        .fetch_one(&**pool)
-        .await?
-        .get("total");
+    let total: i64 = sqlx::query(
+        "
+        WITH user_stats AS (
+            SELECT
+                u.id,
+                (
+                    SELECT COUNT(DISTINCT m.id)::bigint
+                    FROM team_members tm
+                    INNER JOIN mods m ON m.team_id = tm.team_id
+                    WHERE tm.user_id = u.id AND tm.accepted = TRUE
+                ) AS projects_count,
+                (
+                    SELECT COUNT(*)::bigint
+                    FROM threads_messages msg
+                    INNER JOIN threads t ON t.id = msg.thread_id
+                    WHERE msg.author_id = u.id
+                      AND t.thread_type IN ('comment', 'project')
+                      AND msg.body->>'type' = 'text'
+                ) AS comments_count
+            FROM users u
+        )
+        SELECT COUNT(*)::bigint AS total
+        FROM user_stats
+        WHERE ($1::boolean IS NULL OR (projects_count > 0) = $1)
+          AND ($2::boolean IS NULL OR (comments_count > 0) = $2)
+        ",
+    )
+    .bind(query.has_projects)
+    .bind(query.has_comments)
+    .fetch_one(&**pool)
+    .await?
+    .get("total");
 
     let rows = sqlx::query(
         "
-        SELECT
-            u.id,
-            u.username,
-            u.avatar_url,
-            u.role,
-            u.created,
-            (
-                SELECT COUNT(DISTINCT m.id)::bigint
-                FROM team_members tm
-                INNER JOIN mods m ON m.team_id = tm.team_id
-                WHERE tm.user_id = u.id AND tm.accepted = TRUE
-            ) AS projects_count,
-            (
-                SELECT COUNT(*)::bigint
-                FROM threads_messages msg
-                INNER JOIN threads t ON t.id = msg.thread_id
-                WHERE msg.author_id = u.id
-                  AND t.thread_type IN ('comment', 'project')
-                  AND msg.body->>'type' = 'text'
-            ) AS comments_count
-        FROM users u
-        ORDER BY u.created DESC, u.id DESC
-        LIMIT $1 OFFSET $2
+        WITH user_stats AS (
+            SELECT
+                u.id,
+                u.username,
+                u.avatar_url,
+                u.role,
+                u.created,
+                (
+                    SELECT COUNT(DISTINCT m.id)::bigint
+                    FROM team_members tm
+                    INNER JOIN mods m ON m.team_id = tm.team_id
+                    WHERE tm.user_id = u.id AND tm.accepted = TRUE
+                ) AS projects_count,
+                (
+                    SELECT COUNT(*)::bigint
+                    FROM threads_messages msg
+                    INNER JOIN threads t ON t.id = msg.thread_id
+                    WHERE msg.author_id = u.id
+                      AND t.thread_type IN ('comment', 'project')
+                      AND msg.body->>'type' = 'text'
+                ) AS comments_count
+            FROM users u
+        )
+        SELECT id, username, avatar_url, role, created, projects_count, comments_count
+        FROM user_stats
+        WHERE ($1::boolean IS NULL OR (projects_count > 0) = $1)
+          AND ($2::boolean IS NULL OR (comments_count > 0) = $2)
+        ORDER BY created DESC, id DESC
+        LIMIT $3 OFFSET $4
         ",
     )
+    .bind(query.has_projects)
+    .bind(query.has_comments)
     .bind(limit)
     .bind(offset)
     .fetch_all(&**pool)
@@ -894,120 +941,85 @@ pub async fn get_recent_messages(
         None
     };
 
-    let (count_sql, list_sql) = if filter_user_id.is_some() {
-        (
-            "
-            SELECT COUNT(*)::bigint AS total
-            FROM threads_messages msg
-            INNER JOIN threads t ON t.id = msg.thread_id
-            INNER JOIN mods m ON m.id = t.mod_id
-            WHERE t.thread_type IN ('comment', 'project')
-              AND msg.body->>'type' = 'text'
-              AND msg.author_id = $1
-            ",
-            "
-            SELECT
-                msg.id,
-                msg.thread_id,
-                t.thread_type,
-                m.id AS project_id,
-                m.slug AS project_slug,
-                m.name AS project_title,
-                COALESCE((
-                    SELECT pt.name
-                    FROM versions v
-                    INNER JOIN loaders_versions lv ON v.id = lv.version_id
-                    INNER JOIN loaders l ON lv.loader_id = l.id
-                    INNER JOIN loaders_project_types lpt ON lpt.joining_loader_id = l.id
-                    INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id
-                    WHERE v.mod_id = m.id
-                    LIMIT 1
-                ), 'mod') AS project_type,
-                msg.author_id,
-                u.username AS author_username,
-                u.avatar_url AS author_avatar_url,
-                COALESCE(msg.body->>'body', '') AS body_text,
-                COALESCE((msg.body->>'private')::boolean, FALSE) AS is_private,
-                msg.hide_identity,
-                msg.created
-            FROM threads_messages msg
-            INNER JOIN threads t ON t.id = msg.thread_id
-            INNER JOIN mods m ON m.id = t.mod_id
-            LEFT JOIN users u ON u.id = msg.author_id
-            WHERE t.thread_type IN ('comment', 'project')
-              AND msg.body->>'type' = 'text'
-              AND msg.author_id = $1
-            ORDER BY msg.created DESC, msg.id DESC
-            LIMIT $2 OFFSET $3
-            ",
-        )
-    } else {
-        (
-            "
-            SELECT COUNT(*)::bigint AS total
-            FROM threads_messages msg
-            INNER JOIN threads t ON t.id = msg.thread_id
-            INNER JOIN mods m ON m.id = t.mod_id
-            WHERE t.thread_type IN ('comment', 'project')
-              AND msg.body->>'type' = 'text'
-            ",
-            "
-            SELECT
-                msg.id,
-                msg.thread_id,
-                t.thread_type,
-                m.id AS project_id,
-                m.slug AS project_slug,
-                m.name AS project_title,
-                COALESCE((
-                    SELECT pt.name
-                    FROM versions v
-                    INNER JOIN loaders_versions lv ON v.id = lv.version_id
-                    INNER JOIN loaders l ON lv.loader_id = l.id
-                    INNER JOIN loaders_project_types lpt ON lpt.joining_loader_id = l.id
-                    INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id
-                    WHERE v.mod_id = m.id
-                    LIMIT 1
-                ), 'mod') AS project_type,
-                msg.author_id,
-                u.username AS author_username,
-                u.avatar_url AS author_avatar_url,
-                COALESCE(msg.body->>'body', '') AS body_text,
-                COALESCE((msg.body->>'private')::boolean, FALSE) AS is_private,
-                msg.hide_identity,
-                msg.created
-            FROM threads_messages msg
-            INNER JOIN threads t ON t.id = msg.thread_id
-            INNER JOIN mods m ON m.id = t.mod_id
-            LEFT JOIN users u ON u.id = msg.author_id
-            WHERE t.thread_type IN ('comment', 'project')
-              AND msg.body->>'type' = 'text'
-            ORDER BY msg.created DESC, msg.id DESC
-            LIMIT $1 OFFSET $2
-            ",
-        )
+    let filter_message_type: Option<&str> = match query.message_type.as_deref() {
+        Some("comment") => Some("comment"),
+        Some("moderation") => Some("moderation"),
+        Some("private") => Some("private"),
+        _ => None,
     };
 
-    let total: i64 = if let Some(uid) = filter_user_id {
-        sqlx::query(count_sql).bind(uid).fetch_one(&**pool).await?.get("total")
-    } else {
-        sqlx::query(count_sql).fetch_one(&**pool).await?.get("total")
-    };
+    let total: i64 = sqlx::query(
+        "
+        SELECT COUNT(*)::bigint AS total
+        FROM threads_messages msg
+        INNER JOIN threads t ON t.id = msg.thread_id
+        INNER JOIN mods m ON m.id = t.mod_id
+        WHERE t.thread_type IN ('comment', 'project')
+          AND msg.body->>'type' = 'text'
+          AND ($1::bigint IS NULL OR msg.author_id = $1)
+          AND (
+              $2::text IS NULL
+              OR ($2 = 'comment' AND t.thread_type = 'comment')
+              OR ($2 = 'moderation' AND t.thread_type = 'project')
+              OR ($2 = 'private' AND COALESCE((msg.body->>'private')::boolean, FALSE) = TRUE)
+          )
+        ",
+    )
+    .bind(filter_user_id)
+    .bind(filter_message_type)
+    .fetch_one(&**pool)
+    .await?
+    .get("total");
 
-    let rows = if let Some(uid) = filter_user_id {
-        sqlx::query(list_sql)
-            .bind(uid)
-            .bind(limit)
-            .bind(offset)
-            .fetch_all(&**pool)
-            .await?
-    } else {
-        sqlx::query(list_sql)
-            .bind(limit)
-            .bind(offset)
-            .fetch_all(&**pool)
-            .await?
-    };
+    let rows = sqlx::query(
+        "
+        SELECT
+            msg.id,
+            msg.thread_id,
+            t.thread_type,
+            m.id AS project_id,
+            m.slug AS project_slug,
+            m.name AS project_title,
+            COALESCE((
+                SELECT pt.name
+                FROM versions v
+                INNER JOIN loaders_versions lv ON v.id = lv.version_id
+                INNER JOIN loaders l ON lv.loader_id = l.id
+                INNER JOIN loaders_project_types lpt ON lpt.joining_loader_id = l.id
+                INNER JOIN project_types pt ON pt.id = lpt.joining_project_type_id
+                WHERE v.mod_id = m.id
+                LIMIT 1
+            ), 'mod') AS project_type,
+            msg.author_id,
+            u.username AS author_username,
+            u.avatar_url AS author_avatar_url,
+            COALESCE(msg.body->>'body', '') AS body_text,
+            COALESCE((msg.body->>'private')::boolean, FALSE) AS is_private,
+            msg.hide_identity,
+            msg.created
+        FROM threads_messages msg
+        INNER JOIN threads t ON t.id = msg.thread_id
+        INNER JOIN mods m ON m.id = t.mod_id
+        LEFT JOIN users u ON u.id = msg.author_id
+        WHERE t.thread_type IN ('comment', 'project')
+          AND msg.body->>'type' = 'text'
+          AND ($1::bigint IS NULL OR msg.author_id = $1)
+          AND (
+              $2::text IS NULL
+              OR ($2 = 'comment' AND t.thread_type = 'comment')
+              OR ($2 = 'moderation' AND t.thread_type = 'project')
+              OR ($2 = 'private' AND COALESCE((msg.body->>'private')::boolean, FALSE) = TRUE)
+          )
+        ORDER BY msg.created DESC, msg.id DESC
+        LIMIT $3 OFFSET $4
+        ",
+    )
+    .bind(filter_user_id)
+    .bind(filter_message_type)
+    .bind(limit)
+    .bind(offset)
+    .fetch_all(&**pool)
+    .await?;
 
     let hits: Vec<serde_json::Value> = rows
         .into_iter()

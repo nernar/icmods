@@ -1,6 +1,6 @@
 <template>
-  <div class="moderation-projects experimental-styles-within">
-    <div class="flex flex-wrap items-center gap-2 mb-3">
+  <div class="moderation-projects">
+    <div v-if="showControls" class="flex flex-wrap items-center gap-2 mb-3">
       <DropdownSelect
         v-slot="{ selected }"
         v-model="sort"
@@ -23,17 +23,7 @@
         <span class="font-semibold text-primary">{{ formatMessage(messages.typeLabel) }} </span>
         <span class="font-semibold text-secondary">{{ selected }}</span>
       </DropdownSelect>
-      <ButtonStyled circular>
-        <button
-          type="button"
-          v-tooltip="formatMessage(commonMessages[`${viewMode}InputView`])"
-          :aria-label="formatMessage(commonMessages[`${viewMode}InputView`])"
-          @click="toggleViewMode"
-        >
-          <GridIcon v-if="viewMode === 'grid'" aria-hidden="true" />
-          <ListIcon v-else aria-hidden="true" />
-        </button>
-      </ButtonStyled>
+      <ViewModeToggle :mode="viewMode" @click="toggleViewMode" />
       <Pagination
         v-if="paginated && pageCount > 1"
         :page="currentPage"
@@ -90,16 +80,14 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { defineMessages, useVIntl } from "@vintl/vintl";
-import { GridIcon, ListIcon } from "@icmods/assets";
 import {
-  ButtonStyled,
   DropdownSelect,
   MascotMessage,
   Pagination,
-  commonMessages,
 } from "@icmods/ui";
 import ProjectCard from "~/components/ui/ProjectCard.vue";
 import LogoAnimated from "~/components/brand/LogoAnimated.vue";
+import ViewModeToggle from "~/components/ui/ViewModeToggle.vue";
 
 const props = defineProps({
   limit: {
@@ -113,6 +101,10 @@ const props = defineProps({
   viewAllLink: {
     type: String,
     default: null,
+  },
+  showControls: {
+    type: Boolean,
+    default: true,
   },
 });
 

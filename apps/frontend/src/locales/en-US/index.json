@@ -3003,7 +3003,7 @@
     "message": "Close"
   },
   "settings.account.providers.action.manage": {
-    "message": "Manage providers"
+    "message": "Manage"
   },
   "settings.account.providers.action.remove": {
     "message": "Remove"
@@ -4730,6 +4730,12 @@
   "report.submit.error.body": {
     "message": "Please enter a report body"
   },
+  "report.submit.invalid-target": {
+    "message": "This report link is invalid or the target could not be found."
+  },
+  "report.submit.go-home": {
+    "message": "Go to home page"
+  },
   "organization.create.header": {
     "message": "Creating an organization"
   },
@@ -4953,7 +4959,7 @@
     "message": "Team invites"
   },
   "flags.default-label": {
-    "message": "Default:"
+    "message": "Default"
   },
   "flags.title": {
     "message": "Feature flags"
@@ -5235,10 +5241,57 @@
   "moderation.messages.private": { "message": "Private" },
   "moderation.messages.in-project": { "message": "in" },
   "moderation.review.tab.queue": { "message": "Queue" },
-  "moderation.review.tab.history": { "message": "Review history" },
+  "moderation.review.tab.history": { "message": "History" },
   "moderation.review.history.empty": { "message": "No review history yet." },
   "report.list.empty-history": { "message": "No closed reports yet." },
+  "report.list.empty-moderation": { "message": "No active reports." },
+  "report.list.reset-filter": { "message": "Reset filter" },
+  "report.list.type-label": { "message": "Type:" },
   "report.list.tab.open": { "message": "Open" },
   "report.list.tab.history": { "message": "History" },
-  "collection.edit.header": { "message": "Editing collection" }
+  "collection.edit.header": { "message": "Editing collection" },
+  "role.owner": { "message": "Owner" },
+  "role.member": { "message": "Member" },
+  "role.developer": { "message": "Developer" },
+  "organization.settings.members.active-members": { "message": "Active members" },
+  "project.settings.members.active-members": { "message": "Active members" },
+  "project.settings.members.org-members": { "message": "Organization members" },
+  "report.list.type.all": { "message": "All" },
+  "admin.billing.page-title": { "message": "{username}'s subscriptions — Inner Core Mods" },
+  "admin.billing.title": { "message": "{username}'s subscriptions" },
+  "admin.billing.empty": { "message": "No subscriptions found." },
+  "admin.billing.status.active": { "message": "Active" },
+  "admin.billing.status.canceled": { "message": "Canceled" },
+  "admin.billing.status.cancelled": { "message": "Cancelled" },
+  "admin.billing.status.past_due": { "message": "Past due" },
+  "admin.billing.status.unpaid": { "message": "Unpaid" },
+  "admin.billing.status.trialing": { "message": "Trialing" },
+  "admin.billing.status.incomplete": { "message": "Incomplete" },
+  "admin.billing.status.paused": { "message": "Paused" },
+  "admin.billing.charge-type.payment": { "message": "Payment" },
+  "admin.billing.charge-type.subscription": { "message": "Subscription" },
+  "admin.billing.charge-type.refund": { "message": "Refund" },
+  "admin.billing.refund.title": { "message": "Refund charge" },
+  "admin.billing.refund.type.label": { "message": "Refund type" },
+  "admin.billing.refund.type.desc": { "message": "The type of refund to issue." },
+  "admin.billing.refund.type.full": { "message": "Full" },
+  "admin.billing.refund.type.partial": { "message": "Partial" },
+  "admin.billing.refund.amount.label": { "message": "Amount" },
+  "admin.billing.refund.amount.desc": { "message": "Enter the amount in cents of USD. For example for $2, enter 200 (net {net})." },
+  "admin.billing.refund.unprovision.label": { "message": "Unprovision" },
+  "admin.billing.refund.unprovision.desc": { "message": "Whether or not the subscription should be unprovisioned on refund." },
+  "admin.billing.refund.button": { "message": "Refund charge" },
+  "admin.billing.refund.cancel": { "message": "Cancel" },
+  "admin.billing.refund.error-title": { "message": "Error refunding" },
+  "project.settings.localization.untranslated-only": { "message": "Untranslated" },
+  "project.settings.localization.all-translated": { "message": "This language is done, take a breather." },
+  "flags.default.enabled": { "message": "<state>Enabled</state> by default" },
+  "flags.default.disabled": { "message": "<state>Disabled</state> by default" },
+  "flags.reset-all": { "message": "Reset all" },
+  "revenue.transfers.empty": { "message": "You don't have any transfers yet." },
+  "revenue.transfers.empty-filtered": { "message": "No transfers match the selected filters." },
+  "moderation.users.filter.projects": { "message": "Projects:" },
+  "moderation.users.filter.comments": { "message": "Comments:" },
+  "moderation.users.filter.yes": { "message": "Has" },
+  "moderation.users.filter.no": { "message": "None" }
 }

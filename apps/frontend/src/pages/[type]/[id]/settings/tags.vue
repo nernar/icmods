@@ -125,8 +125,7 @@
 
 <script>
 import { useVIntl, defineMessages } from "@vintl/vintl";
-import { formatLocalizedCategory, formatLocalizedCategoryHeader } from "@icmods/ui";
-import Checkbox from "~/components/ui/Checkbox.vue";
+import { Checkbox, formatLocalizedCategory, formatLocalizedCategoryHeader } from "@icmods/ui";
 import StarIcon from "~/assets/images/utils/star.svg?component";
 import SaveIcon from "~/assets/images/utils/save.svg?component";
 

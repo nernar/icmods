@@ -16,13 +16,14 @@
       <section class="universal-card">
         <div class="header__row">
           <h2 class="header__title text-2xl">{{ formatMessage(messages.notificationsTitle) }}</h2>
-          <nuxt-link
+          <NuxtLink
             v-if="notifications.length > 0"
-            class="goto-link"
+            class="btn notifications-see-all"
             to="/dashboard/notifications"
           >
-            {{ formatMessage(messages.seeAll) }} <ChevronRightIcon />
-          </nuxt-link>
+            {{ formatMessage(messages.seeAll) }}
+            <RightArrowIcon aria-hidden="true" />
+          </NuxtLink>
         </div>
         <template v-if="notifications.length > 0">
           <NotificationItem
@@ -85,6 +86,7 @@
 </template>
 <script setup>
 import { defineMessages, useVIntl } from "@vintl/vintl";
+import { RightArrowIcon } from "@icmods/assets";
 import ChevronRightIcon from "~/assets/images/utils/chevron-right.svg?component";
 import HistoryIcon from "~/assets/images/utils/history.svg?component";
 import Avatar from "~/components/ui/Avatar.vue";
@@ -107,8 +109,8 @@ const messages = defineMessages({
     defaultMessage: "Notifications",
   },
   seeAll: {
-    id: "dashboard.index.notifications.see-all",
-    defaultMessage: "See all",
+    id: "moderation.overview.open-all",
+    defaultMessage: "View all",
   },
   viewMoreNotifications: {
     id: "dashboard.index.notifications.view-more",
@@ -200,9 +202,10 @@ const extraNotifs = computed(() => (data.value ? data.value.extraNotifs : 0));
 
 .dashboard-notifications {
   grid-area: notifications;
-  //display: flex;
-  //flex-direction: column;
-  //gap: var(--spacing-card-md);
+
+  .notifications-see-all {
+    text-decoration: none;
+  }
 
   a.view-more-notifs {
     display: flex;

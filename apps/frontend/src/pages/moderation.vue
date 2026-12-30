@@ -14,7 +14,11 @@
           <NavStackItem link="/moderation/review" :label="formatMessage(messages.review)">
             <ModerationIcon aria-hidden="true" />
           </NavStackItem>
-          <NavStackItem link="/moderation/reports" :label="formatMessage(messages.reports)">
+          <NavStackItem
+            link="/moderation/reports"
+            :label="formatMessage(messages.reports)"
+            :subpage-active="route.path.startsWith('/moderation/report/')"
+          >
             <ReportIcon aria-hidden="true" />
           </NavStackItem>
         </NavStack>

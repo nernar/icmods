@@ -252,16 +252,12 @@ const versionFilters: Ref<InstanceType<typeof VersionFilterControl> | null> = re
 const selectedGameVersions: Ref<string[]> = computed(
   () => versionFilters.value?.selectedGameVersions ?? [],
 )
-const selectedPlatforms: Ref<string[]> = computed(
-  () => versionFilters.value?.selectedPlatforms ?? [],
-)
 const selectedChannels: Ref<string[]> = computed(() => versionFilters.value?.selectedChannels ?? [])
 
 const filteredVersions = computed(() => {
   return props.versions.filter(
     (version) =>
       hasAnySelected(version.game_versions, selectedGameVersions.value) &&
-      hasAnySelected(version.loaders, selectedPlatforms.value) &&
       isAnySelected(version.version_type, selectedChannels.value),
   )
 })

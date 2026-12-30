@@ -2,9 +2,6 @@
   <ReportView
     :auth="auth"
     :report-id="route.params.id"
-    :breadcrumbs-stack="[
-      { href: '/dashboard/reports', label: formatMessage(messages.activeReports) },
-    ]"
   />
 </template>
 <script setup>

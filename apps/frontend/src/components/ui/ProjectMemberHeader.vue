@@ -2,7 +2,7 @@
   <div v-if="showInvitation" class="universal-card information invited">
     <h2>{{ formatMessage(messages.inviteTitle) }}</h2>
     <p>
-      {{ formatMessage(messages.inviteDesc, { role: currentMember.role }) }}
+      {{ formatMessage(messages.inviteDesc, { role: formatRoleLabel(currentMember.role, formatMessage) }) }}
     </p>
     <div class="input-group">
       <button class="iconified-button brand-button" @click="acceptInvite()">
@@ -109,6 +109,7 @@
 import { defineMessages, useVIntl } from "@vintl/vintl";
 import { formatProjectType } from "~/plugins/shorthands.js";
 import { formatMessageSafe } from "~/helpers/i18n.js";
+import { formatRoleLabel } from "~/utils/roles.ts";
 
 const { formatMessage } = useVIntl();
 const messages = defineMessages({

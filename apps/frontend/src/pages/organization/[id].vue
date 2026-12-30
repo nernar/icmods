@@ -8,17 +8,6 @@
     <template v-if="routeHasSettings">
       <div class="normal-page__sidebar">
         <div class="universal-card">
-          <Breadcrumbs
-            :current-title="formatMessage(messages.settings)"
-            :link-stack="[
-              { href: `/dashboard/organizations`, label: formatMessage(messages.organizations) },
-              {
-                href: `/organization/${organization.slug}`,
-                label: organization.name,
-                allowTrimming: true,
-              },
-            ]"
-          />
           <div class="page-header__settings">
             <Avatar size="sm" :src="organization.icon_url" />
             <div class="title-section">
@@ -164,7 +153,7 @@
                     />
                   </span>
                   <span class="details-list__item__text--style-secondary">
-                    {{ member.role ? member.role : formatMessage(messages.memberDefaultRole) }}
+                    {{ member.role ? formatRoleLabel(member.role, formatMessage) : formatMessage(messages.memberDefaultRole) }}
                   </span>
                 </div>
               </nuxt-link>
@@ -191,23 +180,11 @@
           :links="navLinks"
         >
           <template v-if="projects?.length > 0" #actions>
-            <button
-              v-tooltip="
-                formatMessage(
-                  commonMessages[`${cosmetics.searchDisplayMode.user || 'list'}InputView`],
-                )
-              "
-              :aria-label="
-                formatMessage(
-                  commonMessages[`${cosmetics.searchDisplayMode.user || 'list'}InputView`],
-                )
-              "
-              class="square-button !rounded-xl"
+            <ViewModeToggle
+              :mode="cosmetics.searchDisplayMode.user || 'list'"
+              size="nav"
               @click="cycleSearchDisplayMode()"
-            >
-              <GridIcon v-if="cosmetics.searchDisplayMode.user === 'grid'" />
-              <ListIcon v-else />
-            </button>
+            />
           </template>
         </NavTabs>
         <template v-if="projects?.length > 0">
@@ -267,8 +244,6 @@
 <script setup>
 import {
   BoxIcon,
-  GridIcon,
-  ListIcon,
   PackageOpenIcon,
   ServerIcon,
   MoreVerticalIcon,
@@ -282,7 +257,6 @@ import {
 import {
   Avatar,
   ButtonStyled,
-  Breadcrumbs,
   ContentPageHeader,
   MascotMessage,
   OverflowMenu,
@@ -300,6 +274,8 @@ import DownloadIcon from "~/assets/images/utils/download.svg?component";
 import CrownIcon from "~/assets/images/utils/crown.svg?component";
 import { acceptTeamInvite, removeTeamMember } from "~/helpers/teams.js";
 import NavTabs from "~/components/ui/NavTabs.vue";
+import ViewModeToggle from "~/components/ui/ViewModeToggle.vue";
+import { formatRoleLabel } from "~/utils/roles.ts";
 
 const vintl = useVIntl();
 const { formatMessage } = vintl;

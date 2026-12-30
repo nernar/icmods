@@ -3,7 +3,6 @@
     v-if="isMod"
     :auth="auth"
     :report-id="route.params.id"
-    :breadcrumbs-stack="[{ href: '/moderation/reports', label: formatMessage(messages.reports) }]"
   />
 </template>
 <script setup>

@@ -73,15 +73,33 @@
               </span>
             </h2>
             <div class="chart-controls__buttons">
-              <Button v-tooltip="formatMessage(messages.toggleColors)" icon-only @click="onToggleColors">
-                <PaletteIcon />
-              </Button>
-              <Button v-tooltip="formatMessage(messages.downloadCsv)" icon-only @click="onDownloadSetAsCSV">
-                <DownloadIcon />
-              </Button>
-              <Button v-tooltip="formatMessage(messages.refreshChart)" icon-only @click="resetCharts">
-                <UpdatedIcon />
-              </Button>
+              <button
+                v-tooltip="formatMessage(messages.toggleColors)"
+                type="button"
+                class="toolbar-icon-btn"
+                :aria-label="formatMessage(messages.toggleColors)"
+                @click="onToggleColors"
+              >
+                <PaletteIcon aria-hidden="true" />
+              </button>
+              <button
+                v-tooltip="formatMessage(messages.downloadCsv)"
+                type="button"
+                class="toolbar-icon-btn"
+                :aria-label="formatMessage(messages.downloadCsv)"
+                @click="onDownloadSetAsCSV"
+              >
+                <DownloadIcon aria-hidden="true" />
+              </button>
+              <button
+                v-tooltip="formatMessage(messages.refreshChart)"
+                type="button"
+                class="toolbar-icon-btn"
+                :aria-label="formatMessage(messages.refreshChart)"
+                @click="resetCharts"
+              >
+                <UpdatedIcon aria-hidden="true" />
+              </button>
               <DropdownSelect
                 v-model="selectedRange"
                 :options="selectableRanges"
@@ -293,7 +311,7 @@
 </template>
 
 <script setup lang="ts">
-import { Button, Card, DropdownSelect, useDateFormat } from "@icmods/ui";
+import { Card, DropdownSelect, useDateFormat } from "@icmods/ui";
 import { formatMoney, formatNumber } from "@icmods/utils";
 import { UpdatedIcon, DownloadIcon, GlobeIcon } from "@icmods/assets";
 import { defineMessages, useVIntl } from "@vintl/vintl";
@@ -354,7 +372,12 @@ function formatChartMetric(chart: string) {
   return chart;
 }
 
-import { analyticsSetToCSVString, intToRgba } from "~/utils/analytics.js";
+import {
+  analyticsSetToCSVString,
+  countryCodeToFlag,
+  countryCodeToName,
+  intToRgba,
+} from "~/utils/analytics.js";
 
 import { UiChartsCompactChart as CompactChart, UiChartsChart as Chart } from "#components";
 
@@ -573,11 +596,42 @@ const defaultRanges: Record<number, [string, number] | string> = {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
-    gap: var(--gap-xs);
+    align-items: center;
+    gap: 0.5rem;
 
-    * {
-      width: auto;
-      min-height: auto;
+    .toolbar-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 2.5rem;
+      height: 2.5rem;
+      padding: 0;
+      border: none;
+      border-radius: var(--radius-md, 0.75rem);
+      background-color: var(--color-button-bg);
+      color: var(--color-base);
+      box-shadow:
+        var(--shadow-inset-sm),
+        0 0 0 0 transparent;
+      cursor: pointer;
+      transition:
+        background-color 0.15s ease,
+        scale 0.1s ease;
+
+      svg {
+        width: 1.15rem;
+        height: 1.15rem;
+      }
+
+      &:hover,
+      &:focus-visible {
+        background-color: var(--color-button-bg-hover);
+      }
+
+      &:active {
+        scale: 0.96;
+      }
     }
   }
 }

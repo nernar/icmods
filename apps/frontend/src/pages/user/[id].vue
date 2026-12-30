@@ -168,23 +168,11 @@
           :links="navLinks"
         >
           <template v-if="isProjectsTab && projects.length > 0" #actions>
-            <button
-              v-tooltip="
-                formatMessage(
-                  commonMessages[`${cosmetics.searchDisplayMode.user || 'list'}InputView`],
-                )
-              "
-              :aria-label="
-                formatMessage(
-                  commonMessages[`${cosmetics.searchDisplayMode.user || 'list'}InputView`],
-                )
-              "
-              class="square-button !rounded-xl"
+            <ViewModeToggle
+              :mode="cosmetics.searchDisplayMode.user || 'list'"
+              size="nav"
               @click="cycleSearchDisplayMode()"
-            >
-              <GridIcon v-if="cosmetics.searchDisplayMode.user === 'grid'" />
-              <ListIcon v-else />
-            </button>
+            />
           </template>
         </NavTabs>
         <div v-if="projects.length > 0">
@@ -347,8 +335,6 @@
 import {
   LibraryIcon,
   BoxIcon,
-  GridIcon,
-  ListIcon,
   MessageIcon,
   PackageOpenIcon,
   ServerIcon,
@@ -374,6 +360,7 @@ import {
 } from "@icmods/ui";
 import { isStaff } from "~/helpers/users.js";
 import NavTabs from "~/components/ui/NavTabs.vue";
+import ViewModeToggle from "~/components/ui/ViewModeToggle.vue";
 import ProjectCard from "~/components/ui/ProjectCard.vue";
 import ModerationMessagesList from "~/components/ui/moderation/ModerationMessagesList.vue";
 import { reportUser } from "~/utils/report-helpers.ts";

@@ -509,6 +509,12 @@
   "project.about.creators.organization": {
     "defaultMessage": "Организация"
   },
+  "project.about.creators.role.owner": {
+    "defaultMessage": "Владелец"
+  },
+  "project.about.creators.role.member": {
+    "defaultMessage": "Участник"
+  },
   "project.about.creators.owner": {
     "defaultMessage": "Владелец проекта"
   },

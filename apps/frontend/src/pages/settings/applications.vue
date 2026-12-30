@@ -1,5 +1,6 @@
 <template>
-  <div class="universal-card">
+  <div>
+    <div class="universal-card">
     <ConfirmModal
       ref="modal_confirm"
       :title="formatMessage(deleteModalMessages.title)"
@@ -200,9 +201,10 @@
           </div>
         </div>
       </div>
-      <div class="input-group">
-        <Button
-          icon-only
+      <div class="token-actions">
+        <button
+          type="button"
+          class="iconified-button raised-button"
           @click="
             () => {
               setForm({
@@ -215,10 +217,10 @@
         >
           <EditIcon />
           {{ formatMessage(commonMessages.editButton) }}
-        </Button>
-        <Button
-          color="danger"
-          icon-only
+        </button>
+        <button
+          type="button"
+          class="iconified-button raised-button"
           @click="
             () => {
               editingId = app.id;
@@ -228,11 +230,12 @@
         >
           <TrashIcon />
           {{ formatMessage(commonMessages.deleteLabel) }}
-        </Button>
+        </button>
       </div>
     </div>
+  </div>
 
-    <template v-if="isModerator">
+  <div v-if="isModerator" class="universal-card">
       <ConfirmModal
         ref="webhookDeleteModal"
         :title="formatMessage(webhookMessages.deleteTitle)"
@@ -306,7 +309,7 @@
         </div>
       </Modal>
 
-      <div class="mt-8 border-0 border-t border-solid border-divider pt-6">
+      <div>
         <div class="header__row">
           <div class="header__title">
             <h2 class="text-2xl">{{ formatMessage(webhookMessages.sectionTitle) }}</h2>
@@ -358,20 +361,20 @@
               </div>
             </div>
           </div>
-          <div class="input-group flex-wrap">
-            <Button icon-only @click="sendTestWebhook(hook.id)">
+          <div class="token-actions">
+            <button type="button" class="iconified-button raised-button" @click="sendTestWebhook(hook.id)">
               {{ formatMessage(webhookMessages.testAction) }}
-            </Button>
-            <Button icon-only @click="rotateWebhookSecret(hook.id)">
+            </button>
+            <button type="button" class="iconified-button raised-button" @click="rotateWebhookSecret(hook.id)">
               {{ formatMessage(webhookMessages.rotateAction) }}
-            </Button>
-            <Button icon-only @click="openEditWebhookModal(hook)">
+            </button>
+            <button type="button" class="iconified-button raised-button" @click="openEditWebhookModal(hook)">
               <EditIcon />
               {{ formatMessage(commonMessages.editButton) }}
-            </Button>
-            <Button
-              color="danger"
-              icon-only
+            </button>
+            <button
+              type="button"
+              class="iconified-button raised-button"
               @click="
                 () => {
                   editingWebhookId = hook.id;
@@ -381,11 +384,11 @@
             >
               <TrashIcon />
               {{ formatMessage(commonMessages.deleteLabel) }}
-            </Button>
+            </button>
           </div>
         </div>
       </div>
-    </template>
+    </div>
   </div>
 </template>
 <script setup>
@@ -1171,6 +1174,36 @@ async function sendTestWebhook(id) {
 
   .token-title {
     margin-bottom: var(--spacing-card-xs);
+  }
+
+  .token-actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, auto);
+    align-items: stretch;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    margin-left: auto;
+    align-self: flex-start;
+
+    .iconified-button {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    > :only-child {
+      grid-row: auto;
+    }
+  }
+
+  @media screen and (max-width: 799px) {
+    .token-actions {
+      grid-auto-flow: row;
+      grid-template-rows: none;
+      grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+      margin-left: 0;
+      width: 100%;
+    }
   }
 
   .input-group {

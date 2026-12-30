@@ -1,22 +1,16 @@
 <template>
   <div>
     <section class="universal-card">
-      <Breadcrumbs
-        v-if="history"
-        :current-title="formatMessage(messages.historyBreadcrumb)"
-        :link-stack="[
-          { href: `/dashboard/notifications`, label: formatMessage(messages.notificationsTitle) },
-        ]"
-      />
       <div class="header__row">
         <div class="header__title">
           <h2 v-if="history" class="text-2xl">{{ formatMessage(messages.historyTitle) }}</h2>
           <h2 v-else class="text-2xl">{{ formatMessage(messages.notificationsTitle) }}</h2>
         </div>
         <template v-if="!history">
-          <Button v-if="hasRead" @click="updateRoute()">
-            <HistoryIcon /> {{ formatMessage(messages.viewHistory) }}
-          </Button>
+          <button v-if="hasRead" type="button" class="btn" @click="updateRoute()">
+            <HistoryIcon aria-hidden="true" />
+            {{ formatMessage(messages.viewHistory) }}
+          </button>
           <Button v-if="notifications.length > 0" color="danger" @click="readAll()">
             <CheckCheckIcon /> {{ formatMessage(messages.markAllAsRead) }}
           </Button>
@@ -55,7 +49,7 @@
 </template>
 <script setup>
 import { defineMessages, useVIntl } from "@vintl/vintl";
-import { Button } from "@icmods/ui";
+import { Button, Chips } from "@icmods/ui";
 import { HistoryIcon } from "@icmods/assets";
 import {
   fetchExtraNotificationData,
@@ -63,9 +57,7 @@ import {
   markAsRead,
 } from "~/helpers/notifications.js";
 import NotificationItem from "~/components/ui/NotificationItem.vue";
-import Chips from "~/components/ui/Chips.vue";
 import CheckCheckIcon from "~/assets/images/utils/check-check.svg?component";
-import Breadcrumbs from "~/components/ui/Breadcrumbs.vue";
 import Pagination from "~/components/ui/Pagination.vue";
 
 const { formatMessage } = useVIntl();
@@ -88,8 +80,8 @@ const messages = defineMessages({
     defaultMessage: "Notifications",
   },
   viewHistory: {
-    id: "dashboard.notifications.button.view-history",
-    defaultMessage: "View history",
+    id: "moderation.review.tab.history",
+    defaultMessage: "History",
   },
   markAllAsRead: {
     id: "dashboard.notifications.button.mark-all-read",

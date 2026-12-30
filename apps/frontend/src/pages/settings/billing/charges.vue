@@ -1,10 +1,6 @@
 <template>
   <div>
     <section class="card">
-      <Breadcrumbs
-        :current-title="formatMessage(messages.title)"
-        :link-stack="[{ href: '/settings/billing', label: formatMessage(messages.billingTitle) }]"
-      />
       <h2>{{ formatMessage(messages.title) }}</h2>
       <p>{{ formatMessage(messages.description) }}</p>
       <p v-if="!charges || charges.length === 0" class="text-secondary">
@@ -44,7 +40,7 @@
 </template>
 <script setup>
 import { defineMessages } from "@vintl/vintl";
-import { commonMessages, Breadcrumbs, Badge } from "@icmods/ui";
+import { commonMessages, Badge } from "@icmods/ui";
 import { formatPrice } from "@icmods/utils";
 import { products } from "~/generated/state.json";
 

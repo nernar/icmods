@@ -141,7 +141,6 @@
           v-model="editLinks.showAffected"
           :label="editLinks.showAffected ? formatMessage(messages.less) : formatMessage(messages.more)"
           :description="formatMessage(messages.showAllLoaders)"
-          :border="false"
           :collapsing-toggle-style="true"
         />
         <div class="push-right input-group">
@@ -316,10 +315,9 @@ import {
   SortAscendingIcon as AscendingIcon,
   SortDescendingIcon as DescendingIcon,
 } from "@icmods/assets";
-import { commonMessages } from "@icmods/ui";
+import { Checkbox, commonMessages } from "@icmods/ui";
 
 import Badge from "~/components/ui/Badge.vue";
-import Checkbox from "~/components/ui/Checkbox.vue";
 import Modal from "~/components/ui/Modal.vue";
 import Avatar from "~/components/ui/Avatar.vue";
 import ModalCreation from "~/components/ui/ModalCreation.vue";

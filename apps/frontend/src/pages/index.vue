@@ -11,10 +11,11 @@
             </strong>
           </div>
           <div class="animate-strong-track">
-            <strong v-for="(category, idx) in categories" :key="'cat-' + idx" class="main-header-strong">
-              {{ category }}
-            </strong>
-            <strong class="main-header-strong">{{ categories[0] }}</strong>
+            <Transition name="hero-cat">
+              <strong :key="activeCategoryIndex" class="main-header-strong">
+                {{ categories[activeCategoryIndex] }}
+              </strong>
+            </Transition>
           </div>
         </div>
       </h1>
@@ -75,6 +76,42 @@
       <div class="users-section">
         <div class="section-header" />
 
+        <div class="print-slides">
+          <div
+            v-for="(slide, index) in slides"
+            :key="'print-' + index"
+            class="print-slide"
+          >
+            <div class="print-slide__text">
+              <h2 class="main-header">{{ slide.titlePrefix }} <br /><span class="feature">{{ slide.titleHighlight }}</span></h2>
+              <p>{{ slide.desc }}</p>
+              <div v-if="slide.features" class="slide-features">
+                <div
+                  v-for="(feature, fIndex) in slide.features"
+                  :key="'print-feat-' + fIndex"
+                  class="slide-feature"
+                >
+                  <div class="feature-icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <span>{{ feature }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="print-slide__image">
+              <img :src="slide.img" :alt="`${slide.titlePrefix} ${slide.titleHighlight}`" />
+            </div>
+          </div>
+        </div>
         <div class="reveal-section" ref="sectionRef">
           <div class="sticky-viewport">
             <div class="presentation-container">
@@ -501,12 +538,26 @@ const handleScroll = () => {
   scrollProgress.value = Math.max(0, Math.min(1, rawProgress));
 };
 
+const activeCategoryIndex = ref(0);
+let categoryTimer = null;
+
 onMounted(() => {
   window.addEventListener("scroll", handleScroll, { passive: true });
   handleScroll();
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    categoryTimer = window.setInterval(() => {
+      activeCategoryIndex.value = (activeCategoryIndex.value + 1) % categories.value.length;
+    }, 2600);
+  }
 });
 
-onUnmounted(() => window.removeEventListener("scroll", handleScroll));
+onUnmounted(() => {
+  window.removeEventListener("scroll", handleScroll);
+  if (categoryTimer !== null) {
+    window.clearInterval(categoryTimer);
+    categoryTimer = null;
+  }
+});
 </script>
 
 <style lang="scss" scoped>
@@ -796,8 +847,16 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
   color: var(--landing-color-heading);
   font-size: 2.25rem;
   font-weight: 600;
-  line-height: 100%;
-  margin: 0 0 0.25rem;
+  line-height: 1.05;
+  margin: 0 0 0.5rem;
+}
+
+.landing-hero .main-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.04em;
+  margin-bottom: 0.75rem;
 }
 
 .main-header-strong {
@@ -813,81 +872,58 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
 
 .animate-strong {
   position: relative;
-  overflow: hidden;
-  line-height: 1.2;
-  display: grid;
+  display: inline-grid;
+  align-items: start;
+  justify-items: center;
   width: 100%;
+  overflow: hidden;
+  line-height: 1.12;
+  padding-block: 0;
 
   .animate-strong-sizer {
+    grid-area: 1 / 1;
     display: grid;
     visibility: hidden;
     pointer-events: none;
+    width: 100%;
 
     > strong {
       grid-area: 1 / 1;
       text-align: center;
-      padding-block: 0.06em;
+      padding-block: 0.03em;
     }
   }
 
   .animate-strong-track {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 700%;
+    grid-area: 1 / 1;
     display: grid;
-    grid-template-rows: repeat(7, 1fr);
-    animation: slide 10s infinite;
-
-    @media (prefers-reduced-motion) {
-      animation-play-state: paused !important;
-    }
+    align-items: start;
+    justify-items: center;
+    width: 100%;
 
     > strong {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      grid-area: 1 / 1;
+      display: block;
+      width: 100%;
       text-align: center;
-      overflow: hidden;
-      padding-block: 0.06em;
+      padding-block: 0.03em;
     }
   }
+}
 
-  @keyframes slide {
-    0%,
-    13% {
-      transform: translateY(0%);
-    }
-    17%,
-    30% {
-      transform: translateY(-14.285714%);
-    }
-    33%,
-    46% {
-      transform: translateY(-28.571429%);
-    }
-    50%,
-    63% {
-      transform: translateY(-42.857143%);
-    }
-    66%,
-    79% {
-      transform: translateY(-57.142857%);
-    }
-    83%,
-    96% {
-      transform: translateY(-71.428571%);
-    }
-    99.99997%,
-    99.99998% {
-      transform: translateY(-85.714286%);
-    }
-    99.99999%,
-    100% {
-      transform: translateY(0%);
-    }
-  }
+.hero-cat-enter-active,
+.hero-cat-leave-active {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.hero-cat-enter-from {
+  transform: translateY(65%);
+  opacity: 0;
+}
+
+.hero-cat-leave-to {
+  transform: translateY(-65%);
+  opacity: 0;
 }
 
 @media screen and (min-width: 560px) {
@@ -1310,56 +1346,102 @@ onUnmounted(() => window.removeEventListener("scroll", handleScroll));
   }
 }
 
+.print-slides {
+  display: none;
+}
+
 @media print {
   .reveal-section {
-    height: auto;
+    display: none !important;
+  }
 
-    .sticky-viewport {
-      position: static;
-      height: auto;
-      overflow: visible;
-    }
+  .print-slides {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    padding: 2rem 3rem;
+    max-width: 82rem;
+    margin: 0 auto;
+  }
 
-    .presentation-container {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 2.5rem 3rem;
-      align-items: center;
-      padding: 2rem 3rem;
-    }
+  .print-slide {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 2.5rem;
+    align-items: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
 
-    .info-block,
-    .image-showcase {
-      display: contents;
-    }
+    .print-slide__text {
+      display: flex;
+      flex-direction: column;
 
-    .text-group {
-      position: static;
-      opacity: 1 !important;
-      transform: none !important;
-      pointer-events: auto;
-      grid-column: 1;
-      grid-row: var(--slide-row);
-      break-inside: avoid;
+      .main-header {
+        font-size: 2.5rem;
+        line-height: 1.1;
+        margin-bottom: 1rem;
+        color: var(--landing-color-heading);
 
-      .slide-feature {
-        opacity: 1 !important;
-        transform: none !important;
+        .feature {
+          color: var(--color-brand);
+          font-weight: 700;
+        }
+      }
+
+      p {
+        font-size: 1.1rem;
+        line-height: 1.5;
+        color: var(--landing-color-subheading);
+        margin: 0 0 1.25rem;
+      }
+
+      .slide-features {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+
+        .slide-feature {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          padding: 0.65rem 1rem;
+          border-radius: 0.875rem;
+          background: var(--landing-card-bg);
+          border: 1px solid var(--landing-border-color);
+          color: var(--landing-color-heading);
+          font-weight: 600;
+          font-size: 0.95rem;
+
+          .feature-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.75rem;
+            height: 1.75rem;
+            border-radius: 0.5rem;
+            color: var(--color-brand);
+            flex-shrink: 0;
+
+            svg {
+              width: 1rem;
+              height: 1rem;
+            }
+          }
+        }
       }
     }
 
-    .img-wrapper {
-      position: static;
-      clip-path: none !important;
-      grid-column: 2;
-      grid-row: var(--slide-row);
+    .print-slide__image {
       border-radius: 1.5rem;
       overflow: hidden;
       aspect-ratio: 4 / 3;
-      break-inside: avoid;
+      border: 1px solid var(--landing-border-color);
 
       img {
-        transform: none !important;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
       }
     }
   }

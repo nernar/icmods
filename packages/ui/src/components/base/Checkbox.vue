@@ -10,7 +10,7 @@
       role="checkbox"
       :disabled="disabled"
       :class="{ checked: modelValue, collapsing: collapsingToggleStyle }"
-      :aria-label="description"
+      :aria-label="description || label"
       :aria-checked="modelValue"
     >
       <MinusIcon v-if="indeterminate" aria-hidden="true" />
