@@ -594,6 +594,7 @@ export default defineNuxtComponent({
     UserChip,
     Badge,
     CopyCode,
+    TagItem,
     Multiselect,
     BoxIcon,
     RightArrowIcon,
@@ -725,6 +726,7 @@ export default defineNuxtComponent({
       seoCreateTitle: { id: "project.version.seo.create-title", defaultMessage: "Create Version - {title}" },
       seoTitle: { id: "project.version.seo.title", defaultMessage: "{name} - {title}" },
       seoDescription: { id: "project.version.seo.description", defaultMessage: "Download {title} {version} on Inner Core Mods. Supports {gameVersions} {loaders}. Published on {date}. {downloads} downloads." },
+      bothArches: { id: "project.version.arch.both", defaultMessage: "both" },
     });
 
     const data = useNuxtApp();
@@ -942,6 +944,7 @@ export default defineNuxtComponent({
       return formatVersionsForDisplay(
         this.version.game_versions ?? [],
         this.tags?.gameVersions ?? [],
+        { bothLabel: this.formatMessage(this.messages.bothArches) },
       );
     },
     fieldErrors() {

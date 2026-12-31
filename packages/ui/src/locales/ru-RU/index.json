@@ -1087,5 +1087,8 @@
   },
   "role.developer": {
     "defaultMessage": "Разработчик"
+  },
+  "project.version.arch.both": {
+    "defaultMessage": "обе"
   }
 }

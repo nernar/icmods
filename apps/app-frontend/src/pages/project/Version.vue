@@ -242,6 +242,10 @@ const messages = defineMessages({
     id: 'project.version.archivist',
     defaultMessage: 'Archivist',
   },
+  bothArches: {
+    id: 'project.version.arch.both',
+    defaultMessage: 'both',
+  },
   dependencyVersionType: {
     id: 'project.version.dependency-version-type',
     defaultMessage: 'Version {version} is {type}',
@@ -306,7 +310,9 @@ const author = computed(() =>
 )
 
 const displayedGameVersions = computed(() =>
-  formatVersionsForDisplay(version.value?.game_versions ?? [], gameVersionTags.value),
+  formatVersionsForDisplay(version.value?.game_versions ?? [], gameVersionTags.value, {
+    bothLabel: formatMessage(messages.bothArches),
+  }),
 )
 
 const displayDependencies = ref([])

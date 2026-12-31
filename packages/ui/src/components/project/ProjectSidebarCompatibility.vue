@@ -5,7 +5,9 @@
       <h3 class="text-primary text-base m-0">{{ formatMessage(messages.innercore) }}</h3>
       <div class="flex flex-wrap gap-1">
         <TagItem
-          v-for="version in getVersionsToDisplay(project, tags.gameVersions)"
+          v-for="version in getVersionsToDisplay(project, tags.gameVersions, {
+            bothLabel: formatMessage(messages.bothArches),
+          })"
           :key="`version-tag-${version}`"
         >
           {{ version }}
@@ -135,6 +137,10 @@ const messages = defineMessages({
   clientAndServer: {
     id: 'omorphia.component.environment-indicator.label.client-and-server',
     defaultMessage: 'Client and server',
+  },
+  bothArches: {
+    id: 'project.version.arch.both',
+    defaultMessage: 'both',
   },
 })
 </script>

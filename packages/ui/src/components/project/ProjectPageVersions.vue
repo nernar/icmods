@@ -91,6 +91,7 @@
                     v-for="gameVersion in formatVersionsForDisplay(
                       version.game_versions,
                       gameVersions,
+                      { bothLabel: formatMessage(messages.bothArches) },
                     )"
                     :key="`version-tag-${gameVersion}`"
                     v-tooltip="formatMessage(messages.toggleFilter, { value: gameVersion })"
@@ -215,6 +216,10 @@ const messages = defineMessages({
   toggleFilter: {
     id: 'project.versions.tooltip.toggle_filter',
     defaultMessage: 'Toggle filter for {value}',
+  },
+  bothArches: {
+    id: 'project.version.arch.both',
+    defaultMessage: 'both',
   },
 })
 

@@ -51,13 +51,22 @@ export type PlatformTag = {
   supported_project_types: DisplayProjectType[]
 }
 
-export function getVersionsToDisplay(project, allGameVersions: GameVersionTag[]) {
-  return formatVersionsForDisplay(project.game_versions.slice(), allGameVersions)
+export interface FormatVersionsOptions {
+  bothLabel?: string
+}
+
+export function getVersionsToDisplay(
+  project,
+  allGameVersions: GameVersionTag[],
+  options?: FormatVersionsOptions,
+) {
+  return formatVersionsForDisplay(project.game_versions.slice(), allGameVersions, options)
 }
 
 export function formatVersionsForDisplay(
   gameVersions: string[],
   allGameVersions: GameVersionTag[],
+  options?: FormatVersionsOptions,
 ) {
   const inputVersions = gameVersions.slice()
   const allVersions = allGameVersions.slice()
@@ -95,20 +104,23 @@ export function formatVersionsForDisplay(
     allReleases.map((release) => release.version),
     false,
   )
-  const projectVersionsGrouped = groupVersions(releaseVersions, true)
+  const archMap = collectArchMap(releaseVersions)
+  const projectVersionsGrouped = groupVersions(releaseVersions, true, archMap)
+  const bothLabel = options?.bothLabel ?? 'both'
 
-  const releaseVersionsAsRanges = projectVersionsGrouped.map(({ major, minor }) => {
+  const releaseVersionsAsRanges = projectVersionsGrouped.map(({ major, minor, arch }) => {
+    const suffix = formatArchSuffix(arch, bothLabel)
     if (minor.length === 1) {
-      return formatMinecraftMinorVersion(major, minor[0])
+      return `${formatMinecraftMinorVersion(major, minor[0])}${suffix}`
     }
 
     const range = allReleasesGrouped.find((x) => x.major === major)
 
     if (range?.minor.every((value, index) => value === minor[index])) {
-      return `${major}.x`
+      return `${major}.x${suffix}`
     }
 
-    return `${formatMinecraftMinorVersion(major, minor[0])}–${formatMinecraftMinorVersion(major, minor[minor.length - 1])}`
+    return `${formatMinecraftMinorVersion(major, minor[0])}–${formatMinecraftMinorVersion(major, minor[minor.length - 1])}${suffix}`
   })
 
   const legacyVersionsAsRanges = groupConsecutiveIndices(
@@ -137,14 +149,58 @@ export function formatVersionsForDisplay(
   return output
 }
 
-const mcVersionRegex = /^([0-9]+.[0-9]+)(.[0-9]+)?(.+)?$/
+const mcVersionRegex = /^([0-9]+\.[0-9]+)(\.[0-9]+)?(.+)?$/
+const archSuffixRegex = /-(arm32|arm64)$/i
 
 type VersionRange = {
   major: string
   minor: number[]
+  arch: string
 }
 
-function groupVersions(versions: string[], consecutive = false) {
+function collectArchMap(versions: string[]): Map<string, string> {
+  const sets = new Map<string, Set<string>>()
+  for (const version of versions) {
+    const match = version.match(mcVersionRegex)
+    if (!match) continue
+    const majorVersion = match[1]
+    const minorNumeric = match[2] ? parseInt(match[2].replace('.', '')) : 0
+    const key = `${majorVersion}.${minorNumeric}`
+    let archSet = sets.get(key)
+    if (!archSet) {
+      archSet = new Set()
+      sets.set(key, archSet)
+    }
+    const archMatch = version.match(archSuffixRegex)
+    if (archMatch) {
+      archSet.add(archMatch[1].toLowerCase())
+    }
+  }
+  const result = new Map<string, string>()
+  for (const [key, archSet] of sets.entries()) {
+    if (archSet.has('arm32') && archSet.has('arm64')) {
+      result.set(key, 'both')
+    } else if (archSet.has('arm64')) {
+      result.set(key, 'arm64')
+    } else if (archSet.has('arm32')) {
+      result.set(key, 'arm32')
+    } else {
+      result.set(key, '')
+    }
+  }
+  return result
+}
+
+function formatArchSuffix(arch: string, bothLabel: string): string {
+  if (!arch) return ''
+  return arch === 'both' ? ` (${bothLabel})` : ` (${arch})`
+}
+
+function groupVersions(
+  versions: string[],
+  consecutive = false,
+  archMap?: Map<string, string>,
+) {
   return versions
     .slice()
     .reverse()
@@ -155,10 +211,12 @@ function groupVersions(versions: string[], consecutive = false) {
         const majorVersion = matchesVersion[1]
         const minorVersion = matchesVersion[2]
         const minorNumeric = minorVersion ? parseInt(minorVersion.replace('.', '')) : 0
+        const arch = archMap ? (archMap.get(`${majorVersion}.${minorNumeric}`) ?? '') : ''
 
         const prevInRange = ranges.find(
           (x) =>
             x.major === majorVersion &&
+            x.arch === arch &&
             (!consecutive ||
               x.minor.at(-1) === minorNumeric ||
               x.minor.at(-1) === minorNumeric - 1),
@@ -170,7 +228,7 @@ function groupVersions(versions: string[], consecutive = false) {
           return ranges
         }
 
-        return [...ranges, { major: majorVersion, minor: [minorNumeric] }]
+        return [...ranges, { major: majorVersion, minor: [minorNumeric], arch }]
       }
 
       return ranges
