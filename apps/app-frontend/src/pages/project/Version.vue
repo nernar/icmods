@@ -286,7 +286,7 @@ const props = defineProps({
   },
   installedVersion: {
     type: String,
-    required: true,
+    default: null,
   },
 })
 

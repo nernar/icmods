@@ -332,6 +332,8 @@ const messages = defineMessages({
   },
 })
 
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps(['id'])
 
 const route = useRoute()

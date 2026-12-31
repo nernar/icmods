@@ -100,7 +100,6 @@ const onHide = () => {
 <template>
   <ModalWrapper
     ref="modpackVersionModal"
-    class="modpack-version-modal"
     :header="formatMessage(messages.header)"
     :on-hide="onHide"
   >

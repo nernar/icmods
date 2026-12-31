@@ -1,5 +1,5 @@
 <script setup>
-import { onUnmounted, ref, shallowRef, watchEffect } from 'vue'
+import { onUnmounted, ref, shallowRef, watchEffect, markRaw } from 'vue'
 import { list } from '@/helpers/profile.js'
 import { useRoute } from 'vue-router'
 import { defineMessages, useVIntl } from '@vintl/vintl'
@@ -10,7 +10,7 @@ import { selectFile } from '@/helpers/intents'
 import { create_profile_and_install_from_file } from '@/helpers/pack.js'
 import { trackEvent } from '@/helpers/analytics'
 import { AnimatedLogo, Button, ButtonStyled, MascotMessage, OverflowMenu } from '@icmods/ui'
-import { DropdownIcon, FolderOpenIcon, PlusIcon } from '@icmods/assets'
+import { BookmarkIcon, CheckCircleIcon, CompassIcon, DownloadIcon, DropdownIcon, FolderOpenIcon, PlusIcon, UsersIcon, WrenchIcon } from '@icmods/assets'
 import InstanceCreationModal from '@/components/ui/InstanceCreationModal.vue'
 
 import NavTabs from '@/components/ui/NavTabs.vue'
@@ -121,13 +121,13 @@ onUnmounted(() => {
     <div class="flex items-center justify-between flex-wrap gap-3">
       <NavTabs
         :links="[
-          { label: formatMessage(messages.installed), href: '/library' },
-          { label: formatMessage(messages.downloaded), href: '/library/downloaded' },
-          { label: formatMessage(messages.custom), href: '/library/custom' },
+          { label: formatMessage(messages.installed), href: '/library', icon: markRaw(CheckCircleIcon) },
+          { label: formatMessage(messages.downloaded), href: '/library/downloaded', icon: markRaw(DownloadIcon) },
+          { label: formatMessage(messages.custom), href: '/library/custom', icon: markRaw(WrenchIcon) },
           // { label: 'Archived', href: '/library/archived' },
-          { label: formatMessage(messages.discovery), href: '/library/discovery' },
-          { label: formatMessage(messages.shared), href: '/library/shared', shown: false },
-          { label: formatMessage(messages.saved), href: '/library/saved', shown: false },
+          { label: formatMessage(messages.discovery), href: '/library/discovery', icon: markRaw(CompassIcon) },
+          { label: formatMessage(messages.shared), href: '/library/shared', icon: markRaw(UsersIcon), shown: false },
+          { label: formatMessage(messages.saved), href: '/library/saved', icon: markRaw(BookmarkIcon), shown: false },
         ]"
       />
       <div class="joined-buttons ml-auto">

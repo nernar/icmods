@@ -52,6 +52,8 @@ export type { Tab as TabbedModalTab } from './modal/TabbedModal.vue'
 
 // Navigation
 export { default as Breadcrumbs } from './nav/Breadcrumbs.vue'
+export { default as NavTabs } from './nav/NavTabs.vue'
+export type { Tab as NavTab } from './nav/NavTabs.vue'
 
 // Project
 export { default as NewProjectCard } from './project/NewProjectCard.vue'

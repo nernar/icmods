@@ -100,6 +100,7 @@
 </template>
 
 <script setup>
+defineOptions({ inheritAttrs: false })
 import {
   ExpandIcon,
   RightArrowIcon,

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+defineOptions({ inheritAttrs: false })
 import Browse from '@/pages/Browse.vue'
 </script>
 <template>
