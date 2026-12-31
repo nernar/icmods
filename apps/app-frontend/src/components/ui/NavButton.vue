@@ -43,15 +43,12 @@ defineOptions({
 </script>
 
 <style lang="scss" scoped>
-.router-link-active,
-.subpage-active {
-  svg {
-    filter: drop-shadow(0 0 0.5rem black);
-  }
-}
-
 .router-link-active {
-  @apply text-[--color-button-text-selected] bg-[--color-button-bg-selected];
+  @apply text-contrast bg-brand-highlight;
+
+  :deep(svg) {
+    color: var(--color-brand);
+  }
 }
 
 .subpage-active {

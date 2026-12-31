@@ -1072,5 +1072,20 @@
   },
   "omorphia.component.badge.label.low-quality": {
     "defaultMessage": "Low quality"
+  },
+  "badge.role.admin": {
+    "defaultMessage": "Horizon Team"
+  },
+  "badge.role.moderator": {
+    "defaultMessage": "Moderator"
+  },
+  "role.owner": {
+    "defaultMessage": "Owner"
+  },
+  "role.member": {
+    "defaultMessage": "Member"
+  },
+  "role.developer": {
+    "defaultMessage": "Developer"
   }
 }

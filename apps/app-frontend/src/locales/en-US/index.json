@@ -1612,5 +1612,17 @@
   },
   "notification.error.title": {
     "message": "An error occurred"
+  },
+  "project-type.mod.plural": {
+    "message": "Mods"
+  },
+  "project-type.modpack.plural": {
+    "message": "Modpacks"
+  },
+  "project-type.server.plural": {
+    "message": "Servers"
+  },
+  "project.version.archivist": {
+    "message": "Archivist"
   }
 }

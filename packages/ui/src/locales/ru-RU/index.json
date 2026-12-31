@@ -1072,5 +1072,20 @@
   },
   "chart.tooltip.reset": {
     "defaultMessage": "Сбросить график"
+  },
+  "badge.role.admin": {
+    "defaultMessage": "Команда Horizon"
+  },
+  "badge.role.moderator": {
+    "defaultMessage": "Модератор"
+  },
+  "role.owner": {
+    "defaultMessage": "Владелец"
+  },
+  "role.member": {
+    "defaultMessage": "Участник"
+  },
+  "role.developer": {
+    "defaultMessage": "Разработчик"
   }
 }

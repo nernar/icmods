@@ -74,8 +74,8 @@
               name: x.author,
               type: 'user',
               id: x.author,
-              link: 'https://inner-core.org/user/' + x.author,
-              linkProps: { target: '_blank' },
+              link: `/user/${encodeURIComponent(x.author)}`,
+              linkProps: {},
             }
           }
 

@@ -27,7 +27,7 @@
         :src="member.user.avatar_url"
         :alt="member.user.username"
         :name="member.user.username"
-        :subtitle="formatRole(member.role)"
+        :subtitle="formatRoleLabel(member.role, formatMessage)"
         :is-owner="member.is_owner"
         :owner-tooltip="formatMessage(messages.owner)"
         :link-target="linkTarget"
@@ -41,6 +41,7 @@ import { useVIntl, defineMessages } from '@vintl/vintl'
 import Avatar from '../base/Avatar.vue'
 import AutoLink from '../base/AutoLink.vue'
 import UserChip from '../base/UserChip.vue'
+import { formatRoleLabel } from '../../utils/roles'
 import { computed } from 'vue'
 
 const { formatMessage } = useVIntl()
@@ -110,20 +111,5 @@ const messages = defineMessages({
     id: 'project.about.creators.owner',
     defaultMessage: 'Project owner',
   },
-  roleOwner: {
-    id: 'project.about.creators.role.owner',
-    defaultMessage: 'Owner',
-  },
-  roleMember: {
-    id: 'project.about.creators.role.member',
-    defaultMessage: 'Member',
-  },
 })
-
-function formatRole(role: string) {
-  const normalized = role?.trim().toLowerCase()
-  if (normalized === 'owner') return formatMessage(messages.roleOwner)
-  if (normalized === 'member') return formatMessage(messages.roleMember)
-  return role
-}
 </script>

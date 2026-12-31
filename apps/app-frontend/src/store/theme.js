@@ -1,6 +1,23 @@
 import { defineStore } from 'pinia'
 import { setUiScale as setNativeUiScale } from '@/helpers/utils'
 
+const DISPLAY_MODE_STORAGE_KEY = 'icmods_display_mode'
+
+function loadSearchDisplayMode() {
+  const defaults = { browse: 'list', profile: 'list' }
+  try {
+    const raw = localStorage.getItem(DISPLAY_MODE_STORAGE_KEY)
+    if (!raw) return defaults
+    const parsed = JSON.parse(raw)
+    return {
+      browse: parsed?.browse === 'grid' ? 'grid' : 'list',
+      profile: parsed?.profile === 'grid' ? 'grid' : 'list',
+    }
+  } catch {
+    return defaults
+  }
+}
+
 export const useTheming = defineStore('themeStore', {
   state: () => ({
     themeOptions: ['dark', 'light', 'oled', 'system'],
@@ -14,11 +31,24 @@ export const useTheming = defineStore('themeStore', {
     isNarrowScreen: false,
     sidebarOpen: false,
     hasActiveFilters: false,
+    searchDisplayMode: loadSearchDisplayMode(),
 
     devMode: false,
     featureFlags: {},
   }),
   actions: {
+    toggleSearchDisplayMode(key = 'browse') {
+      const next = this.searchDisplayMode[key] === 'grid' ? 'list' : 'grid'
+      this.searchDisplayMode = {
+        ...this.searchDisplayMode,
+        [key]: next,
+      }
+      try {
+        localStorage.setItem(DISPLAY_MODE_STORAGE_KEY, JSON.stringify(this.searchDisplayMode))
+      } catch {
+        // Ignore storage errors
+      }
+    },
     setThemeState(newTheme) {
       if (this.themeOptions.includes(newTheme)) this.selectedTheme = newTheme
       else console.warn('Selected theme is not present. Check themeOptions.')

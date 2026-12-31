@@ -31,6 +31,7 @@ export { default as SnowOverlay } from './base/SnowOverlay.vue'
 export { default as TagItem } from './base/TagItem.vue'
 export { default as Toggle } from './base/Toggle.vue'
 export { default as UserChip } from './base/UserChip.vue'
+export { default as ViewModeToggle } from './base/ViewModeToggle.vue'
 
 // Branding
 export { default as AnimatedLogo } from './brand/AnimatedLogo.vue'

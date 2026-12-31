@@ -129,15 +129,18 @@
             {
               label: formatMessage(messages.descriptionTab),
               href: `/project/${$route.params.id}`,
+              icon: markRaw(FileTextIcon),
             },
             {
               label: formatMessage(messages.galleryTab),
               href: `/project/${$route.params.id}/gallery`,
+              icon: markRaw(ImageIcon),
               shown: data.gallery.length > 0,
             },
             {
               label: formatMessage(messages.commentsTab),
               href: `/project/${$route.params.id}/comments`,
+              icon: markRaw(MessageIcon),
               shown: Boolean(data.comment_thread_id),
             },
             {
@@ -146,6 +149,7 @@
                 path: `/project/${$route.params.id}/versions`,
                 query: { l: instance?.loader, g: instance?.game_version },
               },
+              icon: markRaw(VersionIcon),
               subpages: ['version'],
             },
           ]"
@@ -189,7 +193,11 @@ import {
   CheckIcon,
   GlobeIcon,
   ClipboardCopyIcon,
+  FileTextIcon,
+  ImageIcon,
+  MessageIcon,
   UpdatedIcon,
+  VersionIcon,
 } from '@icmods/assets'
 import {
   ProjectHeader,
@@ -207,7 +215,7 @@ import { get_categories, get_game_versions, get_loaders } from '@/helpers/tags'
 import { get as getInstance, get_projects as getInstanceProjects } from '@/helpers/profile'
 import { useRoute } from 'vue-router'
 import { defineMessages, useVIntl } from '@vintl/vintl'
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, markRaw, ref, shallowRef, watch } from 'vue'
 import { useBreadcrumbs } from '@/store/breadcrumbs'
 import { handleError } from '@/store/notifications.js'
 import ContextMenu from '@/components/ui/ContextMenu.vue'

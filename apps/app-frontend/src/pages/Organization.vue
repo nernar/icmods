@@ -61,14 +61,31 @@
 
       <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_18rem]">
         <div class="flex min-w-0 flex-col gap-3">
-          <template v-if="sortedProjects.length > 0">
+          <NavTabs
+            v-if="navLinks.length > 1 || projects.length > 0"
+            query="type"
+            :links="navLinks"
+            :full-width="projects.length > 0"
+          >
+            <template v-if="projects.length > 0" #actions>
+              <ViewModeToggle
+                :mode="themeStore.searchDisplayMode.profile"
+                size="nav"
+                @click="themeStore.toggleSearchDisplayMode('profile')"
+              />
+            </template>
+          </NavTabs>
+          <div
+            v-if="filteredProjects.length > 0"
+            :class="`project-list display-mode--${themeStore.searchDisplayMode.profile}`"
+          >
             <SearchCard
-              v-for="project in sortedProjects"
+              v-for="project in filteredProjects"
               :key="project.id"
               :project="project"
               :categories="getProjectCategories(project)"
             />
-          </template>
+          </div>
           <MascotMessage v-else mood="clueless" :message="formatMessage(messages.noProjects)" />
         </div>
 
@@ -77,27 +94,21 @@
             {{ formatMessage(messages.membersTitle) }}
           </h2>
           <div class="flex flex-col gap-2.5">
-            <router-link
+            <UserChip
               v-for="member in acceptedMembers"
               :key="member.user.id"
-              :to="`/user/${member.user.username}`"
-              class="group flex w-fit items-center gap-2 font-semibold leading-[1.2] text-primary no-underline"
-            >
-              <Avatar :src="member.user.avatar_url" :alt="member.user.username" size="32px" circle />
-              <div class="flex flex-col">
-                <span class="flex items-center gap-1 group-hover:underline">
-                  {{ member.user.username }}
-                  <CrownIcon
-                    v-if="member.is_owner"
-                    v-tooltip="formatMessage(messages.ownerTooltip)"
-                    class="text-brand-orange"
-                  />
-                </span>
-                <span class="text-sm font-medium text-secondary">
-                  {{ member.role || formatMessage(messages.memberDefaultRole) }}
-                </span>
-              </div>
-            </router-link>
+              :to="`/user/${encodeURIComponent(member.user.username)}`"
+              :src="member.user.avatar_url"
+              :alt="member.user.username"
+              :name="member.user.username"
+              :is-owner="Boolean(member.is_owner)"
+              :owner-tooltip="formatMessage(messages.ownerTooltip)"
+              :subtitle="
+                member.role
+                  ? formatRoleLabel(member.role, formatMessage)
+                  : formatMessage(messages.memberDefaultRole)
+              "
+            />
           </div>
         </Card>
       </div>
@@ -106,21 +117,34 @@
 </template>
 
 <script setup>
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, markRaw, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { defineMessages, useVIntl } from '@vintl/vintl'
 import {
   BoxIcon,
-  CrownIcon,
   DownloadIcon,
   ExternalIcon,
   OrganizationIcon,
+  PackageOpenIcon,
+  ServerIcon,
   UpdatedIcon,
   UsersIcon,
 } from '@icmods/assets'
-import { AnimatedLogo, Avatar, ButtonStyled, Card, ContentPageHeader, MascotMessage } from '@icmods/ui'
+import {
+  AnimatedLogo,
+  Avatar,
+  ButtonStyled,
+  Card,
+  ContentPageHeader,
+  MascotMessage,
+  UserChip,
+  ViewModeToggle,
+  commonMessages,
+  formatRoleLabel,
+} from '@icmods/ui'
 import { formatNumber } from '@icmods/utils'
 
+import NavTabs from '@/components/ui/NavTabs.vue'
 import SearchCard from '@/components/ui/SearchCard.vue'
 import {
   get_organization,
@@ -131,10 +155,12 @@ import { get_categories } from '@/helpers/tags'
 import { openUrl } from '@/helpers/intents'
 import { useBreadcrumbs } from '@/store/breadcrumbs'
 import { handleError } from '@/store/notifications.js'
+import { useTheming } from '@/store/state'
 
 const { formatMessage } = useVIntl()
 const route = useRoute()
 const breadcrumbs = useBreadcrumbs()
+const themeStore = useTheming()
 
 const messages = defineMessages({
   organizationLabel: {
@@ -216,9 +242,45 @@ const acceptedMembers = computed(() => {
   })
 })
 
-const sortedProjects = computed(() =>
-  projects.value.slice().sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0)),
-)
+const projectTypeMessages = defineMessages({
+  mod: { id: 'project-type.mod.plural', defaultMessage: 'Mods' },
+  modpack: { id: 'project-type.modpack.plural', defaultMessage: 'Modpacks' },
+  server: { id: 'project-type.server.plural', defaultMessage: 'Servers' },
+})
+
+const PROJECT_TYPE_ICONS = {
+  mod: markRaw(BoxIcon),
+  modpack: markRaw(PackageOpenIcon),
+  server: markRaw(ServerIcon),
+}
+
+const projectTypes = computed(() => {
+  const types = new Set()
+  for (const project of projects.value) {
+    if (project.project_type) types.add(project.project_type)
+  }
+  return Array.from(types).sort()
+})
+
+const navLinks = computed(() => [
+  {
+    label: formatMessage(commonMessages.allProjectType),
+    href: '',
+  },
+  ...projectTypes.value.map((type) => ({
+    label: projectTypeMessages[type] ? formatMessage(projectTypeMessages[type]) : type,
+    href: type,
+    icon: PROJECT_TYPE_ICONS[type],
+  })),
+])
+
+const filteredProjects = computed(() => {
+  const activeType = typeof route.query.type === 'string' ? route.query.type : ''
+  const matched = activeType
+    ? projects.value.filter((project) => project.project_type === activeType)
+    : projects.value
+  return matched.slice().sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0))
+})
 
 const totalDownloads = computed(() =>
   projects.value.reduce((sum, project) => sum + (project.downloads ?? 0), 0),

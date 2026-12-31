@@ -124,9 +124,7 @@ export default {
         },
       },
       backgroundImage: {
-        mazeGradientBg: 'var(--landing-maze-gradient-bg)',
         landing: {
-          mazeOuterBg: 'var(--landing-maze-outer-bg)',
           colorHeading: 'var(--landing-color-heading)',
           colorSubheading: 'var(--landing-color-subheading)',
           transitionGradientStart: 'var(--landing-transition-gradient-start)',

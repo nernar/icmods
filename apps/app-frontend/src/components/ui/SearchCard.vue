@@ -1,6 +1,6 @@
 <template>
   <div
-    class="card-shadow p-4 bg-bg-raised rounded-xl flex items-center gap-3 group cursor-pointer hover:brightness-90 transition-all"
+    class="search-card card-shadow p-4 bg-bg-raised rounded-xl flex items-center gap-3 group cursor-pointer hover:brightness-90 transition-all"
     @click="
       () => {
         emit('open')
@@ -11,7 +11,7 @@
       }
     "
   >
-    <div class="icon w-[96px] h-[96px] relative shrink-0">
+    <div class="search-card__icon icon w-[96px] h-[96px] relative shrink-0">
       <Avatar
         :src="project.icon_url"
         size="96px"
@@ -19,8 +19,8 @@
         :class="{ 'grayscale opacity-65': outdated }"
       />
     </div>
-    <div class="flex flex-col gap-1.5 overflow-hidden">
-      <div class="gap-2 overflow-hidden no-wrap text-ellipsis">
+    <div class="search-card__body flex flex-col gap-1.5 overflow-hidden">
+      <div class="search-card__title gap-2 overflow-hidden no-wrap text-ellipsis">
         <span class="text-lg font-extrabold text-contrast m-0 leading-none">
           {{ project.title }}
         </span>
@@ -45,12 +45,12 @@
           {{ formatMessage(messages.exclusive) }}
         </span>
       </div>
-      <div class="m-0 line-clamp-2">
+      <div class="search-card__description m-0 line-clamp-2">
         {{ project.description }}
       </div>
       <div
         v-if="(categories?.length ?? 0) > 0 || environment"
-        class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+        class="search-card__tags flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
       >
         <span
           v-if="environment"
@@ -75,7 +75,7 @@
         </span>
       </div>
     </div>
-    <div class="flex flex-col gap-2 items-end shrink-0 ml-auto self-stretch">
+    <div class="search-card__stats flex flex-col gap-2 items-end shrink-0 ml-auto self-stretch">
       <div class="flex items-center gap-2">
         <DownloadIcon class="shrink-0" />
         <span>
@@ -88,8 +88,8 @@
           {{ formatNumber(project.follows ?? project.followers) }}
         </span>
       </div>
-      <div class="mt-auto relative">
-        <div class="absolute bottom-0 right-0 w-fit">
+      <div class="search-card__action mt-auto relative">
+        <div class="search-card__action-inner absolute bottom-0 right-0 w-fit">
           <ButtonStyled color="brand" type="outlined">
             <button
               :disabled="(installed && !modpack) || installing || blockedNative"
@@ -283,3 +283,71 @@ const environment = computed(() => {
   return null
 })
 </script>
+
+<style scoped lang="scss">
+.display-mode--grid .search-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr auto;
+  align-items: start;
+  gap: 0.75rem;
+  height: 100%;
+
+  .search-card__icon {
+    grid-column: 1;
+    grid-row: 1;
+    width: 4.5rem;
+    height: 4.5rem;
+
+    :deep(.avatar) {
+      width: 4.5rem !important;
+      height: 4.5rem !important;
+      min-width: 4.5rem !important;
+      min-height: 4.5rem !important;
+    }
+  }
+
+  .search-card__body {
+    display: contents;
+  }
+
+  .search-card__title {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    white-space: normal;
+  }
+
+  .search-card__description {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .search-card__tags {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    align-self: start;
+  }
+
+  .search-card__stats {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    align-self: end;
+    width: 100%;
+    margin-left: 0;
+    gap: 1rem;
+  }
+
+  .search-card__action {
+    margin-top: 0;
+    margin-left: auto;
+  }
+
+  .search-card__action-inner {
+    position: static;
+  }
+}
+</style>

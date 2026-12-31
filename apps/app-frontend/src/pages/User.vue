@@ -66,10 +66,26 @@
         </template>
       </ContentPageHeader>
 
-      <NavTabs query="tab" :links="navLinks" />
+      <NavTabs
+        v-if="navLinks.length > 1 || projects.length > 0 || collections.length > 0"
+        query="tab"
+        :links="navLinks"
+        :full-width="showViewToggle"
+      >
+        <template v-if="showViewToggle" #actions>
+          <ViewModeToggle
+            :mode="themeStore.searchDisplayMode.profile"
+            size="nav"
+            @click="themeStore.toggleSearchDisplayMode('profile')"
+          />
+        </template>
+      </NavTabs>
 
       <template v-if="activeTab === 'projects'">
-        <div v-if="sortedProjects.length > 0" class="flex flex-col gap-3">
+        <div
+          v-if="sortedProjects.length > 0"
+          :class="`project-list display-mode--${themeStore.searchDisplayMode.profile}`"
+        >
           <SearchCard
             v-for="project in sortedProjects"
             :key="project.id"
@@ -81,16 +97,19 @@
       </template>
 
       <template v-else>
-        <div v-if="collections.length > 0" class="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div
+          v-if="collections.length > 0"
+          :class="`collections-list display-mode--${themeStore.searchDisplayMode.profile}`"
+        >
           <router-link
             v-for="collection in collections"
             :key="collection.id"
             :to="`/collection/${collection.id}`"
-            class="card-shadow flex flex-col gap-3 rounded-xl bg-bg-raised p-4 text-primary no-underline transition-all hover:brightness-90"
+            class="collection-item card-shadow rounded-xl bg-bg-raised p-4 text-primary no-underline transition-all hover:brightness-90"
           >
-            <div class="flex items-center gap-3">
-              <Avatar :src="collection.icon_url" :alt="collection.name" size="48px" />
-              <div class="min-w-0 flex-1">
+            <div class="collection">
+              <Avatar class="icon" :src="collection.icon_url" :alt="collection.name" size="48px" />
+              <div class="details min-w-0 flex-1">
                 <h2 class="m-0 truncate text-lg font-extrabold text-contrast">
                   {{ collection.name }}
                 </h2>
@@ -100,12 +119,14 @@
                 </div>
               </div>
             </div>
-            <p v-if="collection.description" class="m-0 line-clamp-2 text-sm text-secondary">
+            <p v-if="collection.description" class="description m-0 line-clamp-2 text-sm text-secondary">
               {{ collection.description }}
             </p>
-            <div class="mt-auto flex items-center gap-2 text-sm font-semibold text-secondary">
-              <BoxIcon class="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{{ collection.projects?.length || 0 }} {{ formatMessage(messages.projectsWord, { count: collection.projects?.length || 0 }) }}</span>
+            <div class="stat-bar flex items-center gap-2 text-sm font-semibold text-secondary">
+              <div class="stats flex items-center gap-1.5">
+                <BoxIcon class="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{{ collection.projects?.length || 0 }} {{ formatMessage(messages.projectsWord, { count: collection.projects?.length || 0 }) }}</span>
+              </div>
             </div>
           </router-link>
         </div>
@@ -116,7 +137,7 @@
 </template>
 
 <script setup>
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, markRaw, ref, shallowRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { defineMessages, useVIntl } from '@vintl/vintl'
 import {
@@ -134,6 +155,7 @@ import {
   ButtonStyled,
   ContentPageHeader,
   MascotMessage,
+  ViewModeToggle,
   useDateFormat,
 } from '@icmods/ui'
 import { formatNumber } from '@icmods/utils'
@@ -145,11 +167,13 @@ import { get_categories } from '@/helpers/tags'
 import { openUrl } from '@/helpers/intents'
 import { useBreadcrumbs } from '@/store/breadcrumbs'
 import { handleError } from '@/store/notifications.js'
+import { useTheming } from '@/store/state'
 
 const vintl = useVIntl()
 const { formatMessage } = vintl
 const route = useRoute()
 const breadcrumbs = useBreadcrumbs()
+const themeStore = useTheming()
 
 const messages = defineMessages({
   defaultUserBio: {
@@ -222,14 +246,22 @@ const activeTab = computed(() =>
   route.query.tab === 'collections' && collections.value.length > 0 ? 'collections' : 'projects',
 )
 
+const showViewToggle = computed(
+  () =>
+    (activeTab.value === 'projects' && projects.value.length > 0) ||
+    (activeTab.value === 'collections' && collections.value.length > 0),
+)
+
 const navLinks = computed(() => [
   {
     label: `${formatMessage(messages.projectsTab)} (${projects.value.length})`,
     href: '',
+    icon: markRaw(BoxIcon),
   },
   {
     label: `${formatMessage(messages.collectionsTab)} (${collections.value.length})`,
     href: 'collections',
+    icon: markRaw(LibraryIcon),
     shown: collections.value.length > 0,
   },
 ])
@@ -321,3 +353,103 @@ watch(
   { immediate: true },
 )
 </script>
+
+<style lang="scss" scoped>
+.collections-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-md);
+
+  @media screen and (max-width: 750px) {
+    grid-template-columns: 1fr;
+  }
+
+  .collection-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .collection {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .stat-bar {
+    margin-top: auto;
+  }
+}
+
+.collections-list.display-mode--list {
+  grid-template-columns: 1fr;
+
+  .collection-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: var(--gap-md);
+    row-gap: var(--gap-xs);
+    align-items: start;
+  }
+
+  .collection {
+    display: contents;
+
+    .icon {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      width: 4.5rem !important;
+      height: 4.5rem !important;
+    }
+
+    .details {
+      grid-column: 2;
+      grid-row: 1;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--gap-sm);
+    }
+  }
+
+  .description {
+    grid-column: 2;
+    grid-row: 2;
+    color: var(--color-base);
+    font-size: 15px;
+  }
+
+  .stat-bar {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: var(--gap-xs);
+    margin-top: 0;
+    white-space: nowrap;
+  }
+
+  @media screen and (max-width: 640px) {
+    .collection-item {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .stat-bar {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--gap-md);
+    }
+  }
+}
+</style>

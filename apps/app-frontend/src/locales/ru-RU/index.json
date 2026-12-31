@@ -1612,5 +1612,17 @@
   },
   "notification.error.title": {
     "message": "Произошла ошибка"
+  },
+  "project-type.mod.plural": {
+    "message": "Моды"
+  },
+  "project-type.modpack.plural": {
+    "message": "Сборки"
+  },
+  "project-type.server.plural": {
+    "message": "Серверы"
+  },
+  "project.version.archivist": {
+    "message": "Архивариус"
   }
 }

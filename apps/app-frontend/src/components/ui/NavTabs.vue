@@ -1,8 +1,9 @@
 <template>
   <nav
-    v-if="filteredLinks.length > 1"
+    v-if="filteredLinks.length > 1 || $slots.actions"
     ref="navRef"
-    class="card-shadow experimental-styles-within relative flex w-fit overflow-clip rounded-2xl bg-bg-raised p-1 text-sm font-bold"
+    class="card-shadow experimental-styles-within relative flex max-w-full items-center overflow-x-auto overflow-y-hidden rounded-2xl bg-bg-raised p-1 text-sm font-bold"
+    :class="fullWidth || $slots.actions ? 'w-full' : 'w-fit'"
   >
     <RouterLink
       v-for="(link, index) in filteredLinks"
@@ -12,9 +13,17 @@
       :to="query ? (link.href ? `?${query}=${link.href}` : '?') : link.href"
       :class="`button-animation z-[1] flex flex-row items-center gap-2 px-4 py-2 focus:rounded-xl ${activeIndex === index && !subpageSelected ? 'text-button-textSelected' : activeIndex === index && subpageSelected ? 'text-contrast' : 'text-primary'}`"
     >
-      <component :is="link.icon" v-if="link.icon" class="size-5" />
+      <component
+        :is="link.icon"
+        v-if="link.icon && activeIndex === index"
+        aria-hidden="true"
+        class="size-5 shrink-0"
+      />
       <span class="text-nowrap">{{ link.label }}</span>
     </RouterLink>
+    <div v-if="$slots.actions" class="z-[1] ml-auto flex shrink-0 items-center gap-1 pl-2">
+      <slot name="actions" />
+    </div>
     <div
       :class="`navtabs-transition pointer-events-none absolute h-[calc(100%-0.5rem)] overflow-hidden rounded-xl p-1 ${subpageSelected ? 'bg-button-bg' : 'bg-button-bgSelected'}`"
       :style="{
@@ -47,6 +56,7 @@ interface Tab {
 const props = defineProps<{
   links: Tab[]
   query?: string
+  fullWidth?: boolean
 }>()
 
 const sliderLeft = ref(4)
@@ -198,6 +208,13 @@ onUnmounted(() => {
 watch(route, () => {
   nextTick(() => pickLink(true))
 })
+
+watch(
+  () => filteredLinks.value.length,
+  () => {
+    nextTick(syncNoAnimate)
+  },
+)
 </script>
 <style scoped>
 .navtabs-transition {

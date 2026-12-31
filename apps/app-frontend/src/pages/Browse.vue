@@ -13,6 +13,7 @@ import {
   DropdownSelect,
   MascotMessage,
   Pagination,
+  ViewModeToggle,
   useSearch,
 } from '@icmods/ui'
 import { handleError, useTheming } from '@/store/state'
@@ -651,6 +652,10 @@ Promise.all([
           {{ formatMessage(messages.filters) }}
         </button>
       </ButtonStyled>
+      <ViewModeToggle
+        :mode="themeStore.searchDisplayMode.browse"
+        @click="themeStore.toggleSearchDisplayMode('browse')"
+      />
       <Pagination :page="currentPage" :count="pageCount" class="ml-auto" @switch-page="setPage" />
     </div>
     <SearchFilterControl
@@ -685,7 +690,11 @@ Promise.all([
         </MascotMessage>
 
       </section>
-      <section v-else class="project-list display-mode--list instance-results" role="list">
+      <section
+        v-else
+        :class="`project-list display-mode--${themeStore.searchDisplayMode.browse} instance-results`"
+        role="list"
+      >
         <SearchCard
           v-for="result in results?.hits ?? []"
           :key="result?.project_id"
