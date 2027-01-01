@@ -1,57 +1,57 @@
-import { createApp } from 'vue'
-import router from '@/routes'
-import App from '@/App.vue'
-import { createPinia } from 'pinia'
-import FloatingVue from 'floating-vue'
-import 'floating-vue/dist/style.css'
-import { createPlugin } from '@vintl/vintl/plugin'
+import { createApp } from "vue";
+import router from "@/routes";
+import App from "@/App.vue";
+import { createPinia } from "pinia";
+import FloatingVue from "floating-vue";
+import "floating-vue/dist/style.css";
+import { createPlugin } from "@vintl/vintl/plugin";
 import {
-  AVAILABLE_LOCALES,
-  getMessagesForLocale,
-  getSavedLocalePref,
-  resolveLocaleTag,
-  setAppIntlController,
-} from '@/helpers/locale'
+	AVAILABLE_LOCALES,
+	getMessagesForLocale,
+	getSavedLocalePref,
+	resolveLocaleTag,
+	setAppIntlController,
+} from "@/helpers/locale";
 
-const initialLocaleTag = resolveLocaleTag(getSavedLocalePref())
+const initialLocaleTag = resolveLocaleTag(getSavedLocalePref());
 
 const VIntlPlugin = createPlugin({
-  controllerOpts: {
-    defaultLocale: 'en-US',
-    locale: initialLocaleTag,
-    locales: AVAILABLE_LOCALES.map(({ tag, meta }) => ({ tag, meta })),
-    listen: {
-      localeload(event) {
-        event.addMessages(getMessagesForLocale(event.locale.tag))
-      },
-    },
-  },
-  globalMixin: true,
-  injectInto: [],
-})
+	controllerOpts: {
+		defaultLocale: "en-US",
+		locale: initialLocaleTag,
+		locales: AVAILABLE_LOCALES.map(({ tag, meta }) => ({ tag, meta })),
+		listen: {
+			localeload(event) {
+				event.addMessages(getMessagesForLocale(event.locale.tag));
+			},
+		},
+	},
+	globalMixin: true,
+	injectInto: [],
+});
 
-const pinia = createPinia()
+const pinia = createPinia();
 
-const app = createApp(App)
+const app = createApp(App);
 
-app.use(router)
-app.use(pinia)
+app.use(router);
+app.use(pinia);
 app.use(FloatingVue, {
-  themes: {
-    'ribbit-popout': {
-      $extend: 'dropdown',
-      placement: 'bottom-end',
-      instantMove: true,
-      distance: 8,
-    },
-  },
-})
-app.use(VIntlPlugin)
+	themes: {
+		"ribbit-popout": {
+			$extend: "dropdown",
+			placement: "bottom-end",
+			instantMove: true,
+			distance: 8,
+		},
+	},
+});
+app.use(VIntlPlugin);
 
-const controller = VIntlPlugin.getOrCreateController()
-setAppIntlController(controller)
-controller.addMessages('en-US', getMessagesForLocale('en-US'))
-controller.addMessages('ru-RU', getMessagesForLocale('ru-RU'))
-document.documentElement.lang = initialLocaleTag.split('-')[0]
+const controller = VIntlPlugin.getOrCreateController();
+setAppIntlController(controller);
+controller.addMessages("en-US", getMessagesForLocale("en-US"));
+controller.addMessages("ru-RU", getMessagesForLocale("ru-RU"));
+document.documentElement.lang = initialLocaleTag.split("-")[0];
 
-app.mount('#app')
+app.mount("#app");

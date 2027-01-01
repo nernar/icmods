@@ -77,7 +77,9 @@ function readPngSize(filePath) {
 		return null;
 	} finally {
 		if (fd !== null) {
-			try { fs.closeSync(fd); } catch {}
+			try {
+				fs.closeSync(fd);
+			} catch {}
 		}
 	}
 }
@@ -212,7 +214,8 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 					.join(" ")
 					.toLowerCase();
 				const localesSearch = group.variants.map((v) => v.locale).join(" ");
-				const searchBlob = `${group.pattern} ${group.route} ${localesSearch} ${group.persona} ${primaryStatus} ${errSearch}`.toLowerCase();
+				const searchBlob =
+					`${group.pattern} ${group.route} ${localesSearch} ${group.persona} ${primaryStatus} ${errSearch}`.toLowerCase();
 
 				const initialShots = defaultLocales
 					.map((loc) => group.variants.find((v) => v.locale === loc))
@@ -227,10 +230,7 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 					.join("");
 
 				const localesHtml = group.variants
-					.map(
-						(v) =>
-							`<span class="${v.ok ? "" : "locale-fail"}">${escapeHtml(v.locale)}</span>`,
-					)
+					.map((v) => `<span class="${v.ok ? "" : "locale-fail"}">${escapeHtml(v.locale)}</span>`)
 					.join(", ");
 
 				const errBlocks = group.variants
@@ -1696,7 +1696,9 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 </html>`;
 
 		fs.writeFileSync(path.join(screenshotsDir, "index.html"), html, "utf8");
-		console.log(`[gallery] Generated ${path.join(screenshotsDir, "index.html")} (${passed} Pass / ${failed} Fail routes)`);
+		console.log(
+			`[gallery] Generated ${path.join(screenshotsDir, "index.html")} (${passed} Pass / ${failed} Fail routes)`,
+		);
 	};
 }
 

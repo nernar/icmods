@@ -1,184 +1,183 @@
 <script setup>
-import {
-  ClipboardCopyIcon,
-  LinkIcon,
-  ShareIcon,
-  MailIcon,
-  GlobeIcon,
-  TwitterIcon,
-  MastodonIcon,
-  RedditIcon,
-} from '@icmods/assets'
-import { computed, ref, nextTick } from 'vue'
-import QrcodeVue from 'qrcode.vue'
-import { Button, NewModal } from '../index'
-import { defineMessages, useVIntl } from '@vintl/vintl'
+import { ClipboardCopyIcon, LinkIcon } from "@icmods/assets";
+import { computed, ref, nextTick } from "vue";
+import QrcodeVue from "qrcode.vue";
+import { Button, NewModal } from "../index";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 
-const { formatMessage } = useVIntl()
+const { formatMessage } = useVIntl();
 
 const messages = defineMessages({
-  copyQrCode: {
-    id: 'omorphia.component.share_modal.copy_qr_code',
-    defaultMessage: 'Copy QR code',
-  },
-  copyText: {
-    id: 'omorphia.component.share_modal.copy_text',
-    defaultMessage: 'Copy Text',
-  },
-})
+	copyQrCode: {
+		id: "omorphia.component.share_modal.copy_qr_code",
+		defaultMessage: "Copy QR code",
+	},
+	copyText: {
+		id: "omorphia.component.share_modal.copy_text",
+		defaultMessage: "Copy Text",
+	},
+});
 
 const props = defineProps({
-  header: {
-    type: String,
-    default: 'Share',
-  },
-  shareTitle: {
-    type: String,
-    default: 'Inner Core Mods',
-  },
-  shareText: {
-    type: String,
-    default: null,
-  },
-  link: {
-    type: Boolean,
-    default: false,
-  },
-  openInNewTab: {
-    type: Boolean,
-    default: true,
-  },
-  noblur: {
-    type: Boolean,
-    default: false,
-  },
-  onHide: {
-    type: Function,
-    default() {
-      return () => {}
-    },
-  },
-})
+	header: {
+		type: String,
+		default: "Share",
+	},
+	shareTitle: {
+		type: String,
+		default: "Inner Core Mods",
+	},
+	shareText: {
+		type: String,
+		default: null,
+	},
+	link: {
+		type: Boolean,
+		default: false,
+	},
+	openInNewTab: {
+		type: Boolean,
+		default: true,
+	},
+	noblur: {
+		type: Boolean,
+		default: false,
+	},
+	onHide: {
+		type: Function,
+		default() {
+			return () => {};
+		},
+	},
+});
 
-const shareModal = ref(null)
+const shareModal = ref(null);
 
-const qrCode = ref(null)
-const qrImage = ref(null)
-const content = ref(null)
-const url = ref(null)
-const canShare = ref(false)
+const qrCode = ref(null);
+const qrImage = ref(null);
+const content = ref(null);
+const url = ref(null);
+const canShare = ref(false);
 const share = () => {
-  navigator.share(
-    props.link
-      ? {
-          title: props.shareTitle.toString(),
-          text: props.shareText,
-          url: url.value,
-        }
-      : {
-          title: props.shareTitle.toString(),
-          text: content.value,
-        },
-  )
-}
+	navigator.share(
+		props.link
+			? {
+					title: props.shareTitle.toString(),
+					text: props.shareText,
+					url: url.value,
+				}
+			: {
+					title: props.shareTitle.toString(),
+					text: content.value,
+				},
+	);
+};
 
 const show = async (passedContent) => {
-  content.value = props.shareText ? `${props.shareText}\n\n${passedContent}` : passedContent
-  shareModal.value.show()
-  if (props.link) {
-    url.value = passedContent
-    nextTick(() => {
-      console.log(qrCode.value)
-      fetch(qrCode.value.getElementsByTagName('canvas')[0].toDataURL('image/png'))
-        .then((res) => res.blob())
-        .then((blob) => {
-          console.log(blob)
-          qrImage.value = blob
-        })
-    })
-  }
-  if (
-    typeof navigator.canShare === 'function' &&
-    navigator.canShare({ title: props.shareTitle.toString(), text: content.value })
-  ) {
-    canShare.value = true
-  }
-}
+	content.value = props.shareText ? `${props.shareText}\n\n${passedContent}` : passedContent;
+	shareModal.value.show();
+	if (props.link) {
+		url.value = passedContent;
+		nextTick(() => {
+			console.log(qrCode.value);
+			fetch(qrCode.value.getElementsByTagName("canvas")[0].toDataURL("image/png"))
+				.then((res) => res.blob())
+				.then((blob) => {
+					console.log(blob);
+					qrImage.value = blob;
+				});
+		});
+	}
+	if (
+		typeof navigator.canShare === "function" &&
+		navigator.canShare({ title: props.shareTitle.toString(), text: content.value })
+	) {
+		canShare.value = true;
+	}
+};
 
 const copyImage = async () => {
-  const item = new ClipboardItem({ 'image/png': qrImage.value })
-  await navigator.clipboard.write([item])
-}
+	const item = new ClipboardItem({ "image/png": qrImage.value });
+	await navigator.clipboard.write([item]);
+};
 
 const copyText = async () => {
-  await navigator.clipboard.writeText(url.value ?? content.value)
-}
+	await navigator.clipboard.writeText(url.value ?? content.value);
+};
 
 const sendEmail = computed(
-  () =>
-    `mailto:user@test.com
+	() =>
+		`mailto:user@test.com
     ?subject=${encodeURIComponent(props.shareTitle)}
     &body=${encodeURIComponent(content.value)}`,
-)
+);
 
-const targetParameter = computed(() => (props.openInNewTab ? '_blank' : '_self'))
+const targetParameter = computed(() => (props.openInNewTab ? "_blank" : "_self"));
 
-const sendTweet = computed(
-  () => `https://twitter.com/intent/tweet?text=${encodeURIComponent(content.value)}`,
-)
+const sendTweet = computed(() => `https://twitter.com/intent/tweet?text=${encodeURIComponent(content.value)}`);
 
-const sendToot = computed(() => `https://tootpick.org/#text=${encodeURIComponent(content.value)}`)
+const sendToot = computed(() => `https://tootpick.org/#text=${encodeURIComponent(content.value)}`);
 
 const postOnReddit = computed(
-  () =>
-    `https://www.reddit.com/submit?title=${encodeURIComponent(props.shareTitle)}&text=${encodeURIComponent(
-      content.value,
-    )}`,
-)
+	() =>
+		`https://www.reddit.com/submit?title=${encodeURIComponent(props.shareTitle)}&text=${encodeURIComponent(
+			content.value,
+		)}`,
+);
+
+const hide = () => {
+	shareModal.value?.hide();
+};
 
 defineExpose({
-  show,
-})
+	show,
+	hide,
+});
 </script>
 
 <template>
-  <NewModal ref="shareModal" :header="header" :noblur="noblur" :on-hide="onHide">
-    <div class="share-body">
-      <div v-if="link" class="qr-wrapper">
-        <div ref="qrCode">
-          <QrcodeVue :value="url" class="qr-code" margin="3" />
-        </div>
-        <Button
-          v-tooltip="formatMessage(messages.copyQrCode)"
-          icon-only
-          class="copy-button"
-          :aria-label="formatMessage(messages.copyQrCode)"
-          @click="copyImage"
-        >
-          <ClipboardCopyIcon aria-hidden="true" />
-        </Button>
-      </div>
-      <div v-else class="resizable-textarea-wrapper">
-        <textarea v-model="content" />
-        <Button
-          v-tooltip="formatMessage(messages.copyText)"
-          icon-only
-          :aria-label="formatMessage(messages.copyText)"
-          class="copy-button transparent"
-          @click="copyText"
-        >
-          <ClipboardCopyIcon aria-hidden="true" />
-        </Button>
-      </div>
-      <div v-if="link" class="all-buttons">
-        <div class="iconified-input">
-          <LinkIcon />
-          <input type="text" :value="url" readonly />
-          <Button v-tooltip="formatMessage(messages.copyText)" :aria-label="formatMessage(messages.copyText)" class="r-btn" @click="copyText">
-            <ClipboardCopyIcon aria-hidden="true" />
-          </Button>
-        </div>
-        <!-- <div class="button-row">
+	<NewModal ref="shareModal" :header="header" :noblur="noblur" :on-hide="onHide">
+		<div class="share-body">
+			<div v-if="link" class="qr-wrapper">
+				<div ref="qrCode">
+					<QrcodeVue :value="url" class="qr-code" margin="3" />
+				</div>
+				<Button
+					v-tooltip="formatMessage(messages.copyQrCode)"
+					icon-only
+					class="copy-button"
+					:aria-label="formatMessage(messages.copyQrCode)"
+					@click="copyImage"
+				>
+					<ClipboardCopyIcon aria-hidden="true" />
+				</Button>
+			</div>
+			<div v-else class="resizable-textarea-wrapper">
+				<textarea v-model="content" />
+				<Button
+					v-tooltip="formatMessage(messages.copyText)"
+					icon-only
+					:aria-label="formatMessage(messages.copyText)"
+					class="copy-button transparent"
+					@click="copyText"
+				>
+					<ClipboardCopyIcon aria-hidden="true" />
+				</Button>
+			</div>
+			<div v-if="link" class="all-buttons">
+				<div class="iconified-input">
+					<LinkIcon />
+					<input type="text" :value="url" readonly />
+					<Button
+						v-tooltip="formatMessage(messages.copyText)"
+						:aria-label="formatMessage(messages.copyText)"
+						class="r-btn"
+						@click="copyText"
+					>
+						<ClipboardCopyIcon aria-hidden="true" />
+					</Button>
+				</div>
+				<!-- <div class="button-row">
           <Button v-if="canShare" v-tooltip="'Share'" aria-label="Share" icon-only @click="share">
             <ShareIcon aria-hidden="true" />
           </Button>
@@ -229,104 +228,104 @@ defineExpose({
             <RedditIcon aria-hidden="true" />
           </a>
         </div> -->
-      </div>
-    </div>
-  </NewModal>
+			</div>
+		</div>
+	</NewModal>
 </template>
 
 <style scoped lang="scss">
 .share-body {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--gap-sm);
-  width: min(520px, calc(100vw - 5rem));
-  max-width: 100%;
-  padding: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--gap-sm);
+	width: min(520px, calc(100vw - 5rem));
+	max-width: 100%;
+	padding: 0;
 }
 
 .all-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-sm);
-  flex-grow: 1;
-  justify-content: center;
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap-sm);
+	flex-grow: 1;
+	justify-content: center;
 }
 
 .iconified-input {
-  width: 100%;
+	width: 100%;
 
-  input {
-    flex-basis: auto;
-  }
+	input {
+		flex-basis: auto;
+	}
 }
 
 .button-row {
-  display: flex;
-  flex-direction: row;
-  gap: var(--gap-sm);
+	display: flex;
+	flex-direction: row;
+	gap: var(--gap-sm);
 
-  .btn {
-    fill: var(--color-contrast);
-    color: var(--color-contrast);
+	.btn {
+		fill: var(--color-contrast);
+		color: var(--color-contrast);
 
-    &.reddit {
-      background-color: #ff4500;
-    }
+		&.reddit {
+			background-color: #ff4500;
+		}
 
-    &.mastodon {
-      background-color: #563acc;
-    }
+		&.mastodon {
+			background-color: #563acc;
+		}
 
-    &.twitter {
-      background-color: #1da1f2;
-    }
-  }
+		&.twitter {
+			background-color: #1da1f2;
+		}
+	}
 }
 
 .qr-wrapper {
-  position: relative;
-  margin: 0 auto;
+	position: relative;
+	margin: 0 auto;
 
-  &:hover {
-    .copy-button {
-      opacity: 1;
-    }
-  }
+	&:hover {
+		.copy-button {
+			opacity: 1;
+		}
+	}
 }
 
 .qr-code {
-  background-color: white !important;
-  border-radius: var(--radius-md);
+	background-color: white !important;
+	border-radius: var(--radius-md);
 }
 
 .copy-button {
-  position: absolute;
-  top: 0;
-  right: 0;
-  margin: var(--gap-sm);
-  transition: all 0.2s ease-in-out;
-  opacity: 0;
+	position: absolute;
+	top: 0;
+	right: 0;
+	margin: var(--gap-sm);
+	transition: all 0.2s ease-in-out;
+	opacity: 0;
 
-  @media (prefers-reduced-motion) {
-    transition: none !important;
-  }
+	@media (prefers-reduced-motion) {
+		transition: none !important;
+	}
 }
 
 .resizable-textarea-wrapper {
-  position: relative;
-  height: 100%;
+	position: relative;
+	height: 100%;
 
-  textarea {
-    width: 100%;
-    min-height: 5rem;
-    resize: vertical;
-    margin: 0;
-  }
+	textarea {
+		width: 100%;
+		min-height: 5rem;
+		resize: vertical;
+		margin: 0;
+	}
 
-  .btn {
-    opacity: 1;
-    margin: 0;
-  }
+	.btn {
+		opacity: 1;
+		margin: 0;
+	}
 }
 </style>

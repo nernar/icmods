@@ -87,9 +87,7 @@ export function discoverRoutes() {
 
 		const segments = pattern === "/" ? [] : pattern.slice(1).split("/");
 		const resolvedPath =
-			segments.length === 0
-				? "/"
-				: "/" + segments.map((seg) => resolveSegment(seg, pattern)).join("/");
+			segments.length === 0 ? "/" : "/" + segments.map((seg) => resolveSegment(seg, pattern)).join("/");
 		const query = override.query ? "?" + new URLSearchParams(override.query).toString() : "";
 		const urlPath = resolvedPath + query;
 		if (seen.has(urlPath)) continue;

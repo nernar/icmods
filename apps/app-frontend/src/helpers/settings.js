@@ -3,7 +3,7 @@
  * So, for example, addDefaultInstance creates a blank Profile object, where the Rust struct is serialized,
  *  and deserialized into a usable JS object.
  */
-import { invoke } from '@/composables/bridge'
+import { invoke } from "@/composables/bridge";
 
 // Settings object
 /*
@@ -30,14 +30,14 @@ Memorysettings {
 
 // Get full settings object
 export async function get() {
-  return await invoke('plugin:settings|settings_get')
+	return await invoke("plugin:settings|settings_get");
 }
 
 // Set full settings object
 export async function set(settings) {
-  return await invoke('plugin:settings|settings_set', { settings })
+	return await invoke("plugin:settings|settings_set", { settings });
 }
 
 export async function cancel_directory_change() {
-  return await invoke('plugin:settings|cancel_directory_change')
+	return await invoke("plugin:settings|cancel_directory_change");
 }

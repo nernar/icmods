@@ -20,7 +20,7 @@
 
     Putting that in a script will print any emitted signal from rust
 */
-import { listen } from '@/composables/bridge'
+import { listen } from "@/composables/bridge";
 
 /// Payload for the 'loading' event
 /*
@@ -41,7 +41,7 @@ import { listen } from '@/composables/bridge'
     }
 */
 export function loading_listener(callback) {
-  return listen('loading', (event) => callback(event.payload))
+	return listen("loading", (event) => callback(event.payload));
 }
 
 /// Payload for the 'process' event
@@ -54,7 +54,7 @@ export function loading_listener(callback) {
     }
 */
 export function process_listener(callback) {
-  return listen('process', (event) => callback(event.payload))
+	return listen("process", (event) => callback(event.payload));
 }
 
 /// Payload for the 'profile' event
@@ -68,7 +68,7 @@ export function process_listener(callback) {
     }
 */
 export function profile_listener(callback) {
-  return listen('profile', (event) => callback(event.payload))
+	return listen("profile", (event) => callback(event.payload));
 }
 
 /// Payload for the 'command' event
@@ -79,7 +79,7 @@ export function profile_listener(callback) {
   }
 */
 export function command_listener(callback) {
-  return listen('command', (event) => callback(event.payload))
+	return listen("command", (event) => callback(event.payload));
 }
 
 /// Payload for the 'warning' event
@@ -89,13 +89,13 @@ export function command_listener(callback) {
     }
 */
 export function warning_listener(callback) {
-  return listen('warning', (event) => callback(event.payload))
+	return listen("warning", (event) => callback(event.payload));
 }
 
 export function friend_listener(callback) {
-  return listen('friend', (event) => callback(event.payload))
+	return listen("friend", (event) => callback(event.payload));
 }
 
 export function drag_and_drop_listener(callback) {
-  return listen('drag_and_drop', (event) => callback(event.payload))
+	return listen("drag_and_drop", (event) => callback(event.payload));
 }

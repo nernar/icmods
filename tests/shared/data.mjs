@@ -380,8 +380,16 @@ export const tags = {
 		{ icon: "<svg viewBox='0 0 24 24'></svg>", name: "adventure", project_type: "modpack", header: "categories" },
 	],
 	loaders: [
-		{ icon: "<svg viewBox='0 0 24 24'></svg>", name: "innercore", supported_project_types: ["mod", "modpack", "project"] },
-		{ icon: "<svg viewBox='0 0 24 24'></svg>", name: "coreengine", supported_project_types: ["mod", "modpack", "project"] },
+		{
+			icon: "<svg viewBox='0 0 24 24'></svg>",
+			name: "innercore",
+			supported_project_types: ["mod", "modpack", "project"],
+		},
+		{
+			icon: "<svg viewBox='0 0 24 24'></svg>",
+			name: "coreengine",
+			supported_project_types: ["mod", "modpack", "project"],
+		},
 	],
 	gameVersions: [
 		{ version: "1.16.201-arm64", version_type: "release", date: NOW, major: true },
@@ -499,7 +507,8 @@ export const projectTranslations = {
 			},
 			based_on_source_hash: "outdated-mock-hash",
 			source_snapshot_description: "A canonical mod used by local Playwright smoke tests.",
-			source_snapshot_body: "# Example Mod\n\nOld summary line before update.\n\n```js\nconsole.log('icmods e2e');\n```",
+			source_snapshot_body:
+				"# Example Mod\n\nOld summary line before update.\n\n```js\nconsole.log('icmods e2e');\n```",
 			updated_at: NOW,
 			updated_by: "E2EADM01",
 		},

@@ -1,8 +1,5 @@
 <template>
-  <ReportView
-    :auth="auth"
-    :report-id="route.params.id"
-  />
+	<ReportView :auth="auth" :report-id="route.params.id" />
 </template>
 <script setup>
 import { defineMessages, useVIntl } from "@vintl/vintl";
@@ -11,19 +8,19 @@ import ReportView from "~/components/ui/report/ReportView.vue";
 const { formatMessage } = useVIntl();
 
 const messages = defineMessages({
-  activeReports: {
-    id: "dashboard.report.breadcrumb.active-reports",
-    defaultMessage: "Active reports",
-  },
-  pageTitle: {
-    id: "dashboard.report.page-title",
-    defaultMessage: "Report {id} — Inner Core Mods",
-  },
+	activeReports: {
+		id: "dashboard.report.breadcrumb.active-reports",
+		defaultMessage: "Active reports",
+	},
+	pageTitle: {
+		id: "dashboard.report.page-title",
+		defaultMessage: "Report {id} — Inner Core Mods",
+	},
 });
 
 const route = useNativeRoute();
 useHead({
-  title: () => formatMessage(messages.pageTitle, { id: route.params.id }),
+	title: () => formatMessage(messages.pageTitle, { id: route.params.id }),
 });
 const auth = await useAuth();
 </script>

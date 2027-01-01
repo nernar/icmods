@@ -1,128 +1,118 @@
 <script setup>
-import { Button } from '@icmods/ui'
-import { ref } from 'vue'
-import { useVIntl, defineMessages } from '@vintl/vintl'
-import SearchCard from '@/components/ui/SearchCard.vue'
-import { get_categories } from '@/helpers/tags.js'
-import { handleError } from '@/store/notifications.js'
-import { get_version, get_project } from '@/helpers/cache.js'
-import { install as installVersion } from '@/store/install.js'
-import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
+import { Button } from "@icmods/ui";
+import { ref } from "vue";
+import { useVIntl, defineMessages } from "@vintl/vintl";
+import SearchCard from "@/components/ui/SearchCard.vue";
+import { get_categories } from "@/helpers/tags.js";
+import { handleError } from "@/store/notifications.js";
+import { get_version, get_project } from "@/helpers/cache.js";
+import { install as installVersion } from "@/store/install.js";
+import ModalWrapper from "@/components/ui/modal/ModalWrapper.vue";
 
-const { formatMessage } = useVIntl()
+const { formatMessage } = useVIntl();
 
 const messages = defineMessages({
-  header: {
-    id: 'modal.url-confirm.header',
-    defaultMessage: 'Install {title}',
-  },
-  installingPrefix: {
-    id: 'modal.url-confirm.installing.prefix',
-    defaultMessage: 'Installing',
-  },
-  installingSuffix: {
-    id: 'modal.url-confirm.installing.suffix',
-    defaultMessage: 'from Inner Core Mods',
-  },
-  install: {
-    id: 'modal.url-confirm.install',
-    defaultMessage: 'Install',
-  },
-})
+	header: {
+		id: "modal.url-confirm.header",
+		defaultMessage: "Install {title}",
+	},
+	installingPrefix: {
+		id: "modal.url-confirm.installing.prefix",
+		defaultMessage: "Installing",
+	},
+	installingSuffix: {
+		id: "modal.url-confirm.installing.suffix",
+		defaultMessage: "from Inner Core Mods",
+	},
+	install: {
+		id: "modal.url-confirm.install",
+		defaultMessage: "Install",
+	},
+});
 
-const confirmModal = ref(null)
-const project = ref(null)
-const version = ref(null)
-const categories = ref(null)
-const installing = ref(false)
+const confirmModal = ref(null);
+const project = ref(null);
+const version = ref(null);
+const categories = ref(null);
+const installing = ref(false);
 
 defineExpose({
-  async show(event) {
-    if (event.event === 'InstallVersion') {
-      version.value = await get_version(event.id, 'must_revalidate').catch(handleError)
-      project.value = await get_project(version.value.project_id, 'must_revalidate').catch(
-        handleError,
-      )
-    } else {
-      project.value = await get_project(event.id, 'must_revalidate').catch(handleError)
-      version.value = await get_version(
-        project.value.versions[project.value.versions.length - 1],
-        'must_revalidate',
-      ).catch(handleError)
-    }
-    categories.value = (await get_categories().catch(handleError)).filter(
-      (cat) => project.value.categories.includes(cat.name) && cat.project_type === 'mod',
-    )
-    confirmModal.value.show()
-  },
-})
+	async show(event) {
+		if (event.event === "InstallVersion") {
+			version.value = await get_version(event.id, "must_revalidate").catch(handleError);
+			project.value = await get_project(version.value.project_id, "must_revalidate").catch(handleError);
+		} else {
+			project.value = await get_project(event.id, "must_revalidate").catch(handleError);
+			version.value = await get_version(
+				project.value.versions[project.value.versions.length - 1],
+				"must_revalidate",
+			).catch(handleError);
+		}
+		categories.value = (await get_categories().catch(handleError)).filter(
+			(cat) => project.value.categories.includes(cat.name) && cat.project_type === "mod",
+		);
+		confirmModal.value.show();
+	},
+});
 
 async function install() {
-  confirmModal.value.hide()
-  await installVersion(project.value.id, version.value.id, null, 'URLConfirmModal')
+	confirmModal.value.hide();
+	await installVersion(project.value.id, version.value.id, null, "URLConfirmModal");
 }
 </script>
 
 <template>
-  <ModalWrapper
-    ref="confirmModal"
-    :header="formatMessage(messages.header, { title: project?.title })"
-  >
-    <div class="modal-body">
-      <SearchCard
-        :project="project"
-        class="project-card"
-        :categories="categories"
-        @open="confirmModal.hide()"
-      />
-      <div class="button-row">
-        <div class="markdown-body">
-          <p>
-            {{ formatMessage(messages.installingPrefix) }} <code>{{ version.id }}</code>
-            {{ formatMessage(messages.installingSuffix) }}
-          </p>
-        </div>
-        <div class="button-group">
-          <Button :loading="installing" color="primary" @click="install">
-            {{ formatMessage(messages.install) }}
-          </Button>
-        </div>
-      </div>
-    </div>
-  </ModalWrapper>
+	<ModalWrapper ref="confirmModal" :header="formatMessage(messages.header, { title: project?.title })">
+		<div class="modal-body">
+			<SearchCard :project="project" class="project-card" :categories="categories" @open="confirmModal.hide()" />
+			<div class="button-row">
+				<div class="markdown-body">
+					<p>
+						{{ formatMessage(messages.installingPrefix) }} <code>{{ version.id }}</code>
+						{{ formatMessage(messages.installingSuffix) }}
+					</p>
+				</div>
+				<div class="button-group">
+					<Button :loading="installing" color="primary" @click="install">
+						{{ formatMessage(messages.install) }}
+					</Button>
+				</div>
+			</div>
+		</div>
+	</ModalWrapper>
 </template>
 
 <style scoped lang="scss">
 .modal-body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--gap-md);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--gap-md);
 }
 
 .button-row {
-  width: 100%;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--gap-md);
+	width: 100%;
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--gap-md);
 }
 
 .button-group {
-  display: flex;
-  flex-direction: row;
-  gap: var(--gap-sm);
+	display: flex;
+	flex-direction: row;
+	gap: var(--gap-sm);
 }
 
 .project-card {
-  background-color: var(--color-bg);
-  width: 100%;
+	background-color: var(--color-bg);
+	width: 100%;
 
-  :deep(.badge) {
-    border: 1px solid var(--color-raised-bg);
-    background-color: var(--color-accent-contrast);
-  }
+	:deep(.badge) {
+		border: 1px solid var(--color-raised-bg);
+		background-color: var(--color-accent-contrast);
+	}
 }
 </style>

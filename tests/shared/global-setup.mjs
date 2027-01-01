@@ -30,10 +30,6 @@ export function createGlobalSetup(screenshotsDir) {
 		fs.mkdirSync(screenshotsDir, { recursive: true });
 		fs.writeFileSync(resultsFile, "", "utf8");
 		const git = readGitMeta(path.resolve(screenshotsDir, ".."));
-		fs.writeFileSync(
-			metaFile,
-			JSON.stringify({ ...git, timestamp: new Date().toISOString() }, null, "\t"),
-			"utf8",
-		);
+		fs.writeFileSync(metaFile, JSON.stringify({ ...git, timestamp: new Date().toISOString() }, null, "\t"), "utf8");
 	};
 }

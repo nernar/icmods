@@ -1,61 +1,61 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { ShareModal } from '@icmods/ui'
-import { show_ads_window, hide_ads_window } from '@/helpers/ads.js'
-import { useTheming } from '@/store/theme.js'
+import { ref } from "vue";
+import { ShareModal } from "@icmods/ui";
+import { show_ads_window, hide_ads_window } from "@/helpers/ads.js";
+import { useTheming } from "@/store/theme.js";
 
-const themeStore = useTheming()
+const themeStore = useTheming();
 
 defineProps({
-  header: {
-    type: String,
-    default: 'Share',
-  },
-  shareTitle: {
-    type: String,
-    default: 'Inner Core Mods',
-  },
-  shareText: {
-    type: String,
-    default: null,
-  },
-  link: {
-    type: Boolean,
-    default: false,
-  },
-  openInNewTab: {
-    type: Boolean,
-    default: true,
-  },
-})
+	header: {
+		type: String,
+		default: "Share",
+	},
+	shareTitle: {
+		type: String,
+		default: "Inner Core Mods",
+	},
+	shareText: {
+		type: String,
+		default: null,
+	},
+	link: {
+		type: Boolean,
+		default: false,
+	},
+	openInNewTab: {
+		type: Boolean,
+		default: true,
+	},
+});
 
-const modal = ref(null)
+const modal = ref<InstanceType<typeof ShareModal> | null>(null);
 
 defineExpose({
-  show: (passedContent) => {
-    hide_ads_window()
-    modal.value.show(passedContent)
-  },
-  hide: () => {
-    onModalHide()
-    modal.value.hide()
-  },
-})
+	show: (passedContent?: string) => {
+		hide_ads_window();
+		modal.value?.show(passedContent);
+	},
+	hide: () => {
+		onModalHide();
+		modal.value?.hide();
+	},
+});
 
 function onModalHide() {
-  show_ads_window()
+	show_ads_window();
 }
 </script>
 
 <template>
-  <ShareModal
-    ref="modal"
-    :header="header"
-    :share-title="shareTitle"
-    :share-text="shareText"
-    :link="link"
-    :open-in-new-tab="openInNewTab"
-    :on-hide="onModalHide"
-    :noblur="!themeStore.advancedRendering"
-  />
+	<ShareModal
+		ref="modal"
+		:header="header"
+		:share-title="shareTitle"
+		:share-text="shareText"
+		:link="link"
+		:open-in-new-tab="openInNewTab"
+		:on-hide="onModalHide"
+		:noblur="!themeStore.advancedRendering"
+	/>
 </template>

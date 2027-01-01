@@ -1,9 +1,5 @@
 <template>
-  <ReportView
-    v-if="isMod"
-    :auth="auth"
-    :report-id="route.params.id"
-  />
+	<ReportView v-if="isMod" :auth="auth" :report-id="route.params.id" />
 </template>
 <script setup>
 import { defineMessages, useVIntl } from "@vintl/vintl";
@@ -12,17 +8,17 @@ import { isStaff } from "~/helpers/users.js";
 
 const { formatMessage } = useVIntl();
 const messages = defineMessages({
-  reports: { id: "moderation.reports.title", defaultMessage: "Reports" },
-  pageTitle: { id: "moderation.report.page-title", defaultMessage: "Report {id} — Inner Core Mods" },
+	reports: { id: "moderation.reports.title", defaultMessage: "Reports" },
+	pageTitle: { id: "moderation.report.page-title", defaultMessage: "Report {id} — Inner Core Mods" },
 });
 
 const route = useNativeRoute();
 useHead({
-  title: () => formatMessage(messages.pageTitle, { id: route.params.id }),
+	title: () => formatMessage(messages.pageTitle, { id: route.params.id }),
 });
 const auth = await useAuth();
 const isMod = computed(() => isStaff(auth.value?.user));
 if (!isMod.value) {
-  await navigateTo(`/dashboard/report/${route.params.id}`, { replace: true });
+	await navigateTo(`/dashboard/report/${route.params.id}`, { replace: true });
 }
 </script>

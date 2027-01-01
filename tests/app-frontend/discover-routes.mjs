@@ -183,7 +183,9 @@ export function discoverRoutes() {
 	const stripped = stripCommentsKeepingStrings(fs.readFileSync(routesFile, "utf8"));
 	const routesKey = stripped.search(/\broutes\s*:\s*\[/);
 	if (routesKey === -1) {
-		throw new Error("[app-frontend/discover-routes] Could not locate `routes: [` in apps/app-frontend/src/routes.js");
+		throw new Error(
+			"[app-frontend/discover-routes] Could not locate `routes: [` in apps/app-frontend/src/routes.js",
+		);
 	}
 	const openArr = stripped.indexOf("[", routesKey);
 	const closeArr = findMatchingBracket(stripped, openArr, "[", "]");

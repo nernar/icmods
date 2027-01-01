@@ -1,61 +1,62 @@
 <template>
-  <div
-    class="grid grid-cols-[min-content_auto_min-content_min-content] items-center gap-2 rounded-2xl border-[1px] border-divider bg-bg p-2"
-  >
-    <VersionChannelIndicator :channel="version.version_type" />
-    <div class="flex min-w-0 flex-col gap-1">
-      <h1 class="my-0 truncate text-nowrap text-base font-extrabold leading-none text-contrast">
-        {{ version.version_number }}
-      </h1>
-      <p class="m-0 truncate text-nowrap text-xs font-semibold text-secondary">
-        {{ version.name }}
-      </p>
-    </div>
-    <ButtonStyled color="brand">
-      <a :href="downloadUrl" class="min-w-0" @click="emit('onDownload')">
-        <DownloadIcon aria-hidden="true" /> {{ formatMessage(messages.download) }}
-      </a>
-    </ButtonStyled>
-    <ButtonStyled circular>
-      <nuxt-link
-        :to="`/project/${props.version.project_id}/version/${props.version.id}`"
-        class="min-w-0"
-        :aria-label="formatMessage(messages.openProjectPage)"
-        @click="emit('onNavigate')"
-      >
-        <ExternalIcon aria-hidden="true" />
-      </nuxt-link>
-    </ButtonStyled>
-  </div>
+	<div
+		class="border-divider bg-bg grid grid-cols-[min-content_auto_min-content_min-content] items-center gap-2 rounded-2xl border-[1px] p-2"
+	>
+		<VersionChannelIndicator :channel="version.version_type" />
+		<div class="flex min-w-0 flex-col gap-1">
+			<h1 class="text-contrast my-0 truncate text-nowrap text-base font-extrabold leading-none">
+				{{ version.version_number }}
+			</h1>
+			<p class="text-secondary m-0 truncate text-nowrap text-xs font-semibold">
+				{{ version.name }}
+			</p>
+		</div>
+		<ButtonStyled color="brand">
+			<a :href="downloadUrl" class="min-w-0" @click="emit('onDownload')">
+				<DownloadIcon aria-hidden="true" /> {{ formatMessage(messages.download) }}
+			</a>
+		</ButtonStyled>
+		<ButtonStyled circular>
+			<nuxt-link
+				:to="`/project/${props.version.project_id}/version/${props.version.id}`"
+				class="min-w-0"
+				:aria-label="formatMessage(messages.openProjectPage)"
+				@click="emit('onNavigate')"
+			>
+				<ExternalIcon aria-hidden="true" />
+			</nuxt-link>
+		</ButtonStyled>
+	</div>
 </template>
 
 <script setup lang="ts">
-import { ButtonStyled, VersionChannelIndicator } from '../index'
-import { DownloadIcon, ExternalIcon } from '@icmods/assets'
-import { computed } from 'vue'
-import { defineMessages, useVIntl } from '@vintl/vintl'
+import { ButtonStyled, VersionChannelIndicator } from "../index";
+import { DownloadIcon, ExternalIcon } from "@icmods/assets";
+import type { Version, VersionFile } from "@icmods/utils";
+import { computed } from "vue";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 
-const { formatMessage } = useVIntl()
+const { formatMessage } = useVIntl();
 
 const messages = defineMessages({
-  download: {
-    id: 'project.versions.summary.download',
-    defaultMessage: 'Download',
-  },
-  openProjectPage: {
-    id: 'project.versions.summary.open_project_page',
-    defaultMessage: 'Open project page',
-  },
-})
+	download: {
+		id: "project.versions.summary.download",
+		defaultMessage: "Download",
+	},
+	openProjectPage: {
+		id: "project.versions.summary.open_project_page",
+		defaultMessage: "Open project page",
+	},
+});
 
 const props = defineProps<{
-  version: Version
-}>()
+	version: Version;
+}>();
 
 const downloadUrl = computed(() => {
-  const primary: VersionFile = props.version.files.find((x) => x.primary) || props.version.files[0]
-  return primary.url
-})
+	const primary: VersionFile = props.version.files.find((x) => x.primary) || props.version.files[0];
+	return primary.url;
+});
 
-const emit = defineEmits(['onDownload', 'onNavigate'])
+const emit = defineEmits(["onDownload", "onNavigate"]);
 </script>

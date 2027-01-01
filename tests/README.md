@@ -3,6 +3,7 @@
 Standalone Playwright package isolated from `pnpm-workspace.yaml`, Docker builds, and production dependencies.
 
 Layout:
+
 - `tests/frontend/` — Nuxt web frontend (`apps/frontend`) smoke suite and dynamic file-based route discovery.
 - `tests/app-frontend/` — Vue/Vite app frontend (`apps/app-frontend`) smoke suite, dynamic `routes.js` parser, static SPA server, and stateful `__ICMODS_BRIDGE__` mock.
 - `tests/shared/` — shared offline/record mock API server, canonical entities, and screenshot gallery generator.

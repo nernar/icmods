@@ -1,345 +1,343 @@
 <template>
-  <div>
-    <ModalConfirm
-      v-if="auth.user && auth.user.id === creator.id"
-      ref="deleteModal"
-      :title="formatMessage(messages.deleteModalTitle)"
-      :description="formatMessage(messages.deleteModalDescription)"
-      :has-to-type="false"
-      :proceed-label="formatMessage(commonMessages.deleteLabel)"
-      @proceed="deleteCollection()"
-    />
-    <NewModal
-      v-if="canEdit"
-      ref="editModal"
-      :header="formatMessage(messages.editModalTitle)"
-    >
-      <div class="edit-collection-modal flex flex-col gap-3">
-        <div class="flex flex-wrap items-center gap-4">
-          <Avatar
-            size="md"
-            :src="deletedIcon ? null : previewImage ? previewImage : collection.icon_url"
-          />
-          <div class="flex flex-col gap-2">
-            <FileInput
-              id="collection-icon"
-              :max-size="262144"
-              :show-icon="true"
-              accept="image/png,image/jpeg,image/gif,image/webp"
-              :prompt="formatMessage(messages.uploadIconButton)"
-              class="iconified-button"
-              :aria-label="formatMessage(messages.uploadIconButton)"
-              @change="showPreviewImage"
-            >
-              <UploadIcon aria-hidden="true" />
-            </FileInput>
-            <Button
-              v-if="!deletedIcon && (previewImage || collection.icon_url)"
-              @click="
-                () => {
-                  deletedIcon = true;
-                  icon = null;
-                  previewImage = null;
-                }
-              "
-            >
-              <TrashIcon aria-hidden="true" />
-              {{ formatMessage(messages.deleteIconButton) }}
-            </Button>
-          </div>
-        </div>
+	<div>
+		<ModalConfirm
+			v-if="auth.user && auth.user.id === creator.id"
+			ref="deleteModal"
+			:title="formatMessage(messages.deleteModalTitle)"
+			:description="formatMessage(messages.deleteModalDescription)"
+			:has-to-type="false"
+			:proceed-label="formatMessage(commonMessages.deleteLabel)"
+			@proceed="deleteCollection()"
+		/>
+		<NewModal v-if="canEdit" ref="editModal" :header="formatMessage(messages.editModalTitle)">
+			<div class="edit-collection-modal flex flex-col gap-3">
+				<div class="flex flex-wrap items-center gap-4">
+					<Avatar size="md" :src="deletedIcon ? null : previewImage ? previewImage : collection.icon_url" />
+					<div class="flex flex-col gap-2">
+						<FileInput
+							id="collection-icon"
+							:max-size="262144"
+							:show-icon="true"
+							accept="image/png,image/jpeg,image/gif,image/webp"
+							:prompt="formatMessage(messages.uploadIconButton)"
+							class="iconified-button"
+							:aria-label="formatMessage(messages.uploadIconButton)"
+							@change="showPreviewImage"
+						>
+							<UploadIcon aria-hidden="true" />
+						</FileInput>
+						<Button
+							v-if="!deletedIcon && (previewImage || collection.icon_url)"
+							@click="
+								() => {
+									deletedIcon = true;
+									icon = null;
+									previewImage = null;
+								}
+							"
+						>
+							<TrashIcon aria-hidden="true" />
+							{{ formatMessage(messages.deleteIconButton) }}
+						</Button>
+					</div>
+				</div>
 
-        <div class="flex flex-col gap-2">
-          <label for="collection-title">
-            <span class="label__title">{{ formatMessage(commonMessages.titleLabel) }}</span>
-          </label>
-          <input id="collection-title" v-model="name" maxlength="255" type="text" />
-        </div>
+				<div class="flex flex-col gap-2">
+					<label for="collection-title">
+						<span class="label__title">{{ formatMessage(commonMessages.titleLabel) }}</span>
+					</label>
+					<input id="collection-title" v-model="name" maxlength="255" type="text" />
+				</div>
 
-        <div class="flex flex-col gap-2">
-          <label for="collection-description">
-            <span class="label__title">{{ formatMessage(commonMessages.descriptionLabel) }}</span>
-          </label>
-          <div class="textarea-wrapper">
-            <textarea id="collection-description" v-model="summary" maxlength="255" rows="4" />
-          </div>
-        </div>
+				<div class="flex flex-col gap-2">
+					<label for="collection-description">
+						<span class="label__title">{{ formatMessage(commonMessages.descriptionLabel) }}</span>
+					</label>
+					<div class="textarea-wrapper">
+						<textarea id="collection-description" v-model="summary" maxlength="255" rows="4" />
+					</div>
+				</div>
 
-        <div class="flex flex-col gap-2">
-          <label for="visibility">
-            <span class="label__title">{{ formatMessage(commonMessages.visibilityLabel) }}</span>
-          </label>
-          <DropdownSelect
-            id="visibility"
-            v-model="visibility"
-            :options="['listed', 'unlisted', 'private']"
-            :disabled="visibility === 'rejected'"
-            :multiple="false"
-            :display-name="
-              (s) => {
-                if (s === 'listed') return formatMessage(commonMessages.publicLabel);
-                return formatMessage(commonMessages[`${s}Label`]);
-              }
-            "
-            :searchable="false"
-          />
-        </div>
+				<div class="flex flex-col gap-2">
+					<label for="visibility">
+						<span class="label__title">{{ formatMessage(commonMessages.visibilityLabel) }}</span>
+					</label>
+					<DropdownSelect
+						id="visibility"
+						v-model="visibility"
+						:options="['listed', 'unlisted', 'private']"
+						:disabled="visibility === 'rejected'"
+						:multiple="false"
+						:display-name="
+							(s) => {
+								if (s === 'listed') return formatMessage(commonMessages.publicLabel);
+								return formatMessage(commonMessages[`${s}Label`]);
+							}
+						"
+						:searchable="false"
+					/>
+				</div>
 
-        <div class="flex flex-wrap justify-end gap-2 pt-2">
-          <Button @click="editModal?.hide()">
-            <XIcon aria-hidden="true" />
-            {{ formatMessage(commonMessages.cancelButton) }}
-          </Button>
-          <Button color="primary" @click="saveChanges()">
-            <SaveIcon aria-hidden="true" />
-            {{ formatMessage(commonMessages.saveButton) }}
-          </Button>
-        </div>
-      </div>
-    </NewModal>
-    <div class="normal-page">
-      <div class="normal-page__sidebar">
-        <div class="card">
-          <div class="page-header__icon">
-            <Avatar size="md" :src="collection.icon_url" />
-          </div>
-          <div class="page-header__text">
-              <h1 class="title">{{ collection.name }}</h1>
+				<div class="flex flex-wrap justify-end gap-2 pt-2">
+					<Button @click="editModal?.hide()">
+						<XIcon aria-hidden="true" />
+						{{ formatMessage(commonMessages.cancelButton) }}
+					</Button>
+					<Button color="primary" @click="saveChanges()">
+						<SaveIcon aria-hidden="true" />
+						{{ formatMessage(commonMessages.saveButton) }}
+					</Button>
+				</div>
+			</div>
+		</NewModal>
+		<div class="normal-page">
+			<div class="normal-page__sidebar">
+				<div class="card">
+					<div class="page-header__icon">
+						<Avatar size="md" :src="collection.icon_url" />
+					</div>
+					<div class="page-header__text">
+						<h1 class="title">{{ collection.name }}</h1>
 
-              <div>
-                <span class="collection-label">
-                  <BoxIcon aria-hidden="true" /> {{ formatMessage(messages.collectionLabel) }}
-                </span>
-              </div>
+						<div>
+							<span class="collection-label">
+								<BoxIcon aria-hidden="true" /> {{ formatMessage(messages.collectionLabel) }}
+							</span>
+						</div>
 
-              <div class="collection-info">
-                <div class="metadata-item markdown-body collection-description">
-                  <p>{{ collection.description }}</p>
-                </div>
+						<div class="collection-info">
+							<div class="metadata-item markdown-body collection-description">
+								<p>{{ collection.description }}</p>
+							</div>
 
-                <hr class="card-divider" />
+							<hr class="card-divider" />
 
-                <div v-if="canEdit" class="primary-stat">
-                  <template v-if="collection.status === 'listed'">
-                    <WorldIcon class="primary-stat__icon" aria-hidden="true" />
-                    <div class="primary-stat__text">
-                      <strong> {{ formatMessage(commonMessages.publicLabel) }} </strong>
-                    </div>
-                  </template>
-                  <template v-else-if="collection.status === 'unlisted'">
-                    <LinkIcon class="primary-stat__icon" aria-hidden="true" />
-                    <div class="primary-stat__text">
-                      <strong> {{ formatMessage(commonMessages.unlistedLabel) }} </strong>
-                    </div>
-                  </template>
-                  <template v-else-if="collection.status === 'private'">
-                    <LockIcon class="primary-stat__icon" aria-hidden="true" />
-                    <div class="primary-stat__text">
-                      <strong> {{ formatMessage(commonMessages.privateLabel) }} </strong>
-                    </div>
-                  </template>
-                  <template v-else-if="collection.status === 'rejected'">
-                    <XIcon class="primary-stat__icon" aria-hidden="true" />
-                    <div class="primary-stat__text">
-                      <strong> {{ formatMessage(commonMessages.rejectedLabel) }} </strong>
-                    </div>
-                  </template>
-                </div>
-              </div>
+							<div v-if="canEdit" class="primary-stat">
+								<template v-if="collection.status === 'listed'">
+									<WorldIcon class="primary-stat__icon" aria-hidden="true" />
+									<div class="primary-stat__text">
+										<strong> {{ formatMessage(commonMessages.publicLabel) }} </strong>
+									</div>
+								</template>
+								<template v-else-if="collection.status === 'unlisted'">
+									<LinkIcon class="primary-stat__icon" aria-hidden="true" />
+									<div class="primary-stat__text">
+										<strong> {{ formatMessage(commonMessages.unlistedLabel) }} </strong>
+									</div>
+								</template>
+								<template v-else-if="collection.status === 'private'">
+									<LockIcon class="primary-stat__icon" aria-hidden="true" />
+									<div class="primary-stat__text">
+										<strong> {{ formatMessage(commonMessages.privateLabel) }} </strong>
+									</div>
+								</template>
+								<template v-else-if="collection.status === 'rejected'">
+									<XIcon class="primary-stat__icon" aria-hidden="true" />
+									<div class="primary-stat__text">
+										<strong> {{ formatMessage(commonMessages.rejectedLabel) }} </strong>
+									</div>
+								</template>
+							</div>
+						</div>
 
-              <div class="primary-stat">
-                <LibraryIcon class="primary-stat__icon" aria-hidden="true" />
-                <div v-if="projects" class="primary-stat__text">
-                  <IntlFormatted
-                    :message-id="messages.projectsCountLabel"
-                    :values="{ count: formatCompactNumber(projects.length || 0) }"
-                  >
-                    <template #stat="{ children }">
-                      <span class="primary-stat__counter">
-                        <component :is="() => normalizeChildren(children)" />
-                      </span>
-                    </template>
-                  </IntlFormatted>
-                </div>
-              </div>
+						<div class="primary-stat">
+							<LibraryIcon class="primary-stat__icon" aria-hidden="true" />
+							<div v-if="projects" class="primary-stat__text">
+								<IntlFormatted
+									:message-id="messages.projectsCountLabel"
+									:values="{ count: formatCompactNumber(projects.length || 0) }"
+								>
+									<template #stat="{ children }">
+										<span class="primary-stat__counter">
+											<component :is="() => normalizeChildren(children)" />
+										</span>
+									</template>
+								</IntlFormatted>
+							</div>
+						</div>
 
-              <div class="metadata-item">
-                <div
-                  v-tooltip="formatDateTime(collection.created)"
-                  class="date"
-                >
-                  <CalendarIcon aria-hidden="true" />
-                  <label>
-                    {{
-                      formatMessage(messages.createdAtLabel, {
-                        ago: formatRelativeTime(collection.created),
-                      })
-                    }}
-                  </label>
-                </div>
-              </div>
+						<div class="metadata-item">
+							<div v-tooltip="formatDateTime(collection.created)" class="date">
+								<CalendarIcon aria-hidden="true" />
+								<label>
+									{{
+										formatMessage(messages.createdAtLabel, {
+											ago: formatRelativeTime(collection.created),
+										})
+									}}
+								</label>
+							</div>
+						</div>
 
-              <div v-if="collection.id !== 'following'" class="metadata-item">
-                <div
-                  v-tooltip="formatDateTime(collection.updated)"
-                  class="date"
-                >
-                  <UpdatedIcon aria-hidden="true" />
-                  <label>
-                    {{
-                      formatMessage(messages.updatedAtLabel, {
-                        ago: formatRelativeTime(collection.updated),
-                      })
-                    }}
-                  </label>
-                </div>
-              </div>
-            </div>
+						<div v-if="collection.id !== 'following'" class="metadata-item">
+							<div v-tooltip="formatDateTime(collection.updated)" class="date">
+								<UpdatedIcon aria-hidden="true" />
+								<label>
+									{{
+										formatMessage(messages.updatedAtLabel, {
+											ago: formatRelativeTime(collection.updated),
+										})
+									}}
+								</label>
+							</div>
+						</div>
+					</div>
 
-            <hr class="card-divider" />
+					<hr class="card-divider" />
 
-            <div class="collection-info">
-              <h2 class="card-header">{{ formatMessage(messages.curatedByLabel) }}</h2>
-              <div class="metadata-item">
-                <nuxt-link
-                  class="team-member columns button-transparent"
-                  :to="'/user/' + creator.username"
-                >
-                  <Avatar :src="creator.avatar_url" :alt="creator.username" size="sm" circle />
+					<div class="collection-info">
+						<h2 class="card-header">{{ formatMessage(messages.curatedByLabel) }}</h2>
+						<div class="metadata-item">
+							<nuxt-link class="team-member columns button-transparent" :to="'/user/' + creator.username">
+								<Avatar :src="creator.avatar_url" :alt="creator.username" size="sm" circle />
 
-                  <div class="member-info">
-                    <p class="name">{{ creator.username }}</p>
-                    <p class="role">{{ formatMessage(messages.ownerLabel) }}</p>
-                  </div>
-                </nuxt-link>
-              </div>
-              <!-- <hr class="card-divider" />
+								<div class="member-info">
+									<p class="name">{{ creator.username }}</p>
+									<p class="role">{{ formatMessage(messages.ownerLabel) }}</p>
+								</div>
+							</nuxt-link>
+						</div>
+						<!-- <hr class="card-divider" />
             <div class="input-group">
               <Button @click="() => $refs.shareModal.show()">
                 <ShareIcon />
                 Share
               </Button>
             </div> -->
-            <div v-if="canEdit" class="mt-4 flex flex-wrap gap-2">
-              <Button @click="openEditModal">
-                <EditIcon aria-hidden="true" />
-                {{ formatMessage(commonMessages.editButton) }}
-              </Button>
-              <Button id="delete-collection" @click="() => $refs.deleteModal.show()">
-                <TrashIcon aria-hidden="true" />
-                {{ formatMessage(commonMessages.deleteLabel) }}
-              </Button>
-            </div>
-          </div>
-        </div>
-        <!-- <AdPlaceholder
+						<div v-if="canEdit" class="mt-4 flex flex-wrap gap-2">
+							<Button @click="openEditModal">
+								<EditIcon aria-hidden="true" />
+								{{ formatMessage(commonMessages.editButton) }}
+							</Button>
+							<Button id="delete-collection" @click="() => $refs.deleteModal.show()">
+								<TrashIcon aria-hidden="true" />
+								{{ formatMessage(commonMessages.deleteLabel) }}
+							</Button>
+						</div>
+					</div>
+				</div>
+				<!-- <AdPlaceholder
           v-if="!auth.user || !isPermission(auth.user.badges, 1 << 0) || flags.showAdsWithPlus"
         /> -->
-      </div>
-      <div class="normal-page__content">
-        <NavTabs
-          class="mb-4"
-          :links="[
-            {
-              label: formatMessage(commonMessages.allProjectType),
-              href: `/collection/${collection.id}`,
-            },
-            ...projectTypes.map((x) => {
-              return {
-                label: formatMessage(getProjectTypeMessage(x, true)),
-                href: `/collection/${collection.id}/${x}s`,
-                icon: { mod: markRaw(BoxIcon), modpack: markRaw(PackageOpenIcon), server: markRaw(ServerIcon) }[x],
-              };
-            }),
-          ]"
-        >
-          <template #actions>
-            <ViewModeToggle
-              :mode="cosmetics.searchDisplayMode.collection || 'list'"
-              size="nav"
-              @click="cycleSearchDisplayMode()"
-            />
-          </template>
-        </NavTabs>
+			</div>
+			<div class="normal-page__content">
+				<NavTabs
+					class="mb-4"
+					:links="[
+						{
+							label: formatMessage(commonMessages.allProjectType),
+							href: `/collection/${collection.id}`,
+						},
+						...projectTypes.map((x) => {
+							return {
+								label: formatMessage(getProjectTypeMessage(x, true)),
+								href: `/collection/${collection.id}/${x}s`,
+								icon: {
+									mod: markRaw(BoxIcon),
+									modpack: markRaw(PackageOpenIcon),
+									server: markRaw(ServerIcon),
+								}[x],
+							};
+						}),
+					]"
+				>
+					<template #actions>
+						<ViewModeToggle
+							:mode="cosmetics.searchDisplayMode.collection || 'list'"
+							size="nav"
+							@click="cycleSearchDisplayMode()"
+						/>
+					</template>
+				</NavTabs>
 
-        <div
-          v-if="filteredProjects.length > 0"
-          :class="
-            'project-list display-mode--' + (cosmetics.searchDisplayMode.collection || 'list')
-          "
-        >
-          <ProjectCard
-            v-for="project in filteredProjects"
-            :id="project.id"
-            :key="project.id"
-            :type="project.project_type"
-            :categories="project.categories"
-            :created-at="project.published"
-            :updated-at="project.updated"
-            :description="project.description"
-            :downloads="project.downloads ? project.downloads.toString() : '0'"
-            :follows="project.followers ? project.followers.toString() : '0'"
-            :featured-image="project.gallery.find((element) => element.featured)?.url"
-            :icon-url="project.icon_url"
-            :name="project.title"
-            :client-side="project.client_side"
-            :server-side="project.server_side"
-            :color="project.color"
-            :show-updated-date="!canEdit && collection.id !== 'following'"
-            :show-created-date="!canEdit && collection.id !== 'following'"
-          >
-            <button
-              v-if="canEdit"
-              class="iconified-button remove-btn"
-              @click="() => removeProjectFromCollection(project)"
-            >
-              <TrashIcon aria-hidden="true" />
-              {{ formatMessage(messages.removeProjectButton) }}
-            </button>
-            <button
-              v-if="collection.id === 'following'"
-              class="iconified-button"
-              @click="unfollowProject(project)"
-            >
-              <TrashIcon aria-hidden="true" />
-              {{ formatMessage(messages.unfollowProjectButton) }}
-            </button>
-          </ProjectCard>
-        </div>
-        <MascotMessage v-else mood="clueless">
-          <template #message>
-            <IntlFormatted v-if="auth.user && auth.user.id === creator.id" :message-id="messages.noProjectsAuthLabel">
-              <template #create-link="{ children }">
-                <a class="link" @click.prevent="$router.push('/mods')">
-                  <component :is="() => children" />
-                </a>
-              </template>
-            </IntlFormatted>
-            <span v-else>{{ formatMessage(messages.noProjectsLabel) }}</span>
-          </template>
-        </MascotMessage>
-      </div>
-    </div>
-  </div>
+				<div
+					v-if="filteredProjects.length > 0"
+					:class="'project-list display-mode--' + (cosmetics.searchDisplayMode.collection || 'list')"
+				>
+					<ProjectCard
+						v-for="project in filteredProjects"
+						:id="project.id"
+						:key="project.id"
+						:type="project.project_type"
+						:categories="project.categories"
+						:created-at="project.published"
+						:updated-at="project.updated"
+						:description="project.description"
+						:downloads="project.downloads ? project.downloads.toString() : '0'"
+						:follows="project.followers ? project.followers.toString() : '0'"
+						:featured-image="project.gallery.find((element) => element.featured)?.url"
+						:icon-url="project.icon_url"
+						:name="project.title"
+						:client-side="project.client_side"
+						:server-side="project.server_side"
+						:color="project.color"
+						:show-updated-date="!canEdit && collection.id !== 'following'"
+						:show-created-date="!canEdit && collection.id !== 'following'"
+					>
+						<button
+							v-if="canEdit"
+							class="iconified-button remove-btn"
+							@click="() => removeProjectFromCollection(project)"
+						>
+							<TrashIcon aria-hidden="true" />
+							{{ formatMessage(messages.removeProjectButton) }}
+						</button>
+						<button
+							v-if="collection.id === 'following'"
+							class="iconified-button"
+							@click="unfollowProject(project)"
+						>
+							<TrashIcon aria-hidden="true" />
+							{{ formatMessage(messages.unfollowProjectButton) }}
+						</button>
+					</ProjectCard>
+				</div>
+				<MascotMessage v-else mood="clueless">
+					<template #message>
+						<IntlFormatted
+							v-if="auth.user && auth.user.id === creator.id"
+							:message-id="messages.noProjectsAuthLabel"
+						>
+							<template #create-link="{ children }">
+								<a class="link" @click.prevent="$router.push('/mods')">
+									<component :is="() => children" />
+								</a>
+							</template>
+						</IntlFormatted>
+						<span v-else>{{ formatMessage(messages.noProjectsLabel) }}</span>
+					</template>
+				</MascotMessage>
+			</div>
+		</div>
+	</div>
 </template>
 
 <script setup>
 import {
-  CalendarIcon,
-  EditIcon,
-  XIcon,
-  SaveIcon,
-  UploadIcon,
-  TrashIcon,
-  LinkIcon,
-  LockIcon,
-  UpdatedIcon,
-  LibraryIcon,
-  BoxIcon,
-  PackageOpenIcon,
-  ServerIcon,
+	CalendarIcon,
+	EditIcon,
+	XIcon,
+	SaveIcon,
+	UploadIcon,
+	TrashIcon,
+	LinkIcon,
+	LockIcon,
+	UpdatedIcon,
+	LibraryIcon,
+	BoxIcon,
+	PackageOpenIcon,
+	ServerIcon,
 } from "@icmods/assets";
-import { NewModal, FileInput, DropdownSelect, Avatar, Button, MascotMessage, commonMessages, useDateFormat } from "@icmods/ui";
+import {
+	NewModal,
+	FileInput,
+	DropdownSelect,
+	Avatar,
+	Button,
+	MascotMessage,
+	commonMessages,
+	useDateFormat,
+} from "@icmods/ui";
 
 import WorldIcon from "assets/images/utils/world.svg";
 
@@ -348,7 +346,6 @@ import ModalConfirm from "~/components/ui/ModalConfirm.vue";
 import NavTabs from "~/components/ui/NavTabs.vue";
 import ViewModeToggle from "~/components/ui/ViewModeToggle.vue";
 import ProjectCard from "~/components/ui/ProjectCard.vue";
-import AdPlaceholder from "~/components/ui/AdPlaceholder.vue";
 
 const vintl = useVIntl();
 const { formatMessage } = vintl;
@@ -357,92 +354,90 @@ const { formatDateTime } = useDateFormat();
 const formatCompactNumber = useCompactNumber();
 
 const messages = defineMessages({
-  collectionDescription: {
-    id: "collection.description",
-    defaultMessage: "{description} - View the collection {name} by {username} on Inner Core Mods",
-  },
-  collectionLabel: {
-    id: "collection.label.collection",
-    defaultMessage: "Collection",
-  },
-  invalidFileType: {
-    id: "collection.error.invalid-file-type",
-    defaultMessage: "Invalid file type",
-  },
-  collectionTitle: {
-    id: "collection.title",
-    defaultMessage: "{name} - Collection",
-  },
-  editIconButton: {
-    id: "collection.button.edit-icon",
-    defaultMessage: "Edit icon",
-  },
-  editModalTitle: {
-    id: "collection.edit.header",
-    defaultMessage: "Editing collection",
-  },
-  deleteIconButton: {
-    id: "collection.button.delete-icon",
-    defaultMessage: "Delete icon",
-  },
-  createdAtLabel: {
-    id: "collection.label.created-at",
-    defaultMessage: "Created {ago}",
-  },
-  collectionNotFoundError: {
-    id: "collection.error.not-found",
-    defaultMessage: "Collection not found",
-  },
-  curatedByLabel: {
-    id: "collection.label.curated-by",
-    defaultMessage: "Curated by",
-  },
-  deleteModalDescription: {
-    id: "collection.delete-modal.description",
-    defaultMessage: "This will remove this collection forever. This action cannot be undone.",
-  },
-  deleteModalTitle: {
-    id: "collection.delete-modal.title",
-    defaultMessage: "Are you sure you want to delete this collection?",
-  },
-  followingCollectionDescription: {
-    id: "collection.description.following",
-    defaultMessage: "Auto-generated collection of all the projects you're following.",
-  },
-  noProjectsLabel: {
-    id: "collection.label.no-projects",
-    defaultMessage: "This collection has no projects!",
-  },
-  noProjectsAuthLabel: {
-    id: "collection.label.no-projects-auth",
-    defaultMessage:
-      "You don't have any projects.\nWould you like to <create-link>add one</create-link>?",
-  },
-  ownerLabel: {
-    id: "collection.label.owner",
-    defaultMessage: "Owner",
-  },
-  projectsCountLabel: {
-    id: "collection.label.projects-count",
-    defaultMessage:
-      "{count, plural, one {<stat>{count}</stat> project} other {<stat>{count}</stat> projects}}",
-  },
-  removeProjectButton: {
-    id: "collection.button.remove-project",
-    defaultMessage: "Remove project",
-  },
-  unfollowProjectButton: {
-    id: "collection.button.unfollow-project",
-    defaultMessage: "Unfollow project",
-  },
-  updatedAtLabel: {
-    id: "collection.label.updated-at",
-    defaultMessage: "Updated {ago}",
-  },
-  uploadIconButton: {
-    id: "collection.button.upload-icon",
-    defaultMessage: "Upload icon",
-  },
+	collectionDescription: {
+		id: "collection.description",
+		defaultMessage: "{description} - View the collection {name} by {username} on Inner Core Mods",
+	},
+	collectionLabel: {
+		id: "collection.label.collection",
+		defaultMessage: "Collection",
+	},
+	invalidFileType: {
+		id: "collection.error.invalid-file-type",
+		defaultMessage: "Invalid file type",
+	},
+	collectionTitle: {
+		id: "collection.title",
+		defaultMessage: "{name} - Collection",
+	},
+	editIconButton: {
+		id: "collection.button.edit-icon",
+		defaultMessage: "Edit icon",
+	},
+	editModalTitle: {
+		id: "collection.edit.header",
+		defaultMessage: "Editing collection",
+	},
+	deleteIconButton: {
+		id: "collection.button.delete-icon",
+		defaultMessage: "Delete icon",
+	},
+	createdAtLabel: {
+		id: "collection.label.created-at",
+		defaultMessage: "Created {ago}",
+	},
+	collectionNotFoundError: {
+		id: "collection.error.not-found",
+		defaultMessage: "Collection not found",
+	},
+	curatedByLabel: {
+		id: "collection.label.curated-by",
+		defaultMessage: "Curated by",
+	},
+	deleteModalDescription: {
+		id: "collection.delete-modal.description",
+		defaultMessage: "This will remove this collection forever. This action cannot be undone.",
+	},
+	deleteModalTitle: {
+		id: "collection.delete-modal.title",
+		defaultMessage: "Are you sure you want to delete this collection?",
+	},
+	followingCollectionDescription: {
+		id: "collection.description.following",
+		defaultMessage: "Auto-generated collection of all the projects you're following.",
+	},
+	noProjectsLabel: {
+		id: "collection.label.no-projects",
+		defaultMessage: "This collection has no projects!",
+	},
+	noProjectsAuthLabel: {
+		id: "collection.label.no-projects-auth",
+		defaultMessage: "You don't have any projects.\nWould you like to <create-link>add one</create-link>?",
+	},
+	ownerLabel: {
+		id: "collection.label.owner",
+		defaultMessage: "Owner",
+	},
+	projectsCountLabel: {
+		id: "collection.label.projects-count",
+		defaultMessage: "{count, plural, one {<stat>{count}</stat> project} other {<stat>{count}</stat> projects}}",
+	},
+	removeProjectButton: {
+		id: "collection.button.remove-project",
+		defaultMessage: "Remove project",
+	},
+	unfollowProjectButton: {
+		id: "collection.button.unfollow-project",
+		defaultMessage: "Unfollow project",
+	},
+	updatedAtLabel: {
+		id: "collection.label.updated-at",
+		defaultMessage: "Updated {ago}",
+	},
+	uploadIconButton: {
+		id: "collection.button.upload-icon",
+		defaultMessage: "Upload icon",
+	},
 });
 
 const data = useNuxtApp();
@@ -455,137 +450,127 @@ const flags = useFeatureFlags();
 const editModal = ref(null);
 
 function openEditModal(event) {
-  name.value = collection.value.name;
-  summary.value = collection.value.description;
-  visibility.value = collection.value.status;
-  icon.value = null;
-  deletedIcon.value = false;
-  previewImage.value = null;
-  editModal.value?.show(event);
+	name.value = collection.value.name;
+	summary.value = collection.value.description;
+	visibility.value = collection.value.status;
+	icon.value = null;
+	deletedIcon.value = false;
+	previewImage.value = null;
+	editModal.value?.show(event);
 }
 
 function cycleSearchDisplayMode() {
-  cosmetics.value.searchDisplayMode.collection = data.$cycleValue(
-    cosmetics.value.searchDisplayMode.collection,
-    tags.value.projectViewModes,
-  );
+	cosmetics.value.searchDisplayMode.collection = data.$cycleValue(
+		cosmetics.value.searchDisplayMode.collection,
+		tags.value.projectViewModes,
+	);
 }
 
 let collection, refreshCollection, creator, projects, refreshProjects;
 
 try {
-  if (route.params.id === "following") {
-    collection = ref({
-      id: "following",
-      icon_url: "https://cdn.inner-core.org/artwork/followed-collection.png",
-      name: formatMessage(commonMessages.followedProjectsLabel),
-      description: formatMessage(messages.followingCollectionDescription),
-      status: "private",
-      user: auth.value.user.id,
-      created: auth.value.user.created,
-      updated: auth.value.user.created,
-    });
-    [{ data: projects, refresh: refreshProjects }] = await Promise.all([
-      useAsyncData(
-        `user/${auth.value.user.id}/follows`,
-        () => useBaseFetch(`user/${auth.value.user.id}/follows`),
-        {
-          transform: (projects) => {
-            for (const project of projects) {
-              project.categories = project.categories.concat(project.loaders);
-            }
+	if (route.params.id === "following") {
+		collection = ref({
+			id: "following",
+			icon_url: "https://cdn.inner-core.org/artwork/followed-collection.png",
+			name: formatMessage(commonMessages.followedProjectsLabel),
+			description: formatMessage(messages.followingCollectionDescription),
+			status: "private",
+			user: auth.value.user.id,
+			created: auth.value.user.created,
+			updated: auth.value.user.created,
+		});
+		[{ data: projects, refresh: refreshProjects }] = await Promise.all([
+			useAsyncData(
+				`user/${auth.value.user.id}/follows`,
+				() => useBaseFetch(`user/${auth.value.user.id}/follows`),
+				{
+					transform: (projects) => {
+						for (const project of projects) {
+							project.categories = project.categories.concat(project.loaders);
+						}
 
-            return projects;
-          },
-        },
-      ),
-    ]);
-    creator = ref(auth.value.user);
-    refreshCollection = async () => {};
-  } else {
-    const val = await useAsyncData(`collection/${route.params.id}`, () =>
-      useBaseFetch(`collection/${route.params.id}`, { apiVersion: 3 }),
-    );
-    collection = val.data;
-    refreshCollection = val.refresh;
-    [{ data: creator }, { data: projects, refresh: refreshProjects }] = await Promise.all([
-      await useAsyncData(`user/${collection.value.user}`, () =>
-        useBaseFetch(`user/${collection.value.user}`),
-      ),
-      await useAsyncData(
-        `projects?ids=${encodeURIComponent(JSON.stringify(collection.value.projects))}]`,
-        () =>
-          useBaseFetch(
-            `projects?ids=${encodeURIComponent(JSON.stringify(collection.value.projects))}`,
-          ),
-        {
-          transform: (projects) => {
-            for (const project of projects) {
-              project.categories = project.categories.concat(project.loaders);
-            }
+						return projects;
+					},
+				},
+			),
+		]);
+		creator = ref(auth.value.user);
+		refreshCollection = async () => {};
+	} else {
+		const val = await useAsyncData(`collection/${route.params.id}`, () =>
+			useBaseFetch(`collection/${route.params.id}`, { apiVersion: 3 }),
+		);
+		collection = val.data;
+		refreshCollection = val.refresh;
+		[{ data: creator }, { data: projects, refresh: refreshProjects }] = await Promise.all([
+			await useAsyncData(`user/${collection.value.user}`, () => useBaseFetch(`user/${collection.value.user}`)),
+			await useAsyncData(
+				`projects?ids=${encodeURIComponent(JSON.stringify(collection.value.projects))}]`,
+				() => useBaseFetch(`projects?ids=${encodeURIComponent(JSON.stringify(collection.value.projects))}`),
+				{
+					transform: (projects) => {
+						for (const project of projects) {
+							project.categories = project.categories.concat(project.loaders);
+						}
 
-            return projects;
-          },
-        },
-      ),
-    ]);
-  }
+						return projects;
+					},
+				},
+			),
+		]);
+	}
 } catch (err) {
-  console.error(err);
-  throw createError({
-    fatal: true,
-    statusCode: 404,
-    message: formatMessage(messages.collectionNotFoundError),
-  });
+	console.error(err);
+	throw createError({
+		fatal: true,
+		statusCode: 404,
+		message: formatMessage(messages.collectionNotFoundError),
+	});
 }
 
 if (!collection.value) {
-  throw createError({
-    fatal: true,
-    statusCode: 404,
-    message: formatMessage(messages.collectionNotFoundError),
-  });
+	throw createError({
+		fatal: true,
+		statusCode: 404,
+		message: formatMessage(messages.collectionNotFoundError),
+	});
 }
 
-const title = computed(() =>
-  formatMessage(messages.collectionTitle, { name: collection.value.name }),
-);
+const title = computed(() => formatMessage(messages.collectionTitle, { name: collection.value.name }));
 
 useSeoMeta({
-  title,
-  description: () =>
-    formatMessage(messages.collectionDescription, {
-      name: collection.value.name,
-      description: collection.value.description,
-      username: creator.value.username,
-    }),
-  ogTitle: title,
-  ogDescription: collection.value.description,
-  ogImage: collection.value.icon_url ?? "https://cdn.inner-core.org/artwork/placeholder.png",
-  robots: collection.value.status === "listed" ? "all" : "noindex",
+	title,
+	description: () =>
+		formatMessage(messages.collectionDescription, {
+			name: collection.value.name,
+			description: collection.value.description,
+			username: creator.value.username,
+		}),
+	ogTitle: title,
+	ogDescription: collection.value.description,
+	ogImage: collection.value.icon_url ?? "https://cdn.inner-core.org/artwork/placeholder.png",
+	robots: collection.value.status === "listed" ? "all" : "noindex",
 });
 
 const canEdit = computed(
-  () =>
-    auth.value.user &&
-    auth.value.user.id === collection.value.user &&
-    collection.value.id !== "following",
+	() => auth.value.user && auth.value.user.id === collection.value.user && collection.value.id !== "following",
 );
 
 const projectTypes = computed(() => {
-  const projectSet = new Set(
-    projects.value?.map((project) => project?.project_type).filter((x) => x !== undefined) || [],
-  );
-  projectSet.delete("project");
-  return Array.from(projectSet);
+	const projectSet = new Set(
+		projects.value?.map((project) => project?.project_type).filter((x) => x !== undefined) || [],
+	);
+	projectSet.delete("project");
+	return Array.from(projectSet);
 });
 
 const filteredProjects = computed(() => {
-  const list = projects.value ?? [];
-  const rawType = typeof route.params.projectType === "string" ? route.params.projectType : "";
-  const normalizedType = rawType.replace(/s$/, "");
-  const matched = normalizedType ? list.filter((x) => x.project_type === normalizedType) : list;
-  return matched.slice().sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0));
+	const list = projects.value ?? [];
+	const rawType = typeof route.params.projectType === "string" ? route.params.projectType : "";
+	const normalizedType = rawType.replace(/s$/, "");
+	const matched = normalizedType ? list.filter((x) => x.project_type === normalizedType) : list;
+	return matched.slice().sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0));
 });
 
 const icon = ref(null);
@@ -597,223 +582,220 @@ const summary = ref(collection.value.description);
 const visibility = ref(collection.value.status);
 
 async function unfollowProject(project) {
-  await userFollowProject(project);
-  projects.value = projects.value.filter((x) => x.id !== project.id);
+	await userFollowProject(project);
+	projects.value = projects.value.filter((x) => x.id !== project.id);
 }
 
 async function removeProjectFromCollection(project) {
-  startLoading();
-  try {
-    const newProjectIds = (projects.value ?? [])
-      .filter((p) => p.id !== project.id)
-      .map((p) => p.id);
-    await useBaseFetch(`collection/${collection.value.id}`, {
-      method: "PATCH",
-      body: {
-        new_projects: newProjectIds,
-      },
-      apiVersion: 3,
-    });
-    await refreshCollection();
-    await refreshProjects();
-  } catch (err) {
-    addNotification({
-      group: "main",
-      title: formatMessage(commonMessages.errorNotificationTitle),
-      text: err?.data?.description || err,
-      type: "error",
-    });
-  }
-  await initUserCollections();
-  stopLoading();
+	startLoading();
+	try {
+		const newProjectIds = (projects.value ?? []).filter((p) => p.id !== project.id).map((p) => p.id);
+		await useBaseFetch(`collection/${collection.value.id}`, {
+			method: "PATCH",
+			body: {
+				new_projects: newProjectIds,
+			},
+			apiVersion: 3,
+		});
+		await refreshCollection();
+		await refreshProjects();
+	} catch (err) {
+		addNotification({
+			group: "main",
+			title: formatMessage(commonMessages.errorNotificationTitle),
+			text: err?.data?.description || err,
+			type: "error",
+		});
+	}
+	await initUserCollections();
+	stopLoading();
 }
 
 async function saveChanges() {
-  startLoading();
-  try {
-    if (deletedIcon.value) {
-      await useBaseFetch(`collection/${collection.value.id}/icon`, {
-        method: "DELETE",
-        apiVersion: 3,
-      });
-    } else if (icon.value) {
-      const ext = icon.value?.type?.split("/").pop();
-      if (!ext) throw new Error(formatMessage(messages.invalidFileType));
-      await useBaseFetch(`collection/${collection.value.id}/icon?ext=${ext}`, {
-        method: "PATCH",
-        body: icon.value,
-        apiVersion: 3,
-      });
-    }
+	startLoading();
+	try {
+		if (deletedIcon.value) {
+			await useBaseFetch(`collection/${collection.value.id}/icon`, {
+				method: "DELETE",
+				apiVersion: 3,
+			});
+		} else if (icon.value) {
+			const ext = icon.value?.type?.split("/").pop();
+			if (!ext) throw new Error(formatMessage(messages.invalidFileType));
+			await useBaseFetch(`collection/${collection.value.id}/icon?ext=${ext}`, {
+				method: "PATCH",
+				body: icon.value,
+				apiVersion: 3,
+			});
+		}
 
-    await useBaseFetch(`collection/${collection.value.id}`, {
-      method: "PATCH",
-      body: {
-        name: name.value,
-        description: summary.value,
-        status: visibility.value,
-      },
-      apiVersion: 3,
-    });
+		await useBaseFetch(`collection/${collection.value.id}`, {
+			method: "PATCH",
+			body: {
+				name: name.value,
+				description: summary.value,
+				status: visibility.value,
+			},
+			apiVersion: 3,
+		});
 
-    await refreshCollection();
-    await refreshProjects();
+		await refreshCollection();
+		await refreshProjects();
 
-    name.value = collection.value.name;
-    summary.value = collection.value.description;
-    visibility.value = collection.value.status;
-    icon.value = null;
-    deletedIcon.value = false;
-    previewImage.value = null;
-    editModal.value?.hide();
-  } catch (err) {
-    addNotification({
-      group: "main",
-      title: formatMessage(commonMessages.errorNotificationTitle),
-      text: err,
-      type: "error",
-    });
-  }
-  await initUserCollections();
-  stopLoading();
+		name.value = collection.value.name;
+		summary.value = collection.value.description;
+		visibility.value = collection.value.status;
+		icon.value = null;
+		deletedIcon.value = false;
+		previewImage.value = null;
+		editModal.value?.hide();
+	} catch (err) {
+		addNotification({
+			group: "main",
+			title: formatMessage(commonMessages.errorNotificationTitle),
+			text: err,
+			type: "error",
+		});
+	}
+	await initUserCollections();
+	stopLoading();
 }
 
 async function deleteCollection() {
-  startLoading();
-  try {
-    await useBaseFetch(`collection/${collection.value.id}`, {
-      method: "DELETE",
-      apiVersion: 3,
-    });
-    await navigateTo("/dashboard/collections");
-  } catch (err) {
-    addNotification({
-      group: "main",
-      title: formatMessage(commonMessages.errorNotificationTitle),
-      text: err.data.description,
-      type: "error",
-    });
-  }
-  await initUserCollections();
-  stopLoading();
+	startLoading();
+	try {
+		await useBaseFetch(`collection/${collection.value.id}`, {
+			method: "DELETE",
+			apiVersion: 3,
+		});
+		await navigateTo("/dashboard/collections");
+	} catch (err) {
+		addNotification({
+			group: "main",
+			title: formatMessage(commonMessages.errorNotificationTitle),
+			text: err.data.description,
+			type: "error",
+		});
+	}
+	await initUserCollections();
+	stopLoading();
 }
 
 function showPreviewImage(files) {
-  const reader = new FileReader();
-  icon.value = files[0];
-  deletedIcon.value = false;
-  reader.readAsDataURL(icon.value);
-  reader.onload = (event) => {
-    previewImage.value = event.target.result;
-  };
+	const reader = new FileReader();
+	icon.value = files[0];
+	deletedIcon.value = false;
+	reader.readAsDataURL(icon.value);
+	reader.onload = (event) => {
+		previewImage.value = event.target.result;
+	};
 }
 </script>
 
 <style scoped lang="scss">
 .edit-collection-modal {
-  min-width: min(26rem, calc(100vw - 4rem));
+	min-width: min(26rem, calc(100vw - 4rem));
 }
 
 .animated-dropdown {
-  // Omorphia's dropdowns are harcoded in width, so we need to override that
-  width: 100% !important;
+	// Omorphia's dropdowns are harcoded in width, so we need to override that
+	width: 100% !important;
 }
 
 .inputs {
-  margin-bottom: 1rem;
+	margin-bottom: 1rem;
 
-  input {
-    margin-top: 0.5rem;
-    width: 100%;
-  }
+	input {
+		margin-top: 0.5rem;
+		width: 100%;
+	}
 
-  textarea {
-    min-height: 10rem;
-  }
+	textarea {
+		min-height: 10rem;
+	}
 
-  label {
-    margin-bottom: 0;
-  }
+	label {
+		margin-bottom: 0;
+	}
 }
 
 .team-member {
-  align-items: center;
-  padding: 0.25rem 0.5rem;
+	align-items: center;
+	padding: 0.25rem 0.5rem;
 
-  .member-info {
-    overflow: hidden;
-    margin: auto 0 auto 0.75rem;
+	.member-info {
+		overflow: hidden;
+		margin: auto 0 auto 0.75rem;
 
-    .name {
-      font-weight: bold;
-    }
+		.name {
+			font-weight: bold;
+		}
 
-    p {
-      font-size: var(--font-size-sm);
-      margin: 0.2rem 0;
-    }
-  }
+		p {
+			font-size: var(--font-size-sm);
+			margin: 0.2rem 0;
+		}
+	}
 }
 
 .remove-btn {
-  margin-top: auto;
+	margin-top: auto;
 }
 
 .card {
-  padding: var(--spacing-card-lg);
+	padding: var(--spacing-card-lg);
 
-  .page-header__icon {
-    margin-block: 0;
-  }
-
+	.page-header__icon {
+		margin-block: 0;
+	}
 }
 
 .collection-info {
-  display: grid;
-  grid-template-columns: 1fr;
+	display: grid;
+	grid-template-columns: 1fr;
 }
 
 .date {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-nm);
-  display: flex;
-  align-items: center;
-  margin-bottom: 0.25rem;
-  cursor: default;
+	color: var(--color-text-secondary);
+	font-size: var(--font-size-nm);
+	display: flex;
+	align-items: center;
+	margin-bottom: 0.25rem;
+	cursor: default;
 
-  .label {
-    margin-right: 0.25rem;
-  }
+	.label {
+		margin-right: 0.25rem;
+	}
 
-  svg {
-    height: 1rem;
-    margin-right: 0.25rem;
-  }
+	svg {
+		height: 1rem;
+		margin-right: 0.25rem;
+	}
 }
 
 .card-header {
-  font-size: 1.125rem;
-  font-weight: bold;
-  color: var(--color-heading);
-  margin-bottom: 0.5rem;
-  width: fit-content;
+	font-size: 1.125rem;
+	font-weight: bold;
+	color: var(--color-heading);
+	margin-bottom: 0.5rem;
+	width: fit-content;
 }
 
 .title {
-  margin: var(--gap-md) 0 var(--spacing-card-xs) 0;
-  font-size: var(--font-size-xl);
-  color: var(--color-text-dark);
+	margin: var(--gap-md) 0 var(--spacing-card-xs) 0;
+	font-size: var(--font-size-xl);
+	color: var(--color-text-dark);
 }
 
 .collection-label {
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
+	font-weight: 500;
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
 }
 
 .collection-description {
-  margin-top: var(--spacing-card-sm);
-  margin-bottom: 0;
+	margin-top: var(--spacing-card-sm);
+	margin-bottom: 0;
 }
 </style>

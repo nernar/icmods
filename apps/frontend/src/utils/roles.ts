@@ -1,1 +1,1 @@
-export { roleMessages, formatRoleLabel } from '@icmods/ui'
+export { roleMessages, formatRoleLabel } from "@icmods/ui";

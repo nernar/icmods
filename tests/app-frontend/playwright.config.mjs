@@ -17,10 +17,7 @@ export default defineConfig({
 		timeout: 10_000,
 	},
 	outputDir: "../test-results/app-frontend",
-	reporter: [
-		["list"],
-		["html", { outputFolder: "../playwright-report/app-frontend", open: "never" }],
-	],
+	reporter: [["list"], ["html", { outputFolder: "../playwright-report/app-frontend", open: "never" }]],
 	globalSetup: "./global-setup.mjs",
 	globalTeardown: "./global-teardown.mjs",
 	use: {

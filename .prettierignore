@@ -12,6 +12,7 @@ pnpm-lock.yaml
 Cargo.lock
 **/*.sql
 **/.sqlx
+**/*.md
 tests/screenshots
 tests/playwright-report
 tests/test-results

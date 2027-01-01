@@ -111,12 +111,15 @@ function resolveProjectPayload(project, query, req) {
 					return {
 						...item,
 						title: trItem.title && trItem.title.trim() ? trItem.title : item.title,
-						description: trItem.description && trItem.description.trim() ? trItem.description : item.description,
+						description:
+							trItem.description && trItem.description.trim() ? trItem.description : item.description,
 					};
 				});
 			}
 			payload.resolved_locale = matched.locale;
-			payload.translation_outdated = Boolean(matched.based_on_source_hash && matched.based_on_source_hash !== sourceHash);
+			payload.translation_outdated = Boolean(
+				matched.based_on_source_hash && matched.based_on_source_hash !== sourceHash,
+			);
 		}
 	}
 	return payload;
@@ -209,7 +212,8 @@ function handleMock(method, pathname, query, bodyText, req) {
 	}
 
 	if (pathname === "/appCriticalAnnouncement.json") return { status: 200, body: null };
-	if (pathname === "/icmods/news.json" || pathname === "/news.json") return { status: 200, body: { articles: newsItems } };
+	if (pathname === "/icmods/news.json" || pathname === "/news.json")
+		return { status: 200, body: { articles: newsItems } };
 	if (pathname === "/1/log" && method === "POST") {
 		return { status: 200, body: { success: true, id: "e2e-log", url: "https://mclo.gs/e2e-log" } };
 	}
@@ -222,8 +226,10 @@ function handleMock(method, pathname, query, bodyText, req) {
 	if (method === "GET" && pathname === "/v2/tag/category") return { status: 200, body: tags.categories };
 	if (method === "GET" && pathname === "/v2/tag/loader") return { status: 200, body: tags.loaders };
 	if (method === "GET" && pathname === "/v2/tag/game_version") return { status: 200, body: tags.gameVersions };
-	if (method === "GET" && pathname === "/v2/tag/game_version/latest") return { status: 200, body: tags.gameVersions[0] };
-	if (method === "GET" && pathname === "/v2/tag/donation_platform") return { status: 200, body: tags.donationPlatforms };
+	if (method === "GET" && pathname === "/v2/tag/game_version/latest")
+		return { status: 200, body: tags.gameVersions[0] };
+	if (method === "GET" && pathname === "/v2/tag/donation_platform")
+		return { status: 200, body: tags.donationPlatforms };
 	if (method === "GET" && pathname === "/v2/tag/report_type") return { status: 200, body: tags.reportTypes };
 	if (method === "GET" && pathname === "/v2/tag/project_type") return { status: 200, body: tags.projectTypes };
 	if (method === "GET" && pathname === "/v2/tag/license") return { status: 200, body: tags.licenses };
@@ -253,7 +259,10 @@ function handleMock(method, pathname, query, bodyText, req) {
 	const projMatch = pathname.match(/^\/v2\/project\/([^/]+)$/);
 	if (projMatch) {
 		const project = findProject(decodeURIComponent(projMatch[1]));
-		if (method === "GET") return project ? { status: 200, body: resolveProjectPayload(project, query, req) } : { status: 404, body: { error: "not_found", description: "Project not found" } };
+		if (method === "GET")
+			return project
+				? { status: 200, body: resolveProjectPayload(project, query, req) }
+				: { status: 404, body: { error: "not_found", description: "Project not found" } };
 		if (method === "PATCH") {
 			if (project && bodyText) {
 				try {
@@ -308,7 +317,10 @@ function handleMock(method, pathname, query, bodyText, req) {
 			}
 			const entry = {
 				locale,
-				description: payload.description && String(payload.description).trim() ? String(payload.description).trim() : null,
+				description:
+					payload.description && String(payload.description).trim()
+						? String(payload.description).trim()
+						: null,
 				body: payload.body && String(payload.body).trim() ? String(payload.body) : null,
 				gallery: cleanGallery,
 				based_on_source_hash: computeSourceHash(project),
@@ -327,13 +339,19 @@ function handleMock(method, pathname, query, bodyText, req) {
 			return { status: 204, body: null };
 		}
 	}
-	if (method === "GET" && /^\/v2\/project\/[^/]+\/check$/.test(pathname)) return { status: 200, body: { id: "E2EPRJ01" } };
+	if (method === "GET" && /^\/v2\/project\/[^/]+\/check$/.test(pathname))
+		return { status: 200, body: { id: "E2EPRJ01" } };
 	if (method === "GET" && /^\/v2\/project\/[^/]+\/version$/.test(pathname)) return { status: 200, body: versions };
-	if (method === "GET" && /^\/v2\/project\/[^/]+\/version\/[^/]+$/.test(pathname)) return { status: 200, body: versions[0] };
-	if (method === "GET" && /^\/v2\/project\/[^/]+\/dependencies$/.test(pathname)) return { status: 200, body: { projects: [], versions: [] } };
-	if (method === "GET" && /^\/v[23]\/project\/[^/]+\/members$/.test(pathname)) return { status: 200, body: teamMembers };
-	if (method === "GET" && /^\/v3\/project\/[^/]+\/organization$/.test(pathname)) return { status: 200, body: organization };
-	if ((method === "POST" || method === "DELETE") && /^\/v2\/project\/[^/]+\/follow$/.test(pathname)) return { status: 204, body: null };
+	if (method === "GET" && /^\/v2\/project\/[^/]+\/version\/[^/]+$/.test(pathname))
+		return { status: 200, body: versions[0] };
+	if (method === "GET" && /^\/v2\/project\/[^/]+\/dependencies$/.test(pathname))
+		return { status: 200, body: { projects: [], versions: [] } };
+	if (method === "GET" && /^\/v[23]\/project\/[^/]+\/members$/.test(pathname))
+		return { status: 200, body: teamMembers };
+	if (method === "GET" && /^\/v3\/project\/[^/]+\/organization$/.test(pathname))
+		return { status: 200, body: organization };
+	if ((method === "POST" || method === "DELETE") && /^\/v2\/project\/[^/]+\/follow$/.test(pathname))
+		return { status: 204, body: null };
 
 	if (method === "GET" && pathname === "/v2/versions") {
 		const ids = parseJsonArrayParam(query.get("ids"));
@@ -360,21 +378,30 @@ function handleMock(method, pathname, query, bodyText, req) {
 		const key = decodeURIComponent(userMatch[1]);
 		return { status: 200, body: publicUsers[key] || publicUsers.e2e_user };
 	}
-	if (method === "GET" && /^\/v2\/user\/[^/]+\/projects$/.test(pathname)) return { status: 200, body: projects.map((p) => resolveProjectPayload(p, query, req)) };
-	if (method === "GET" && /^\/v2\/user\/[^/]+\/follows$/.test(pathname)) return { status: 200, body: [resolveProjectPayload(projects[0], query, req)] };
-	if (method === "GET" && /^\/v2\/user\/[^/]+\/notifications$/.test(pathname)) return { status: 200, body: notifications };
-	if (method === "GET" && /^\/v3\/user\/[^/]+\/collections$/.test(pathname)) return { status: 200, body: state.collections };
-	if (method === "GET" && /^\/v3\/user\/[^/]+\/organizations$/.test(pathname)) return { status: 200, body: [organization] };
+	if (method === "GET" && /^\/v2\/user\/[^/]+\/projects$/.test(pathname))
+		return { status: 200, body: projects.map((p) => resolveProjectPayload(p, query, req)) };
+	if (method === "GET" && /^\/v2\/user\/[^/]+\/follows$/.test(pathname))
+		return { status: 200, body: [resolveProjectPayload(projects[0], query, req)] };
+	if (method === "GET" && /^\/v2\/user\/[^/]+\/notifications$/.test(pathname))
+		return { status: 200, body: notifications };
+	if (method === "GET" && /^\/v3\/user\/[^/]+\/collections$/.test(pathname))
+		return { status: 200, body: state.collections };
+	if (method === "GET" && /^\/v3\/user\/[^/]+\/organizations$/.test(pathname))
+		return { status: 200, body: [organization] };
 	if (method === "GET" && /^\/v3\/user\/[^/]+\/oauth_apps$/.test(pathname)) return { status: 200, body: [oauthApp] };
 
-	if (method === "GET" && /^\/v[23]\/teams$/.test(pathname)) return { status: 200, body: [teamMembers, reviewTeamMembers] };
+	if (method === "GET" && /^\/v[23]\/teams$/.test(pathname))
+		return { status: 200, body: [teamMembers, reviewTeamMembers] };
 	if (method === "GET" && /^\/v[23]\/team\/[^/]+\/members$/.test(pathname)) return { status: 200, body: teamMembers };
-	if (method === "DELETE" && /^\/v[23]\/team\/[^/]+\/members\/[^/]+$/.test(pathname)) return { status: 204, body: null };
+	if (method === "DELETE" && /^\/v[23]\/team\/[^/]+\/members\/[^/]+$/.test(pathname))
+		return { status: 204, body: null };
 
 	if (method === "GET" && pathname === "/v3/organizations") return { status: 200, body: [organization] };
 	if (method === "GET" && /^\/v3\/organization\/[^/]+$/.test(pathname)) return { status: 200, body: organization };
-	if (method === "GET" && /^\/v3\/organization\/[^/]+\/projects$/.test(pathname)) return { status: 200, body: projects.map((p) => projectV3(resolveProjectPayload(p, query, req))) };
-	if (method === "GET" && /^\/v3\/organization\/[^/]+\/members$/.test(pathname)) return { status: 200, body: teamMembers };
+	if (method === "GET" && /^\/v3\/organization\/[^/]+\/projects$/.test(pathname))
+		return { status: 200, body: projects.map((p) => projectV3(resolveProjectPayload(p, query, req))) };
+	if (method === "GET" && /^\/v3\/organization\/[^/]+\/members$/.test(pathname))
+		return { status: 200, body: teamMembers };
 
 	if (method === "GET" && pathname === "/v3/collections") return { status: 200, body: state.collections };
 	if (method === "POST" && pathname === "/v3/collection") {
@@ -383,7 +410,8 @@ function handleMock(method, pathname, query, bodyText, req) {
 		state.collections.push(created);
 		return { status: 200, body: created };
 	}
-	if (method === "GET" && /^\/v3\/collection\/[^/]+$/.test(pathname)) return { status: 200, body: state.collections[0] };
+	if (method === "GET" && /^\/v3\/collection\/[^/]+$/.test(pathname))
+		return { status: 200, body: state.collections[0] };
 
 	const threadMatch = pathname.match(/^\/v2\/thread\/([^/]+)$/);
 	if (threadMatch) {
@@ -404,20 +432,27 @@ function handleMock(method, pathname, query, bodyText, req) {
 	if (method === "GET" && pathname === "/v2/threads") return { status: 200, body: Object.values(state.threads) };
 	if (method === "DELETE" && /^\/v2\/message\/[^/]+$/.test(pathname)) return { status: 204, body: null };
 
-	if (method === "GET" && (pathname === "/v2/report" || pathname === "/v2/reports")) return { status: 200, body: reports };
+	if (method === "GET" && (pathname === "/v2/report" || pathname === "/v2/reports"))
+		return { status: 200, body: reports };
 	if (method === "GET" && /^\/v2\/report\/[^/]+$/.test(pathname)) return { status: 200, body: reports[0] };
 	if (method === "POST" && pathname === "/v2/report") return { status: 200, body: reports[0] };
 
 	if (method === "GET" && pathname === "/v2/notifications") return { status: 200, body: notifications };
-	if ((method === "PATCH" || method === "DELETE") && pathname === "/v2/notifications") return { status: 204, body: null };
+	if ((method === "PATCH" || method === "DELETE") && pathname === "/v2/notifications")
+		return { status: 204, body: null };
 
 	if (method === "GET" && pathname === "/v2/pat") return { status: 200, body: state.pats };
 	if (method === "POST" && pathname === "/v2/pat") {
-		const created = { ...state.pats[0], id: `E2EPAT${state.pats.length + 1}`, ...(bodyText ? JSON.parse(bodyText) : {}) };
+		const created = {
+			...state.pats[0],
+			id: `E2EPAT${state.pats.length + 1}`,
+			...(bodyText ? JSON.parse(bodyText) : {}),
+		};
 		state.pats.push(created);
 		return { status: 200, body: created };
 	}
-	if (method === "GET" && (pathname === "/v2/sessions" || pathname === "/v2/session/list")) return { status: 200, body: state.sessions };
+	if (method === "GET" && (pathname === "/v2/sessions" || pathname === "/v2/session/list"))
+		return { status: 200, body: state.sessions };
 	if (method === "DELETE" && /^\/v2\/session\/[^/]+$/.test(pathname)) return { status: 204, body: null };
 
 	if (method === "GET" && pathname === "/v3/payout") return { status: 200, body: [] };
@@ -428,7 +463,8 @@ function handleMock(method, pathname, query, bodyText, req) {
 		return { status: 200, body: pathname.includes("country") ? {} : analyticsSeries };
 	}
 
-	if (method === "GET" && pathname === "/_internal/moderation/projects") return { status: 200, body: [projectV3(projects[1])] };
+	if (method === "GET" && pathname === "/_internal/moderation/projects")
+		return { status: 200, body: [projectV3(projects[1])] };
 	if (method === "GET" && pathname === "/_internal/moderation/recent_projects") {
 		const sort = query.get("sort") || "created";
 		const pType = query.get("project_type") || "all";
@@ -616,14 +652,27 @@ function handleMock(method, pathname, query, bodyText, req) {
 		const reportType = query.get("report_type");
 		let closed = [
 			...reports.map((r) => ({ ...r, id: `${r.id}C`, closed: true })),
-			...reports.map((r) => ({ ...r, id: `${r.id}S`, report_type: "copyright", body: "Resolved copyright claim.", closed: true })),
+			...reports.map((r) => ({
+				...r,
+				id: `${r.id}S`,
+				report_type: "copyright",
+				body: "Resolved copyright claim.",
+				closed: true,
+			})),
 		];
 		if (reportType && reportType !== "all") closed = closed.filter((r) => r.report_type === reportType);
-		return { status: 200, body: { hits: closed.slice(offset, offset + limit), total: closed.length, offset, limit } };
+		return {
+			status: 200,
+			body: { hits: closed.slice(offset, offset + limit), total: closed.length, offset, limit },
+		};
 	}
 	if (method === "GET" && pathname === "/_internal/moderation/webhooks") return { status: 200, body: state.webhooks };
 	if (method === "POST" && pathname === "/_internal/moderation/webhooks") {
-		const created = { ...state.webhooks[0], id: `E2EWHK${state.webhooks.length + 1}`, ...(bodyText ? JSON.parse(bodyText) : {}) };
+		const created = {
+			...state.webhooks[0],
+			id: `E2EWHK${state.webhooks.length + 1}`,
+			...(bodyText ? JSON.parse(bodyText) : {}),
+		};
 		state.webhooks.push(created);
 		return { status: 200, body: created };
 	}
@@ -645,11 +694,18 @@ function handleMock(method, pathname, query, bodyText, req) {
 	}
 
 	if (method === "GET" && pathname === "/_internal/billing/customer") return { status: 200, body: billingCustomer };
-	if (method === "GET" && pathname === "/_internal/billing/subscriptions") return { status: 200, body: [billingSubscription] };
-	if (method === "GET" && (pathname === "/_internal/billing/payments" || pathname === "/_internal/billing/payment_methods" || pathname === "/_internal/billing/products")) {
+	if (method === "GET" && pathname === "/_internal/billing/subscriptions")
+		return { status: 200, body: [billingSubscription] };
+	if (
+		method === "GET" &&
+		(pathname === "/_internal/billing/payments" ||
+			pathname === "/_internal/billing/payment_methods" ||
+			pathname === "/_internal/billing/products")
+	) {
 		return { status: 200, body: [] };
 	}
-	if (method === "GET" && /^\/_internal\/billing\/subscription\/[^/]+$/.test(pathname)) return { status: 200, body: billingSubscription };
+	if (method === "GET" && /^\/_internal\/billing\/subscription\/[^/]+$/.test(pathname))
+		return { status: 200, body: billingSubscription };
 
 	return null;
 }

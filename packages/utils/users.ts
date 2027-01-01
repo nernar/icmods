@@ -1,11 +1,11 @@
 // noinspection JSUnusedGlobalSymbols
 
-export const getUserLink = (user) => {
-  return `/user/${user.username}`
-}
+export const getUserLink = (user: { username: string }) => {
+	return `/user/${user.username}`;
+};
 
-export const isStaff = (user) => {
-  return user && STAFF_ROLES.includes(user.role)
-}
+export const isStaff = (user?: { role?: string } | null) => {
+	return Boolean(user && user.role && STAFF_ROLES.includes(user.role));
+};
 
-export const STAFF_ROLES = ['moderator', 'admin']
+export const STAFF_ROLES = ["moderator", "admin"];

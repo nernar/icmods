@@ -1,48 +1,50 @@
 <script setup lang="ts">
-import { type Component, ref } from 'vue'
-import { useVIntl, type MessageDescriptor } from '@vintl/vintl'
+import { type Component, ref } from "vue";
+import { useVIntl, type MessageDescriptor } from "@vintl/vintl";
 
-const { formatMessage } = useVIntl()
+const { formatMessage } = useVIntl();
 
 export type Tab<Props> = {
-  name: MessageDescriptor
-  icon: Component
-  content: Component<Props>
-  props?: Props
-}
+	name: MessageDescriptor;
+	icon: Component;
+	content: Component<Props>;
+	props?: Props;
+};
 
 defineProps<{
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  tabs: Tab<any>[]
-}>()
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	tabs: Tab<any>[];
+}>();
 
-const selectedTab = ref(0)
+const selectedTab = ref(0);
 
 function setTab(index: number) {
-  selectedTab.value = index
+	selectedTab.value = index;
 }
 
-defineExpose({ selectedTab, setTab })
+defineExpose({ selectedTab, setTab });
 </script>
 <template>
-  <div class="flex flex-col md:grid md:grid-cols-[auto_1fr] gap-4 md:gap-0 max-w-full min-h-0">
-    <div
-      class="flex flex-row md:flex-col overflow-x-auto md:overflow-x-visible gap-1 border-solid pb-2 md:pb-0 md:pr-4 border-0 border-b-[1px] md:border-b-0 md:border-r-[1px] border-divider min-w-0 md:min-w-[200px]"
-    >
-      <button
-        v-for="(tab, index) in tabs"
-        :key="index"
-        :class="`flex gap-2 items-center text-left rounded-xl px-4 py-2 border-none text-nowrap font-semibold cursor-pointer active:scale-[0.97] transition-all ${selectedTab === index ? 'bg-button-bgSelected text-button-textSelected' : 'bg-transparent text-button-text hover:bg-button-bg hover:text-contrast'}`"
-        @click="() => (selectedTab = index)"
-      >
-        <component :is="tab.icon" class="w-4 h-4" />
-        <span>{{ formatMessage(tab.name) }}</span>
-      </button>
+	<div class="flex min-h-0 max-w-full flex-col gap-4 md:grid md:grid-cols-[auto_1fr] md:gap-0">
+		<div
+			class="border-divider flex min-w-0 flex-row gap-1 overflow-x-auto border-0 border-b-[1px] border-solid pb-2 md:min-w-[200px] md:flex-col md:overflow-x-visible md:border-b-0 md:border-r-[1px] md:pb-0 md:pr-4"
+		>
+			<button
+				v-for="(tab, index) in tabs"
+				:key="index"
+				:class="`flex cursor-pointer items-center gap-2 text-nowrap rounded-xl border-none px-4 py-2 text-left font-semibold transition-all active:scale-[0.97] ${selectedTab === index ? 'bg-button-bgSelected text-button-textSelected' : 'text-button-text hover:bg-button-bg hover:text-contrast bg-transparent'}`"
+				@click="() => (selectedTab = index)"
+			>
+				<component :is="tab.icon" class="h-4 w-4" />
+				<span>{{ formatMessage(tab.name) }}</span>
+			</button>
 
-      <slot name="footer" />
-    </div>
-    <div class="w-full md:w-[600px] max-w-full h-auto min-h-[240px] max-h-[calc(100vh-8rem)] md:h-[min(560px,calc(100vh-8rem))] overflow-y-auto px-1 md:px-4">
-      <component :is="tabs[selectedTab].content" v-bind="tabs[selectedTab].props ?? {}" />
-    </div>
-  </div>
+			<slot name="footer" />
+		</div>
+		<div
+			class="h-auto max-h-[calc(100vh-8rem)] min-h-[240px] w-full max-w-full overflow-y-auto px-1 md:h-[min(560px,calc(100vh-8rem))] md:w-[600px] md:px-4"
+		>
+			<component :is="tabs[selectedTab].content" v-bind="tabs[selectedTab].props ?? {}" />
+		</div>
+	</div>
 </template>

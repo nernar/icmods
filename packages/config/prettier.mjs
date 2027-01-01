@@ -12,7 +12,7 @@ export default {
 	plugins: ["prettier-plugin-tailwindcss"],
 	overrides: [
 		{
-			files: ["*.yml", "*.yaml", "*.md"],
+			files: ["*.yml", "*.yaml"],
 			options: {
 				useTabs: false,
 				tabWidth: 4,

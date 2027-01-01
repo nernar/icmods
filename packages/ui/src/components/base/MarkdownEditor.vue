@@ -1,1128 +1,1121 @@
 <template>
-  <Modal ref="linkModal" :header="formatMessage(messages.linkModalTitle)">
-    <div class="modal-insert">
-      <label class="label" for="insert-link-label">
-        <span class="label__title">{{ formatMessage(messages.linkModalLabel) }}</span>
-      </label>
-      <div class="iconified-input">
-        <AlignLeftIcon />
-        <input id="insert-link-label" v-model="linkText" type="text" :placeholder="formatMessage(messages.linkModalLabelPlaceholder)" />
-        <Button class="r-btn" @click="() => (linkText = '')">
-          <XIcon />
-        </Button>
-      </div>
-      <label class="label" for="insert-link-url">
-        <span class="label__title">{{ formatMessage(messages.labelUrl) }}<span class="required">*</span></span>
-      </label>
-      <div class="iconified-input">
-        <LinkIcon />
-        <input
-          id="insert-link-url"
-          v-model="linkUrl"
-          type="text"
-          :placeholder="formatMessage(messages.linkModalUrlPlaceholder)"
-          @input="validateURL"
-        />
-        <Button class="r-btn" @click="() => (linkUrl = '')">
-          <XIcon />
-        </Button>
-      </div>
-      <template v-if="linkValidationErrorMessage">
-        <span class="label">
-          <span class="label__title">{{ formatMessage(messages.labelError) }}</span>
-          <span class="label__description">{{ linkValidationErrorMessage }}</span>
-        </span>
-      </template>
-      <span class="label">
-        <span class="label__title">{{ formatMessage(messages.labelPreview) }}</span>
-        <span class="label__description"></span>
-      </span>
-      <div class="markdown-body-wrapper">
-        <div
-          style="width: 100%"
-          class="markdown-body"
-          v-html="renderHighlightedString(linkMarkdown)"
-        />
-      </div>
-      <div class="input-group push-right">
-        <Button :action="() => linkModal?.hide()"><XIcon /> {{ formatMessage(messages.cancel) }}</Button>
-        <Button
-          color="primary"
-          :disabled="linkValidationErrorMessage || !linkUrl"
-          :action="
-            () => {
-              if (editor) markdownCommands.replaceSelection(editor, linkMarkdown)
-              linkModal?.hide()
-            }
-          "
-          ><PlusIcon /> {{ formatMessage(messages.insert) }}</Button
-        >
-      </div>
-    </div>
-  </Modal>
-  <Modal ref="imageModal" :header="formatMessage(messages.imageModalTitle)">
-    <div class="modal-insert">
-      <label class="label" for="insert-image-alt">
-        <span class="label__title">{{ formatMessage(messages.imageModalAltLabel) }}<span class="required">*</span></span>
-        <span class="label__description">
-          {{ formatMessage(messages.imageModalAltDescription) }}
-        </span>
-      </label>
-      <div class="iconified-input">
-        <AlignLeftIcon />
-        <input
-          id="insert-image-alt"
-          v-model="linkText"
-          type="text"
-          :placeholder="formatMessage(messages.imageModalAltPlaceholder)"
-        />
-        <Button class="r-btn" @click="() => (linkText = '')">
-          <XIcon />
-        </Button>
-      </div>
-      <label class="label" for="insert-link-url">
-        <span class="label__title">{{ formatMessage(messages.labelUrl) }}<span class="required">*</span></span>
-      </label>
-      <div v-if="props.onImageUpload" class="image-strategy-chips">
-        <Chips v-model="imageUploadOption" :items="['upload', 'link']" />
-      </div>
-      <div
-        v-if="props.onImageUpload && imageUploadOption === 'upload'"
-        class="btn-input-alternative"
-      >
-        <FileInput
-          accept="image/png,image/jpeg,image/gif,image/webp"
-          :prompt="formatMessage(messages.imageModalUploadPrompt)"
-          long-style
-          should-always-reset
-          class="file-input"
-          @change="handleImageUpload"
-        >
-          <UploadIcon />
-        </FileInput>
-      </div>
-      <div v-if="!props.onImageUpload || imageUploadOption === 'link'" class="iconified-input">
-        <ImageIcon />
-        <input
-          id="insert-link-url"
-          v-model="linkUrl"
-          type="text"
-          :placeholder="formatMessage(messages.imageModalUrlPlaceholder)"
-          @input="validateURL"
-        />
-        <Button class="r-btn" @click="() => (linkUrl = '')">
-          <XIcon />
-        </Button>
-      </div>
-      <template v-if="linkValidationErrorMessage">
-        <span class="label">
-          <span class="label__title">{{ formatMessage(messages.labelError) }}</span>
-          <span class="label__description">{{ linkValidationErrorMessage }}</span>
-        </span>
-      </template>
-      <span class="label">
-        <span class="label__title">{{ formatMessage(messages.labelPreview) }}</span>
-        <span class="label__description"></span>
-      </span>
-      <div class="markdown-body-wrapper">
-        <div
-          style="width: 100%"
-          class="markdown-body"
-          v-html="renderHighlightedString(imageMarkdown)"
-        />
-      </div>
-      <div class="input-group push-right">
-        <Button :action="() => imageModal?.hide()"><XIcon /> {{ formatMessage(messages.cancel) }}</Button>
-        <Button
-          color="primary"
-          :disabled="!canInsertImage"
-          :action="
-            () => {
-              if (editor) markdownCommands.replaceSelection(editor, imageMarkdown)
-              imageModal?.hide()
-            }
-          "
-        >
-          <PlusIcon /> {{ formatMessage(messages.insert) }}
-        </Button>
-      </div>
-    </div>
-  </Modal>
-  <Modal ref="videoModal" :header="formatMessage(messages.videoModalTitle)">
-    <div class="modal-insert">
-      <label class="label" for="insert-video-url">
-        <span class="label__title">{{ formatMessage(messages.videoModalLabel) }}<span class="required">*</span></span>
-        <span class="label__description"> {{ formatMessage(messages.videoModalDescription) }} </span>
-      </label>
-      <div class="iconified-input">
-        <YouTubeIcon />
-        <input
-          id="insert-video-url"
-          v-model="linkUrl"
-          type="text"
-          :placeholder="formatMessage(messages.videoModalPlaceholder)"
-          @input="validateURL"
-        />
-        <Button class="r-btn" @click="() => (linkUrl = '')">
-          <XIcon />
-        </Button>
-      </div>
-      <template v-if="linkValidationErrorMessage">
-        <span class="label">
-          <span class="label__title">{{ formatMessage(messages.labelError) }}</span>
-          <span class="label__description">{{ linkValidationErrorMessage }}</span>
-        </span>
-      </template>
-      <span class="label">
-        <span class="label__title">{{ formatMessage(messages.labelPreview) }}</span>
-        <span class="label__description"></span>
-      </span>
+	<Modal ref="linkModal" :header="formatMessage(messages.linkModalTitle)">
+		<div class="modal-insert">
+			<label class="label" for="insert-link-label">
+				<span class="label__title">{{ formatMessage(messages.linkModalLabel) }}</span>
+			</label>
+			<div class="iconified-input">
+				<AlignLeftIcon />
+				<input
+					id="insert-link-label"
+					v-model="linkText"
+					type="text"
+					:placeholder="formatMessage(messages.linkModalLabelPlaceholder)"
+				/>
+				<Button class="r-btn" @click="() => (linkText = '')">
+					<XIcon />
+				</Button>
+			</div>
+			<label class="label" for="insert-link-url">
+				<span class="label__title">{{ formatMessage(messages.labelUrl) }}<span class="required">*</span></span>
+			</label>
+			<div class="iconified-input">
+				<LinkIcon />
+				<input
+					id="insert-link-url"
+					v-model="linkUrl"
+					type="text"
+					:placeholder="formatMessage(messages.linkModalUrlPlaceholder)"
+					@input="validateURL"
+				/>
+				<Button class="r-btn" @click="() => (linkUrl = '')">
+					<XIcon />
+				</Button>
+			</div>
+			<template v-if="linkValidationErrorMessage">
+				<span class="label">
+					<span class="label__title">{{ formatMessage(messages.labelError) }}</span>
+					<span class="label__description">{{ linkValidationErrorMessage }}</span>
+				</span>
+			</template>
+			<span class="label">
+				<span class="label__title">{{ formatMessage(messages.labelPreview) }}</span>
+				<span class="label__description"></span>
+			</span>
+			<div class="markdown-body-wrapper">
+				<div style="width: 100%" class="markdown-body" v-html="renderHighlightedString(linkMarkdown)" />
+			</div>
+			<div class="input-group push-right">
+				<Button :action="() => linkModal?.hide()"><XIcon /> {{ formatMessage(messages.cancel) }}</Button>
+				<Button
+					color="primary"
+					:disabled="linkValidationErrorMessage || !linkUrl"
+					:action="
+						() => {
+							if (editor) markdownCommands.replaceSelection(editor, linkMarkdown);
+							linkModal?.hide();
+						}
+					"
+					><PlusIcon /> {{ formatMessage(messages.insert) }}</Button
+				>
+			</div>
+		</div>
+	</Modal>
+	<Modal ref="imageModal" :header="formatMessage(messages.imageModalTitle)">
+		<div class="modal-insert">
+			<label class="label" for="insert-image-alt">
+				<span class="label__title"
+					>{{ formatMessage(messages.imageModalAltLabel) }}<span class="required">*</span></span
+				>
+				<span class="label__description">
+					{{ formatMessage(messages.imageModalAltDescription) }}
+				</span>
+			</label>
+			<div class="iconified-input">
+				<AlignLeftIcon />
+				<input
+					id="insert-image-alt"
+					v-model="linkText"
+					type="text"
+					:placeholder="formatMessage(messages.imageModalAltPlaceholder)"
+				/>
+				<Button class="r-btn" @click="() => (linkText = '')">
+					<XIcon />
+				</Button>
+			</div>
+			<label class="label" for="insert-link-url">
+				<span class="label__title">{{ formatMessage(messages.labelUrl) }}<span class="required">*</span></span>
+			</label>
+			<div v-if="props.onImageUpload" class="image-strategy-chips">
+				<Chips v-model="imageUploadOption" :items="['upload', 'link']" />
+			</div>
+			<div v-if="props.onImageUpload && imageUploadOption === 'upload'" class="btn-input-alternative">
+				<FileInput
+					accept="image/png,image/jpeg,image/gif,image/webp"
+					:prompt="formatMessage(messages.imageModalUploadPrompt)"
+					long-style
+					should-always-reset
+					class="file-input"
+					@change="handleImageUpload"
+				>
+					<UploadIcon />
+				</FileInput>
+			</div>
+			<div v-if="!props.onImageUpload || imageUploadOption === 'link'" class="iconified-input">
+				<ImageIcon />
+				<input
+					id="insert-link-url"
+					v-model="linkUrl"
+					type="text"
+					:placeholder="formatMessage(messages.imageModalUrlPlaceholder)"
+					@input="validateURL"
+				/>
+				<Button class="r-btn" @click="() => (linkUrl = '')">
+					<XIcon />
+				</Button>
+			</div>
+			<template v-if="linkValidationErrorMessage">
+				<span class="label">
+					<span class="label__title">{{ formatMessage(messages.labelError) }}</span>
+					<span class="label__description">{{ linkValidationErrorMessage }}</span>
+				</span>
+			</template>
+			<span class="label">
+				<span class="label__title">{{ formatMessage(messages.labelPreview) }}</span>
+				<span class="label__description"></span>
+			</span>
+			<div class="markdown-body-wrapper">
+				<div style="width: 100%" class="markdown-body" v-html="renderHighlightedString(imageMarkdown)" />
+			</div>
+			<div class="input-group push-right">
+				<Button :action="() => imageModal?.hide()"><XIcon /> {{ formatMessage(messages.cancel) }}</Button>
+				<Button
+					color="primary"
+					:disabled="!canInsertImage"
+					:action="
+						() => {
+							if (editor) markdownCommands.replaceSelection(editor, imageMarkdown);
+							imageModal?.hide();
+						}
+					"
+				>
+					<PlusIcon /> {{ formatMessage(messages.insert) }}
+				</Button>
+			</div>
+		</div>
+	</Modal>
+	<Modal ref="videoModal" :header="formatMessage(messages.videoModalTitle)">
+		<div class="modal-insert">
+			<label class="label" for="insert-video-url">
+				<span class="label__title"
+					>{{ formatMessage(messages.videoModalLabel) }}<span class="required">*</span></span
+				>
+				<span class="label__description"> {{ formatMessage(messages.videoModalDescription) }} </span>
+			</label>
+			<div class="iconified-input">
+				<YouTubeIcon />
+				<input
+					id="insert-video-url"
+					v-model="linkUrl"
+					type="text"
+					:placeholder="formatMessage(messages.videoModalPlaceholder)"
+					@input="validateURL"
+				/>
+				<Button class="r-btn" @click="() => (linkUrl = '')">
+					<XIcon />
+				</Button>
+			</div>
+			<template v-if="linkValidationErrorMessage">
+				<span class="label">
+					<span class="label__title">{{ formatMessage(messages.labelError) }}</span>
+					<span class="label__description">{{ linkValidationErrorMessage }}</span>
+				</span>
+			</template>
+			<span class="label">
+				<span class="label__title">{{ formatMessage(messages.labelPreview) }}</span>
+				<span class="label__description"></span>
+			</span>
 
-      <div class="markdown-body-wrapper">
-        <div
-          style="width: 100%"
-          class="markdown-body"
-          v-html="renderHighlightedString(videoMarkdown)"
-        />
-      </div>
-      <div class="input-group push-right">
-        <Button :action="() => videoModal?.hide()"><XIcon /> {{ formatMessage(messages.cancel) }}</Button>
-        <Button
-          color="primary"
-          :disabled="linkValidationErrorMessage || !linkUrl"
-          :action="
-            () => {
-              if (editor) markdownCommands.replaceSelection(editor, videoMarkdown)
-              videoModal?.hide()
-            }
-          "
-        >
-          <PlusIcon /> {{ formatMessage(messages.insert) }}
-        </Button>
-      </div>
-    </div>
-  </Modal>
-  <div class="resizable-textarea-wrapper">
-    <div class="editor-action-row">
-      <div class="editor-actions">
-        <template
-          v-for="(buttonGroup, _i) in Object.values(BUTTONS).filter((bg) => bg.display)"
-          :key="_i"
-        >
-          <div class="divider"></div>
-          <template v-for="button in buttonGroup.buttons" :key="button.label">
-            <Button
-              v-tooltip="button.label"
-              icon-only
-              :aria-label="button.label"
-              :class="{ 'mobile-hidden-group': !!buttonGroup.hideOnMobile }"
-              :action="() => button.action(editor)"
-              :disabled="previewMode || disabled"
-            >
-              <component :is="button.icon" />
-            </Button>
-          </template>
-        </template>
-      </div>
-      <div class="preview">
-        <Toggle :id="previewToggleId" v-model="previewMode" :checked="previewMode" />
-        <label class="label" :for="previewToggleId"> {{ formatMessage(messages.labelPreview) }} </label>
-      </div>
-    </div>
-    <div ref="editorRef" :class="{ hide: previewMode }" />
-    <div v-if="!previewMode" class="info-blurb">
-      <div class="info-blurb">
-        <InfoIcon />
-        <span
-          >{{ formatMessage(messages.supportsPrefix) }}
-          <a
-            class="markdown-resource-link"
-            href="https://support.modrinth.com/en/articles/8801962-advanced-markdown-formatting"
-            target="_blank"
-            >{{ formatMessage(messages.markdownFormatting) }}</a
-          >.</span
-        >
-      </div>
-      <div :class="{ hide: !props.maxLength }" class="max-length-label">
-        <span>{{ formatMessage(messages.maxLength) }} </span>
-        <span>
-          {{ props.maxLength ? `${currentValue?.length || 0}/${props.maxLength}` : formatMessage(messages.unlimited) }}
-        </span>
-      </div>
-    </div>
-    <div v-else>
-      <div class="markdown-body-wrapper">
-        <div
-          style="width: 100%"
-          class="markdown-body"
-          v-html="renderHighlightedString(currentValue ?? '')"
-        />
-      </div>
-    </div>
-  </div>
+			<div class="markdown-body-wrapper">
+				<div style="width: 100%" class="markdown-body" v-html="renderHighlightedString(videoMarkdown)" />
+			</div>
+			<div class="input-group push-right">
+				<Button :action="() => videoModal?.hide()"><XIcon /> {{ formatMessage(messages.cancel) }}</Button>
+				<Button
+					color="primary"
+					:disabled="linkValidationErrorMessage || !linkUrl"
+					:action="
+						() => {
+							if (editor) markdownCommands.replaceSelection(editor, videoMarkdown);
+							videoModal?.hide();
+						}
+					"
+				>
+					<PlusIcon /> {{ formatMessage(messages.insert) }}
+				</Button>
+			</div>
+		</div>
+	</Modal>
+	<div class="resizable-textarea-wrapper">
+		<div class="editor-action-row">
+			<div class="editor-actions">
+				<template v-for="(buttonGroup, _i) in Object.values(BUTTONS).filter((bg) => bg.display)" :key="_i">
+					<div class="divider"></div>
+					<template v-for="button in buttonGroup.buttons" :key="button.label">
+						<Button
+							v-tooltip="button.label"
+							icon-only
+							:aria-label="button.label"
+							:class="{ 'mobile-hidden-group': !!buttonGroup.hideOnMobile }"
+							:action="() => button.action(editor)"
+							:disabled="previewMode || disabled"
+						>
+							<component :is="button.icon" />
+						</Button>
+					</template>
+				</template>
+			</div>
+			<div class="preview">
+				<Toggle :id="previewToggleId" v-model="previewMode" :checked="previewMode" />
+				<label class="label" :for="previewToggleId"> {{ formatMessage(messages.labelPreview) }} </label>
+			</div>
+		</div>
+		<div ref="editorRef" :class="{ hide: previewMode }" />
+		<div v-if="!previewMode" class="info-blurb">
+			<div class="info-blurb">
+				<InfoIcon />
+				<span
+					>{{ formatMessage(messages.supportsPrefix) }}
+					<a
+						class="markdown-resource-link"
+						href="https://support.modrinth.com/en/articles/8801962-advanced-markdown-formatting"
+						target="_blank"
+						>{{ formatMessage(messages.markdownFormatting) }}</a
+					>.</span
+				>
+			</div>
+			<div :class="{ hide: !props.maxLength }" class="max-length-label">
+				<span>{{ formatMessage(messages.maxLength) }} </span>
+				<span>
+					{{
+						props.maxLength
+							? `${currentValue?.length || 0}/${props.maxLength}`
+							: formatMessage(messages.unlimited)
+					}}
+				</span>
+			</div>
+		</div>
+		<div v-else>
+			<div class="markdown-body-wrapper">
+				<div style="width: 100%" class="markdown-body" v-html="renderHighlightedString(currentValue ?? '')" />
+			</div>
+		</div>
+	</div>
 </template>
 
 <script setup lang="ts">
-import { type Component, computed, ref, onMounted, onBeforeUnmount, toRef, watch, useId } from 'vue'
-import { Compartment, EditorState } from '@codemirror/state'
-import { EditorView, keymap, placeholder as cm_placeholder } from '@codemirror/view'
-import { markdown } from '@codemirror/lang-markdown'
-import { indentWithTab, historyKeymap, history } from '@codemirror/commands'
+import { type Component, computed, ref, onMounted, onBeforeUnmount, toRef, watch, useId } from "vue";
+import { Compartment, EditorState } from "@codemirror/state";
+import { EditorView, keymap, placeholder as cm_placeholder } from "@codemirror/view";
+import { markdown } from "@codemirror/lang-markdown";
+import { indentWithTab, historyKeymap, history } from "@codemirror/commands";
 import {
-  Heading1Icon,
-  Heading2Icon,
-  Heading3Icon,
-  BoldIcon,
-  ItalicIcon,
-  ScanEyeIcon,
-  StrikethroughIcon,
-  CodeIcon,
-  ListBulletedIcon,
-  ListOrderedIcon,
-  TextQuoteIcon,
-  LinkIcon,
-  ImageIcon,
-  YouTubeIcon,
-  AlignLeftIcon,
-  PlusIcon,
-  XIcon,
-  UploadIcon,
-  InfoIcon,
-} from '@icmods/assets'
-import { markdownCommands, icmodsMarkdownEditorKeymap } from '@icmods/utils/codemirror'
-import { renderHighlightedString } from '@icmods/utils/highlight'
-import Modal from '../modal/Modal.vue'
-import Button from './Button.vue'
-import Toggle from './Toggle.vue'
-import FileInput from './FileInput.vue'
-import Chips from './Chips.vue'
-import { defineMessages, useVIntl } from '@vintl/vintl'
+	Heading1Icon,
+	Heading2Icon,
+	Heading3Icon,
+	BoldIcon,
+	ItalicIcon,
+	ScanEyeIcon,
+	StrikethroughIcon,
+	CodeIcon,
+	ListBulletedIcon,
+	ListOrderedIcon,
+	TextQuoteIcon,
+	LinkIcon,
+	ImageIcon,
+	YouTubeIcon,
+	AlignLeftIcon,
+	PlusIcon,
+	XIcon,
+	UploadIcon,
+	InfoIcon,
+} from "@icmods/assets";
+import { markdownCommands, icmodsMarkdownEditorKeymap } from "@icmods/utils/codemirror";
+import { renderHighlightedString } from "@icmods/utils/highlight";
+import Modal from "../modal/Modal.vue";
+import Button from "./Button.vue";
+import Toggle from "./Toggle.vue";
+import FileInput from "./FileInput.vue";
+import Chips from "./Chips.vue";
+import { defineMessages, useVIntl } from "@vintl/vintl";
 
-const { formatMessage } = useVIntl()
-const previewToggleId = `markdown-editor-preview-${useId()}`
+const { formatMessage } = useVIntl();
+const previewToggleId = `markdown-editor-preview-${useId()}`;
 
 const messages = defineMessages({
-  cancel: {
-    id: 'button.cancel',
-    defaultMessage: 'Cancel',
-  },
-  insert: {
-    id: 'omorphia.component.markdown_editor.button.insert',
-    defaultMessage: 'Insert',
-  },
-  labelError: {
-    id: 'label.error',
-    defaultMessage: 'Error',
-  },
-  labelPreview: {
-    id: 'omorphia.component.markdown_editor.label.preview',
-    defaultMessage: 'Preview',
-  },
-  labelUrl: {
-    id: 'omorphia.component.markdown_editor.label.url',
-    defaultMessage: 'URL',
-  },
-  linkModalTitle: {
-    id: 'omorphia.component.markdown_editor.link_modal.title',
-    defaultMessage: 'Insert link',
-  },
-  linkModalLabel: {
-    id: 'omorphia.component.markdown_editor.link_modal.label',
-    defaultMessage: 'Label',
-  },
-  linkModalLabelPlaceholder: {
-    id: 'omorphia.component.markdown_editor.link_modal.label_placeholder',
-    defaultMessage: 'Enter label...',
-  },
-  linkModalUrlPlaceholder: {
-    id: 'omorphia.component.markdown_editor.link_modal.url_placeholder',
-    defaultMessage: "Enter the link's URL...",
-  },
-  imageModalTitle: {
-    id: 'omorphia.component.markdown_editor.image_modal.title',
-    defaultMessage: 'Insert image',
-  },
-  imageModalAltLabel: {
-    id: 'omorphia.component.markdown_editor.image_modal.alt_label',
-    defaultMessage: 'Description (alt text)',
-  },
-  imageModalAltDescription: {
-    id: 'omorphia.component.markdown_editor.image_modal.alt_description',
-    defaultMessage: 'Describe the image completely as you would to someone who could not see the image.',
-  },
-  imageModalAltPlaceholder: {
-    id: 'omorphia.component.markdown_editor.image_modal.alt_placeholder',
-    defaultMessage: 'Describe the image...',
-  },
-  imageModalUploadPrompt: {
-    id: 'omorphia.component.markdown_editor.image_modal.upload_prompt',
-    defaultMessage: 'Drag and drop to upload or click to select file',
-  },
-  imageModalUrlPlaceholder: {
-    id: 'omorphia.component.markdown_editor.image_modal.url_placeholder',
-    defaultMessage: 'Enter the image URL...',
-  },
-  videoModalTitle: {
-    id: 'omorphia.component.markdown_editor.video_modal.title',
-    defaultMessage: 'Insert YouTube video',
-  },
-  videoModalLabel: {
-    id: 'omorphia.component.markdown_editor.video_modal.label',
-    defaultMessage: 'YouTube video URL',
-  },
-  videoModalDescription: {
-    id: 'omorphia.component.markdown_editor.video_modal.description',
-    defaultMessage: 'Enter a valid link to a YouTube video.',
-  },
-  videoModalPlaceholder: {
-    id: 'omorphia.component.markdown_editor.video_modal.placeholder',
-    defaultMessage: 'Enter YouTube video URL',
-  },
-  supportsPrefix: {
-    id: 'omorphia.component.markdown_editor.info.supports_prefix',
-    defaultMessage: 'This editor supports',
-  },
-  markdownFormatting: {
-    id: 'omorphia.component.markdown_editor.info.markdown_formatting',
-    defaultMessage: 'Markdown formatting',
-  },
-  maxLength: {
-    id: 'omorphia.component.markdown_editor.max_length',
-    defaultMessage: 'Max length:',
-  },
-  unlimited: {
-    id: 'omorphia.component.markdown_editor.unlimited',
-    defaultMessage: 'Unlimited',
-  },
-  placeholder: {
-    id: 'omorphia.component.markdown_editor.placeholder',
-    defaultMessage: 'Write something...',
-  },
-  defaultImageAlt: {
-    id: 'omorphia.component.markdown_editor.image_alt.default',
-    defaultMessage: 'Replace this with a description',
-  },
-  errorInvalidUrl: {
-    id: 'omorphia.component.markdown_editor.error.invalid_url',
-    defaultMessage: 'Invalid URL. Make sure the URL is well-formed.',
-  },
-  errorUnsupportedProtocol: {
-    id: 'omorphia.component.markdown_editor.error.unsupported_protocol',
-    defaultMessage: 'Unsupported protocol. Use http or https.',
-  },
-  errorBlockedDomain: {
-    id: 'omorphia.component.markdown_editor.error.blocked_domain',
-    defaultMessage: 'Invalid URL. This domain is not allowed.',
-  },
-  heading1: {
-    id: 'omorphia.component.markdown_editor.action.heading_1',
-    defaultMessage: 'Heading 1',
-  },
-  heading2: {
-    id: 'omorphia.component.markdown_editor.action.heading_2',
-    defaultMessage: 'Heading 2',
-  },
-  heading3: {
-    id: 'omorphia.component.markdown_editor.action.heading_3',
-    defaultMessage: 'Heading 3',
-  },
-  bold: {
-    id: 'omorphia.component.markdown_editor.action.bold',
-    defaultMessage: 'Bold',
-  },
-  italic: {
-    id: 'omorphia.component.markdown_editor.action.italic',
-    defaultMessage: 'Italic',
-  },
-  strikethrough: {
-    id: 'omorphia.component.markdown_editor.action.strikethrough',
-    defaultMessage: 'Strikethrough',
-  },
-  code: {
-    id: 'omorphia.component.markdown_editor.action.code',
-    defaultMessage: 'Code',
-  },
-  spoiler: {
-    id: 'omorphia.component.markdown_editor.action.spoiler',
-    defaultMessage: 'Spoiler',
-  },
-  bulletedList: {
-    id: 'omorphia.component.markdown_editor.action.bulleted_list',
-    defaultMessage: 'Bulleted list',
-  },
-  orderedList: {
-    id: 'omorphia.component.markdown_editor.action.ordered_list',
-    defaultMessage: 'Ordered list',
-  },
-  quote: {
-    id: 'omorphia.component.markdown_editor.action.quote',
-    defaultMessage: 'Quote',
-  },
-  link: {
-    id: 'omorphia.component.markdown_editor.action.link',
-    defaultMessage: 'Link',
-  },
-  image: {
-    id: 'omorphia.component.markdown_editor.action.image',
-    defaultMessage: 'Image',
-  },
-  video: {
-    id: 'omorphia.component.markdown_editor.action.video',
-    defaultMessage: 'Video',
-  },
-})
+	cancel: {
+		id: "button.cancel",
+		defaultMessage: "Cancel",
+	},
+	insert: {
+		id: "omorphia.component.markdown_editor.button.insert",
+		defaultMessage: "Insert",
+	},
+	labelError: {
+		id: "label.error",
+		defaultMessage: "Error",
+	},
+	labelPreview: {
+		id: "omorphia.component.markdown_editor.label.preview",
+		defaultMessage: "Preview",
+	},
+	labelUrl: {
+		id: "omorphia.component.markdown_editor.label.url",
+		defaultMessage: "URL",
+	},
+	linkModalTitle: {
+		id: "omorphia.component.markdown_editor.link_modal.title",
+		defaultMessage: "Insert link",
+	},
+	linkModalLabel: {
+		id: "omorphia.component.markdown_editor.link_modal.label",
+		defaultMessage: "Label",
+	},
+	linkModalLabelPlaceholder: {
+		id: "omorphia.component.markdown_editor.link_modal.label_placeholder",
+		defaultMessage: "Enter label...",
+	},
+	linkModalUrlPlaceholder: {
+		id: "omorphia.component.markdown_editor.link_modal.url_placeholder",
+		defaultMessage: "Enter the link's URL...",
+	},
+	imageModalTitle: {
+		id: "omorphia.component.markdown_editor.image_modal.title",
+		defaultMessage: "Insert image",
+	},
+	imageModalAltLabel: {
+		id: "omorphia.component.markdown_editor.image_modal.alt_label",
+		defaultMessage: "Description (alt text)",
+	},
+	imageModalAltDescription: {
+		id: "omorphia.component.markdown_editor.image_modal.alt_description",
+		defaultMessage: "Describe the image completely as you would to someone who could not see the image.",
+	},
+	imageModalAltPlaceholder: {
+		id: "omorphia.component.markdown_editor.image_modal.alt_placeholder",
+		defaultMessage: "Describe the image...",
+	},
+	imageModalUploadPrompt: {
+		id: "omorphia.component.markdown_editor.image_modal.upload_prompt",
+		defaultMessage: "Drag and drop to upload or click to select file",
+	},
+	imageModalUrlPlaceholder: {
+		id: "omorphia.component.markdown_editor.image_modal.url_placeholder",
+		defaultMessage: "Enter the image URL...",
+	},
+	videoModalTitle: {
+		id: "omorphia.component.markdown_editor.video_modal.title",
+		defaultMessage: "Insert YouTube video",
+	},
+	videoModalLabel: {
+		id: "omorphia.component.markdown_editor.video_modal.label",
+		defaultMessage: "YouTube video URL",
+	},
+	videoModalDescription: {
+		id: "omorphia.component.markdown_editor.video_modal.description",
+		defaultMessage: "Enter a valid link to a YouTube video.",
+	},
+	videoModalPlaceholder: {
+		id: "omorphia.component.markdown_editor.video_modal.placeholder",
+		defaultMessage: "Enter YouTube video URL",
+	},
+	supportsPrefix: {
+		id: "omorphia.component.markdown_editor.info.supports_prefix",
+		defaultMessage: "This editor supports",
+	},
+	markdownFormatting: {
+		id: "omorphia.component.markdown_editor.info.markdown_formatting",
+		defaultMessage: "Markdown formatting",
+	},
+	maxLength: {
+		id: "omorphia.component.markdown_editor.max_length",
+		defaultMessage: "Max length:",
+	},
+	unlimited: {
+		id: "omorphia.component.markdown_editor.unlimited",
+		defaultMessage: "Unlimited",
+	},
+	placeholder: {
+		id: "omorphia.component.markdown_editor.placeholder",
+		defaultMessage: "Write something...",
+	},
+	defaultImageAlt: {
+		id: "omorphia.component.markdown_editor.image_alt.default",
+		defaultMessage: "Replace this with a description",
+	},
+	errorInvalidUrl: {
+		id: "omorphia.component.markdown_editor.error.invalid_url",
+		defaultMessage: "Invalid URL. Make sure the URL is well-formed.",
+	},
+	errorUnsupportedProtocol: {
+		id: "omorphia.component.markdown_editor.error.unsupported_protocol",
+		defaultMessage: "Unsupported protocol. Use http or https.",
+	},
+	errorBlockedDomain: {
+		id: "omorphia.component.markdown_editor.error.blocked_domain",
+		defaultMessage: "Invalid URL. This domain is not allowed.",
+	},
+	heading1: {
+		id: "omorphia.component.markdown_editor.action.heading_1",
+		defaultMessage: "Heading 1",
+	},
+	heading2: {
+		id: "omorphia.component.markdown_editor.action.heading_2",
+		defaultMessage: "Heading 2",
+	},
+	heading3: {
+		id: "omorphia.component.markdown_editor.action.heading_3",
+		defaultMessage: "Heading 3",
+	},
+	bold: {
+		id: "omorphia.component.markdown_editor.action.bold",
+		defaultMessage: "Bold",
+	},
+	italic: {
+		id: "omorphia.component.markdown_editor.action.italic",
+		defaultMessage: "Italic",
+	},
+	strikethrough: {
+		id: "omorphia.component.markdown_editor.action.strikethrough",
+		defaultMessage: "Strikethrough",
+	},
+	code: {
+		id: "omorphia.component.markdown_editor.action.code",
+		defaultMessage: "Code",
+	},
+	spoiler: {
+		id: "omorphia.component.markdown_editor.action.spoiler",
+		defaultMessage: "Spoiler",
+	},
+	bulletedList: {
+		id: "omorphia.component.markdown_editor.action.bulleted_list",
+		defaultMessage: "Bulleted list",
+	},
+	orderedList: {
+		id: "omorphia.component.markdown_editor.action.ordered_list",
+		defaultMessage: "Ordered list",
+	},
+	quote: {
+		id: "omorphia.component.markdown_editor.action.quote",
+		defaultMessage: "Quote",
+	},
+	link: {
+		id: "omorphia.component.markdown_editor.action.link",
+		defaultMessage: "Link",
+	},
+	image: {
+		id: "omorphia.component.markdown_editor.action.image",
+		defaultMessage: "Image",
+	},
+	video: {
+		id: "omorphia.component.markdown_editor.action.video",
+		defaultMessage: "Video",
+	},
+});
 
 const props = withDefaults(
-  defineProps<{
-    modelValue: string
-    disabled: boolean
-    headingButtons: boolean
-    mediaButtons: boolean
-    /**
-     * @param file The file to upload
-     * @throws If the file is invalid or the upload fails
-     */
-    onImageUpload?: (file: File) => Promise<string>
-    placeholder?: string
-    maxLength?: number
-    maxHeight?: number
-  }>(),
-  {
-    modelValue: '',
-    disabled: false,
-    headingButtons: true,
-    mediaButtons: true,
-    onImageUpload: undefined,
-    placeholder: undefined,
-    maxLength: undefined,
-    maxHeight: undefined,
-  },
-)
+	defineProps<{
+		modelValue: string;
+		disabled?: boolean;
+		headingButtons?: boolean;
+		mediaButtons?: boolean;
+		/**
+		 * @param file The file to upload
+		 * @throws If the file is invalid or the upload fails
+		 */
+		onImageUpload?: (file: File) => Promise<string>;
+		placeholder?: string;
+		maxLength?: number;
+		maxHeight?: number;
+	}>(),
+	{
+		modelValue: "",
+		disabled: false,
+		headingButtons: true,
+		mediaButtons: true,
+		onImageUpload: undefined,
+		placeholder: undefined,
+		maxLength: undefined,
+		maxHeight: undefined,
+	},
+);
 
-const editorRef = ref<HTMLDivElement>()
-let editor: EditorView | null = null
-let isDisabledCompartment: Compartment | null = null
-let editorThemeCompartment: Compartment | null = null
+const editorRef = ref<HTMLDivElement>();
+let editor: EditorView | null = null;
+let isDisabledCompartment: Compartment | null = null;
+let editorThemeCompartment: Compartment | null = null;
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(["update:modelValue"]);
 
 onMounted(() => {
-  const updateListener = EditorView.updateListener.of((update) => {
-    if (update.docChanged) {
-      updateCurrentValue(update.state.doc.toString())
-    }
-  })
+	const updateListener = EditorView.updateListener.of((update) => {
+		if (update.docChanged) {
+			updateCurrentValue(update.state.doc.toString());
+		}
+	});
 
-  editorThemeCompartment = new Compartment()
+	editorThemeCompartment = new Compartment();
 
-  const theme = EditorView.theme({
-    // in defaults.scss there's references to .cm-content and such to inherit global styles
-    '.cm-content': {
-      marginBlockEnd: '0.5rem',
-      padding: '0.5rem',
-      minHeight: '200px',
-      caretColor: 'var(--color-contrast)',
-      width: '100%',
-      overflowX: 'scroll',
-      maxHeight: props.maxHeight ? `${props.maxHeight}px` : 'unset',
-      overflowY: 'scroll',
-    },
-    '.cm-scroller': {
-      height: '100%',
-      overflow: 'visible',
-    },
-  })
+	const theme = EditorView.theme({
+		// in defaults.scss there's references to .cm-content and such to inherit global styles
+		".cm-content": {
+			marginBlockEnd: "0.5rem",
+			padding: "0.5rem",
+			minHeight: "200px",
+			caretColor: "var(--color-contrast)",
+			width: "100%",
+			overflowX: "scroll",
+			maxHeight: props.maxHeight ? `${props.maxHeight}px` : "unset",
+			overflowY: "scroll",
+		},
+		".cm-scroller": {
+			height: "100%",
+			overflow: "visible",
+		},
+	});
 
-  isDisabledCompartment = new Compartment()
+	isDisabledCompartment = new Compartment();
 
-  const disabledCompartment = EditorState.readOnly.of(props.disabled)
+	const disabledCompartment = EditorState.readOnly.of(props.disabled);
 
-  const eventHandlers = EditorView.domEventHandlers({
-    paste: (ev, view) => {
-      const { clipboardData } = ev
-      if (!clipboardData) return
+	const eventHandlers = EditorView.domEventHandlers({
+		paste: (ev, view) => {
+			const { clipboardData } = ev;
+			if (!clipboardData) return;
 
-      if (clipboardData.files && clipboardData.files.length > 0 && props.onImageUpload) {
-        // If the user is pasting a file, upload it if there's an included handler and insert the link.
-        uploadImagesFromList(clipboardData.files)
-          .then(function (url) {
-            const selection = markdownCommands.yankSelection(view)
-            const altText = selection || formatMessage(messages.defaultImageAlt)
-            const linkMarkdown = `![${altText}](${url})`
-            return markdownCommands.replaceSelection(view, linkMarkdown)
-          })
-          .catch((error) => {
-            if (error instanceof Error) {
-              console.error('Problem with handling image.', error)
-            }
-          })
+			if (clipboardData.files && clipboardData.files.length > 0 && props.onImageUpload) {
+				// If the user is pasting a file, upload it if there's an included handler and insert the link.
+				uploadImagesFromList(clipboardData.files)
+					.then(function (url) {
+						const selection = markdownCommands.yankSelection(view);
+						const altText = selection || formatMessage(messages.defaultImageAlt);
+						const linkMarkdown = `![${altText}](${url})`;
+						return markdownCommands.replaceSelection(view, linkMarkdown);
+					})
+					.catch((error) => {
+						if (error instanceof Error) {
+							console.error("Problem with handling image.", error);
+						}
+					});
 
-        return false
-      }
+				return false;
+			}
 
-      // If the user's pasting a url, automatically convert it to a link with the selection as the text or the url itself if no selection content.
-      const url = ev.clipboardData?.getData('text/plain')
+			// If the user's pasting a url, automatically convert it to a link with the selection as the text or the url itself if no selection content.
+			const url = ev.clipboardData?.getData("text/plain");
 
-      if (url) {
-        try {
-          cleanUrl(url)
-        } catch (error: unknown) {
-          if (error instanceof Error) {
-            return
-          }
-        }
+			if (url) {
+				try {
+					cleanUrl(url);
+				} catch (error: unknown) {
+					if (error instanceof Error) {
+						return;
+					}
+				}
 
-        const selection = view.state.selection.main
-        const selectionText = view.state.doc.sliceString(selection.from, selection.to)
-        const linkText = selectionText ? selectionText : url
-        const linkMarkdown = `[${linkText}](${url})`
-        return markdownCommands.replaceSelection(view, linkMarkdown)
-      }
+				const selection = view.state.selection.main;
+				const selectionText = view.state.doc.sliceString(selection.from, selection.to);
+				const linkText = selectionText ? selectionText : url;
+				const linkMarkdown = `[${linkText}](${url})`;
+				return markdownCommands.replaceSelection(view, linkMarkdown);
+			}
 
-      // Check if the length of the document is greater than the max length. If it is, prevent the paste.
-      if (props.maxLength && view.state.doc.length > props.maxLength) {
-        ev.preventDefault()
-        return false
-      }
-    },
-    blur: (_, view) => {
-      if (props.maxLength && view.state.doc.length > props.maxLength) {
-        // Calculate how many characters to remove from the end
-        const excessLength = view.state.doc.length - props.maxLength
-        // Dispatch transaction to remove excess characters
-        view.dispatch({
-          changes: { from: view.state.doc.length - excessLength, to: view.state.doc.length },
-          selection: { anchor: props.maxLength, head: props.maxLength }, // Place cursor at the end
-        })
-      }
-    },
-  })
+			// Check if the length of the document is greater than the max length. If it is, prevent the paste.
+			if (props.maxLength && view.state.doc.length > props.maxLength) {
+				ev.preventDefault();
+				return false;
+			}
+		},
+		blur: (_, view) => {
+			if (props.maxLength && view.state.doc.length > props.maxLength) {
+				// Calculate how many characters to remove from the end
+				const excessLength = view.state.doc.length - props.maxLength;
+				// Dispatch transaction to remove excess characters
+				view.dispatch({
+					changes: { from: view.state.doc.length - excessLength, to: view.state.doc.length },
+					selection: { anchor: props.maxLength, head: props.maxLength }, // Place cursor at the end
+				});
+			}
+		},
+	});
 
-  const inputFilter = EditorState.changeFilter.of((transaction) => {
-    if (props.maxLength && transaction.newDoc.length > props.maxLength) {
-      return false
-    }
-    return true
-  })
+	const inputFilter = EditorState.changeFilter.of((transaction) => {
+		if (props.maxLength && transaction.newDoc.length > props.maxLength) {
+			return false;
+		}
+		return true;
+	});
 
-  const editorState = EditorState.create({
-    extensions: [
-      eventHandlers,
-      updateListener,
-      keymap.of([indentWithTab]),
-      keymap.of(icmodsMarkdownEditorKeymap),
-      history(),
-      markdown({
-        addKeymap: false,
-      }),
-      keymap.of(historyKeymap),
-      cm_placeholder(props.placeholder ?? formatMessage(messages.placeholder)),
-      inputFilter,
-      isDisabledCompartment.of(disabledCompartment),
-      editorThemeCompartment.of(theme),
-    ],
-  })
+	const editorState = EditorState.create({
+		extensions: [
+			eventHandlers,
+			updateListener,
+			keymap.of([indentWithTab]),
+			keymap.of(icmodsMarkdownEditorKeymap),
+			history(),
+			markdown({
+				addKeymap: false,
+			}),
+			keymap.of(historyKeymap),
+			cm_placeholder(props.placeholder ?? formatMessage(messages.placeholder)),
+			inputFilter,
+			isDisabledCompartment.of(disabledCompartment),
+			editorThemeCompartment.of(theme),
+		],
+	});
 
-  editor = new EditorView({
-    state: editorState,
-    parent: editorRef.value,
-    doc: props.modelValue ?? '', // This doesn't work for some reason
-  })
+	editor = new EditorView({
+		state: editorState,
+		parent: editorRef.value,
+		doc: props.modelValue ?? "", // This doesn't work for some reason
+	});
 
-  // set editor content to props.modelValue
-  editor?.dispatch({
-    changes: {
-      from: 0,
-      to: editor.state.doc.length,
-      insert: props.modelValue,
-    },
-  })
-})
+	// set editor content to props.modelValue
+	editor?.dispatch({
+		changes: {
+			from: 0,
+			to: editor.state.doc.length,
+			insert: props.modelValue,
+		},
+	});
+});
 
 onBeforeUnmount(() => {
-  editor?.destroy()
-})
+	editor?.destroy();
+});
 
 type ButtonAction = {
-  label: string
-  icon: Component
-  action: (editor: EditorView | null) => void
-}
+	label: string;
+	icon: Component;
+	action: (editor: EditorView | null) => void;
+};
 type ButtonGroup = {
-  display: boolean
-  hideOnMobile: boolean
-  buttons: ButtonAction[]
-}
+	display: boolean;
+	hideOnMobile: boolean;
+	buttons: ButtonAction[];
+};
 type ButtonGroupMap = {
-  [key: string]: ButtonGroup
-}
+	[key: string]: ButtonGroup;
+};
 
 function runEditorCommand(command: (view: EditorView) => boolean, editor: EditorView | null) {
-  if (editor) {
-    command(editor)
-    editor.focus()
-  }
+	if (editor) {
+		command(editor);
+		editor.focus();
+	}
 }
 
-const composeCommandButton = (
-  name: string,
-  icon: Component,
-  command: (view: EditorView) => boolean,
-) => {
-  return {
-    label: name,
-    icon,
-    action: (e: EditorView | null) => runEditorCommand(command, e),
-  }
-}
+const composeCommandButton = (name: string, icon: Component, command: (view: EditorView) => boolean) => {
+	return {
+		label: name,
+		icon,
+		action: (e: EditorView | null) => runEditorCommand(command, e),
+	};
+};
 
 const BUTTONS: ButtonGroupMap = {
-  headings: {
-    display: props.headingButtons,
-    hideOnMobile: false,
-    buttons: [
-      composeCommandButton(formatMessage(messages.heading1), Heading1Icon, markdownCommands.toggleHeader),
-      composeCommandButton(formatMessage(messages.heading2), Heading2Icon, markdownCommands.toggleHeader2),
-      composeCommandButton(formatMessage(messages.heading3), Heading3Icon, markdownCommands.toggleHeader3),
-    ],
-  },
-  stylizing: {
-    display: true,
-    hideOnMobile: false,
-    buttons: [
-      composeCommandButton(formatMessage(messages.bold), BoldIcon, markdownCommands.toggleBold),
-      composeCommandButton(formatMessage(messages.italic), ItalicIcon, markdownCommands.toggleItalic),
-      composeCommandButton(
-        formatMessage(messages.strikethrough),
-        StrikethroughIcon,
-        markdownCommands.toggleStrikethrough,
-      ),
-      composeCommandButton(formatMessage(messages.code), CodeIcon, markdownCommands.toggleCodeBlock),
-      composeCommandButton(formatMessage(messages.spoiler), ScanEyeIcon, markdownCommands.toggleSpoiler),
-    ],
-  },
-  lists: {
-    display: true,
-    hideOnMobile: false,
-    buttons: [
-      composeCommandButton(formatMessage(messages.bulletedList), ListBulletedIcon, markdownCommands.toggleBulletList),
-      composeCommandButton(formatMessage(messages.orderedList), ListOrderedIcon, markdownCommands.toggleOrderedList),
-      composeCommandButton(formatMessage(messages.quote), TextQuoteIcon, markdownCommands.toggleQuote),
-    ],
-  },
-  components: {
-    display: props.mediaButtons,
-    hideOnMobile: false,
-    buttons: [
-      {
-        label: formatMessage(messages.link),
-        icon: LinkIcon,
-        action: () => openLinkModal(),
-      },
-      {
-        label: formatMessage(messages.image),
-        icon: ImageIcon,
-        action: () => openImageModal(),
-      },
-      {
-        label: formatMessage(messages.video),
-        icon: YouTubeIcon,
-        action: () => openVideoModal(),
-      },
-    ],
-  },
-}
+	headings: {
+		display: props.headingButtons,
+		hideOnMobile: false,
+		buttons: [
+			composeCommandButton(formatMessage(messages.heading1), Heading1Icon, markdownCommands.toggleHeader),
+			composeCommandButton(formatMessage(messages.heading2), Heading2Icon, markdownCommands.toggleHeader2),
+			composeCommandButton(formatMessage(messages.heading3), Heading3Icon, markdownCommands.toggleHeader3),
+		],
+	},
+	stylizing: {
+		display: true,
+		hideOnMobile: false,
+		buttons: [
+			composeCommandButton(formatMessage(messages.bold), BoldIcon, markdownCommands.toggleBold),
+			composeCommandButton(formatMessage(messages.italic), ItalicIcon, markdownCommands.toggleItalic),
+			composeCommandButton(
+				formatMessage(messages.strikethrough),
+				StrikethroughIcon,
+				markdownCommands.toggleStrikethrough,
+			),
+			composeCommandButton(formatMessage(messages.code), CodeIcon, markdownCommands.toggleCodeBlock),
+			composeCommandButton(formatMessage(messages.spoiler), ScanEyeIcon, markdownCommands.toggleSpoiler),
+		],
+	},
+	lists: {
+		display: true,
+		hideOnMobile: false,
+		buttons: [
+			composeCommandButton(
+				formatMessage(messages.bulletedList),
+				ListBulletedIcon,
+				markdownCommands.toggleBulletList,
+			),
+			composeCommandButton(
+				formatMessage(messages.orderedList),
+				ListOrderedIcon,
+				markdownCommands.toggleOrderedList,
+			),
+			composeCommandButton(formatMessage(messages.quote), TextQuoteIcon, markdownCommands.toggleQuote),
+		],
+	},
+	components: {
+		display: props.mediaButtons,
+		hideOnMobile: false,
+		buttons: [
+			{
+				label: formatMessage(messages.link),
+				icon: LinkIcon,
+				action: () => openLinkModal(),
+			},
+			{
+				label: formatMessage(messages.image),
+				icon: ImageIcon,
+				action: () => openImageModal(),
+			},
+			{
+				label: formatMessage(messages.video),
+				icon: YouTubeIcon,
+				action: () => openVideoModal(),
+			},
+		],
+	},
+};
 
 watch(
-  () => props.disabled,
-  (newValue) => {
-    if (editor) {
-      if (isDisabledCompartment) {
-        editor.dispatch({
-          effects: [isDisabledCompartment.reconfigure(EditorState.readOnly.of(newValue))],
-        })
-      }
+	() => props.disabled,
+	(newValue) => {
+		if (editor) {
+			if (isDisabledCompartment) {
+				editor.dispatch({
+					effects: [isDisabledCompartment.reconfigure(EditorState.readOnly.of(newValue))],
+				});
+			}
 
-      if (editorThemeCompartment) {
-        editor.dispatch({
-          effects: [
-            editorThemeCompartment.reconfigure(
-              EditorView.theme({
-                // in defaults.scss there's references to .cm-content and such to inherit global styles
-                '.cm-content': {
-                  marginBlockEnd: '0.5rem',
-                  padding: '0.5rem',
-                  minHeight: '200px',
-                  caretColor: 'var(--color-contrast)',
-                  width: '100%',
-                  overflowX: 'scroll',
-                  maxHeight: props.maxHeight ? `${props.maxHeight}px` : 'unset',
-                  overflowY: 'scroll',
+			if (editorThemeCompartment) {
+				editor.dispatch({
+					effects: [
+						editorThemeCompartment.reconfigure(
+							EditorView.theme({
+								// in defaults.scss there's references to .cm-content and such to inherit global styles
+								".cm-content": {
+									marginBlockEnd: "0.5rem",
+									padding: "0.5rem",
+									minHeight: "200px",
+									caretColor: "var(--color-contrast)",
+									width: "100%",
+									overflowX: "scroll",
+									maxHeight: props.maxHeight ? `${props.maxHeight}px` : "unset",
+									overflowY: "scroll",
 
-                  opacity: newValue ? 0.6 : 1,
-                  pointerEvents: newValue ? 'none' : 'all',
-                  cursor: newValue ? 'not-allowed' : 'auto',
-                },
-                '.cm-scroller': {
-                  height: '100%',
-                  overflow: 'visible',
-                },
-              }),
-            ),
-          ],
-        })
-      }
-    }
-  },
-  {
-    immediate: true,
-  },
-)
+									opacity: newValue ? 0.6 : 1,
+									pointerEvents: newValue ? "none" : "all",
+									cursor: newValue ? "not-allowed" : "auto",
+								},
+								".cm-scroller": {
+									height: "100%",
+									overflow: "visible",
+								},
+							}),
+						),
+					],
+				});
+			}
+		}
+	},
+	{
+		immediate: true,
+	},
+);
 
-const currentValue = toRef(props, 'modelValue')
+const currentValue = toRef(props, "modelValue");
 watch(
-  currentValue,
-  (newValue) => {
-    if (editor && newValue !== editor.state.doc.toString()) {
-      editor.dispatch({
-        changes: {
-          from: 0,
-          to: editor.state.doc.length,
-          insert: newValue,
-        },
-      })
-    }
-  },
-  {
-    immediate: true,
-  },
-)
+	currentValue,
+	(newValue) => {
+		if (editor && newValue !== editor.state.doc.toString()) {
+			editor.dispatch({
+				changes: {
+					from: 0,
+					to: editor.state.doc.length,
+					insert: newValue,
+				},
+			});
+		}
+	},
+	{
+		immediate: true,
+	},
+);
 
 const updateCurrentValue = (newValue: string) => {
-  emit('update:modelValue', newValue)
-}
+	emit("update:modelValue", newValue);
+};
 
-const previewMode = ref(false)
+const previewMode = ref(false);
 
-const linkText = ref('')
-const linkUrl = ref('')
-const linkValidationErrorMessage = ref<string | undefined>()
+const linkText = ref("");
+const linkUrl = ref("");
+const linkValidationErrorMessage = ref<string | undefined>();
 
 function validateURL() {
-  if (!linkUrl.value || linkUrl.value === '') {
-    linkValidationErrorMessage.value = undefined
-    return
-  }
+	if (!linkUrl.value || linkUrl.value === "") {
+		linkValidationErrorMessage.value = undefined;
+		return;
+	}
 
-  try {
-    linkValidationErrorMessage.value = undefined
-    cleanUrl(linkUrl.value)
-  } catch (e: unknown) {
-    if (e instanceof Error) {
-      linkValidationErrorMessage.value = e.message
-    }
-  }
+	try {
+		linkValidationErrorMessage.value = undefined;
+		cleanUrl(linkUrl.value);
+	} catch (e: unknown) {
+		if (e instanceof Error) {
+			linkValidationErrorMessage.value = e.message;
+		}
+	}
 }
 
 function cleanUrl(input: string): string {
-  let url: URL
+	let url: URL;
 
-  // Attempt to validate and parse the URL
-  try {
-    url = new URL(input)
-  } catch {
-    throw new Error(formatMessage(messages.errorInvalidUrl))
-  }
+	// Attempt to validate and parse the URL
+	try {
+		url = new URL(input);
+	} catch {
+		throw new Error(formatMessage(messages.errorInvalidUrl));
+	}
 
-  // Check for unsupported protocols
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    throw new Error(formatMessage(messages.errorUnsupportedProtocol))
-  }
+	// Check for unsupported protocols
+	if (url.protocol !== "http:" && url.protocol !== "https:") {
+		throw new Error(formatMessage(messages.errorUnsupportedProtocol));
+	}
 
-  // If the scheme is "http", automatically upgrade it to "https"
-  if (url.protocol === 'http:') {
-    url.protocol = 'https:'
-  }
+	// If the scheme is "http", automatically upgrade it to "https"
+	if (url.protocol === "http:") {
+		url.protocol = "https:";
+	}
 
-  // Block certain domains for compliance
-  const blockedDomains = ['forgecdn', 'cdn.discordapp', 'media.discordapp']
-  if (blockedDomains.some((domain) => url.hostname.includes(domain))) {
-    throw new Error(formatMessage(messages.errorBlockedDomain))
-  }
+	// Block certain domains for compliance
+	const blockedDomains = ["forgecdn", "cdn.discordapp", "media.discordapp"];
+	if (blockedDomains.some((domain) => url.hostname.includes(domain))) {
+		throw new Error(formatMessage(messages.errorBlockedDomain));
+	}
 
-  return url.toString()
+	return url.toString();
 }
 
 const linkMarkdown = computed(() => {
-  if (!linkUrl.value) {
-    return ''
-  }
-  try {
-    const url = cleanUrl(linkUrl.value)
-    return url ? `[${linkText.value ? linkText.value : url}](${url})` : ''
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.error(error.message)
-    }
-  }
-  return ''
-})
+	if (!linkUrl.value) {
+		return "";
+	}
+	try {
+		const url = cleanUrl(linkUrl.value);
+		return url ? `[${linkText.value ? linkText.value : url}](${url})` : "";
+	} catch (error: unknown) {
+		if (error instanceof Error) {
+			console.error(error.message);
+		}
+	}
+	return "";
+});
 
 const uploadImagesFromList = async (files: FileList): Promise<string> => {
-  const file = files[0]
-  if (!props.onImageUpload) {
-    throw new Error('No image upload handler provided')
-  }
-  if (file) {
-    try {
-      const url = await props.onImageUpload(file)
-      return url
-    } catch (error) {
-      if (error instanceof Error) {
-        console.error('Unable to upload image using handler.', error.message)
-        throw new Error(error.message)
-      }
-    }
-  }
-  throw new Error('No file provided')
-}
+	const file = files[0];
+	if (!props.onImageUpload) {
+		throw new Error("No image upload handler provided");
+	}
+	if (file) {
+		try {
+			const url = await props.onImageUpload(file);
+			return url;
+		} catch (error) {
+			if (error instanceof Error) {
+				console.error("Unable to upload image using handler.", error.message);
+				throw new Error(error.message);
+			}
+		}
+	}
+	throw new Error("No file provided");
+};
 
 const handleImageUpload = async (files: FileList) => {
-  if (props.onImageUpload) {
-    try {
-      const uploadedURL = await uploadImagesFromList(files)
-      linkUrl.value = uploadedURL
-      validateURL()
-    } catch (error) {
-      if (error instanceof Error) {
-        linkValidationErrorMessage.value = error.message
-      }
-      console.error(error)
-    }
-  }
-}
+	if (props.onImageUpload) {
+		try {
+			const uploadedURL = await uploadImagesFromList(files);
+			linkUrl.value = uploadedURL;
+			validateURL();
+		} catch (error) {
+			if (error instanceof Error) {
+				linkValidationErrorMessage.value = error.message;
+			}
+			console.error(error);
+		}
+	}
+};
 
-const imageUploadOption = ref<string>('upload')
-const imageMarkdown = computed(() => (linkMarkdown.value.length ? `!${linkMarkdown.value}` : ''))
+const imageUploadOption = ref<string>("upload");
+const imageMarkdown = computed(() => (linkMarkdown.value.length ? `!${linkMarkdown.value}` : ""));
 
 const canInsertImage = computed(() => {
-  // Make sure the image url is valid, there is an image url, and there is alt text
-  // They need to be valid, and not empty
-  return (
-    !linkValidationErrorMessage.value && linkUrl.value?.length > 0 && linkText.value?.length > 0
-  )
-})
+	// Make sure the image url is valid, there is an image url, and there is alt text
+	// They need to be valid, and not empty
+	return !linkValidationErrorMessage.value && linkUrl.value?.length > 0 && linkText.value?.length > 0;
+});
 
 const youtubeRegex =
-  /^(?:https?:)?(?:\/\/)?(?:youtu\.be\/|(?:www\.|m\.)?youtube\.com\/(?:watch|v|embed)(?:\.php)?(?:\?.*v=|\/))(?<temp1>[a-zA-Z0-9_-]{7,15})(?:[?&][a-zA-Z0-9_-]+=[a-zA-Z0-9_-]+)*$/
+	/^(?:https?:)?(?:\/\/)?(?:youtu\.be\/|(?:www\.|m\.)?youtube\.com\/(?:watch|v|embed)(?:\.php)?(?:\?.*v=|\/))(?<temp1>[a-zA-Z0-9_-]{7,15})(?:[?&][a-zA-Z0-9_-]+=[a-zA-Z0-9_-]+)*$/;
 
 const videoMarkdown = computed(() => {
-  const match = youtubeRegex.exec(linkUrl.value)
-  if (match) {
-    return `<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/${match[1]}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
-  }
-  return ''
-})
+	const match = youtubeRegex.exec(linkUrl.value);
+	if (match) {
+		return `<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/${match[1]}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+	}
+	return "";
+});
 
-const linkModal = ref<InstanceType<typeof Modal> | null>(null)
-const imageModal = ref<InstanceType<typeof Modal> | null>(null)
-const videoModal = ref<InstanceType<typeof Modal> | null>(null)
+const linkModal = ref<InstanceType<typeof Modal> | null>(null);
+const imageModal = ref<InstanceType<typeof Modal> | null>(null);
+const videoModal = ref<InstanceType<typeof Modal> | null>(null);
 
 function resetModalStates() {
-  linkText.value = ''
-  linkUrl.value = ''
-  linkValidationErrorMessage.value = undefined
+	linkText.value = "";
+	linkUrl.value = "";
+	linkValidationErrorMessage.value = undefined;
 }
 
 function openLinkModal() {
-  if (editor) linkText.value = markdownCommands.yankSelection(editor)
-  resetModalStates()
-  linkModal.value?.show()
+	if (editor) linkText.value = markdownCommands.yankSelection(editor);
+	resetModalStates();
+	linkModal.value?.show();
 }
 
 function openImageModal() {
-  resetModalStates()
-  imageModal.value?.show()
+	resetModalStates();
+	imageModal.value?.show();
 }
 
 function openVideoModal() {
-  resetModalStates()
-  videoModal.value?.show()
+	resetModalStates();
+	videoModal.value?.show();
 }
 </script>
 
 <style lang="scss" scoped>
 .file-input {
-  width: 100%;
-  padding: 1.5rem;
-  padding-left: 2.5rem;
-  background: var(--color-button-bg);
-  border: 2px dashed var(--color-gray);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition:
-    opacity 0.5s ease-in-out,
-    filter 0.2s ease-in-out,
-    scale 0.05s ease-in-out,
-    outline 0.2s ease-in-out;
+	width: 100%;
+	padding: 1.5rem;
+	padding-left: 2.5rem;
+	background: var(--color-button-bg);
+	border: 2px dashed var(--color-gray);
+	border-radius: var(--radius-md);
+	cursor: pointer;
+	transition:
+		opacity 0.5s ease-in-out,
+		filter 0.2s ease-in-out,
+		scale 0.05s ease-in-out,
+		outline 0.2s ease-in-out;
 
-  &:hover {
-    filter: brightness(0.85);
-  }
+	&:hover {
+		filter: brightness(0.85);
+	}
 }
 
 .markdown-resource-link {
-  cursor: pointer;
-  color: var(--color-blue);
+	cursor: pointer;
+	color: var(--color-blue);
 
-  &:focus-visible,
-  &:hover {
-    filter: brightness(1.2);
-    text-decoration: none;
-  }
+	&:focus-visible,
+	&:hover {
+		filter: brightness(1.2);
+		text-decoration: none;
+	}
 
-  &:active {
-    filter: brightness(1.1);
-    text-decoration: none;
-  }
+	&:active {
+		filter: brightness(1.1);
+		text-decoration: none;
+	}
 }
 
 .display-options {
-  margin-bottom: var(--gap-sm);
+	margin-bottom: var(--gap-sm);
 }
 
 .editor-action-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  margin-bottom: var(--gap-sm);
-  gap: var(--gap-xs);
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	margin-bottom: var(--gap-sm);
+	gap: var(--gap-xs);
 
-  @media (max-width: 768px) {
-    flex-direction: column;
-    align-items: start;
-  }
+	@media (max-width: 768px) {
+		flex-direction: column;
+		align-items: start;
+	}
 }
 
 .editor-actions {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--gap-xs);
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--gap-xs);
 
-  @media (max-width: 768px) {
-    .divider {
-      display: none;
-    }
+	@media (max-width: 768px) {
+		.divider {
+			display: none;
+		}
 
-    .mobile-hidden-group {
-      display: none;
-    }
-  }
+		.mobile-hidden-group {
+			display: none;
+		}
+	}
 
-  .divider {
-    width: 0.125rem;
-    height: 1.8rem;
-    background-color: var(--color-button-bg);
-    border-radius: var(--radius-max);
-    margin-inline: var(--gap-xs);
-  }
+	.divider {
+		width: 0.125rem;
+		height: 1.8rem;
+		background-color: var(--color-button-bg);
+		border-radius: var(--radius-max);
+		margin-inline: var(--gap-xs);
+	}
 
-  .divider:first-child {
-    display: none;
-  }
+	.divider:first-child {
+		display: none;
+	}
 }
 
 .resizable-textarea-wrapper textarea {
-  min-height: 10rem;
-  width: 100%;
+	min-height: 10rem;
+	width: 100%;
 }
 
 .info-blurb {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-xs);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--gap-xs);
 }
 
 .hide {
-  display: none;
+	display: none;
 }
 
 .preview {
-  display: flex;
-  align-items: center;
-  justify-items: end;
-  gap: var(--gap-xs);
+	display: flex;
+	align-items: center;
+	justify-items: end;
+	gap: var(--gap-xs);
 }
 
 .markdown-body-wrapper {
-  border: 1px solid var(--color-button-bg);
-  border-radius: var(--radius-md);
-  width: 100%;
-  padding: var(--radius-md);
-  min-height: 6rem;
+	border: 1px solid var(--color-button-bg);
+	border-radius: var(--radius-md);
+	width: 100%;
+	padding: var(--radius-md);
+	min-height: 6rem;
 }
 
 .modal-insert {
-  padding: var(--gap-lg);
+	padding: var(--gap-lg);
 
-  .iconified-input {
-    width: 100%;
-  }
+	.iconified-input {
+		width: 100%;
+	}
 
-  .label {
-    margin-block: var(--gap-lg) var(--gap-sm);
-    display: block;
-  }
+	.label {
+		margin-block: var(--gap-lg) var(--gap-sm);
+		display: block;
+	}
 
-  .label__title {
-    color: var(--color-contrast);
-    display: block;
-    font-size: 1.17rem;
-    font-weight: 700;
+	.label__title {
+		color: var(--color-contrast);
+		display: block;
+		font-size: 1.17rem;
+		font-weight: 700;
 
-    .required {
-      color: var(--color-red);
-    }
-  }
+		.required {
+			color: var(--color-red);
+		}
+	}
 
-  .input-group {
-    margin-top: var(--gap-lg);
-  }
+	.input-group {
+		margin-top: var(--gap-lg);
+	}
 }
 
 .image-strategy-chips {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-xs);
-  padding-bottom: var(--gap-md);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--gap-xs);
+	padding-bottom: var(--gap-md);
 }
 
 .btn-input-alternative {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-xs);
-  padding-bottom: var(--gap-xs);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--gap-xs);
+	padding-bottom: var(--gap-xs);
 
-  .btn {
-    width: 100%;
-    padding-left: 2.5rem;
-    min-height: 4rem;
-    display: flex;
-    align-items: center;
-    justify-content: start;
-  }
+	.btn {
+		width: 100%;
+		padding-left: 2.5rem;
+		min-height: 4rem;
+		display: flex;
+		align-items: center;
+		justify-content: start;
+	}
 }
 
 .cm-disabled {
-  opacity: 0.6;
-  pointer-events: none;
-  cursor: not-allowed;
+	opacity: 0.6;
+	pointer-events: none;
+	cursor: not-allowed;
 }
 </style>

@@ -13,6 +13,8 @@ export const routeMocks = {
 		"/instance/:id": { params: { id: "example-pack" } },
 		"/instance/:id/projects/:type": { params: { id: "example-pack", type: "mod" } },
 		"/instance/:id/project/:projectPath": { params: { id: "example-pack", projectPath: "example-mod.icmod" } },
-		"/instance/:id/project/:projectPath/config": { params: { id: "example-pack", projectPath: "example-mod.icmod" } },
+		"/instance/:id/project/:projectPath/config": {
+			params: { id: "example-pack", projectPath: "example-mod.icmod" },
+		},
 	},
 };

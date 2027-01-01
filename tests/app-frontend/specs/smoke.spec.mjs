@@ -168,7 +168,9 @@ for (const locale of locales) {
 					finalRoute = parsedUrl.pathname + parsedUrl.search;
 					const actualPath = parsedUrl.pathname;
 					const expectedPath =
-						route.pattern === "/browse/modpack" ? "/library/discovery" : new URL(route.urlPath, "http://127.0.0.1").pathname;
+						route.pattern === "/browse/modpack"
+							? "/library/discovery"
+							: new URL(route.urlPath, "http://127.0.0.1").pathname;
 					if (actualPath !== expectedPath) {
 						errors.push(`unexpected-redirect: expected ${expectedPath}, got ${actualPath}`);
 					}

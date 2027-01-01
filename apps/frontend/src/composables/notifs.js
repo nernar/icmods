@@ -1,36 +1,33 @@
 export const useNotifications = () => useState("notifications", () => []);
 
 export const addNotification = (notification) => {
-  const notifications = useNotifications();
+	const notifications = useNotifications();
 
-  const existingNotif = notifications.value.find(
-    (x) =>
-      x.text === notification.text &&
-      x.title === notification.title &&
-      x.type === notification.type,
-  );
-  if (existingNotif) {
-    setNotificationTimer(existingNotif);
+	const existingNotif = notifications.value.find(
+		(x) => x.text === notification.text && x.title === notification.title && x.type === notification.type,
+	);
+	if (existingNotif) {
+		setNotificationTimer(existingNotif);
 
-    return;
-  }
+		return;
+	}
 
-  notification.id = new Date();
+	notification.id = new Date();
 
-  setNotificationTimer(notification);
-  notifications.value.push(notification);
+	setNotificationTimer(notification);
+	notifications.value.push(notification);
 };
 
 export const setNotificationTimer = (notification) => {
-  if (!notification) return;
+	if (!notification) return;
 
-  const notifications = useNotifications();
+	const notifications = useNotifications();
 
-  if (notification.timer) {
-    clearTimeout(notification.timer);
-  }
+	if (notification.timer) {
+		clearTimeout(notification.timer);
+	}
 
-  notification.timer = setTimeout(() => {
-    notifications.value.splice(notifications.value.indexOf(notification), 1);
-  }, 30000);
+	notification.timer = setTimeout(() => {
+		notifications.value.splice(notifications.value.indexOf(notification), 1);
+	}, 30000);
 };

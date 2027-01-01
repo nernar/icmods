@@ -1,7 +1,7 @@
 {
 	"extends": "@icmods/config/tsconfig/vue.json",
 	"compilerOptions": {
-		"target": "ES2017",
+		"target": "ES2022",
 		"useDefineForClassFields": true,
 		"allowImportingTsExtensions": true,
 		"moduleDetection": "force",
