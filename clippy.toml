@@ -1,0 +1,2 @@
+# Unified Clippy configuration for apps/labrinth
+msrv = "1.88.0"

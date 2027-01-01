@@ -1,0 +1,29 @@
+{
+	"name": "@icmods/config",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./eslint/base": "./eslint/base.mjs",
+		"./eslint/vue": "./eslint/vue.mjs",
+		"./eslint/nuxt": "./eslint/nuxt.mjs",
+		"./prettier": "./prettier.mjs",
+		"./tsconfig/base.json": "./tsconfig/base.json",
+		"./tsconfig/vue.json": "./tsconfig/vue.json",
+		"./tsconfig/nuxt.json": "./tsconfig/nuxt.json"
+	},
+	"dependencies": {
+		"@eslint/compat": "^1.1.1",
+		"@eslint/js": "^9.9.1",
+		"@nuxt/eslint-config": "^0.5.6",
+		"@vue/tsconfig": "^0.5.1",
+		"eslint-config-prettier": "^9.1.0",
+		"eslint-plugin-turbo": "^2.1.1",
+		"eslint-plugin-unused-imports": "^4.1.4",
+		"eslint-plugin-vue": "^9.28.0",
+		"globals": "^15.9.0",
+		"prettier-plugin-tailwindcss": "^0.6.5",
+		"typescript-eslint": "^8.3.0",
+		"vue-eslint-parser": "^9.4.3"
+	}
+}

@@ -1,15 +1,15 @@
 packages:
-  - 'apps/*'
-  - 'packages/*'
+    - "apps/*"
+    - "packages/*"
 strictPeerDependencies: false
 autoInstallPeers: true
 minimumReleaseAgeExclude:
-  - baseline-browser-mapping
-  - browserslist
-  - caniuse-lite
+    - baseline-browser-mapping
+    - browserslist
+    - caniuse-lite
 allowBuilds:
-  esbuild: true
-  vue-demi: true
+    esbuild: true
+    vue-demi: true
 patchedDependencies:
-  'readable-stream@2.3.8': patches/readable-stream@2.3.8.patch
-  '@vintl/vintl@4.4.1': patches/@vintl+vintl@4.4.1.patch
+    "readable-stream@2.3.8": patches/readable-stream@2.3.8.patch
+    "@vintl/vintl@4.4.1": patches/@vintl+vintl@4.4.1.patch

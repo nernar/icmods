@@ -1,9 +1,8 @@
 {
-  "extends": "tsconfig/base.json",
-  "include": [".", ".eslintrc.js"],
-  "exclude": ["dist", "build", "node_modules"],
-  "compilerOptions": {
-    "lib": ["esnext", "dom"],
-    "noImplicitAny": false
-  }
+	"extends": "@icmods/config/tsconfig/base.json",
+	"include": ["."],
+	"exclude": ["dist", "build", "node_modules"],
+	"compilerOptions": {
+		"noImplicitAny": false
+	}
 }
