@@ -94,7 +94,7 @@ pub async fn projects_list(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     match services::users::projects_list(
-        req,
+        req.clone(),
         info,
         pool.clone(),
         redis.clone(),
@@ -103,8 +103,14 @@ pub async fn projects_list(
     .await
     {
         Ok(project) => {
-            let legacy_projects =
+            let mut legacy_projects =
                 LegacyProject::from_many(project, &**pool, &redis).await?;
+            crate::routes::v2::projects::apply_list_translations(
+                &req,
+                &mut legacy_projects,
+                &pool,
+            )
+            .await;
             Ok(HttpResponse::Ok().json(legacy_projects))
         }
         Err(err) => v2_reroute::flatten_404_error(err),
@@ -223,7 +229,7 @@ pub async fn user_follows(
     session_queue: web::Data<AuthQueue>,
 ) -> Result<HttpResponse, ApiError> {
     match services::users::user_follows(
-        req,
+        req.clone(),
         info,
         pool.clone(),
         redis.clone(),
@@ -232,8 +238,14 @@ pub async fn user_follows(
     .await
     {
         Ok(project) => {
-            let legacy_projects =
+            let mut legacy_projects =
                 LegacyProject::from_many(project, &**pool, &redis).await?;
+            crate::routes::v2::projects::apply_list_translations(
+                &req,
+                &mut legacy_projects,
+                &pool,
+            )
+            .await;
             Ok(HttpResponse::Ok().json(legacy_projects))
         }
         Err(err) => v2_reroute::flatten_404_error(err),

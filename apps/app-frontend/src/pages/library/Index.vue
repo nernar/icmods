@@ -130,8 +130,9 @@ onUnmounted(() => {
 <template>
 	<div class="flex flex-col gap-3 p-6">
 		<h1 class="m-0 hidden text-2xl">{{ formatMessage(messages.modpacks) }}</h1>
-		<div class="flex flex-wrap items-center justify-between gap-3">
+		<div class="flex items-center justify-between gap-3">
 			<NavTabs
+				class="min-w-0"
 				:links="[
 					{ label: formatMessage(messages.installed), href: '/library', icon: markRaw(CheckCircleIcon) },
 					{
@@ -160,7 +161,7 @@ onUnmounted(() => {
 					},
 				]"
 			/>
-			<div class="joined-buttons ml-auto">
+			<div class="joined-buttons ml-auto shrink-0">
 				<ButtonStyled>
 					<button @click="$refs.installationModal.show()">
 						<PlusIcon />

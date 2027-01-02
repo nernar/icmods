@@ -464,14 +464,14 @@ function handleMock(method, pathname, query, bodyText, req) {
 	}
 
 	if (method === "GET" && pathname === "/_internal/moderation/projects")
-		return { status: 200, body: [projectV3(projects[1])] };
+		return { status: 200, body: [projectV3(resolveProjectPayload(projects[1], query, req))] };
 	if (method === "GET" && pathname === "/_internal/moderation/recent_projects") {
 		const sort = query.get("sort") || "created";
 		const pType = query.get("project_type") || "all";
 		const offset = Number(query.get("offset") || 0);
 		const limit = Number(query.get("limit") || 10);
 		let list = [
-			...projects.map((p) => projectV3(p)),
+			...projects.map((p) => projectV3(resolveProjectPayload(p, query, req))),
 			projectV3({
 				...projects[0],
 				id: "E2EPRJ03",

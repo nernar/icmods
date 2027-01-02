@@ -85,8 +85,8 @@
 					{{ formatNumber(project.follows ?? project.followers) }}
 				</span>
 			</div>
-			<div class="search-card__action relative mt-auto">
-				<div class="search-card__action-inner absolute bottom-0 right-0 w-fit">
+			<div class="search-card__action mt-auto">
+				<div class="search-card__action-inner w-fit">
 					<ButtonStyled color="brand" type="outlined">
 						<button
 							:disabled="(installed && !modpack) || installing || blockedNative"
@@ -335,10 +335,6 @@ const environment = computed(() => {
 	.search-card__action {
 		margin-top: 0;
 		margin-left: auto;
-	}
-
-	.search-card__action-inner {
-		position: static;
 	}
 }
 </style>

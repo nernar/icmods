@@ -43,7 +43,8 @@ import ContextMenu from "@/components/ui/ContextMenu.vue";
 import { openUrl } from "@/helpers/intents";
 import { getInstanceSlug, getGameVersion } from "@/helpers/utils.js";
 
-const { formatMessage } = useVIntl();
+const vintl = useVIntl();
+const { formatMessage } = vintl;
 
 const messages = defineMessages({
 	gameVersionProvidedByInstance: {
@@ -72,7 +73,7 @@ const messages = defineMessages({
 	},
 	hideInstalledModpacks: {
 		id: "browse.filter.hide-installed-modpacks",
-		defaultMessage: "Hide installed modpacks",
+		defaultMessage: "Hide installed",
 	},
 	hideInstalledContent: {
 		id: "browse.filter.hide-installed-content",
@@ -387,6 +388,15 @@ watch(requestParams, () => {
 	if (!props.forcedProjectType && !route.params.projectType) return;
 	refreshSearch();
 });
+
+watch(
+	() => vintl.locale,
+	() => {
+		if (!isBrowseActive()) return;
+		if (!props.forcedProjectType && !route.params.projectType) return;
+		refreshSearch();
+	},
+);
 
 async function refreshSearch() {
 	if (!isBrowseActive()) return;
@@ -733,7 +743,7 @@ Promise.all([
 								newlyInstalled.push(id);
 							}
 						"
-						@contextmenu.prevent.stop="(event) => handleRightClick(event, result)"
+						@contextmenu.prevent.stop="(event: MouseEvent) => handleRightClick(event, result)"
 					/>
 					<ContextMenu ref="options" @option-clicked="handleOptionsClick">
 						<template #open_link>

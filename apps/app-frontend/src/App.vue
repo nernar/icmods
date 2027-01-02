@@ -650,7 +650,7 @@ function handleAuxClick(e) {
 		</Suspense>
 		<SignInModal ref="signInModal" />
 		<div
-			class="app-grid-navbar bg-bg-raised flex min-h-0 w-[--left-bar-width] flex-col gap-[0.375rem] overflow-y-auto overflow-x-hidden p-[0.5rem] pt-0"
+			class="app-grid-navbar bg-bg-raised flex min-h-0 flex-col gap-[0.375rem] overflow-y-auto overflow-x-hidden p-[0.5rem] pt-0"
 		>
 			<!-- <NavButton v-tooltip.right="'Home'" to="/">
         <HomeIcon />
@@ -860,14 +860,14 @@ function handleAuxClick(e) {
 				:style="
 					themeStore.bottomNavigation
 						? {
-								top: '0',
-								left: '0',
-								width: 'calc(100% - var(--left-bar-width) - var(--right-bar-width))',
+								top: 'var(--safe-area-top, env(safe-area-inset-top, 0px))',
+								left: 'var(--safe-area-left, env(safe-area-inset-left, 0px))',
+								width: 'calc(100% - var(--left-bar-width) - var(--right-bar-width) - var(--safe-area-left, env(safe-area-inset-left, 0px)) - var(--safe-area-right, env(safe-area-inset-right, 0px)))',
 							}
 						: {
-								top: 'calc(var(--top-bar-height))',
-								left: 'calc(var(--left-bar-width))',
-								width: 'calc(100% - var(--left-bar-width) - var(--right-bar-width))',
+								top: 'calc(var(--top-bar-height) + var(--safe-area-top, env(safe-area-inset-top, 0px)))',
+								left: 'calc(var(--left-bar-width) + var(--safe-area-left, env(safe-area-inset-left, 0px)))',
+								width: 'calc(100% - var(--left-bar-width) - var(--right-bar-width) - var(--safe-area-left, env(safe-area-inset-left, 0px)) - var(--safe-area-right, env(safe-area-inset-right, 0px)))',
 							}
 				"
 			>
@@ -1016,6 +1016,7 @@ function handleAuxClick(e) {
 	grid-area: nav;
 	position: relative;
 	z-index: 20;
+	width: calc(var(--left-bar-width) + var(--safe-area-left, env(safe-area-inset-left, 0px)));
 	padding-left: calc(0.5rem + var(--safe-area-left, env(safe-area-inset-left, 0px)));
 	padding-bottom: calc(0.5rem + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px)));
 	scrollbar-width: none;
@@ -1061,7 +1062,13 @@ function handleAuxClick(e) {
 	overflow: hidden;
 
 	&.sidebar-enabled {
-		grid-template-columns: 1fr 270px;
+		grid-template-columns: 1fr calc(
+				var(--right-bar-width) + var(--safe-area-right, env(safe-area-inset-right, 0px))
+			);
+
+		&:not(.narrow-screen):not(.bottom-navigation) .app-viewport {
+			padding-right: 0;
+		}
 	}
 
 	.app-viewport {
@@ -1080,6 +1087,10 @@ function handleAuxClick(e) {
 		border-top-left-radius: 0;
 		border-bottom-right-radius: var(--radius-xl);
 
+		&.sidebar-enabled:not(.narrow-screen) {
+			grid-template-columns: 1fr var(--right-bar-width);
+		}
+
 		.app-viewport {
 			padding-top: var(--safe-area-top, env(safe-area-inset-top, 0px));
 			padding-bottom: 0;
@@ -1093,6 +1104,18 @@ function handleAuxClick(e) {
 
 		.app-sidebar {
 			height: 100%;
+			width: var(--right-bar-width);
+			padding-right: 0;
+		}
+
+		&.narrow-screen .app-sidebar {
+			width: min(270px, 85vw);
+			padding-right: 0;
+		}
+
+		.app-sidebar-scrollable {
+			padding-top: var(--safe-area-top, env(safe-area-inset-top, 0px));
+			padding-bottom: 0;
 		}
 
 		&::before {
@@ -1113,7 +1136,8 @@ function handleAuxClick(e) {
 	overflow: hidden;
 	min-height: 0;
 	max-height: 100%;
-	width: 270px;
+	width: calc(270px + var(--safe-area-right, env(safe-area-inset-right, 0px)));
+	padding-right: var(--safe-area-right, env(safe-area-inset-right, 0px));
 	position: relative;
 	z-index: 2;
 	height: 100%;
@@ -1205,6 +1229,7 @@ function handleAuxClick(e) {
 	min-height: 0;
 	height: 100%;
 	overflow-y: auto;
+	padding-bottom: var(--safe-area-bottom, env(safe-area-inset-bottom, 0px));
 }
 
 .app-contents.narrow-screen {
@@ -1223,7 +1248,7 @@ function handleAuxClick(e) {
 		right: 0;
 		bottom: 0;
 		z-index: 15;
-		width: min(270px, 85vw);
+		width: min(calc(270px + var(--safe-area-right, env(safe-area-inset-right, 0px))), 85vw);
 		height: 100%;
 		background: var(--brand-gradient-bg), var(--color-bg);
 		box-shadow: -4px 0 16px rgba(0, 0, 0, 0.25);

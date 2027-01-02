@@ -71,12 +71,19 @@ pub async fn get_projects(
     .try_collect::<Vec<database::models::ProjectId>>()
     .await?;
 
-    let projects: Vec<_> =
+    let mut projects: Vec<_> =
         database::Project::get_many_ids(&project_ids, &**pool, &redis)
             .await?
             .into_iter()
             .map(crate::models::projects::Project::from)
             .collect();
+
+    crate::routes::v2::projects::apply_v3_list_translations(
+        &req,
+        &mut projects,
+        &pool,
+    )
+    .await;
 
     Ok(HttpResponse::Ok().json(projects))
 }
@@ -772,10 +779,16 @@ pub async fn get_recent_projects(
             (proj.id.0, proj)
         })
         .collect();
-    let hits: Vec<crate::models::projects::Project> = project_ids
+    let mut hits: Vec<crate::models::projects::Project> = project_ids
         .into_iter()
         .filter_map(|pid| by_id.remove(&(pid.0 as u64)))
         .collect();
+    crate::routes::v2::projects::apply_v3_list_translations(
+        &req,
+        &mut hits,
+        &pool,
+    )
+    .await;
 
     Ok(HttpResponse::Ok().json(serde_json::json!({
         "hits": hits,

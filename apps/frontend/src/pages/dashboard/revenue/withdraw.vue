@@ -619,7 +619,6 @@ async function withdraw() {
 			-khtml-user-drag: none;
 			-moz-user-drag: none;
 			-o-user-drag: none;
-			user-drag: none;
 			user-select: none;
 			width: 100%;
 			height: auto;

@@ -6,6 +6,7 @@ import {
 	collection,
 	organization,
 	projects,
+	projectTranslations,
 	publicUsers,
 	searchHit,
 	tags,
@@ -26,6 +27,7 @@ const routes = discoverRoutes();
 
 const bridgeSeed = {
 	projects,
+	projectTranslations,
 	versions,
 	users: publicUsers,
 	teamMembers,
@@ -180,6 +182,43 @@ for (const locale of locales) {
 
 				const unknownCmds = await page.evaluate(() => window.__E2E_UNKNOWN_BRIDGE_CMDS__ || []).catch(() => []);
 				for (const cmd of unknownCmds) errors.push(`unmocked-bridge: ${cmd}`);
+
+				const localeCalls = await page.evaluate(() => window.__E2E_CACHE_LOCALE_CALLS__ || []).catch(() => []);
+				for (const call of localeCalls) {
+					if (call.locale !== locale) {
+						errors.push(`locale-mismatch: ${call.cmd} sent ${String(call.locale)}, expected ${locale}`);
+					}
+				}
+
+				const bodyText = await page.evaluate(() => document.body.innerText || "").catch(() => "");
+				if (
+					route.urlPath === "/browse/mod" ||
+					route.urlPath === "/user/e2e_user" ||
+					route.urlPath === "/organization/example-org"
+				) {
+					const expectedDesc =
+						locale === "ru-RU"
+							? "Канонический мод для локальных смоук-тестов Playwright."
+							: "A clean canonical mod used by local Playwright smoke tests.";
+					if (!bodyText.includes(expectedDesc)) {
+						errors.push(`missing-localized-list-desc: ${route.urlPath} expected "${expectedDesc}"`);
+					}
+				}
+				if (route.urlPath === "/project/example-mod") {
+					const expectedDesc =
+						locale === "ru-RU"
+							? "Канонический мод для локальных смоук-тестов Playwright."
+							: "A clean canonical mod used by local Playwright smoke tests.";
+					const expectedHeading = locale === "ru-RU" ? "Пример мода" : "Example Mod";
+					if (!bodyText.includes(expectedDesc) || !bodyText.includes(expectedHeading)) {
+						errors.push(`missing-localized-project: expected "${expectedDesc}" and "${expectedHeading}"`);
+					}
+				}
+				if (route.urlPath === "/project/example-mod/gallery" && locale === "ru-RU") {
+					if (!bodyText.includes("Превью") || !bodyText.includes("Демонстрационное изображение")) {
+						errors.push("missing-localized-gallery: expected Russian gallery caption");
+					}
+				}
 
 				const unmocked = await fetch(`http://127.0.0.1:${apiPort}/__e2e/unmocked`)
 					.then((r) => r.json())

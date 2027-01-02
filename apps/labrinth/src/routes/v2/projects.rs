@@ -211,34 +211,56 @@ pub async fn random_projects_get(
     }
 }
 
-async fn apply_list_translations(
+pub(crate) async fn apply_list_translations(
     req: &HttpRequest,
     projects: &mut [LegacyProject],
     pool: &PgPool,
 ) {
-    let Some(req_loc) = crate::database::models::project_translation::parse_preferred_locale(
+    let ids: Vec<i64> = projects.iter().map(|p| p.id.0 as i64).collect();
+    let Some(map) = fetch_request_descriptions(req, &ids, pool).await else {
+        return;
+    };
+    for p in projects.iter_mut() {
+        if let Some(desc) = map.get(&(p.id.0 as i64)) {
+            p.description = desc.clone();
+        }
+    }
+}
+
+pub(crate) async fn apply_v3_list_translations(
+    req: &HttpRequest,
+    projects: &mut [crate::models::projects::Project],
+    pool: &PgPool,
+) {
+    let ids: Vec<i64> = projects.iter().map(|p| p.id.0 as i64).collect();
+    let Some(map) = fetch_request_descriptions(req, &ids, pool).await else {
+        return;
+    };
+    for p in projects.iter_mut() {
+        if let Some(desc) = map.get(&(p.id.0 as i64)) {
+            p.summary = desc.clone();
+        }
+    }
+}
+
+async fn fetch_request_descriptions(
+    req: &HttpRequest,
+    ids: &[i64],
+    pool: &PgPool,
+) -> Option<std::collections::HashMap<i64, String>> {
+    let req_loc = crate::database::models::project_translation::parse_preferred_locale(
         None,
         req.headers()
             .get(actix_web::http::header::ACCEPT_LANGUAGE)
             .and_then(|v| v.to_str().ok()),
-    ) else {
-        return;
-    };
-    let ids: Vec<i64> = projects.iter().map(|p| p.id.0 as i64).collect();
-    if let Ok(map) =
-        crate::database::models::project_translation::ProjectTranslation::get_descriptions_for_projects(
-            &ids,
-            &req_loc,
-            pool,
-        )
-        .await
-    {
-        for p in projects.iter_mut() {
-            if let Some(desc) = map.get(&(p.id.0 as i64)) {
-                p.description = desc.clone();
-            }
-        }
-    }
+    )?;
+    crate::database::models::project_translation::ProjectTranslation::get_descriptions_for_projects(
+        ids,
+        &req_loc,
+        pool,
+    )
+    .await
+    .ok()
 }
 
 #[get("projects")]

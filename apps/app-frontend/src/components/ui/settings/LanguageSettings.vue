@@ -137,11 +137,11 @@ async function changeLocale(value: string) {
 	if (activeLocale.value === value || isChanging()) return;
 	changingTo.value = value;
 	try {
-		applyAppLocale(vintl, value);
+		const resolvedTag = applyAppLocale(vintl, value);
 		savedPref.value = value;
 		failedLocale.value = undefined;
 		const current = (await get().catch(() => null)) || {};
-		await set({ ...current, language: value });
+		await set({ ...current, language: value, resolved_language: resolvedTag });
 	} catch {
 		failedLocale.value = value;
 	} finally {

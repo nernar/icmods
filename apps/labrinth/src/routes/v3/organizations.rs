@@ -92,9 +92,15 @@ pub async fn organization_projects_get(
     )
     .await?;
 
-    let projects =
+    let mut projects =
         filter_visible_projects(projects_data, &current_user, &pool, true)
             .await?;
+    crate::routes::v2::projects::apply_v3_list_translations(
+        &req,
+        &mut projects,
+        &pool,
+    )
+    .await;
     Ok(HttpResponse::Ok().json(projects))
 }
 

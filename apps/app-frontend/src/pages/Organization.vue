@@ -166,7 +166,8 @@ import { useBreadcrumbs } from "@/store/breadcrumbs";
 import { handleError } from "@/store/notifications.js";
 import { useTheming } from "@/store/state";
 
-const { formatMessage } = useVIntl();
+const vintl = useVIntl();
+const { formatMessage } = vintl;
 const route = useRoute();
 const breadcrumbs = useBreadcrumbs();
 const themeStore = useTheming();
@@ -368,5 +369,14 @@ watch(
 		}
 	},
 	{ immediate: true },
+);
+
+watch(
+	() => vintl.locale,
+	() => {
+		if (route.path.startsWith("/organization/")) {
+			loadOrganization();
+		}
+	},
 );
 </script>

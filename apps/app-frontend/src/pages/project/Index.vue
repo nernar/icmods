@@ -237,7 +237,8 @@ import InstanceIndicator from "@/components/ui/InstanceIndicator.vue";
 import { openUrl } from "@/helpers/intents";
 import { getGameVersion } from "@/helpers/utils.js";
 
-const { formatMessage } = useVIntl();
+const vintl = useVIntl();
+const { formatMessage } = vintl;
 const messages = defineMessages({
 	incompatibleArchTooltip: {
 		id: "project.install.incompatible-arch",
@@ -404,6 +405,15 @@ await fetchProjectData();
 
 watch(
 	() => route.params.id,
+	async () => {
+		if (route.params.id && route.path.startsWith("/project")) {
+			await fetchProjectData();
+		}
+	},
+);
+
+watch(
+	() => vintl.locale,
 	async () => {
 		if (route.params.id && route.path.startsWith("/project")) {
 			await fetchProjectData();

@@ -355,6 +355,15 @@ watch(
 	},
 	{ immediate: true },
 );
+
+watch(
+	() => vintl.locale,
+	() => {
+		if (route.path.startsWith("/user/")) {
+			loadUser();
+		}
+	},
+);
 </script>
 
 <style lang="scss" scoped>

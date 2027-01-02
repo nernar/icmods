@@ -11,6 +11,7 @@ export function createIcmodsBridgeInitScript(seed) {
 		};
 
 		window.__E2E_UNKNOWN_BRIDGE_CMDS__ = [];
+		window.__E2E_CACHE_LOCALE_CALLS__ = [];
 		window.__ICMODS_RECEIVER__ = window.__ICMODS_RECEIVER__ || {};
 
 		function respondOk(receiverId, data) {
@@ -21,10 +22,89 @@ export function createIcmodsBridgeInitScript(seed) {
 			queueMicrotask(() => window.__ICMODS_RECEIVER__.reject?.(receiverId, message));
 		}
 
+		function matchTranslation(projectId, locale) {
+			if (!locale) return null;
+			const list = (SEED.projectTranslations && SEED.projectTranslations[projectId]) || [];
+			const lower = String(locale).toLowerCase();
+			const lang = lower.split("-")[0];
+			return (
+				list.find((t) => String(t.locale).toLowerCase() === lower) ||
+				list.find((t) => String(t.locale).toLowerCase().startsWith(lang)) ||
+				null
+			);
+		}
+
+		function localizeProject(project, locale) {
+			if (!project) return null;
+			const list = (SEED.projectTranslations && SEED.projectTranslations[project.id]) || [];
+			const primaryLocale = project.primary_locale || "en-US";
+			const availableLocales = [
+				primaryLocale,
+				...list.map((t) => t.locale).filter((l) => l && l !== primaryLocale),
+			];
+			const localized = {
+				...project,
+				primary_locale: primaryLocale,
+				resolved_locale: primaryLocale,
+				available_locales: availableLocales,
+			};
+			if (!locale || String(locale).toLowerCase() === primaryLocale.toLowerCase()) {
+				return localized;
+			}
+			const matched = matchTranslation(project.id, locale);
+			if (!matched) return localized;
+			if (matched.description && matched.description.trim()) {
+				localized.description = matched.description;
+			}
+			if (matched.body && matched.body.trim()) {
+				localized.body = matched.body;
+			}
+			if (matched.gallery && typeof matched.gallery === "object" && Array.isArray(localized.gallery)) {
+				localized.gallery = localized.gallery.map((item) => {
+					const trItem = matched.gallery[item.raw_url] || matched.gallery[item.url];
+					if (!trItem) return item;
+					return {
+						...item,
+						title: trItem.title && trItem.title.trim() ? trItem.title : item.title,
+						description:
+							trItem.description && trItem.description.trim() ? trItem.description : item.description,
+					};
+				});
+			}
+			localized.resolved_locale = matched.locale;
+			return localized;
+		}
+
+		function localizeSearchHit(hit, locale) {
+			const project = SEED.projects.find((p) => p.id === hit.project_id);
+			const primaryLocale = (project && project.primary_locale) || "en-US";
+			if (!locale || String(locale).toLowerCase() === primaryLocale.toLowerCase()) {
+				return hit;
+			}
+			const matched = matchTranslation(hit.project_id, locale);
+			if (!matched || !matched.description || !matched.description.trim()) {
+				return hit;
+			}
+			return { ...hit, description: matched.description };
+		}
+
 		function resolveCache(cmd, args) {
-			const findProject = (id) => SEED.projects.find((p) => p.id === id || p.slug === id) || null;
+			const findProject = (id) =>
+				localizeProject(SEED.projects.find((p) => p.id === id || p.slug === id) || null, args.locale);
 			const findVersion = (id) => SEED.versions.find((v) => v.id === id || v.version_number === id) || null;
 			const findUser = (id) => SEED.users[id] || SEED.users.e2e_user || null;
+			const localizeHits = (locale) => SEED.searchHits.map((hit) => localizeSearchHit(hit, locale));
+
+			if (
+				cmd === "plugin:cache|get_project" ||
+				cmd === "plugin:cache|get_project_many" ||
+				cmd === "plugin:cache|get_user_projects" ||
+				cmd === "plugin:cache|get_organization_projects" ||
+				cmd === "plugin:cache|get_search_results" ||
+				cmd === "plugin:cache|get_search_results_many"
+			) {
+				window.__E2E_CACHE_LOCALE_CALLS__.push({ cmd, locale: args.locale ?? null });
+			}
 
 			switch (cmd) {
 				case "plugin:cache|get_project":
@@ -53,15 +133,20 @@ export function createIcmodsBridgeInitScript(seed) {
 					return SEED.threads[args.id] || SEED.threads.E2ETHR01;
 				case "plugin:cache|get_user_projects":
 				case "plugin:cache|get_organization_projects":
-					return SEED.projects;
+					return SEED.projects.map((p) => localizeProject(p, args.locale));
 				case "plugin:cache|get_user_collections":
 					return [SEED.collection];
 				case "plugin:cache|get_collection":
 					return SEED.collection;
-				case "plugin:cache|get_search_results":
-					return { path: args.id || "", result: { hits: SEED.searchHits, offset: 0, limit: 20, total_hits: SEED.searchHits.length } };
+				case "plugin:cache|get_search_results": {
+					const hits = localizeHits(args.locale);
+					return { path: args.id || "", result: { hits, offset: 0, limit: 20, total_hits: hits.length } };
+				}
 				case "plugin:cache|get_search_results_many":
-					return (args.ids || []).map((id) => ({ path: id, result: { hits: SEED.searchHits, offset: 0, limit: 20, total_hits: SEED.searchHits.length } }));
+					return (args.ids || []).map((id) => {
+						const hits = localizeHits(args.locale);
+						return { path: id, result: { hits, offset: 0, limit: 20, total_hits: hits.length } };
+					});
 				case "plugin:cache|purge_cache_types":
 					return null;
 				default:

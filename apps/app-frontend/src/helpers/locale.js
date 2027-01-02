@@ -107,9 +107,15 @@ export function getMessagesForLocale(tag) {
 }
 
 let activeController = null;
+let activeLocaleTag = null;
 
 export function setAppIntlController(controller) {
 	activeController = controller;
+	activeLocaleTag = controller?.locale || resolveLocaleTag(getSavedLocalePref());
+}
+
+export function getActiveLocaleTag() {
+	return activeLocaleTag || activeController?.locale || resolveLocaleTag(getSavedLocalePref());
 }
 
 export function formatAppMessage(id, defaultMessage, values) {
@@ -127,6 +133,7 @@ export function formatAppMessage(id, defaultMessage, values) {
 export function applyAppLocale(vintl, pref) {
 	const normalizedPref = pref === "auto" || pref in MESSAGES ? pref : "auto";
 	const resolvedTag = resolveLocaleTag(normalizedPref);
+	activeLocaleTag = resolvedTag;
 	saveLocalePref(normalizedPref);
 
 	if (vintl) {
