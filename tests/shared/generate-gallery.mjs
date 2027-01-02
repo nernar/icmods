@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { dedupeResults } from "./run-filters.mjs";
 
 function escapeHtml(text) {
 	return String(text)
@@ -39,8 +40,31 @@ const LEFT_ARROW_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 const RIGHT_ARROW_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
 const UNDO_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>`;
 const USER_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+const USERS_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+const SHIELD_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+const MONITOR_SMARTPHONE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8"/><path d="M10 19v-3.96 3.15"/><path d="M7 19h5"/><rect width="6" height="10" x="16" y="12" rx="2"/></svg>`;
+const MONITOR_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>`;
+const SMARTPHONE_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>`;
 const WARNING_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
 const CHEVRON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+function viewportPriority(viewport) {
+	const lower = String(viewport || "").toLowerCase();
+	if (lower === "tablet" || lower === "desktop") return 0;
+	if (lower === "compact" || lower === "mobile" || lower === "phone") return 1;
+	return 2;
+}
+
+function compareViewport(a, b) {
+	const pDiff = viewportPriority(a) - viewportPriority(b);
+	if (pDiff !== 0) return pDiff;
+	return String(a || "").localeCompare(String(b || ""));
+}
+
+function isModeratorPersona(persona) {
+	const lower = String(persona || "").toLowerCase();
+	return lower === "admin" || lower === "moderator";
+}
 
 function localePriority(locale) {
 	const lower = String(locale || "").toLowerCase();
@@ -133,6 +157,8 @@ function buildGroups(rawItems, baseUrl, screenshotsDir) {
 		const pngSize = screenshotsDir ? readPngSize(path.join(screenshotsDir, item.screenshot)) : null;
 		group.variants.push({
 			locale: item.locale,
+			viewport: item.viewport || "",
+			viewportLabel: item.viewportLabel || item.viewport || "",
 			ok: Boolean(item.ok),
 			statusLabel: item.status ? `HTTP ${item.status}` : item.ok ? "Pass" : "Fail",
 			src: item.screenshot.replace(/\\/g, "/"),
@@ -143,6 +169,7 @@ function buildGroups(rawItems, baseUrl, screenshotsDir) {
 					? item.finalRoute
 					: "",
 			persona: item.persona || "",
+			isMod: isModeratorPersona(item.persona),
 			warningsCount: warningList.length,
 			warningsText: warningList.join("\n"),
 			errors: errText,
@@ -151,7 +178,8 @@ function buildGroups(rawItems, baseUrl, screenshotsDir) {
 
 	const groups = [...map.values()];
 	for (const group of groups) {
-		group.variants.sort((a, b) => compareLocale(a.locale, b.locale));
+		group.variants.sort((a, b) => compareViewport(a.viewport, b.viewport) || compareLocale(a.locale, b.locale));
+		group.isMod = group.variants.some((v) => v.isMod);
 		group.anyFail = group.variants.some((v) => !v.ok);
 		group.warningsCount = group.variants.reduce((sum, v) => sum + v.warningsCount, 0);
 	}
@@ -169,19 +197,37 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 	const resultsFile = path.join(screenshotsDir, "results.jsonl");
 	return async function generateGallery() {
 		if (!fs.existsSync(resultsFile)) return;
-		const rawItems = fs
+		const parsedItems = fs
 			.readFileSync(resultsFile, "utf8")
 			.split(/\r?\n/)
 			.filter(Boolean)
 			.map((line) => JSON.parse(line));
+		const rawItems = dedupeResults(parsedItems);
+		if (rawItems.length !== parsedItems.length) {
+			fs.writeFileSync(resultsFile, rawItems.map((item) => JSON.stringify(item)).join("\n") + "\n", "utf8");
+		}
 
 		const runMeta = readRunMeta(screenshotsDir);
 		const commitLabel = runMeta.commit ? `${runMeta.commit}${runMeta.dirty ? "*" : ""}` : "";
 		const groups = buildGroups(rawItems, baseUrl, screenshotsDir);
 		const allLocales = Array.from(new Set(rawItems.map((i) => i.locale))).sort(compareLocale);
+		const allViewports = Array.from(new Set(rawItems.map((i) => i.viewport || "").filter(Boolean))).sort(
+			compareViewport,
+		);
+		const hasMultipleViewports = allViewports.length >= 2;
+		const hasModGroups = groups.some((g) => g.isMod);
+		const hasNonModGroups = groups.some((g) => !g.isMod);
+		const hasRoleSwitch = hasModGroups && hasNonModGroups;
 		const defaultLocales = allLocales.slice(0, 2);
 		const passed = groups.filter((g) => !g.anyFail).length;
 		const failed = groups.length - passed;
+
+		const viewportSwitchHtml = hasMultipleViewports
+			? `<button type="button" class="icon-switch-btn" id="viewportSwitch" title="Viewport: Both (${escapeHtml(allViewports.slice(0, 2).join(" & "))})" aria-label="Viewport: Both">${MONITOR_SMARTPHONE_SVG}</button>`
+			: "";
+		const roleSwitchHtml = hasRoleSwitch
+			? `<button type="button" class="icon-switch-btn" id="roleSwitch" title="Access: All routes" aria-label="Access: All routes">${USERS_ICON_SVG}</button>`
+			: "";
 
 		const langOptionsHtml = allLocales
 			.map((loc) => {
@@ -214,39 +260,57 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 					.join(" ")
 					.toLowerCase();
 				const localesSearch = group.variants.map((v) => v.locale).join(" ");
+				const viewportsSearch = group.variants.map((v) => `${v.viewport} ${v.viewportLabel}`).join(" ");
 				const searchBlob =
-					`${group.pattern} ${group.route} ${localesSearch} ${group.persona} ${primaryStatus} ${errSearch}`.toLowerCase();
+					`${group.pattern} ${group.route} ${localesSearch} ${viewportsSearch} ${group.persona} ${primaryStatus} ${errSearch}`.toLowerCase();
 
-				const initialShots = defaultLocales
-					.map((loc) => group.variants.find((v) => v.locale === loc))
-					.filter(Boolean);
+				const initialShots = group.variants.filter((v) => defaultLocales.includes(v.locale));
 				const shotCount = initialShots.length || 1;
-				const mediaKey = initialShots.map((v) => v.locale).join(",");
+				const mediaClass = shotCount >= 3 ? " has-four-thumbs" : shotCount === 2 ? " has-two-thumbs" : "";
+				const mediaKey = initialShots.map((v) => `${v.viewport}:${v.locale}`).join(",");
 				const thumbsHtml = initialShots
-					.map(
-						(v) =>
-							`<button type="button" class="card-thumb" data-open-locale="${escapeHtml(v.locale)}" aria-label="Open ${escapeHtml(group.pattern)} (${escapeHtml(v.locale)})"><img loading="lazy" src="${escapeHtml(v.src)}" alt="${escapeHtml(group.pattern)} (${escapeHtml(v.locale)})" /></button>`,
-					)
+					.map((v) => {
+						const label = v.viewport ? `${v.viewportLabel || v.viewport}, ${v.locale}` : v.locale;
+						return `<button type="button" class="card-thumb" data-open-locale="${escapeHtml(v.locale)}" data-open-viewport="${escapeHtml(v.viewport)}" aria-label="Open ${escapeHtml(group.pattern)} (${escapeHtml(label)})"><img loading="lazy" src="${escapeHtml(v.src)}" alt="${escapeHtml(group.pattern)} (${escapeHtml(label)})" /></button>`;
+					})
 					.join("");
 
-				const localesHtml = group.variants
-					.map((v) => `<span class="${v.ok ? "" : "locale-fail"}">${escapeHtml(v.locale)}</span>`)
+				const localeKeys = Array.from(new Set(group.variants.map((v) => v.locale)));
+				const localesHtml = localeKeys
+					.map((loc) => {
+						const failedLoc = group.variants.some((v) => v.locale === loc && !v.ok);
+						return `<span class="${failedLoc ? "locale-fail" : ""}">${escapeHtml(loc)}</span>`;
+					})
 					.join(", ");
+
+				const vpKeys = Array.from(new Set(group.variants.map((v) => v.viewport).filter(Boolean)));
+				const viewportsCatHtml =
+					hasMultipleViewports && vpKeys.length > 0
+						? `<span class="cat-item">${MONITOR_SMARTPHONE_SVG}<span>${vpKeys
+								.map((vp) => {
+									const failedVp = group.variants.some((v) => v.viewport === vp && !v.ok);
+									return `<span class="${failedVp ? "locale-fail" : ""}">${escapeHtml(vp)}</span>`;
+								})
+								.join(", ")}</span></span>`
+						: "";
 
 				const errBlocks = group.variants
 					.filter((v) => v.errors)
-					.map((v) => (group.variants.length > 1 ? `[${v.locale}]\n${v.errors}` : v.errors))
+					.map((v) => {
+						const prefix = v.viewport ? `${v.viewport}/${v.locale}` : v.locale;
+						return group.variants.length > 1 ? `[${prefix}]\n${v.errors}` : v.errors;
+					})
 					.join("\n\n");
 
 				const personaCatHtml = group.persona
-					? `<span class="cat-item">${USER_ICON_SVG}<span>${escapeHtml(group.persona)}</span></span>`
+					? `<span class="cat-item">${group.isMod ? SHIELD_ICON_SVG : USER_ICON_SVG}<span>${escapeHtml(group.persona)}</span></span>`
 					: "";
 				const warningsCatHtml =
 					group.warningsCount > 0
 						? `<span class="cat-item cat-warn" title="Console warnings">${WARNING_ICON_SVG}<span>${group.warningsCount}</span></span>`
 						: "";
 
-				return `<article class="project-card ${statusKey}${shotCount >= 2 ? " has-two-thumbs" : ""}" data-index="${idx}" data-status="${statusKey}" data-pattern="${escapeHtml(group.pattern)}" data-route="${escapeHtml(group.route)}" data-external-url="${escapeHtml(group.externalUrl)}" data-search="${escapeHtml(searchBlob)}" data-variants='${escapeHtml(variantsJson)}'>
+				return `<article class="project-card ${statusKey}${mediaClass}" data-index="${idx}" data-status="${statusKey}" data-mod="${group.isMod ? "1" : "0"}" data-pattern="${escapeHtml(group.pattern)}" data-route="${escapeHtml(group.route)}" data-external-url="${escapeHtml(group.externalUrl)}" data-search="${escapeHtml(searchBlob)}" data-variants='${escapeHtml(variantsJson)}'>
 					<div class="card-media" data-media-key="${escapeHtml(mediaKey)}">
 						${thumbsHtml}
 					</div>
@@ -257,6 +321,7 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 							<div class="card-categories">
 								<span class="cat-item cat-status ${group.anyFail ? "cat-fail" : "cat-pass"}">${group.anyFail ? X_CIRCLE_SVG : CHECK_CIRCLE_SVG}<span>${escapeHtml(primaryStatus)}</span></span>
 								<span class="cat-item">${LANGUAGES_ICON_SVG}<span>${localesHtml}</span></span>
+								${viewportsCatHtml}
 								${personaCatHtml}
 								${warningsCatHtml}
 							</div>
@@ -392,6 +457,34 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 		.reset-icon-btn.visible { display: inline-flex; }
 		.reset-icon-btn svg { width: 1.05rem; height: 1.05rem; }
 		.reset-icon-btn:hover { background-color: #2f333b; color: var(--color-text-dark); }
+
+		.icon-switch-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 2.5rem;
+			height: 2.5rem;
+			padding: 0;
+			border: none;
+			border-radius: 0.75rem;
+			background-color: var(--color-raised-bg);
+			box-shadow: var(--shadow-card);
+			color: var(--color-secondary);
+			cursor: pointer;
+			transition: background-color 0.15s ease, color 0.15s ease;
+			flex: 0 0 auto;
+		}
+
+		.icon-switch-btn svg { width: 1.1rem; height: 1.1rem; }
+		.icon-switch-btn:hover { background-color: #2f333b; color: var(--color-text-dark); }
+		.icon-switch-btn.is-filtered {
+			background-color: var(--color-brand-highlight);
+			color: var(--color-brand);
+		}
+		.icon-switch-btn.is-filtered:hover {
+			background-color: rgba(29, 190, 210, 0.34);
+			color: var(--color-brand);
+		}
 
 		.navtabs {
 			display: inline-flex;
@@ -706,6 +799,12 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 		.project-card.has-two-thumbs .card-media {
 			grid-template-columns: 1fr 1fr;
 			aspect-ratio: 16 / 5;
+		}
+
+		.project-card.has-four-thumbs .card-media {
+			grid-template-columns: 1fr 1fr;
+			grid-template-rows: 1fr 1fr;
+			aspect-ratio: 16 / 10;
 		}
 
 		.card-thumb {
@@ -1048,6 +1147,10 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 			grid-template-columns: 1fr;
 		}
 
+		.lightbox-grid.quad-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
 		.lb-variant-img-btn {
 			display: block;
 			width: 100%;
@@ -1151,7 +1254,8 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 			.results-grid { grid-template-columns: 1fr; }
 			.results-grid.view-list .project-card,
 			.results-grid.view-list .project-card.has-two-thumbs { grid-template-columns: 140px minmax(0, 1fr); }
-			.lightbox-grid { grid-template-columns: 1fr; }
+			.lightbox-grid,
+			.lightbox-grid.quad-grid { grid-template-columns: 1fr; }
 		}
 	</style>
 </head>
@@ -1177,6 +1281,8 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 						<span class="tab-count">${failed}</span>
 					</button>
 				</nav>
+				${viewportSwitchHtml}
+				${roleSwitchHtml}
 				<div class="dropdown align-right" id="langDropdown">
 					<button type="button" class="dropdown-trigger" id="langTrigger" aria-expanded="false" aria-haspopup="true">
 						${LANGUAGES_ICON_SVG}
@@ -1259,14 +1365,22 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 		const LANG_ICON = ${JSON.stringify(LANGUAGES_ICON_SVG)};
 		const EXT_ICON = ${JSON.stringify(EXTERNAL_ICON_SVG)};
 		const USER_ICON = ${JSON.stringify(USER_ICON_SVG)};
+		const USERS_ICON = ${JSON.stringify(USERS_ICON_SVG)};
+		const SHIELD_ICON = ${JSON.stringify(SHIELD_ICON_SVG)};
+		const MONITOR_SMARTPHONE_ICON = ${JSON.stringify(MONITOR_SMARTPHONE_SVG)};
+		const MONITOR_ICON = ${JSON.stringify(MONITOR_ICON_SVG)};
+		const SMARTPHONE_ICON = ${JSON.stringify(SMARTPHONE_ICON_SVG)};
 		const WARN_ICON = ${JSON.stringify(WARNING_ICON_SVG)};
 		const MAX_LANGS = 2;
 		const DEFAULT_LOCALES = ${JSON.stringify(defaultLocales)};
+		const ALL_VIEWPORTS = ${JSON.stringify(allViewports)};
 
 		const grid = document.getElementById("resultsGrid");
 		const cards = [...grid.querySelectorAll(".project-card")];
 		const resetBtn = document.getElementById("resetBtn");
 		const statusButtons = [...document.querySelectorAll(".navtab-btn[data-status]")];
+		const viewportSwitch = document.getElementById("viewportSwitch");
+		const roleSwitch = document.getElementById("roleSwitch");
 		const langDropdown = document.getElementById("langDropdown");
 		const langTrigger = document.getElementById("langTrigger");
 		const langLabel = document.getElementById("langLabel");
@@ -1283,6 +1397,8 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 
 		const selectedStatuses = new Set(["pass", "fail"]);
 		let selectedLocales = [...DEFAULT_LOCALES];
+		let viewportMode = "both";
+		let roleMode = "all";
 		let sortMode = "status";
 		let visibleCards = [...cards];
 
@@ -1292,6 +1408,42 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 			} catch {
 				return [];
 			}
+		}
+
+		function syncViewportSwitchUI() {
+			if (!viewportSwitch) return;
+			const first = ALL_VIEWPORTS[0] || "tablet";
+			const second = ALL_VIEWPORTS[1] || "compact";
+			let icon = MONITOR_SMARTPHONE_ICON;
+			let label = "Viewport: Both (" + first + " & " + second + ")";
+			if (viewportMode === first) {
+				icon = MONITOR_ICON;
+				label = "Viewport: " + first + " only";
+			} else if (viewportMode === second) {
+				icon = SMARTPHONE_ICON;
+				label = "Viewport: " + second + " only";
+			}
+			viewportSwitch.innerHTML = icon;
+			viewportSwitch.title = label;
+			viewportSwitch.setAttribute("aria-label", label);
+			viewportSwitch.classList.toggle("is-filtered", viewportMode !== "both");
+		}
+
+		function syncRoleSwitchUI() {
+			if (!roleSwitch) return;
+			let icon = USERS_ICON;
+			let label = "Access: All routes";
+			if (roleMode === "non-mod") {
+				icon = USER_ICON;
+				label = "Access: User / guest only";
+			} else if (roleMode === "mod") {
+				icon = SHIELD_ICON;
+				label = "Access: Moderator / admin only";
+			}
+			roleSwitch.innerHTML = icon;
+			roleSwitch.title = label;
+			roleSwitch.setAttribute("aria-label", label);
+			roleSwitch.classList.toggle("is-filtered", roleMode !== "all");
 		}
 
 		function syncLanguageUI() {
@@ -1308,27 +1460,42 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 			}
 		}
 
-		function renderCardMedia(card) {
+		function getActiveVariants(card) {
 			const variants = getVariants(card);
-			const chosen = selectedLocales
-				.map((loc) => variants.find((v) => v.locale === loc))
-				.filter(Boolean);
+			const chosen = [];
+			const viewports = viewportMode === "both" ? (ALL_VIEWPORTS.length > 0 ? ALL_VIEWPORTS : [""]) : [viewportMode];
+			for (const vp of viewports) {
+				for (const loc of selectedLocales) {
+					const match = variants.find((v) => v.locale === loc && (vp === "" || v.viewport === vp));
+					if (match) chosen.push(match);
+				}
+			}
+			return chosen;
+		}
+
+		function renderCardMedia(card) {
+			const isList = grid.classList.contains("view-list");
+			const chosen = getActiveVariants(card);
+			const displayed = isList ? chosen.slice(0, 2) : chosen;
 			const media = card.querySelector(".card-media");
-			card.classList.toggle("has-two-thumbs", chosen.length >= 2);
-			const nextKey = chosen.map((v) => v.locale).join(",");
+			card.classList.toggle("has-two-thumbs", displayed.length === 2);
+			card.classList.toggle("has-four-thumbs", !isList && displayed.length >= 3);
+			const nextKey = (isList ? "list:" : "grid:") + displayed.map((v) => (v.viewport || "") + ":" + v.locale).join(",");
 			if (media.dataset.mediaKey === nextKey) return;
 			media.dataset.mediaKey = nextKey;
 			media.innerHTML = "";
-			for (const v of chosen) {
+			for (const v of displayed) {
+				const label = v.viewport ? (v.viewportLabel || v.viewport) + ", " + v.locale : v.locale;
 				const btn = document.createElement("button");
 				btn.type = "button";
 				btn.className = "card-thumb";
 				btn.dataset.openLocale = v.locale;
-				btn.setAttribute("aria-label", "Open " + card.dataset.pattern + " (" + v.locale + ")");
+				btn.dataset.openViewport = v.viewport || "";
+				btn.setAttribute("aria-label", "Open " + card.dataset.pattern + " (" + label + ")");
 				const img = document.createElement("img");
 				img.loading = "lazy";
 				img.src = v.src;
-				img.alt = card.dataset.pattern + " (" + v.locale + ")";
+				img.alt = card.dataset.pattern + " (" + label + ")";
 				btn.appendChild(img);
 				media.appendChild(btn);
 			}
@@ -1337,6 +1504,8 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 		function hasFilterChanges() {
 			if (selectedStatuses.size !== 2 || !selectedStatuses.has("pass") || !selectedStatuses.has("fail")) return true;
 			if (selectedLocales.length !== DEFAULT_LOCALES.length || selectedLocales.some((loc, i) => loc !== DEFAULT_LOCALES[i])) return true;
+			if (viewportMode !== "both") return true;
+			if (roleMode !== "all") return true;
 			if (searchInput.value.trim().length > 0) return true;
 			if (sortMode !== "status") return true;
 			return false;
@@ -1348,11 +1517,20 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 			document.querySelectorAll(".view-btn").forEach((btn) => {
 				btn.classList.toggle("active", btn.dataset.view === (isList ? "list" : "grid"));
 			});
+			for (const card of cards) renderCardMedia(card);
 			try { localStorage.setItem(STORAGE_VIEW, isList ? "list" : "grid"); } catch {}
+		}
+
+		function matchesRoleFilter(card) {
+			if (roleMode === "all") return true;
+			const isMod = card.dataset.mod === "1";
+			return roleMode === "mod" ? isMod : !isMod;
 		}
 
 		function updateFilters() {
 			syncLanguageUI();
+			syncViewportSwitchUI();
+			syncRoleSwitchUI();
 			const query = searchInput.value.trim().toLowerCase();
 			clearSearch.classList.toggle("visible", query.length > 0);
 			resetBtn.classList.toggle("visible", hasFilterChanges());
@@ -1381,6 +1559,7 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 				const show =
 					selectedLocales.length > 0 &&
 					selectedStatuses.has(card.dataset.status) &&
+					matchesRoleFilter(card) &&
 					(!query || card.dataset.search.includes(query));
 				card.style.display = show ? "" : "none";
 				if (show) visibleCards.push(card);
@@ -1398,6 +1577,8 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 				btn.setAttribute("aria-pressed", "true");
 			});
 			selectedLocales = [...DEFAULT_LOCALES];
+			viewportMode = "both";
+			roleMode = "all";
 			searchInput.value = "";
 			sortMode = "status";
 			sortLabel.textContent = "Status";
@@ -1423,6 +1604,22 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 				updateFilters();
 			});
 		});
+
+		if (viewportSwitch) {
+			viewportSwitch.addEventListener("click", () => {
+				const first = ALL_VIEWPORTS[0] || "tablet";
+				const second = ALL_VIEWPORTS[1] || "compact";
+				viewportMode = viewportMode === "both" ? first : viewportMode === first ? second : "both";
+				updateFilters();
+			});
+		}
+
+		if (roleSwitch) {
+			roleSwitch.addEventListener("click", () => {
+				roleMode = roleMode === "all" ? "non-mod" : roleMode === "non-mod" ? "mod" : "all";
+				updateFilters();
+			});
+		}
 
 		langTrigger.addEventListener("click", (e) => {
 			e.stopPropagation();
@@ -1488,15 +1685,20 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 		const lbShowAll = document.getElementById("lbShowAll");
 		let activeLightboxPos = -1;
 		let activeLightboxLocale = null;
+		let activeLightboxViewport = null;
 
-		function renderLightbox(pos, locale = activeLightboxLocale) {
+		function renderLightbox(pos, locale = activeLightboxLocale, viewport = activeLightboxViewport) {
 			if (visibleCards.length === 0) return;
 			activeLightboxPos = (pos + visibleCards.length) % visibleCards.length;
 			const card = visibleCards[activeLightboxPos];
 			const variants = getVariants(card);
-			const focusedVariant = locale ? variants.find((v) => v.locale === locale) : null;
+			const activeVariants = getActiveVariants(card);
+			const focusedVariant = locale
+				? variants.find((v) => v.locale === locale && (viewport === null || (v.viewport || "") === viewport))
+				: null;
 			activeLightboxLocale = focusedVariant ? focusedVariant.locale : null;
-			const shownVariants = focusedVariant ? [focusedVariant] : variants;
+			activeLightboxViewport = focusedVariant ? focusedVariant.viewport || "" : null;
+			const shownVariants = focusedVariant ? [focusedVariant] : activeVariants.length > 0 ? activeVariants : variants;
 
 			lbTitle.textContent = card.dataset.pattern;
 			lbRoute.textContent = card.dataset.route;
@@ -1513,6 +1715,7 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 
 			lbShowAll.style.display = activeLightboxLocale ? "" : "none";
 			lbGrid.classList.toggle("single-locale", Boolean(activeLightboxLocale));
+			lbGrid.classList.toggle("quad-grid", !activeLightboxLocale && shownVariants.length >= 3);
 			lbGrid.innerHTML = "";
 			for (const v of shownVariants) {
 				const cell = document.createElement("div");
@@ -1535,12 +1738,20 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 				statusSpan.querySelector("span").textContent = v.statusLabel;
 
 				left.appendChild(langSpan);
+				if (v.viewport) {
+					const vpSpan = document.createElement("span");
+					vpSpan.className = "cat-item lb-meta-text";
+					const vpIcon = v.viewport === (ALL_VIEWPORTS[1] || "compact") ? SMARTPHONE_ICON : MONITOR_ICON;
+					vpSpan.innerHTML = vpIcon + "<span></span>";
+					vpSpan.querySelector("span").textContent = v.viewportLabel || v.viewport;
+					left.appendChild(vpSpan);
+				}
 				left.appendChild(statusSpan);
 
 				if (v.persona) {
 					const roleSpan = document.createElement("span");
 					roleSpan.className = "cat-item lb-meta-text";
-					roleSpan.innerHTML = USER_ICON + "<span></span>";
+					roleSpan.innerHTML = (v.isMod ? SHIELD_ICON : USER_ICON) + "<span></span>";
 					roleSpan.querySelector("span").textContent = v.persona;
 					left.appendChild(roleSpan);
 				}
@@ -1608,7 +1819,9 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 					expandBtn.type = "button";
 					expandBtn.className = "lb-variant-img-btn";
 					expandBtn.dataset.expandLocale = v.locale;
-					expandBtn.setAttribute("aria-label", "Expand " + card.dataset.pattern + " (" + v.locale + ")");
+					expandBtn.dataset.expandViewport = v.viewport || "";
+					const expandLabel = v.viewport ? (v.viewportLabel || v.viewport) + ", " + v.locale : v.locale;
+					expandBtn.setAttribute("aria-label", "Expand " + card.dataset.pattern + " (" + expandLabel + ")");
 					expandBtn.appendChild(img);
 					cell.appendChild(expandBtn);
 				}
@@ -1631,14 +1844,18 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 		function stepLightbox(delta) {
 			if (visibleCards.length === 0) return;
 			if (!activeLightboxLocale) {
-				renderLightbox(activeLightboxPos + delta, null);
+				renderLightbox(activeLightboxPos + delta, null, null);
 				return;
 			}
 			for (let step = 1; step <= visibleCards.length; step++) {
 				const candidate = (activeLightboxPos + delta * step + visibleCards.length * step) % visibleCards.length;
-				const hasLocale = getVariants(visibleCards[candidate]).some((v) => v.locale === activeLightboxLocale);
-				if (hasLocale) {
-					renderLightbox(candidate, activeLightboxLocale);
+				const hasMatch = getVariants(visibleCards[candidate]).some(
+					(v) =>
+						v.locale === activeLightboxLocale &&
+						(activeLightboxViewport === null || (v.viewport || "") === activeLightboxViewport),
+				);
+				if (hasMatch) {
+					renderLightbox(candidate, activeLightboxLocale, activeLightboxViewport);
 					return;
 				}
 			}
@@ -1649,6 +1866,7 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 			document.body.style.overflow = "";
 			activeLightboxPos = -1;
 			activeLightboxLocale = null;
+			activeLightboxViewport = null;
 		}
 
 		grid.addEventListener("click", (e) => {
@@ -1658,16 +1876,16 @@ export function createGalleryTeardown(screenshotsDir, title, { baseUrl = null } 
 			const pos = visibleCards.indexOf(card);
 			if (pos === -1) return;
 			const thumb = e.target.closest("[data-open-locale]");
-			renderLightbox(pos, thumb ? thumb.dataset.openLocale : null);
+			renderLightbox(pos, thumb ? thumb.dataset.openLocale : null, thumb ? thumb.dataset.openViewport : null);
 		});
 
 		lbGrid.addEventListener("click", (e) => {
 			const expandBtn = e.target.closest("[data-expand-locale]");
 			if (!expandBtn) return;
-			renderLightbox(activeLightboxPos, expandBtn.dataset.expandLocale);
+			renderLightbox(activeLightboxPos, expandBtn.dataset.expandLocale, expandBtn.dataset.expandViewport);
 		});
 
-		lbShowAll.addEventListener("click", () => renderLightbox(activeLightboxPos, null));
+		lbShowAll.addEventListener("click", () => renderLightbox(activeLightboxPos, null, null));
 		document.getElementById("lbClose").addEventListener("click", closeLightbox);
 		document.getElementById("lbPrev").addEventListener("click", () => stepLightbox(-1));
 		document.getElementById("lbNext").addEventListener("click", () => stepLightbox(1));

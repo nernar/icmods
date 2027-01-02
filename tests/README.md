@@ -26,6 +26,18 @@ pnpm test:frontend
 pnpm test:app-frontend
 ```
 
+Partial updates keep existing screenshots and merge updated entries into `results.jsonl` and the gallery:
+
+```bash
+cd tests
+pnpm test:app-frontend -- --locale=ru-RU --viewport=compact
+pnpm test:app-frontend -- --locale=ru-RU --viewport=compact --spec=dialogs
+pnpm test:app-frontend -- --grep=dialog:sign-in
+pnpm test:frontend -- --locale=ru-RU
+```
+
+Equivalent environment variables (`E2E_LOCALES=ru-RU`, `E2E_VIEWPORTS=compact`, `E2E_MERGE=1`) are also supported.
+
 Full-page screenshots for `en-US` and `ru-RU` and a filterable gallery are saved to `tests/screenshots/<suite>/index.html` (gitignored).
 
 Optional `GET`-only fixture recording (never forwards mutating requests or `POST session/refresh` to production):

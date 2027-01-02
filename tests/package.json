@@ -4,8 +4,8 @@
 	"type": "module",
 	"scripts": {
 		"test": "pnpm test:frontend && pnpm test:app-frontend",
-		"test:frontend": "playwright test -c frontend/playwright.config.mjs",
-		"test:app-frontend": "playwright test -c app-frontend/playwright.config.mjs",
+		"test:frontend": "node shared/run-e2e.mjs frontend",
+		"test:app-frontend": "node shared/run-e2e.mjs app-frontend",
 		"record:api": "node shared/mock-api/server.mjs --record",
 		"gallery": "node shared/rebuild-galleries.mjs",
 		"report:frontend": "playwright show-report playwright-report/frontend",

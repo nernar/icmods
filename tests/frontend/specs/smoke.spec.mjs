@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import { slugifyRoute } from "../../shared/generate-gallery.mjs";
+import { filterLocales } from "../../shared/run-filters.mjs";
 import { discoverRoutes } from "../discover-routes.mjs";
 import { routeMocks } from "../route-mocks.mjs";
 
@@ -10,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const screenshotsDir = path.resolve(__dirname, "../../screenshots/frontend");
 const resultsFile = path.join(screenshotsDir, "results.jsonl");
 const apiPort = Number(process.env.E2E_API_PORT || 4100);
-const locales = ["en-US", "ru-RU"];
+const locales = filterLocales(["en-US", "ru-RU"]);
 const routes = discoverRoutes();
 
 function recordResult(entry) {
